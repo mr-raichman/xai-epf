@@ -63,14 +63,11 @@ def fit_rows(train, validate, tuned, seed, epochs=EPOCHS, patience=None):
 
     Tots dos són parelles `(X, y)`. El batch és el de `tuned`, i `patience`, en èpoques,
     la d'aquest batch si és `None`. Torna la xarxa amb els pesos de la millor època, i
-    aquesta època, comptada des d'1. Buida l'estat de Keras i fixa totes les seeds
-    globals amb la de l'ajust de la partició `seed`.
+    aquesta època, comptada des d'1. Fixa totes les seeds globals amb la de l'ajust de
+    la partició `seed`.
     """
     (X, y), (X_validate, y_validate) = train, validate
     values = inputs(X).to_numpy()
-    # Allibera l'estat global de Keras, que segons la seva documentació creix en memòria
-    # amb cada model que el procés construeix.
-    keras.backend.clear_session()
     keras.utils.set_random_seed(seeded("fit", seed))
     model = build(values.shape[1], tuned)
     stop = keras.callbacks.EarlyStopping(

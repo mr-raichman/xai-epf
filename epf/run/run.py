@@ -368,8 +368,8 @@ def _train(
     # Amb la diferència d'UTC, perquè l'hora local sola es repeteix quan s'endarrereix
     # el rellotge a l'octubre.
     started = datetime.datetime.now().astimezone().isoformat(timespec="seconds")
-    # Un procés l'importa a la seva primera tasca del model, i només en un assaig això
-    # passa sovint en un ajust.
+    # Cada tasca té un procés nou, que l'importa abans: els segons són els de l'ajust
+    # sol.
     clock = time.time()
     said = train(family, folder, seed, configuration, explained_days, built)
     return time.time() - clock, said, started

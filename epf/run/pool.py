@@ -144,7 +144,7 @@ def done(tasks, workers, threads, log, block, on_return=None, on_failure=None):
     marxa fallen, la que el pool ja no accepta també, i no se'n llegeix cap més. La
     sortida dels processos s'afegeix a `log`, i cada fallada també, un refús pel seu
     missatge i qualsevol altra pel seu traceback. Deixa el límit de fils a l'entorn
-    d'aquest procés.
+    d'aquest procés. Cada tasca té un procés nou.
     """
     # Abans d'engegar cap procés: cada un, amb `spawn`, és un intèrpret nou que llegeix
     # el límit en carregar NumPy, LightGBM i TensorFlow.
@@ -157,6 +157,9 @@ def done(tasks, workers, threads, log, block, on_return=None, on_failure=None):
         mp_context=multiprocessing.get_context("spawn"),
         initializer=_started,
         initargs=(str(log),),
+        # Un procés nou a cada tasca: per a cada pas d'entrenament que traça, TensorFlow
+        # registra un gradient que no esborra mai i que reté les variables de la xarxa.
+        max_tasks_per_child=1,
     ) as pool:
         try:
             broken = _fed(pool, running, tasks, workers, block, log, on_failure)
