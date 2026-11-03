@@ -341,6 +341,10 @@ def test_a_failed_trial_stops_its_seed_and_a_continuation_replaces_it(fake):
     store = searches.folder("SMOKE", SET, "first") / searches.STUDY.format(seed=1)
     study = optuna.load_study(study_name="first_seed_1", storage=f"sqlite:///{store}")
     assert [one.state.name for one in study.trials] == ["FAIL"] + ["COMPLETE"] * 4
+    # El punt del trial fallat es torna a fer, i no un altre dues vegades.
+    assert study.trials[0].params["value"] in [
+        one.params["value"] for one in study.trials[1:]
+    ]
 
 
 def test_a_diverged_trial_counts_and_its_seed_ranks_the_others(fake):

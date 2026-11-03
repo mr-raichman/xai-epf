@@ -153,8 +153,7 @@ class _Grid(optuna.samplers.GridSampler):
     """La graella d'Optuna, que no atura el study quan se n'acaba l'últim punt.
 
     Ho faria amb `study.stop`, que fora d'`optimize` falla, i el pare demana i desa cada
-    trial fora d'`optimize`. Un trial fallat compta com a fet: una cerca continuada no
-    en torna a fer el punt, i en fa un altre dues vegades.
+    trial fora d'`optimize`.
     """
 
     def after_trial(self, study, trial, state, values):
@@ -182,12 +181,40 @@ def stored(store, family, seed):
     return optuna.load_study(study_name=_name(family, seed), storage=_storage(store))
 
 
+def _requeued(study):
+    """Torna a posar a la cua el punt de cada trial fallat sense divergir.
+
+    Només el d'un punt que cap altre trial no té, ni acabat, ni divergit, ni a la cua.
+    """
+    # La graella d'Optuna dona per visitat el punt d'un trial fallat: una cerca
+    # continuada no el tornaria a fer, i en faria un altre dues vegades.
+    lost = [
+        one
+        for one in study.trials
+        if one.state == optuna.trial.TrialState.FAIL
+        and not one.user_attrs.get("diverged")
+    ]
+    numbers = {one.number for one in lost}
+    # Un trial de la cua porta el seu punt a `fixed_params`, i cap a `params`.
+    held = [
+        one.system_attrs.get("fixed_params", one.params)
+        for one in study.trials
+        if one.number not in numbers
+    ]
+    for one in lost:
+        if one.params not in held:
+            study.enqueue_trial(one.params)
+            held.append(one.params)
+
+
 def opened(store, family, searcher, seed, columns, built, matrices):
     """Torna el study d'una família en una seed, i el crea si encara no hi és.
 
     `searcher` és el `search.py` del model de la família, `columns` les columnes de la
     matriu sobre la qual es cerca, `built` les matrius d'ara i `matrices` la seva
-    empremta. Refusa un study fet d'una altra manera, com diu `made_otherwise`.
+    empremta. Refusa un study fet d'una altra manera, com diu `made_otherwise`. D'una
+    graella, torna a posar a la cua el punt de cada trial fallat sense divergir, com diu
+    `_requeued`.
     """
     study = optuna.create_study(
         study_name=_name(family, seed),
@@ -204,6 +231,8 @@ def opened(store, family, searcher, seed, columns, built, matrices):
     if why:
         raise Refusal(f"el study es va fer {why}; esborrar {paths.relative(store)}")
     study.sampler = _sampler(searcher, family, seed, study)
+    if searcher.GRID is not None:
+        _requeued(study)
     return study
 
 

@@ -10,6 +10,7 @@ import pytest
 from epf import Refusal, paths
 from epf.contract import split as split_module
 from epf.contract.searches import (
+    abandoned,
     asked,
     completed,
     configurations,
@@ -123,6 +124,23 @@ def test_a_grid_with_more_trials_than_points_goes_on_and_draws_one_again(tmp_pat
     study = _study(tmp_path / "study.db", searcher, X, y, parts, 0, 5)
     values = [one.params["value"] for one in completed(study)]
     assert len(values) == 5 and set(values) == {1, 2, 3}
+
+
+def test_a_failed_grid_point_is_tried_again_when_the_search_is_continued(tmp_path):
+    """La graella d'Optuna dona per fet un punt fallat, i en feia un altre dos cops."""
+    X, y = _table()
+    parts = split(1, PERIOD, DELETED, 1)
+    searcher = _searcher({"value": (3, 1, 2)}, [])
+    store = tmp_path / "study.db"
+    study = opened(
+        store, "fake", searcher, 1, X.columns, BUILT, FINGERPRINTS["matrices"]
+    )
+    optuna_trial, _ = asked(study, searcher, "fake")
+    abandoned(study, optuna_trial)
+    # Obert dues vegades abans de continuar: el punt va a la cua una sola vegada.
+    opened(store, "fake", searcher, 1, X.columns, BUILT, FINGERPRINTS["matrices"])
+    study = _study(store, searcher, X, y, parts, 1, 3)
+    assert sorted(one.params["value"] for one in completed(study)) == [1, 2, 3]
 
 
 def _studied(tmp_path, monkeypatch, X, y):
