@@ -103,16 +103,22 @@ def recorded(folder):
 
 
 def missing(folder):
-    """Torna les seeds a les quals falta algun fitxer.
+    """Torna les seeds a les quals falta algun ajust.
 
-    Cada una, amb les configuracions que encara no tenen el seu fitxer.
+    Cada una, amb les configuracions que no tenen el seu fitxer, o el tenen sense els
+    seus segons al registre.
     """
+    path = folder / paths.FAMILY_RECORD
+    timed = json.loads(path.read_text(encoding="utf-8"))["seconds"]
     found = {}
     for seed, planned in recorded(folder).items():
         absent = [
             one
             for one in planned
+            # El fitxer es desa al procés de l'ajust, i els segons al pare quan torna:
+            # un Ctrl+C entre tots dos deixava un ajust que no es tornava a fer.
             if not (folder / paths.MODEL.format(seed=seed, rank=one["rank"])).exists()
+            or str(one["rank"]) not in timed.get(str(seed), {})
         ]
         if absent:
             found[seed] = absent
@@ -120,9 +126,10 @@ def missing(folder):
 
 
 def complete(folder):
-    """Diu si una família té pla per a cada seed i tots els fitxers que el pla diu.
+    """Diu si una família té pla per a cada seed i cap ajust que li falti.
 
-    Un registre sense `settings` és d'un altre codi, i no ho diu.
+    Un ajust falta com diu `missing`. Un registre sense `settings` és d'un altre codi, i
+    no ho diu.
     """
     path = folder / paths.FAMILY_RECORD
     if not path.exists():

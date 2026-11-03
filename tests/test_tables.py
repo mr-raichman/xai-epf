@@ -19,6 +19,10 @@ def _family(where, family, fits, **fields):
                 for seed in seeds
             },
             "settings": {"SEEDS": seeds},
+            "seconds": {
+                str(seed): {str(rank): 0.0 for one, rank in fits if one == seed}
+                for seed in seeds
+            },
             **fields,
         },
     )

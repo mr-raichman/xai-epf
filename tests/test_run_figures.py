@@ -45,6 +45,7 @@ def _family(where, name, saved):
         {
             "configurations": {"0": [{"rank": 0}], "1": [{"rank": 0}]},
             "settings": {"SEEDS": [0, 1]},
+            "seconds": {str(seed): {"0": 0.0} for seed in saved},
         },
     )
     for seed in saved:

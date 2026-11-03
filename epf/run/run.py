@@ -499,9 +499,8 @@ class Run:
                 why = self.searching.unscored(name, seed)
                 if why is not None:
                     self.block.stop(name, seed, why)
-        # Cada ajust planificat que encara no té el seu fitxer, en l'ordre de les
-        # famílies, de les seeds i dels llocs; la d'una seed acabada de cercar s'hi
-        # afegeix al final.
+        # Cada ajust planificat que falta, en l'ordre de les famílies, de les seeds i
+        # dels llocs; la d'una seed acabada de cercar s'hi afegeix al final.
         self.queue = [
             (family, seed, configuration)
             for family in chosen
@@ -536,8 +535,8 @@ class Run:
     def _units(self, family, seed, recorded, missing):
         """Torna les unitats de cada tipus d'una seed d'una família, i les que ja té.
 
-        `recorded` i `missing` són el pla de cada família i els seus ajustos que encara
-        no tenen el seu fitxer.
+        `recorded` i `missing` són el pla de cada família i els seus ajustos que falten,
+        com diu `families.missing`.
         """
         found = {}
         if family in self.searched:
@@ -661,18 +660,18 @@ def main(arguments):
 
     Abans d'escriure res, pregunta si se substitueix o es continua el que hi ha en disc,
     com diu `_where`, també una passada començada amb un altre codi, i diu els dies
-    suprimits del període i les famílies triades que les matrius de l'information
-    set no deixen ajustar, que en surten. Cerca el que falta i, amb els mateixos
-    processos, ajusta cada configuració planificada que encara no té el seu fitxer,
-    i en desa al registre de la família el codi que l'ha fet. Una seed d'una família
-    que no es cerca rep el pla de seguida, i una d'una que es cerca, les millors
-    configuracions de la seva cerca quan la té acabada; el pla queda al registre de
-    la família i ja no canvia. Dibuixa les figures si cap seed no ha fallat, i si
-    no, n'escriu les mètriques principals de la Part I. Refusa abans d'escriure la
-    passada el que no pot fer; un study refusat deixa a la carpeta de les cerques els
-    que s'han obert abans, nous i sense cap trial, que la passada següent reinicia en
-    obrir-los. Acaba amb un refús si alguna seed ha fallat, i amb un `RuntimeError`
-    si, sense cap fallada, a alguna família li falta el pla d'una seed o un fitxer.
+    suprimits del període i les famílies triades que les matrius de l'information set no
+    deixen ajustar, que en surten. Cerca el que falta i, amb els mateixos processos,
+    ajusta cada configuració planificada que falta, com diu `families.missing`, i en
+    desa al registre de la família el codi que l'ha fet. Una seed d'una família que no
+    es cerca rep el pla de seguida, i una d'una que es cerca, les millors configuracions
+    de la seva cerca quan la té acabada; el pla queda al registre de la família i ja no
+    canvia. Dibuixa les figures si cap seed no ha fallat, i si no, n'escriu les
+    mètriques principals de la Part I. Refusa abans d'escriure la passada el que no pot
+    fer; un study refusat deixa a la carpeta de les cerques els que s'han obert abans,
+    nous i sense cap trial, que la passada següent reinicia en obrir-los. Acaba amb un
+    refús si alguna seed ha fallat, i amb un `RuntimeError` si, sense cap fallada, a
+    alguna família li falta el pla d'una seed o un ajust.
     """
     values = parameters.chosen(arguments.smoke, READ)
     information_set = information.resolved(arguments.set_name)
