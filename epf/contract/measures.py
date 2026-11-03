@@ -29,7 +29,7 @@ DEPENDENCE = {
 }
 
 # Socis de cada sèrie a les interaccions, els tres que més hi interactuen: les "three of
-# the most important interacting features" de Trebbien (2023).
+# the most important interacting features" de Trebbien (2023b).
 PARTNERS = 3
 
 # El grup del preu del dia abans, i les seves hores 22 a 24, 21 a 23 comptades des de
