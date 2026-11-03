@@ -6,6 +6,7 @@ import pytest
 from epf import Refusal
 from epf.dataset.esios import (
     MARKET_TIMEZONE,
+    files,
     hourly,
     repair_dst,
 )
@@ -181,3 +182,14 @@ def test_an_unknown_length_fails_loudly():
     with pytest.raises(ValueError) as raised:
         repair_dst([0.0] * 20)
     assert not isinstance(raised.value, Refusal)
+
+
+def test_a_year_missing_from_a_download_is_refused(tmp_path):
+    """Un any que faltés d'un indicador del programa es llegia com un any de zeros."""
+    for year in (2018, 2020):
+        (tmp_path / f"{year}.json").write_text("{}", encoding="utf-8")
+    span = (datetime.date(2018, 12, 25), datetime.date(2020, 9, 28))
+    with pytest.raises(Refusal, match="^falta 1 any a .*, 2019; baixar amb "):
+        files(tmp_path, span)
+    (tmp_path / "2019.json").write_text("{}", encoding="utf-8")
+    assert [path.stem for path in files(tmp_path, span)] == ["2018", "2019", "2020"]

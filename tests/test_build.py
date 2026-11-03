@@ -75,8 +75,10 @@ def test_an_indicator_with_no_value_is_refused_by_name(tmp_path, monkeypatch):
     }
     for name, values in held.items():
         (tmp_path / name).mkdir()
-        (tmp_path / name / "2024.json").write_text(
-            json.dumps({"indicator": {"values": values}}), encoding="utf-8"
-        )
+        for year in esios.years(build.SPAN):
+            (tmp_path / name / f"{year}.json").write_text(
+                json.dumps({"indicator": {"values": values if year == 2024 else []}}),
+                encoding="utf-8",
+            )
     with pytest.raises(Refusal, match="^l'indicador anchored no té cap valor$"):
         build.indicators(tmp_path)

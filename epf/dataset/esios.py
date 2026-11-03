@@ -153,19 +153,20 @@ def files(folder, span):
     """Torna els fitxers baixats d'un indicador, un per any de `span`, en ordre.
 
     Només els `<any>.json`, i no el `.part` que hi hagi deixat una baixada interrompuda.
-    Refusa una carpeta que no en té cap.
+    Refusa una carpeta a la qual falta algun any de `span`.
     """
-    paths = [
-        path
-        for path in sorted(pathlib.Path(folder).glob("????.json"))
-        if int(path.stem) in years(span)
-    ]
-    if not paths:
-        raise Refusal(
-            f'no hi ha cap any baixat a {relative(folder)}/; baixar amb "uv run epf '
-            f'download"'
+    found = {int(path.stem): path for path in pathlib.Path(folder).glob("????.json")}
+    absent = [year for year in years(span) if year not in found]
+    # L'any que falta d'un indicador ancorat es llegiria com a zeros de l'àncora.
+    if absent:
+        where = f"{relative(folder)}/"
+        said = (
+            f"falta 1 any a {where}, {absent[0]}"
+            if len(absent) == 1
+            else f"falten {len(absent)} anys a {where}, el primer {absent[0]}"
         )
-    return paths
+        raise Refusal(f'{said}; baixar amb "uv run epf download"')
+    return [found[year] for year in years(span)]
 
 
 def values(paths):
