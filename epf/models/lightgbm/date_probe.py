@@ -1,12 +1,12 @@
-"""La sonda de datació de Trebbien et al. (2023), l'arbre amb un comptador de dies.
+"""La sonda de datació, l'arbre amb un comptador de dies.
 
 És una família pròpia, ajustada sobre la matriu per hora amb el comptador de més. Amb
 una partició barrejada, una setmana retinguda queda entre setmanes d'entrenament, i un
 model que sap situar una fila en el temps pot interpolar el nivell del període en lloc
-de llegir-lo de l'entrada: la part de l'atribució que pren el comptador, i el que treu
-de l'error, diuen quant ho fa. S'ajusta amb la millor configuració de cada seed de la
-cerca de l'arbre, de manera que només el comptador la separa de l'arbre amb què es
-compara.
+de llegir-lo de l'entrada, la raó per la qual Trebbien et al. (2023) en treuen el CO2:
+la part de l'atribució que pren el comptador, i el que treu de l'error, diuen quant ho
+fa. S'ajusta amb la millor configuració de cada seed de la cerca de l'arbre, de manera
+que només el comptador la separa de l'arbre amb què es compara.
 """
 
 import numpy as np

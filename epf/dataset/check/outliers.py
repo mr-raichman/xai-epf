@@ -14,8 +14,9 @@ from epf.contract.figure import plt
 from epf.contract.matrix import HOUR
 from epf.parameters import HOURS_PER_DAY
 
-# Veïns d'un valor, a cada costat: les hores adjacents de la sèrie cronològica, i la
-# mateixa hora dels dies del voltant.
+# Veïns d'un valor, a cada costat: les hores adjacents de la sèrie cronològica, un dia
+# centrat en l'hora, i la mateixa hora dels dies del voltant, cada dia de la setmana un
+# cop a cada costat.
 HOUR_HALF_WIDTH = 12
 DAY_HALF_WIDTH = 7
 

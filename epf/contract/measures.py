@@ -28,8 +28,8 @@ DEPENDENCE = {
     if KINDS[SERIES[series].kind].at_the_hour
 }
 
-# Socis de cada sèrie a les interaccions, els que més hi interactuen: la regla que fa de
-# les "three selected features" de Trebbien et al. (2023).
+# Socis de cada sèrie a les interaccions, els tres que més hi interactuen: les "three of
+# the most important interacting features" de Trebbien (2023).
 PARTNERS = 3
 
 # El grup del preu del dia abans, i les seves hores 22 a 24, 21 a 23 comptades des de
