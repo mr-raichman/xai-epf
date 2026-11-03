@@ -42,7 +42,7 @@ SPACE = {
     "activations": ACTIVATIONS,
     "learning_rate": LEARNING_RATE,
     "batches": BATCHES,
-    "sampler": "TPE",
+    "sampler": {"name": "TPE", "multivariate": False, "constant_liar": False},
     "trials_per_wave": TRIALS_PER_WAVE,
 }
 

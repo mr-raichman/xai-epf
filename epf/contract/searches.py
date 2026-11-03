@@ -138,10 +138,14 @@ def _sampler(searcher, family, seed, study):
             {name: list(values) for name, values in searcher.GRID.items()},
             seed=seeded("sampler", family, seed),
         )
-    # L'espai de la xarxa en diu el nom: un altre sampler l'hi ha de canviar, o els seus
-    # studies es continuarien amb el nou.
+    # L'espai de la xarxa en diu el nom i els arguments: un altre sampler l'hi ha de
+    # canviar, o els seus studies es continuarien amb el nou. Els arguments són els
+    # valors per defecte de l'Optuna 2.10.0 amb què cercaven Marcjasz et al. (2023); la
+    # resta de TPE és la de l'Optuna d'ara.
     return optuna.samplers.TPESampler(
-        seed=seeded("sampler", family, seed, len(study.trials))
+        seed=seeded("sampler", family, seed, len(study.trials)),
+        multivariate=False,
+        constant_liar=False,
     )
 
 
