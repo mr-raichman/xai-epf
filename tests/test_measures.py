@@ -259,6 +259,26 @@ def test_two_families_agreements_by_hand():
     }
 
 
+def test_two_families_agreements_pair_their_groups_by_name():
+    """Cada família ordena els grups com la seva matriu, i es comparaven per posició."""
+    magnitudes = {"a": 1.0, "b": 2.0, "c": 3.0}
+    first = {(0, 0): _summary((0.5, 0.3, 0.2), (1.0, -1.0), magnitudes=magnitudes)}
+    shuffled = _summary((0.2, 0.3, 0.5), (1.0, 1.0), magnitudes=magnitudes)
+    shuffled["shares"] = {name: shuffled["shares"][name] for name in "cab"}
+    shuffled["slopes"] = {name: shuffled["slopes"][name] for name in "cb"}
+    stabilities = {
+        family: {0: {name: (0.1, 1.0) for name in "abc"}}
+        for family in ("dnn", "lightgbm")
+    }
+    rows = part_ii_secondary(
+        {"dnn": first, "lightgbm": {(0, 0): shuffled}}, stabilities, {}
+    )
+    assert _measured(rows, "rank_correlation", family="dnn", seed=0) == [
+        pytest.approx(-1.0)
+    ]
+    assert _measured(rows, "sign_agreement", family="dnn", seed=0) == [0.5]
+
+
 def test_the_late_evening_and_the_own_hour_by_hand():
     # Un dia: la columna de l'hora k del preu contribueix k + 100 h a l'hora prevista
     # h. A la mateixa hora, 101 h; de mitjana a les 21, 22 i 23, 22 + 100 h.

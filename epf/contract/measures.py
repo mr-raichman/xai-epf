@@ -556,14 +556,18 @@ def part_ii_secondary(models, stabilities, counters):
                 add(measure, family, _between_seeds(values, seeds), subject=name)
         means[family] = {
             seed: {
-                kind: np.mean(
-                    [
-                        list(found[kind].values())
-                        for (one, _), found in kept.items()
-                        if one == seed
-                    ],
-                    axis=0,
-                )
+                kind: {
+                    name: float(
+                        np.mean(
+                            [
+                                found[kind][name]
+                                for (one, _), found in kept.items()
+                                if one == seed
+                            ]
+                        )
+                    )
+                    for name in first[kind]
+                }
                 for kind in ("shares", "slopes")
             }
             for seed in dict.fromkeys(seeds)
@@ -591,9 +595,19 @@ def part_ii_secondary(models, stabilities, counters):
                     add(kind, family, float(value), unit, hour=hour)
     for family, other in itertools.combinations(means, 2):
         for seed in means[family].keys() & means[other].keys():
+            # Per nom, en l'ordre de `family`: cada família posa els grups en l'ordre
+            # de la seva matriu.
+            names = {
+                kind: list(means[family][seed][kind]) for kind in means[family][seed]
+            }
             found = _agreements(
-                (means[family][seed]["shares"], means[family][seed]["slopes"]),
-                (means[other][seed]["shares"], means[other][seed]["slopes"]),
+                *(
+                    tuple(
+                        np.array([means[one][seed][kind][name] for name in names[kind]])
+                        for kind in ("shares", "slopes")
+                    )
+                    for one in (family, other)
+                )
             )
             for name, value in found.items():
                 add(name, family, value, other_family=other, seed=seed)
