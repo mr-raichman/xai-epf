@@ -19,16 +19,18 @@ TEST_DAYS = pd.date_range("2019-01-01", periods=3, freq="D")
 EXPLAINED = TEST_DAYS[:2]
 
 
-def _saved(tmp_path, arrays, predicted, stored, explained=EXPLAINED, gap=0.0):
+def _saved(
+    tmp_path, arrays, predicted, stored, explained=EXPLAINED, gap=0.0, margin=TOLERANCE
+):
     """Desa un model ajustat amb `arrays` i `predicted`, i en torna el camí.
 
-    `gap` és el residu de l'explicació que l'ajust diu.
+    `gap` és el residu de l'explicació que l'ajust diu, i `margin` el seu marge.
     """
     none = TEST_DAYS[:0]
     path = tmp_path / "seed_0_0.npz"
     # Un preu real que varia, perquè l'R² en surti.
     actual = np.arange(len(predicted), dtype=float)
-    fitted = Fitted(predicted, actual, arrays, gap, TOLERANCE, stored=stored)
+    fitted = Fitted(predicted, actual, arrays, gap, margin, stored=stored)
     save_model(path, Split(none, none, TEST_DAYS), explained, fitted, 0)
     return path
 
@@ -72,6 +74,7 @@ def test_a_fit_whose_explanation_misses_its_margin_is_refused_before_any_file(
             _tree(values),
             lambda found: tree.sums(found, with_interactions=False),
             gap=0.0011,
+            margin=0.001,
         )
     assert not list(tmp_path.iterdir())
 
