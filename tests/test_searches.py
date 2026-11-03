@@ -129,6 +129,7 @@ def test_a_grid_with_more_trials_than_points_goes_on_and_draws_one_again(tmp_pat
 def test_a_failed_grid_point_is_tried_again_when_the_search_is_continued(tmp_path):
     """La graella d'Optuna dona per fet un punt fallat, i en feia un altre dos cops."""
     X, y = _table()
+    # A la seed 0, la graella esgotada torna a treure per atzar el punt fallat.
     parts = split(1, PERIOD, DELETED, 1)
     searcher = _searcher({"value": (3, 1, 2)}, [])
     store = tmp_path / "study.db"
@@ -139,6 +140,26 @@ def test_a_failed_grid_point_is_tried_again_when_the_search_is_continued(tmp_pat
     abandoned(study, optuna_trial)
     # Obert dues vegades abans de continuar: el punt va a la cua una sola vegada.
     opened(store, "fake", searcher, 1, X.columns, BUILT, FINGERPRINTS["matrices"])
+    study = _study(store, searcher, X, y, parts, 1, 3)
+    assert sorted(one.params["value"] for one in completed(study)) == [1, 2, 3]
+
+
+def test_a_requeued_point_left_running_is_queued_again(tmp_path):
+    """Un Ctrl+C deixava corrent el punt tornat a la cua, i no es tornava a fer."""
+    X, y = _table()
+    parts = split(1, PERIOD, DELETED, 1)
+    searcher = _searcher({"value": (3, 1, 2)}, [])
+    store = tmp_path / "study.db"
+    study = opened(
+        store, "fake", searcher, 1, X.columns, BUILT, FINGERPRINTS["matrices"]
+    )
+    optuna_trial, _ = asked(study, searcher, "fake")
+    abandoned(study, optuna_trial)
+    study = opened(
+        store, "fake", searcher, 1, X.columns, BUILT, FINGERPRINTS["matrices"]
+    )
+    # El punt de la cua, demanat i deixat corrent, com després d'un Ctrl+C.
+    asked(study, searcher, "fake")
     study = _study(store, searcher, X, y, parts, 1, 3)
     assert sorted(one.params["value"] for one in completed(study)) == [1, 2, 3]
 

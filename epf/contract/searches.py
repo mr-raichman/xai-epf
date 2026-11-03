@@ -195,11 +195,12 @@ def _requeued(study):
         and not one.user_attrs.get("diverged")
     ]
     numbers = {one.number for one in lost}
-    # Un trial de la cua porta el seu punt a `fixed_params`, i cap a `params`.
+    # Un trial de la cua porta el seu punt a `fixed_params`, i cap a `params`. Un que
+    # corre és d'una passada aturada, i ningú no l'acabarà.
     held = [
         one.system_attrs.get("fixed_params", one.params)
         for one in study.trials
-        if one.number not in numbers
+        if one.number not in numbers and one.state != optuna.trial.TrialState.RUNNING
     ]
     for one in lost:
         if one.params not in held:
