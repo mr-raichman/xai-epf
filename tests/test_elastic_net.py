@@ -140,6 +140,18 @@ def test_each_sequence_starts_at_the_smallest_penalty_that_empties_every_hour():
         assert max(np.abs(hour.model.coef_).max() for hour in top) < 1e-12
 
 
+def test_each_hours_design_is_standardized_over_its_fitting_rows():
+    """Sense estandarditzar, el càstig pesaria cada columna per la seva escala.
+
+    Com fa `lasso.m` amb les d'Uniejewski et al. (2016), les dummies també.
+    """
+    X, y = per_hour_table()
+    for rows in by_hour(X):
+        _, design, _ = _prepared(X.iloc[rows], y.iloc[rows])
+        assert np.allclose(design.mean(axis=0), 0, atol=1e-12)
+        assert np.allclose(design.std(axis=0), 1)
+
+
 # La previsió solar a les 20 h: zero més de la meitat dels dies, milers de MW la resta,
 # de manera que la seva MAD és zero tot i que es mou.
 EVENING_SOLAR = np.array([0.0] * 6 + [900.0, 2500.0, 4641.0, 1200.0])

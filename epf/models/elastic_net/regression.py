@@ -3,8 +3,9 @@
 Cada hora té el seu model, ajustat només amb les files de la seva hora de la matriu per
 hora, que porten les previsions i el programa a aquella hora, com l'article hi porta la
 previsió de càrrega. Preus i entrades passen per la transformació de Lago et al. (2021):
-la logarítmica de l'article no admet preus a zero o per sota. El càstig és un per a les
-24 hores, com a l'article.
+la logarítmica de l'article no admet preus a zero o per sota. Abans del càstig cada
+columna s'estandarditza sobre les files d'ajust, com fa `lasso.m` amb les de l'article,
+i el càstig és un per a les 24 hores, com a l'article.
 
 Tot és sobre files donades, les d'entrenament d'una seed.
 """
@@ -23,19 +24,30 @@ from epf.parameters import HOURS_PER_DAY
 # El model d'una hora i el que cal per llegir-lo. `columns` són les de la matriu del
 # model en el seu ordre, les escalades i després les dummies del dia de la setmana,
 # sense cap de les que no es mouen a les files de l'hora. `inputs` escala les entrades,
-# `target` l'objectiu i és qui torna a EUR/MWh, i `background` és la mitjana de cada
-# columna de la matriu, d'on surten les contribucions.
-Hour = collections.namedtuple("Hour", "model columns inputs target background")
+# `standard` estandarditza la matriu, `target` escala l'objectiu i és qui torna a
+# EUR/MWh, i `background` és la mitjana de cada columna de la matriu, d'on surten les
+# contribucions.
+Hour = collections.namedtuple("Hour", "model columns inputs standard target background")
+
+# La mitjana i la desviació típica de cada columna de la matriu sobre les files d'ajust.
+Standard = collections.namedtuple("Standard", "mean scale")
+
+
+def _unstandardized(rows, fitted):
+    """Torna les files com la matriu d'una hora, `fitted`, abans d'estandarditzar."""
+    scaled = len(fitted.inputs.median)
+    values = rows[fitted.columns].to_numpy(dtype=float)
+    return np.hstack([fitted.inputs.forward(values[:, :scaled]), values[:, scaled:]])
 
 
 def design(rows, fitted):
     """Torna les files com la matriu del model d'una hora, `fitted`.
 
-    Les entrades, transformades, i les dummies del dia de la setmana.
+    Les entrades, transformades, i les dummies del dia de la setmana, estandarditzades.
     """
-    scaled = len(fitted.inputs.median)
-    values = rows[fitted.columns].to_numpy(dtype=float)
-    return np.hstack([fitted.inputs.forward(values[:, :scaled]), values[:, scaled:]])
+    return (
+        _unstandardized(rows, fitted) - fitted.standard.mean
+    ) / fitted.standard.scale
 
 
 def _prepared(rows, target):
@@ -56,7 +68,15 @@ def _prepared(rows, target):
     dummies = [column for column in moving if column in DAY_OF_WEEK_COLUMNS]
     inputs = Scaler(rows[scaled].to_numpy(dtype=float), scaled, std_where_flat=True)
     output = Scaler(target.to_numpy(dtype=float)[:, np.newaxis], [target.name])
-    fitted = Hour(None, scaled + dummies, inputs, output, None)
+    fitted = Hour(None, scaled + dummies, inputs, None, output, None)
+    unstandardized = _unstandardized(rows, fitted)
+    # Cada columna, les dummies també, a mitjana zero i variància u sobre les files
+    # d'ajust abans del càstig, com fa `lasso.m` amb les d'Uniejewski et al. (2016).
+    # La variància divideix per n, com NumPy: la documentació de `lasso.m` no diu per
+    # quant.
+    fitted = fitted._replace(
+        standard=Standard(unstandardized.mean(axis=0), unstandardized.std(axis=0))
+    )
     scaled_target = output.forward(target.to_numpy(dtype=float)[:, np.newaxis]).ravel()
     return fitted, design(rows, fitted), scaled_target
 
@@ -64,6 +84,9 @@ def _prepared(rows, target):
 def _fit_hour(rows, target, penalty, mixing):
     """Ajusta el model d'una hora amb les seves files i prou."""
     fitted, matrix, scaled_target = _prepared(rows, target)
+    # `lasso.m` s'atura quan el vector de coeficients canvia, en norma L2, menys d'1e-4
+    # en relatiu, i scikit-learn quan la bretxa de dualitat no passa d'1e-4 per y·y:
+    # el mateix número sobre una altra quantitat, l'únic criteri de scikit-learn.
     model = ElasticNet(alpha=penalty, l1_ratio=mixing, max_iter=MAX_ITER)
     return fitted._replace(
         model=model.fit(matrix, scaled_target), background=matrix.mean(axis=0)
