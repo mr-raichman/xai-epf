@@ -75,12 +75,12 @@ THREADS = 4
 
 ### Assaig ###
 
-# El que un assaig posa en lloc dels valors de la mesura, i res més, en variants: cada
-# diccionari que es diu `SMOKE`, o `SMOKE_` i un número, el tria l'opció del seu nom,
-# `--smoke` o `--smoke1`. Les seeds de cada una són de les que fan barats els primers
-# trials de la xarxa neuronal, mentre no en canviïn l'espai ni la seed del sampler, i
-# les de les tres no es repeteixen, perquè una passada amplia qualsevol study d'assaig
-# que troba.
+# What a trial pass puts in place of the measurement's values, and nothing more, in
+# variants: each dictionary named `SMOKE`, or `SMOKE_` and a number, is chosen by the
+# option `--smoke`, or `--smoke 1` with its number. The seeds of each are among those
+# that make the neural network's first trials cheap, as long as they do not change its
+# space or the sampler's seed, and the three sets share none, because a pass extends any
+# trial study it finds.
 
 # La més ràpida, per comparar dues passades byte a byte i veure que el codi no falla:
 # dues seeds de dues configuracions, el mínim que fa cada número entre seeds i dins
@@ -108,8 +108,20 @@ def seeded(label, *parts):
 
 
 def flag(variant):
-    """Torna l'opció que tria una variant d'assaig: `--smoke1` per `SMOKE_1`."""
-    return f"--{variant.lower().replace('_', '')}"
+    """Return what is typed to choose a trial variant: `--smoke 1` for `SMOKE_1`."""
+    return f"--smoke {variant.removeprefix('SMOKE').removeprefix('_')}".strip()
+
+
+def variant(number=""):
+    """Return the name of the trial variant a number chooses, `SMOKE` with none.
+
+    Refuse what is not a number.
+    """
+    if not number:
+        return "SMOKE"
+    if not number.isdigit():
+        raise Refusal(f"a trial variant is chosen by its number, and {number} is none")
+    return f"SMOKE_{number}"
 
 
 def chosen(smoke, read):
