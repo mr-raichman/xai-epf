@@ -234,10 +234,11 @@ _COMMAND = Command(
 
 
 def main():
-    """Run the words typed and return 0, 1 if refused or 130 if stopped with Ctrl+C.
+    """Run the words typed and return the exit status.
 
-    A subject writes the elapsed time while it runs and at its end, then `Finalitzat`;
-    a refusal or a stop is told instead.
+    It is 0 where they ran, 2 where refused, 1 where the person answered no and 130
+    where stopped with Ctrl+C. A subject writes the elapsed time while it runs and at
+    its end, then `Finalitzat`; a refusal or a stop is told instead.
     """
     from epf.grammar import run
 
@@ -247,7 +248,7 @@ def main():
         run(_COMMAND, [word for word in sys.argv[1:] if word.strip()])
     except Refusal as refusal:
         tell(f"error: {refusal}")
-        return 1
+        return 2
     except Declined:
         tell("Aturat")
         return 1
