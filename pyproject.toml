@@ -169,6 +169,7 @@ warnings = "decision"  # how a library's own warnings are silenced: one module a
 zoneinfo = "decision"  # how a time zone is named: one module alone asks it
 
 [tool.python-praxis.guide.programs]
+EPF_NOTIFY = "decision"  # the program whoever launches `epf start` names to be called back as each of its commands ends: another could replace it
 sh = "decision"  # the shell's syntax, which the notifying program's words are split by: another quoting could replace it
 
 [tool.python-praxis.guide.classes]
@@ -185,6 +186,5 @@ Numbers = "decision"  # the figure's axis numbers with the thesis's separators: 
 
 [tool.python-praxis.set-aside]
 "src/**" = ["body", "defines", "door", "inner", "loop", "misnamed", "missing", "unrecorded"]  # Only the structure checks, the other ones for after them
-"src/epf/cli.py" = ["unnamed"]  # Until the program the environment names, EPF_NOTIFY, is read some way: the checks refuse a first word that is neither a literal nor a value
 "tests/**" = ["body", "encoding", "expected", "inner", "loop", "misnamed", "undocumented"]  # Only the structure checks, the other ones for after them
 "tests/smoke" = ["absent"]  # Only the structure checks, the other ones for after them
