@@ -5,10 +5,11 @@ import hashlib
 import json
 import pathlib
 
-# L'arrel del repositori, de la qual surt cada camí: la carpeta que conté el paquet,
-# perquè uv l'instal·la editable; instal·lat d'una altra manera, seria `site-packages`.
+# L'arrel del repositori, de la qual surt cada camí: la carpeta que conté `src/`, on hi ha
+# el paquet, perquè uv l'instal·la editable; instal·lat d'una altra manera, seria
+# `site-packages`.
 PACKAGE = pathlib.Path(__file__).resolve().parent
-ROOT = PACKAGE.parent
+ROOT = PACKAGE.parent.parent
 KEYS = ROOT / "api-keys"
 
 # La versió exacta de cada biblioteca, que `uv run` instal·la abans de cada comanda.
