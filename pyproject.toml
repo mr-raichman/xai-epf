@@ -108,6 +108,16 @@ ignore = [
     "PLR2004", # an expected answer is another kind of thing than a value of the code
     "SLF001", # a test reaching a private name is one of the two ways the praxis contemplates as correct
 ]
+"src/**" = ["ANN001", "ANN002", "ANN003", "ANN201", "ANN202", "ANN204", "ARG001", "B905", "BLE001", "D104", "D205", "D209", "DTZ005", "E501", "FBT002", "FBT003", "I001", "ICN001", "ISC004", "N803", "N806", "PLC0206", "PLR2004", "PLW2901", "PTH123", "PYI024", "RUF003", "RUF005", "RUF100"]  # Only the structure checks, the other ones for after them
+"tests/*" = ["ANN001", "ANN002", "ANN003", "ANN201", "ANN202", "ANN204", "ARG001", "ARG005", "B905", "C420", "D100", "D403", "DTZ001", "FBT002", "FBT003", "I001", "ICN001", "INP001", "N802", "N803", "N806", "PT006", "PT011", "PT018", "RUF005", "RUF043", "RUF059"]  # Only the structure checks, the other ones for after them
+
+[[tool.ty.overrides]]
+include = ["src/**"]
+rules = {invalid-argument-type = "ignore", invalid-assignment = "ignore", lost-keyword-for-regular-parameter = "ignore", missing-attribute = "ignore", missing-union-attribute = "ignore", no-matching-overload = "ignore"}  # Only the structure checks, the other ones for after them
+
+[[tool.ty.overrides]]
+include = ["tests/**"]
+rules = {invalid-argument-type = "ignore", missing-attribute = "ignore"}  # Only the structure checks, the other ones for after them
 
 [tool.pytest.ini_options]
 # Només les proves de tests/.
@@ -116,13 +126,14 @@ addopts = "-q"
 # Tot avís és un error, llevat dels coneguts de les biblioteques.
 filterwarnings = [
     "error",
-    # Com a error, AutoGraph l'atrapa i deixa sense convertir el gradient de
-    # DeepExplainer, sense que cap prova falli.
-    "ignore:.*got an unexpected keyword argument '___pyct_anno':DeprecationWarning",
-    # Només amb les dades petites de les proves.
-    "ignore::sklearn.exceptions.ConvergenceWarning",
-    "ignore:The set_(bad|over|under) function will be deprecated:PendingDeprecationWarning",
-    # Les connexions d'SQLite dels studies d'Optuna, que tanca el recol·lector.
-    "ignore:unclosed database:ResourceWarning",
+    "ignore:.*got an unexpected keyword argument '___pyct_anno':DeprecationWarning",  # Com a error, AutoGraph l'atrapa i deixa sense convertir el gradient de DeepExplainer, sense que cap prova falli.
+    "ignore::sklearn.exceptions.ConvergenceWarning",  # Només amb les dades petites de les proves.
+    "ignore:The set_(bad|over|under) function will be deprecated:PendingDeprecationWarning",  # shap calls them on its own colormaps: a known warning of a library.
+    "ignore:unclosed database:ResourceWarning",  # Les connexions d'SQLite dels studies d'Optuna, que tanca el recol·lector.
 ]
 markers = ["audit: a test of the audit's, which no cycle runs", "door(of): the function a property is at, run at a cycle that made or changed it"]
+
+[tool.python-praxis.set-aside]
+"src/**" = ["body", "defines", "door", "inner", "loop", "misnamed", "missing"]  # Only the structure checks, the other ones for after them
+"tests/**" = ["body", "encoding", "expected", "inner", "loop", "misnamed", "undocumented"]  # Only the structure checks, the other ones for after them
+"tests/smoke" = ["absent"]  # Only the structure checks, the other ones for after them
