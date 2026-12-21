@@ -31,11 +31,15 @@ epf = "epf.cli:main"
 
 [dependency-groups]
 dev = [
-    "pytest>=8.0",
-    "ruff==0.16.1",
+    "coverage==7.18.0",
+    "deptry==0.25.1",
+    "hypothesis==6.177.1",
+    "pytest==9.2.0",
+    "ruff==0.17.8",
     # Només per a una prova: el Ljung-Box dels errors contra una implementació que no és
     # la del projecte.
     "statsmodels==0.15.0",
+    "ty==1.5.0",
 ]
 
 [build-system]
@@ -46,10 +50,64 @@ build-backend = "hatchling.build"
 packages = ["src/epf"]
 
 [tool.ruff.lint]
-# Regles fixades, no les per defecte de ruff, que canvien entre versions: pyflakes, les
-# regles E de correcció i E501, la llargada de línia, l'única d'estil, perquè `ruff
-# format` no parteix els comentaris ni els docstrings.
-select = ["E4", "E7", "E9", "E501", "F"]
+select = ["ALL"]
+ignore = [
+    "D101", # they ask for the docstrings the comments criteria file leaves out
+    "D102", # they ask for the docstrings the comments criteria file leaves out
+    "D103", # they ask for the docstrings the comments criteria file leaves out
+    "D105", # they ask for the docstrings the comments criteria file leaves out
+    "D106", # they ask for the docstrings the comments criteria file leaves out
+    "D107", # they ask for the docstrings the comments criteria file leaves out
+    "D203", # ruff drops them under ALL, incompatible with D211 and D212
+    "D213", # ruff drops them under ALL, incompatible with D211 and D212
+    "CPY001", # the projects are not published, so no copyright notice is wanted
+    "COM812", # ruff's formatter conflicts with it
+    "TRY003", # an error explains itself in its own message
+    "EM101", # an error explains itself in its own message
+    "EM102", # an error explains itself in its own message
+    "EM103", # an error explains itself in its own message
+    "N818", # the refusal's class is one word, Refusal
+    "PLR0911", # a cap on a function's size, an easy way of forcing a project to look good
+    "PLR0912", # a cap on a function's size, an easy way of forcing a project to look good
+    "PLR0915", # a cap on a function's size, an easy way of forcing a project to look good
+    "C901", # a cap on a function's size, an easy way of forcing a project to look good
+    "PLR0913", # a cap on a function's arguments, an easy way of forcing a project to look good
+    "PLR0917", # a cap on a function's arguments, an easy way of forcing a project to look good
+    "T201", # every runner may speak
+    "T203", # every runner may speak
+    "S603", # one project reaches another by running its command, by its name
+    "S606", # one project reaches another by running its command, by its name
+    "S607", # one project reaches another by running its command, by its name
+    "C413", # it asks for one call to be replaced by another that behaves differently
+    "FURB162", # it asks for one call to be replaced by another that behaves differently
+    "FURB164", # it asks for one call to be replaced by another that behaves differently
+    "FURB187", # it asks for one call to be replaced by another that behaves differently
+    "FURB192", # it asks for one call to be replaced by another that behaves differently
+    "PD010", # it asks for one call to be replaced by another that behaves differently
+    "PD101", # it asks for one call to be replaced by another that behaves differently
+    "PLR1722", # it asks for one call to be replaced by another that behaves differently
+    "PLW3301", # it asks for one call to be replaced by another that behaves differently
+    "PTH100", # it asks for one call to be replaced by another that behaves differently
+    "PTH111", # it asks for one call to be replaced by another that behaves differently
+    "PTH116", # it asks for one call to be replaced by another that behaves differently
+    "PTH119", # it asks for one call to be replaced by another that behaves differently
+    "PTH120", # it asks for one call to be replaced by another that behaves differently
+    "PTH207", # it asks for one call to be replaced by another that behaves differently
+    "PTH208", # it asks for one call to be replaced by another that behaves differently
+    "RUF007", # it asks for one call to be replaced by another that behaves differently
+    "RUF015", # it asks for one call to be replaced by another that behaves differently
+    "RUF017", # it asks for one call to be replaced by another that behaves differently
+    "RUF071", # it asks for one call to be replaced by another that behaves differently
+    "PD011", # it judges a thing by its spelling, without knowing what it is
+    "PLC0415", # it asks for an import to move to the top level, which loads its module at another moment
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = [
+    "S101", # pytest is built on assert
+    "PLR2004", # an expected answer is another kind of thing than a value of the code
+    "SLF001", # a test reaching a private name is one of the two ways the praxis contemplates as correct
+]
 
 [tool.pytest.ini_options]
 # Només les proves de tests/.
@@ -67,3 +125,4 @@ filterwarnings = [
     # Les connexions d'SQLite dels studies d'Optuna, que tanca el recol·lector.
     "ignore:unclosed database:ResourceWarning",
 ]
+markers = ["audit: a test of the audit's, which no cycle runs", "door(of): the function a property is at, run at a cycle that made or changed it"]
