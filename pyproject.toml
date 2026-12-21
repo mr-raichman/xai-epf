@@ -134,6 +134,6 @@ filterwarnings = [
 markers = ["audit: a test of the audit's, which no cycle runs", "door(of): the function a property is at, run at a cycle that made or changed it"]
 
 [tool.python-praxis.set-aside]
-"src/**" = ["body", "defines", "door", "inner", "loop", "misnamed", "missing"]  # Only the structure checks, the other ones for after them
+"src/**" = ["body", "defines", "door", "inner", "loop", "misnamed", "missing", "unrecorded"]  # Only the structure checks, the other ones for after them
 "tests/**" = ["body", "encoding", "expected", "inner", "loop", "misnamed", "undocumented"]  # Only the structure checks, the other ones for after them
 "tests/smoke" = ["absent"]  # Only the structure checks, the other ones for after them
