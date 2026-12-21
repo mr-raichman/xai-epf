@@ -1,5 +1,6 @@
 """La cerca de la xarxa neuronal, sobre l'espai del codi de Marcjasz et al. (2023)."""
 
+from epf.contract.searches import Searcher
 from epf.models.dnn import hyperparameters, network
 
 # La matriu de la cerca, la diària, com la de la passada.
@@ -82,3 +83,16 @@ def trial(family, drawn, train, validate, seed):
         verbose=0,
     )
     return drawn, float(score), {"epochs": epochs}
+
+
+# What the runner reads of this search.
+SEARCH = Searcher(
+    matrix=MATRIX,
+    grid=GRID,
+    space=SPACE,
+    fixed=FIXED,
+    drawn=drawn,
+    trial=trial,
+    trials=TRIALS,
+    per_wave=TRIALS_PER_WAVE,
+)

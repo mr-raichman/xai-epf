@@ -76,11 +76,11 @@ THREADS = 4
 ### Assaig ###
 
 # What a trial pass puts in place of the measurement's values, and nothing more, in
-# variants: each dictionary named `SMOKE`, or `SMOKE_` and a number, is chosen by the
-# option `--smoke`, or `--smoke 1` with its number. The seeds of each are among those
-# that make the neural network's first trials cheap, as long as they do not change its
-# space or the sampler's seed, and the three sets share none, because a pass extends any
-# trial study it finds.
+# variants: each dictionary named `SMOKE`, or `SMOKE_` and a number, and listed in
+# `SMOKES`, is chosen by the option `--smoke`, or `--smoke 1` with its number. The seeds
+# of each are among those that make the neural network's first trials cheap, as long as
+# they do not change its space or the sampler's seed, and the three sets share none,
+# because a pass extends any trial study it finds.
 
 # La més ràpida, per comparar dues passades byte a byte i veure que el codi no falla:
 # dues seeds de dues configuracions, el mínim que fa cada número entre seeds i dins
@@ -90,6 +90,9 @@ SMOKE = {"SEEDS": (3, 11), "TRIALS": 2, "EXPLAINED_DAYS": 7}
 SMOKE_1 = {"SEEDS": (2, 16, 18), "TRIALS": 6, "BEST": 3, "EXPLAINED_DAYS": 30}
 # Prou per veure la direcció i les relacions evidents, sense ser una mesura.
 SMOKE_2 = {"SEEDS": (1, 4, 17), "TRIALS": 20, "BEST": 5}
+
+# Each variant by its name, the one `--smoke` chooses.
+SMOKES = {"SMOKE": SMOKE, "SMOKE_1": SMOKE_1, "SMOKE_2": SMOKE_2}
 
 
 def seeded(label, *parts):
@@ -139,9 +142,9 @@ def chosen(smoke, read):
     }
     if not smoke:
         return found
-    if smoke not in globals():
+    if smoke not in SMOKES:
         raise Refusal(f"no existeix {smoke}")
-    unread = [name for name in globals()[smoke] if name not in read]
+    unread = [name for name in SMOKES[smoke] if name not in read]
     if unread:
         changed = (
             f"{unread[0]}, que cap comanda no llegeix d'una variant"
@@ -152,4 +155,4 @@ def chosen(smoke, read):
         raise Refusal(
             f"{smoke} canvia {changed}; els que en llegeixen: {', '.join(read)}"
         )
-    return found | globals()[smoke]
+    return found | SMOKES[smoke]

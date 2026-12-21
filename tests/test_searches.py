@@ -10,6 +10,7 @@ import pytest
 from epf import Refusal, paths
 from epf.contract import split as split_module
 from epf.contract.searches import (
+    Searcher,
     abandoned,
     asked,
     completed,
@@ -70,11 +71,11 @@ def _searcher(grid, seen):
         seen.append((train[0].index, validate[0].index))
         return {"value": drawn}, float(drawn), {}
 
-    return types.SimpleNamespace(
-        MATRIX="daily",
-        GRID=grid,
-        SPACE=grid or {"value": (0.0, 1.0)},
-        FIXED={"patience": 1},
+    return Searcher(
+        matrix="daily",
+        grid=grid,
+        space=grid or {"value": (0.0, 1.0)},
+        fixed={"patience": 1},
         drawn=drawn,
         trial=trial,
     )
@@ -239,13 +240,13 @@ def test_a_search_made_on_another_space_or_fixed_numbers_is_not_continued(
     """Uns trials d'un altre espai o d'altres números no es comparen amb els d'ara."""
     X, y = _table()
     _studied(tmp_path, monkeypatch, X, y)
-    searcher = vars(_searcher({"value": (3, 1, 2)}, []))
+    searcher = _searcher({"value": (3, 1, 2)}, [])._asdict()
     for change, why in (
-        ({"SPACE": {"value": (3, 1, 2, 4)}}, "sobre un altre espai"),
-        ({"FIXED": {"patience": 2}}, "amb uns altres números fixos"),
+        ({"space": {"value": (3, 1, 2, 4)}}, "sobre un altre espai"),
+        ({"fixed": {"patience": 2}}, "amb uns altres números fixos"),
     ):
         with pytest.raises(Refusal, match=why):
-            _continued(types.SimpleNamespace(**searcher | change), X.columns)
+            _continued(Searcher(**searcher | change), X.columns)
 
 
 @pytest.mark.parametrize("score", [math.nan, math.inf, -math.inf])
@@ -297,7 +298,7 @@ def test_a_family_never_searched_fits_once_with_no_numbers():
 
 def test_each_family_searches_its_own_trials_unless_a_number_caps_them():
     """Cinquanta trials de cada família deixaven les graelles a mitges."""
-    searchers = (lightgbm, elastic_net, dnn)
+    searchers = (lightgbm.SEARCH, elastic_net.SEARCH, dnn.SEARCH)
     assert [trials(one, None) for one in searchers] == [288, 150, 100]
     assert [trials(one, 2) for one in searchers] == [2, 2, 2]
 

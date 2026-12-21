@@ -117,7 +117,7 @@ rules = {invalid-argument-type = "ignore", invalid-assignment = "ignore", lost-k
 
 [[tool.ty.overrides]]
 include = ["tests/**"]
-rules = {invalid-argument-type = "ignore", missing-attribute = "ignore"}  # Only the structure checks, the other ones for after them
+rules = { missing-attribute = "ignore"}  # Only the structure checks, the other ones for after them
 
 [tool.pytest.ini_options]
 # Només les proves de tests/.
@@ -136,6 +136,15 @@ markers = ["audit: a test of the audit's, which no cycle runs", "door(of): the f
 [tool.python-praxis.set-aside]
 "src/**" = ["body", "defines", "door", "inner", "loop", "misnamed", "missing", "unrecorded"]  # Only the structure checks, the other ones for after them
 "src/epf/cli.py" = ["unnamed"]  # Until the checks read the program EPF_NOTIFY names, which the cycle that gives TFG its guide answers
-"src/epf/parameters.py" = ["unused"]  # Until the checks read the trial variants chosen by name in `chosen`, which the cycle that gives TFG its guide answers
+"src/epf/contract/searches.py" = ["public", "unjudged"]  # Until the cycle that gives TFG its guide answers `unjudged` and the cycle that places each definition answers `public`
+"src/epf/information.py" = ["public", "unjudged"]  # Until the cycle that gives TFG its guide answers `unjudged` and the cycle that places each definition answers `public`
+"src/epf/models/dnn/search.py" = ["public", "unjudged"]  # Until the cycle that gives TFG its guide answers `unjudged` and the cycle that places each definition answers `public`
+"src/epf/models/elastic_net/search.py" = ["public", "unjudged"]  # Until the cycle that gives TFG its guide answers `unjudged` and the cycle that places each definition answers `public`
+"src/epf/models/lightgbm/search.py" = ["public", "unjudged"]  # Until the cycle that gives TFG its guide answers `unjudged` and the cycle that places each definition answers `public`
+"src/epf/parameters.py" = ["public", "unjudged"]  # Until the cycle that gives TFG its guide answers `unjudged` and the cycle that places each definition answers `public`
+"src/epf/run/figures.py" = ["public", "unjudged"]  # Until the cycle that gives TFG its guide answers `unjudged` and the cycle that places each definition answers `public`
+"src/epf/run/run.py" = ["public", "unjudged"]  # Until the cycle that gives TFG its guide answers `unjudged` and the cycle that places each definition answers `public`
+"src/epf/run/families.py" = ["unjudged"]  # Until the cycle that gives TFG its guide answers it
+"src/epf/run/search.py" = ["unjudged"]  # Until the cycle that gives TFG its guide answers it
 "tests/**" = ["body", "encoding", "expected", "inner", "loop", "misnamed", "undocumented"]  # Only the structure checks, the other ones for after them
 "tests/smoke" = ["absent"]  # Only the structure checks, the other ones for after them

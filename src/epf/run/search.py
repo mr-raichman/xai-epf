@@ -1,16 +1,21 @@
 """La cerca de Trebbien et al. (2023), dins d'una passada."""
 
-import importlib
-
 import optuna
 
 from epf.contract import matrix, record, searches
-from epf.run import families
 
 
-def searcher(family):
-    """Torna el `search.py` del model d'una família que es cerca."""
-    return importlib.import_module(families.MODULES[family]["search"])
+def searcher_of(family):
+    """Return the `SEARCH` of the model of a searched family."""
+    if family == "dnn":
+        from epf.models.dnn.search import SEARCH
+    elif family == "elastic_net":
+        from epf.models.elastic_net.search import SEARCH
+    elif family == "lightgbm":
+        from epf.models.lightgbm.search import SEARCH
+    else:
+        raise KeyError(family)
+    return SEARCH
 
 
 def _trial(family, seed, drawn, fingerprints, set_name):
@@ -22,10 +27,10 @@ def _trial(family, seed, drawn, fingerprints, set_name):
     `set_name`.
     """
     built = record.built_for(set_name, fingerprints)
-    module = searcher(family)
-    X, y = getattr(built, module.MATRIX)
+    searcher = searcher_of(family)
+    X, y = getattr(built, searcher.matrix)
     parts = matrix.partition(built, seed)
-    return searches.tried(module, family, drawn, X, y, parts, seed)
+    return searches.tried(searcher, family, drawn, X, y, parts, seed)
 
 
 class Search:
@@ -52,9 +57,9 @@ class Search:
         self.log = log
         self.trials, self.studies = {}, {}
         for family in searched:
-            module = searcher(family)
-            self.trials[family] = searches.trials(module, trials)
-            X, _ = getattr(built, module.MATRIX)
+            searcher = searcher_of(family)
+            self.trials[family] = searches.trials(searcher, trials)
+            X, _ = getattr(built, searcher.matrix)
             searches.folder(smoke, self.set_name, family).mkdir(
                 parents=True, exist_ok=True
             )
@@ -62,7 +67,7 @@ class Search:
                 self.studies[family, seed] = searches.opened(
                     self.store(family, seed),
                     family,
-                    module,
+                    searcher,
                     seed,
                     X.columns,
                     built,
@@ -94,16 +99,16 @@ class Search:
         `None` si la seed ja té demanats tots els seus trials, o si la seva onada encara
         en té de pendents.
         """
-        module, queued = searcher(family), self.queued[family, seed]
+        searcher, queued = searcher_of(family), self.queued[family, seed]
         if not queued:
             out = sum(label[:2] == (family, seed) for label in self.pending)
             left = self.trials[family] - self.done[family, seed] - out
-            wave = getattr(module, "TRIALS_PER_WAVE", 1)
+            wave = searcher.per_wave
             if left <= 0 or (out and wave > 1):
                 return None
             study = self.studies[family, seed]
             queued += [
-                searches.asked(study, module, family) for _ in range(min(wave, left))
+                searches.asked(study, searcher, family) for _ in range(min(wave, left))
             ]
         optuna_trial, drawn = queued.pop(0)
         label = (family, seed, "trial", optuna_trial.number)

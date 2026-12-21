@@ -10,8 +10,7 @@ from epf.run import run
 
 def test_a_run_s_values_hold_no_smoke_variant():
     """Una variant d'assaig arribava al registre de cada passada, també de mesura."""
-    variants = [name for name in vars(parameters) if name.startswith("SMOKE")]
-    for smoke in (False, *variants):
+    for smoke in (False, *parameters.SMOKES):
         assert not [
             name
             for name in parameters.chosen(smoke, run.READ)
@@ -22,7 +21,7 @@ def test_a_run_s_values_hold_no_smoke_variant():
 @pytest.mark.parametrize("name", ["DEVELOPMENT", "THREADS"])
 def test_a_variant_changing_a_value_no_command_reads_is_refused(monkeypatch, name):
     """Una variant canviava `THREADS` als processos, i no a l'arbre ni als studies."""
-    monkeypatch.setattr(parameters, "SMOKE_9", {"SEEDS": (0,), name: ()}, raising=False)
+    monkeypatch.setitem(parameters.SMOKES, "SMOKE_9", {"SEEDS": (0,), name: ()})
     with pytest.raises(Refusal, match=f"SMOKE_9 canvia {name}, que cap comanda"):
         parameters.chosen("SMOKE_9", run.READ)
 

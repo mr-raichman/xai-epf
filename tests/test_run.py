@@ -14,7 +14,7 @@ import pytest
 from epf import Declined, Refusal, information, parameters, paths, terminal
 from epf.contract import matrix, record, searches
 from epf.parameters import DEVELOPMENT
-from epf.run import families, figures, pool, run, tables
+from epf.run import families, figures, pool, run, search, tables
 
 # La graella de la cerca falsa, amb més punts que trials: cap trial continuat no en
 # torna a fer cap.
@@ -94,28 +94,20 @@ def fake(tmp_path, monkeypatch):
         },
     }
     trainer.train = train
-    searcher = types.ModuleType("fake_searcher")
-    searcher.MATRIX = "daily"
-    searcher.GRID = {"value": GRID}
-    searcher.SPACE = searcher.GRID
-    searcher.FIXED = {"patience": 1}
-    searcher.drawn = lambda family, one: one.suggest_categorical("value", GRID)
-    searcher.trial = trial
-    monkeypatch.setitem(sys.modules, "fake_trainer", trainer)
-    monkeypatch.setitem(sys.modules, "fake_searcher", searcher)
-    monkeypatch.setattr(
-        families,
-        "MODULES",
-        {
-            family: {
-                "model": family,
-                "train": "fake_trainer",
-                "search": "fake_searcher" if family == "first" else None,
-                "figures": None,
-            }
-            for family in trainer.FAMILIES
-        },
+    searcher = types.SimpleNamespace(
+        matrix="daily",
+        grid={"value": GRID},
+        space={"value": GRID},
+        fixed={"patience": 1},
+        drawn=lambda family, one: one.suggest_categorical("value", GRID),
+        trial=trial,
+        trials=None,
+        per_wave=1,
     )
+    monkeypatch.setattr(
+        run, "_trainer", lambda family: (trainer.FAMILIES[family], trainer.train)
+    )
+    monkeypatch.setattr(search, "searcher_of", lambda family: searcher)
     monkeypatch.setattr(families, "EVERY", tuple(trainer.FAMILIES))
     monkeypatch.setattr(paths, "OUTPUT", tmp_path / "output")
     monkeypatch.setattr(paths, "SMOKE_OUTPUT", tmp_path / "assaig_output")
@@ -277,7 +269,7 @@ def test_a_search_with_no_trials_set_searches_its_whole_grid(fake):
 
 def test_a_seeds_next_wave_is_asked_once_its_last_has_returned_whole(fake, monkeypatch):
     """Demanada abans, l'onada sortiria de quins trials han tornat primer."""
-    fake.searcher.TRIALS_PER_WAVE = 2
+    fake.searcher.per_wave = 2
     monkeypatch.setattr(run, "WORKERS", 3)
     real = searches.asked
 
@@ -614,7 +606,7 @@ def test_the_question_is_asked_again_until_y_or_n_in_either_case(fake, capsys):
 
 def test_a_study_made_otherwise_is_listed_and_goes_with_a_y(fake, capsys):
     fake.main()
-    fake.searcher.FIXED = {"patience": 2}
+    fake.searcher.fixed = {"patience": 2}
     fake.calls.clear()
     fake.typed("y\n")
     fake.main()

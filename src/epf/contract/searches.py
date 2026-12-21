@@ -16,7 +16,9 @@ import hashlib
 import json
 import math
 import sqlite3
+from collections.abc import Callable
 from contextlib import closing
+from typing import NamedTuple, override
 
 import optuna
 
@@ -30,6 +32,26 @@ from epf.parameters import DEVELOPMENT, PROJECT_SEED, SHARES, seeded
 # Els fitxers d'una cerca, per seed: el study d'Optuna i el registre del que ha triat.
 STUDY = "seed_{seed}.db"
 RECORD = "seed_{seed}.json"
+
+
+class Searcher(NamedTuple):
+    """What a model's search says, which the search of every model runs the same way.
+
+    The matrix it searches on, `matrix`, `"daily"` or `"hourly"`; its grid, `grid`, or
+    `None` where TPE samples `space`; the trials of a search without a grid, `trials`;
+    the trials of a wave, `per_wave`; the space and the fixed numbers the study keeps and
+    compares, `space` and `fixed`; `drawn`, which gives the numbers of an Optuna trial;
+    and `trial`, which fits them and scores them.
+    """
+
+    matrix: str
+    grid: dict | None
+    space: dict
+    fixed: dict
+    drawn: Callable
+    trial: Callable
+    trials: int | None = None
+    per_wave: int = 1
 
 
 def folder(smoke, set_name, family):
@@ -87,8 +109,8 @@ def made_otherwise(study, columns, built, seed, searcher, matrices):
     """Torna en què es va fer diferent el study d'una seed, o `None` si no ho va fer.
 
     `columns` són les columnes de la matriu sobre la qual es cerca, `built` les matrius
-    d'ara, `searcher` el `search.py` d'ara, amb l'espai i els números fixos, i
-    `matrices` l'empremta de les matrius d'ara. Diferent vol dir sobre unes altres
+    d'ara, `searcher` el `Searcher` d'ara, amb l'espai i els números fixos, i `matrices`
+    l'empremta de les matrius d'ara. Diferent vol dir sobre unes altres
     files, un altre espai o uns altres números fixos, amb una altra `PROJECT_SEED` o amb
     algun trial d'unes altres matrius: els seus trials no es podrien comparar amb els
     d'ara. Un study que no diu la seva `PROJECT_SEED`, el seu espai o els seus números
@@ -97,9 +119,9 @@ def made_otherwise(study, columns, built, seed, searcher, matrices):
     made = study.user_attrs
     if made.get("made_on") != made_on(columns, built, seed):
         return "sobre altres files"
-    if made.get("space") != plain(searcher.SPACE):
+    if made.get("space") != plain(searcher.space):
         return "sobre un altre espai"
-    if made.get("fixed") != plain(searcher.FIXED):
+    if made.get("fixed") != plain(searcher.fixed):
         return "amb uns altres números fixos"
     if made.get("PROJECT_SEED") != PROJECT_SEED:
         return "amb una altra PROJECT_SEED"
@@ -114,18 +136,18 @@ def made_otherwise(study, columns, built, seed, searcher, matrices):
 def trials(searcher, cap):
     """Torna els trials de la cerca d'un cercador a cada seed.
 
-    Són tots els punts de la seva graella, `GRID`, o, sense, els seus `TRIALS`; i com
+    Són tots els punts de la seva graella, `grid`, o, sense, els seus `trials`; i com
     a molt `cap`, si no és `None`.
     """
-    if searcher.GRID is None:
-        own = searcher.TRIALS
+    if searcher.grid is None:
+        own = searcher.trials
     else:
-        own = math.prod(len(values) for values in searcher.GRID.values())
+        own = math.prod(len(values) for values in searcher.grid.values())
     return own if cap is None else min(own, cap)
 
 
 def _sampler(searcher, family, seed, study):
-    """Torna el sampler d'un study: la graella del cercador, `GRID`, o TPE a l'espai.
+    """Torna el sampler d'un study: la graella del cercador, `grid`, o TPE a l'espai.
 
     Una graella dona a cada trial, a l'atzar amb una seed de la família i de la
     partició, un punt que cap altre trial no ha començat, de manera que cap punt no es
@@ -133,9 +155,9 @@ def _sampler(searcher, family, seed, study):
     perquè una cerca continuada no torni a proposar els primers. El nom de la família
     hi entra perquè dues famílies del mateix espai no proposin les mateixes.
     """
-    if searcher.GRID is not None:
+    if searcher.grid is not None:
         return _Grid(
-            {name: list(values) for name, values in searcher.GRID.items()},
+            {name: list(values) for name, values in searcher.grid.items()},
             seed=seeded("sampler", family, seed),
         )
     # L'espai de la xarxa en diu el nom i els arguments: un altre sampler l'hi ha de
@@ -156,6 +178,7 @@ class _Grid(optuna.samplers.GridSampler):
     trial fora d'`optimize`.
     """
 
+    @override
     def after_trial(self, study, trial, state, values):
         pass
 
@@ -211,7 +234,7 @@ def _requeued(study):
 def opened(store, family, searcher, seed, columns, built, matrices):
     """Torna el study d'una família en una seed, i el crea si encara no hi és.
 
-    `searcher` és el `search.py` del model de la família, `columns` les columnes de la
+    `searcher` és el `Searcher` del model de la família, `columns` les columnes de la
     matriu sobre la qual es cerca, `built` les matrius d'ara i `matrices` la seva
     empremta. Refusa un study fet d'una altra manera, com diu `made_otherwise`. D'una
     graella, torna a posar a la cua el punt de cada trial fallat sense divergir, com diu
@@ -225,14 +248,14 @@ def opened(store, family, searcher, seed, columns, built, matrices):
     )
     if not study.trials:
         study.set_user_attr("made_on", made_on(columns, built, seed))
-        study.set_user_attr("space", plain(searcher.SPACE))
-        study.set_user_attr("fixed", plain(searcher.FIXED))
+        study.set_user_attr("space", plain(searcher.space))
+        study.set_user_attr("fixed", plain(searcher.fixed))
         study.set_user_attr("PROJECT_SEED", PROJECT_SEED)
     why = made_otherwise(study, columns, built, seed, searcher, matrices)
     if why:
         raise Refusal(f"el study es va fer {why}; esborrar {paths.relative(store)}")
     study.sampler = _sampler(searcher, family, seed, study)
-    if searcher.GRID is not None:
+    if searcher.grid is not None:
         _requeued(study)
     return study
 

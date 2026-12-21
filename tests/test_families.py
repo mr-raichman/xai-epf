@@ -1,15 +1,13 @@
-import importlib
-
 from epf import paths
-from epf.run import families
+from epf.run import families, run, search
 
 
-def test_every_module_the_table_names_is_imported():
-    """Un mòdul mogut deixa el seu nom vell a la taula, i cap linter no el llegeix."""
-    for found in families.MODULES.values():
-        for kind in ("train", "search", "figures"):
-            if found[kind] is not None:
-                importlib.import_module(found[kind])
+def test_every_family_has_its_train_and_a_searched_one_its_search():
+    """Un mòdul mogut deixa el seu nom vell en una branca que cap linter no llegeix."""
+    for family in families.EVERY:
+        run._trainer(family)
+    for family in ("dnn", "elastic_net", "lightgbm"):
+        search.searcher_of(family)
 
 
 def test_a_family_planned_for_some_seeds_alone_is_not_complete(tmp_path):

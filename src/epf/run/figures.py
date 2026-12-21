@@ -4,7 +4,6 @@ Es dibuixen del que la passada va desar, sense tornar a ajustar res, i els núme
 hi surten són els dels seus fitxers.
 """
 
-import importlib
 import json
 import sys
 
@@ -362,7 +361,7 @@ def _late_against_own(where, secondary, interpreted):
     shades = {"own_hour": 0, "late_evening": 2}
     panels, axes = figure.panel_grid(len(shown), 1, FAMILY_ASPECT, sharex=True)
     for axis, family in zip(axes.flat, shown, strict=True):
-        model = families.MODULES[family]["model"]
+        model = families.MODEL_OF[family]
         for kind, number in shades.items():
             found = figure.rows(secondary, kind, family, seed=None).sort_values("hour")
             axis.plot(
@@ -388,6 +387,22 @@ def _late_against_own(where, secondary, interpreted):
     figure.save(panels, where, "late_against_own")
 
 
+def _model_figures(where, family, explained, colour):
+    """Draw the figures of a family's model of run `where`, if its model has any.
+
+    `explained` are the numbers of Part II of the run, and `colour` the family's.
+    """
+    if family == "dnn":
+        from epf.models.dnn.figures import draw
+    elif family == "elastic_net":
+        from epf.models.elastic_net.figures import draw
+    elif family == "lightgbm":
+        from epf.models.lightgbm.figures import draw
+    else:
+        return
+    draw(where / family, *explained, colour)
+
+
 def _drawn(where, numbers, complete, colours):
     """Dibuixa les figures d'una passada dels seus números, `numbers`, i dels fitxers.
 
@@ -402,11 +417,7 @@ def _drawn(where, numbers, complete, colours):
         ).get("interpreted")
     ]
     for family in complete:
-        module = families.MODULES[family]["figures"]
-        if module is not None:
-            importlib.import_module(module).draw(
-                where / family, *explained, colours[family]
-            )
+        _model_figures(where, family, explained, colours[family])
     _performance(where, numbers[tables.PART_I_MAIN], complete, colours)
     _breakdowns(where, numbers[tables.PART_I_SECONDARY], complete, colours)
     _density(where, complete)

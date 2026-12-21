@@ -3,6 +3,7 @@
 import numpy as np
 
 from epf.contract.metrics import mae
+from epf.contract.searches import Searcher
 from epf.models.elastic_net import regression
 from epf.models.elastic_net.hyperparameters import NAME
 from epf.models.elastic_net.train import FAMILIES
@@ -61,3 +62,9 @@ def trial(family, drawn, train, validate, seed):
         mae(regression.predict_rows(model, X_validate), y_validate),
         {"iterations": regression.iterations(model)},
     )
+
+
+# What the runner reads of this search.
+SEARCH = Searcher(
+    matrix=MATRIX, grid=GRID, space=SPACE, fixed=FIXED, drawn=drawn, trial=trial
+)

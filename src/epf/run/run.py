@@ -5,7 +5,6 @@ cerca té tots els trials, mentre les altres seeds encara es cerquen.
 """
 
 import datetime
-import importlib
 import json
 import shutil
 import sys
@@ -37,6 +36,29 @@ COPIED = (
 )
 
 
+def _trainer(family):
+    """Return the plan of a family and the `train` of its model.
+
+    The plan is its entry of `FAMILIES`, as a run plans it. Each model loads when its
+    family is asked for, so that a run loads only the models it uses.
+    """
+    if family == "dnn":
+        from epf.models.dnn.train import FAMILIES, train
+    elif family == "elastic_net":
+        from epf.models.elastic_net.train import FAMILIES, train
+    elif family == "lightgbm":
+        from epf.models.lightgbm.train import FAMILIES, train
+    elif family == "date_probe":
+        from epf.models.lightgbm.date_probe import FAMILIES, train
+    elif family == "floor":
+        from epf.models.floor.train import FAMILIES, train
+    elif family in families.MODELS["naive"]:
+        from epf.models.naive.train import FAMILIES, train
+    else:
+        raise KeyError(family)
+    return FAMILIES[family], train
+
+
 def _plans(chosen, values):
     """Torna com es planifica cada família triada, i les famílies que es cerquen.
 
@@ -45,12 +67,7 @@ def _plans(chosen, values):
     són les cerques que llegeix cada família que en guarda alguna, en l'ordre de les
     cerques: la sonda de datació fa cercar l'arbre.
     """
-    plans = {
-        family: importlib.import_module(families.MODULES[family]["train"]).FAMILIES[
-            family
-        ]
-        for family in chosen
-    }
+    plans = {family: _trainer(family)[0] for family in chosen}
     kept = {
         family: values["BEST"] if plan["kept"] == "BEST" else plan["kept"]
         for family, plan in plans.items()
@@ -58,8 +75,7 @@ def _plans(chosen, values):
     searched = [
         name
         for name in families.EVERY
-        if families.MODULES[name]["search"]
-        and any(
+        if any(
             kept[family] and plans[family]["searched_as"] == name for family in chosen
         )
     ]
@@ -122,8 +138,8 @@ def _progress(where, values, readable):
         # Una família que no es cerca n'ajusta una sola, sense números.
         planned = 1
         if kept[family]:
-            module = search.searcher(plans[family]["searched_as"])
-            planned = min(kept[family], searches.trials(module, values["TRIALS"]))
+            searcher = search.searcher_of(plans[family]["searched_as"])
+            planned = min(kept[family], searches.trials(searcher, values["TRIALS"]))
         done = fits = 0
         for seed in values["SEEDS"]:
             configured = recorded.get(seed)
@@ -174,8 +190,8 @@ def _on_disk(smoke, values, searched, matrices, fingerprints):
             shown += ", començada amb un altre codi"
         found.append(([path], "\n".join([shown, *_progress(path, values, readable)])))
     for family in searched:
-        module = search.searcher(family)
-        X, _ = getattr(matrices, module.MATRIX)
+        searcher = search.searcher_of(family)
+        X, _ = getattr(matrices, searcher.matrix)
         folder = searches.folder(smoke, set_name, family)
         for seed in values["SEEDS"]:
             store = folder / searches.STUDY.format(seed=seed)
@@ -187,7 +203,7 @@ def _on_disk(smoke, values, searched, matrices, fingerprints):
                 X.columns,
                 matrices,
                 seed,
-                module,
+                searcher,
                 fingerprints["matrices"],
             )
             if why is None:
@@ -312,8 +328,8 @@ def _readable(chosen, matrices):
     columns = set(matrices.hourly[0].columns)
     kept, said = [], []
     for family in chosen:
-        plan = importlib.import_module(families.MODULES[family]["train"]).FAMILIES
-        missing = [one for one in plan[family].get("reads", ()) if one not in columns]
+        plan = _trainer(family)[0]
+        missing = [one for one in plan.get("reads", ()) if one not in columns]
         if missing:
             said.append(f"{family}: no s'ajusta, sense {', '.join(missing)}")
         else:
@@ -351,20 +367,18 @@ def _said(deleted):
     return lines
 
 
-def _train(
-    module, family, folder, seed, configuration, explained_days, fingerprints, set_name
-):
+def _train(family, folder, seed, configuration, explained_days, fingerprints, set_name):
     """Ajusta una configuració d'una família en una seed, una tasca de `pool`.
 
-    Crida el `train` del mòdul del model, `module`, amb les matrius de l'information
-    set `set_name`. Torna quants segons ha trigat, sense importar-lo, com s'ha aturat
+    Crida el `train` del model de la família amb les matrius de l'information set
+    `set_name`. Torna quants segons ha trigat, sense importar-lo, com s'ha aturat
     l'ajust, el que torna `train`, `None` d'un que no s'atura, i quan ha començat, en
     hora local amb la seva diferència d'UTC. Refusa un codi,
     unes matrius o unes biblioteques que no són els de `fingerprints`, les empremtes amb
     què es va començar o continuar la passada.
     """
     built = record.built_for(set_name, fingerprints)
-    train = importlib.import_module(module).train
+    train = _trainer(family)[1]
     # Amb la diferència d'UTC, perquè l'hora local sola es repeteix quan s'endarrereix
     # el rellotge a l'octubre.
     started = datetime.datetime.now().astimezone().isoformat(timespec="seconds")
@@ -589,7 +603,6 @@ class Run:
                             (family, seed, "fit", configuration["rank"]),
                             _train,
                             (
-                                families.MODULES[family]["train"],
                                 family,
                                 self.where / family,
                                 seed,

@@ -94,6 +94,9 @@ WITHOUT_PRICE = InformationSet(
     reference=True,
 )
 
+# Each information set by the name `--set` takes, in the order they are listed.
+SETS = {"WITH_PRICE": WITH_PRICE, "WITHOUT_PRICE": WITHOUT_PRICE}
+
 # Un information set resolt: el seu nom; les seves sèries amb els retards, com les
 # declara; la sèrie que pesa la referència, o `None` si no en té; i els dies que surten
 # de l'entrenament a cada costat d'una setmana retinguda, el retard més llarg al qual
@@ -159,13 +162,9 @@ def _refused(found):
 def every():
     """Torna cada information set resolt, pel seu nom, si tots es poden fer servir.
 
-    Els sets són els `InformationSet` d'aquest mòdul, en el seu ordre.
+    Els sets són els de `SETS`, en el seu ordre.
     """
-    found = {
-        name: _resolved(name, value)
-        for name, value in globals().items()
-        if isinstance(value, InformationSet)
-    }
+    found = {name: _resolved(name, value) for name, value in SETS.items()}
     _refused(found)
     return found
 

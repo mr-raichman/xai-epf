@@ -5,6 +5,7 @@ graella és la del codi de dos dels seus autors per a un altre problema, amb Lig
 """
 
 from epf.contract.metrics import mae
+from epf.contract.searches import Searcher
 from epf.models.lightgbm.hyperparameters import (
     MOST_TREES,
     NAME,
@@ -54,3 +55,9 @@ def trial(family, drawn, train, validate, seed):
         mae(predict_rows(model, X_validate), y_validate),
         {"trees": model.best_iteration_},
     )
+
+
+# What the runner reads of this search.
+SEARCH = Searcher(
+    matrix=MATRIX, grid=GRID, space=SPACE, fixed=FIXED, drawn=drawn, trial=trial
+)

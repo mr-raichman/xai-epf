@@ -6,9 +6,7 @@ from epf.information import PRICE, SERIES, WITH_PRICE, InformationSet, Series
 
 def _other(monkeypatch, series, reference=False):
     """Posa a `information` un information set més, `OTHER`, de `series`."""
-    monkeypatch.setattr(
-        information, "OTHER", InformationSet(series, reference), raising=False
-    )
+    monkeypatch.setitem(information.SETS, "OTHER", InformationSet(series, reference))
 
 
 @pytest.mark.parametrize(

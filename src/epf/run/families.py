@@ -4,66 +4,25 @@ import json
 
 from epf import Refusal, paths
 
-# Cada família, en l'ordre en què es fan, es mostren i s'escriuen a tot arreu, amb el
-# model que la té i els mòduls del model que l'ajusten, la cerquen i la dibuixen, o
-# `None` si no en té cap, que s'importen quan es fan servir.
-MODULES = {
-    "dnn": {
-        "model": "dnn",
-        "train": "epf.models.dnn.train",
-        "search": "epf.models.dnn.search",
-        "figures": "epf.models.dnn.figures",
-    },
-    "elastic_net": {
-        "model": "elastic_net",
-        "train": "epf.models.elastic_net.train",
-        "search": "epf.models.elastic_net.search",
-        "figures": "epf.models.elastic_net.figures",
-    },
-    "lightgbm": {
-        "model": "lightgbm",
-        "train": "epf.models.lightgbm.train",
-        "search": "epf.models.lightgbm.search",
-        "figures": "epf.models.lightgbm.figures",
-    },
-    "date_probe": {
-        "model": "lightgbm",
-        "train": "epf.models.lightgbm.date_probe",
-        "search": None,
-        "figures": None,
-    },
-    "floor": {
-        "model": "floor",
-        "train": "epf.models.floor.train",
-        "search": None,
-        "figures": None,
-    },
-    "naive_similar_day": {
-        "model": "naive",
-        "train": "epf.models.naive.train",
-        "search": None,
-        "figures": None,
-    },
-    "naive_previous_week": {
-        "model": "naive",
-        "train": "epf.models.naive.train",
-        "search": None,
-        "figures": None,
-    },
-    "naive_previous_day": {
-        "model": "naive",
-        "train": "epf.models.naive.train",
-        "search": None,
-        "figures": None,
-    },
+# Each family, in the order they are run, shown and written everywhere, with the model
+# that holds it.
+MODEL_OF = {
+    "dnn": "dnn",
+    "elastic_net": "elastic_net",
+    "lightgbm": "lightgbm",
+    "date_probe": "lightgbm",
+    "floor": "floor",
+    "naive_similar_day": "naive",
+    "naive_previous_week": "naive",
+    "naive_previous_day": "naive",
 }
 
-EVERY = tuple(MODULES)
+EVERY = tuple(MODEL_OF)
 
-# Les famílies de cada model, en ordre.
+# The families of each model, in order.
 MODELS = {
-    model: tuple(family for family in EVERY if MODULES[family]["model"] == model)
-    for model in dict.fromkeys(found["model"] for found in MODULES.values())
+    model: tuple(family for family in EVERY if MODEL_OF[family] == model)
+    for model in dict.fromkeys(MODEL_OF.values())
 }
 
 
