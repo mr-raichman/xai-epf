@@ -6,8 +6,6 @@ encara que es publiqui més tard.
 """
 
 import collections
-import hashlib
-import json
 
 import numpy as np
 import pandas as pd
@@ -15,6 +13,7 @@ import pandas as pd
 from epf import Refusal, paths
 from epf.contract import split
 from epf.information import KINDS, PRICE, REFERENCE_LAG, SERIES, column
+from epf.outside import hashlib, json
 from epf.parameters import DAYS_PER_WEEK, DEVELOPMENT, HOUR_COLUMNS, HOURS_PER_DAY
 
 DAY = "day"
@@ -104,7 +103,7 @@ def _refuse_stale():
             f"no hi ha cap dataset a {paths.relative(paths.DATA)}/; crear amb "
             f'"uv run epf dataset"'
         )
-    record = json.loads(paths.DATASET_RECORD.read_text(encoding="utf-8"))
+    record = json.read(paths.DATASET_RECORD)
     changed = [
         name
         for name, digest in record["files"].items()
@@ -228,18 +227,21 @@ def fingerprint(built):
     el preu de les seves files, la sèrie del preu i la referència; i els dies suprimits
     amb el seu motiu.
     """
-    digest = hashlib.sha256()
+    return hashlib.hexdigest(_fingerprinted(built))
+
+
+def _fingerprinted(built):
+    """Torna, un a un, els bytes de les matrius `built` que n'entren a l'empremta."""
     (X, y), (rows, target) = built.daily, built.hourly
     for part in (X, y, rows, target, built.actual, built.price, built.reference):
         if part is None:
-            digest.update(b"None")
+            yield b"None"
             continue
         names = part.columns if isinstance(part, pd.DataFrame) else [part.name]
-        digest.update(json.dumps([str(name) for name in names]).encode())
-        digest.update(part.index.asi8.tobytes())
-        digest.update(part.to_numpy(dtype=np.float64).tobytes())
-    digest.update(json.dumps(paths.plain(built.deleted)).encode())
-    return digest.hexdigest()
+        yield json.encoded([str(name) for name in names])
+        yield part.index.asi8.tobytes()
+        yield part.to_numpy(dtype=np.float64).tobytes()
+    yield json.encoded(json.plain(built.deleted))
 
 
 def write(found, folder):

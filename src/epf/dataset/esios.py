@@ -2,7 +2,6 @@
 
 import collections
 import datetime
-import json
 import pathlib
 import statistics
 import zoneinfo
@@ -11,6 +10,7 @@ import pandas as pd
 import requests
 
 from epf import Refusal
+from epf.outside import json
 from epf.parameters import HOUR_COLUMNS, HOURS_PER_DAY
 from epf.paths import KEYS, relative, write_whole
 
@@ -171,11 +171,7 @@ def files(folder, span):
 
 def values(paths):
     """Torna tots els valors dels fitxers baixats d'un indicador, `paths`."""
-    return [
-        value
-        for path in paths
-        for value in json.loads(path.read_text(encoding="utf-8"))["indicator"]["values"]
-    ]
+    return [value for path in paths for value in json.read(path)["indicator"]["values"]]
 
 
 def admissible(values, indicator):

@@ -13,6 +13,7 @@ import pytest
 
 from epf import Declined, Refusal, information, parameters, paths
 from epf.contract import matrix, record, searches
+from epf.outside import json as outside_json
 from epf.outside import os as outside_os
 from epf.outside import sys as outside_sys
 from epf.parameters import DEVELOPMENT
@@ -510,7 +511,7 @@ def test_a_run_recorded_without_each_fits_code_is_continued(fake):
         path = paths.next_run(True, SET, MINUTE) / family / paths.FAMILY_RECORD
         found = json.loads(path.read_text(encoding="utf-8"))
         del found["codes"]
-        paths.write_record(path, found)
+        outside_json.write(path, found)
     fake.typed("n\ny\n")
     fake.main()
     assert _recorded("second")["codes"] == {"0": {"0": "codi"}}

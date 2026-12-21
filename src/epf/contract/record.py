@@ -1,8 +1,6 @@
 """Els registres de les cerques i de les passades, i el fitxer de cada model ajustat."""
 
 import collections
-import hashlib
-import json
 
 import numpy as np
 
@@ -10,6 +8,7 @@ from epf import Refusal, information, paths
 from epf.contract import matrix
 from epf.contract.explanation import check, read_back
 from epf.contract.metrics import scored
+from epf.outside import hashlib, json
 from epf.parameters import HOURS_PER_DAY
 
 # El que surt d'ajustar una família en una seed i una configuració: la predicció i el
@@ -49,14 +48,17 @@ def code(package):
     perquè una mateixa còpia doni la mateixa empremta als dos sistemes; qualsevol altre
     canvi, en un comentari també, la canvia.
     """
-    digest = hashlib.sha256()
     found = {
         path.relative_to(package).as_posix(): path for path in package.rglob("*.py")
     }
-    for name in sorted(found):
-        digest.update(name.encode() + b"\n")
-        digest.update(found[name].read_bytes().replace(b"\r\n", b"\n") + b"\n")
-    return digest.hexdigest()
+    return hashlib.hexdigest(
+        chunk
+        for name in sorted(found)
+        for chunk in (
+            name.encode() + b"\n",
+            found[name].read_bytes().replace(b"\r\n", b"\n") + b"\n",
+        )
+    )
 
 
 def environment(lock):
@@ -64,7 +66,7 @@ def environment(lock):
 
     Els finals de línia de Windows hi entren com els de Linux.
     """
-    return hashlib.sha256(lock.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+    return hashlib.hexdigest([lock.read_bytes().replace(b"\r\n", b"\n")])
 
 
 def fingerprints(built):
@@ -73,7 +75,7 @@ def fingerprints(built):
     La del dataset és la que desa `output/data/dataset.json`, i la de les matrius, la
     de `built`, com la fa `matrix.fingerprint`.
     """
-    dataset = json.loads(paths.DATASET_RECORD.read_text(encoding="utf-8"))["dataset"]
+    dataset = json.read(paths.DATASET_RECORD)["dataset"]
     return {
         "code": code(paths.PACKAGE),
         "dataset": dataset,

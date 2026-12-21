@@ -5,10 +5,9 @@ tots al registre de cada família.
 """
 
 import datetime
-import hashlib
-import json
 
 from epf import Refusal
+from epf.outside import hashlib, json
 
 
 ### Calendari ###
@@ -106,8 +105,7 @@ def seeded(label, *parts):
     """
     # La SHA-256 de la llista sencera, i no `SeedSequence`, que omple amb zeros una
     # llista de menys de quatre paraules: `[a, b, c]` i `[a, b, c, 0]` en donarien una.
-    text = json.dumps([PROJECT_SEED, label, *parts])
-    return int.from_bytes(hashlib.sha256(text.encode()).digest()[:4], "big")
+    return hashlib.number([json.encoded([PROJECT_SEED, label, *parts])], 4)
 
 
 def flag(variant):

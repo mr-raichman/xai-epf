@@ -1,6 +1,7 @@
 import numpy as np
 
 from epf import paths
+from epf.outside import json
 from epf.run import tables
 
 
@@ -11,7 +12,7 @@ def _family(where, family, fits, **fields):
     registre, també `fields`.
     """
     seeds = sorted({seed for seed, _ in fits})
-    paths.write_record(
+    json.write(
         where / family / paths.FAMILY_RECORD,
         {
             "configurations": {

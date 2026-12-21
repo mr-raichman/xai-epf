@@ -4,8 +4,6 @@ Es dibuixen del que la passada va desar, sense tornar a ajustar res, i els núme
 hi surten són els dels seus fitxers.
 """
 
-import json
-
 import numpy as np
 import pandas as pd
 from matplotlib.patches import Patch
@@ -14,7 +12,7 @@ from epf import Refusal, information, parameters, paths
 from epf.contract import figure, measures
 from epf.contract.explanation import PRICE_UNITS
 from epf.contract.figure import plt
-from epf.outside import sys
+from epf.outside import json, sys
 from epf.parameters import HOURS_PER_DAY
 from epf.run import families, ljung_box, tables
 
@@ -412,9 +410,7 @@ def _drawn(where, numbers, complete, colours):
     interpreted = [
         family
         for family in complete
-        if json.loads(
-            (where / family / paths.FAMILY_RECORD).read_text(encoding="utf-8")
-        ).get("interpreted")
+        if json.read(where / family / paths.FAMILY_RECORD).get("interpreted")
     ]
     for family in complete:
         _model_figures(where, family, explained, colours[family])

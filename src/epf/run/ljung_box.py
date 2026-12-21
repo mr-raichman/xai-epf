@@ -1,11 +1,10 @@
 """El correlograma dels errors de cada família d'una passada, del test de Ljung-Box."""
 
-import json
-
 import numpy as np
 
 from epf import paths
 from epf.contract import figure
+from epf.outside import json
 from epf.parameters import DAYS_PER_WEEK
 from epf.run import families
 from epf.run.tables import PART_I_SECONDARY
@@ -37,7 +36,7 @@ def report(where, numbers, colours):
         return
     # El mateix a cada família d'una passada, el del seu information set.
     record = where / checked[0] / paths.FAMILY_RECORD
-    gap = json.loads(record.read_text(encoding="utf-8"))["gap"]
+    gap = json.read(record)["gap"]
     panels, axes = figure.panel_grid(
         len(checked), AUTOCORRELATION_PER_ROW, AUTOCORRELATION_ASPECT, sharey=True
     )

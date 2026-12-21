@@ -10,7 +10,7 @@ from epf.dataset import esios, figures
 from epf.dataset.check import checks, outliers
 from epf.dataset.esios import Indicator
 from epf.information import KINDS, REFERENCE_LAG
-from epf.outside import sys
+from epf.outside import json, sys
 from epf.parameters import DAYS_PER_WEEK, DEVELOPMENT, HOURS_PER_DAY
 
 # Les dues columnes que diuen de quin dia local i de quina hora és cada fila.
@@ -223,7 +223,7 @@ def write(rows, read):
         },
         "dataset": paths.digest(paths.DATASET),
     }
-    paths.write_record(paths.DATASET_RECORD, record)
+    json.write(paths.DATASET_RECORD, record)
 
 
 def main():

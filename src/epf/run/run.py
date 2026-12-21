@@ -5,7 +5,6 @@ cerca té tots els trials, mentre les altres seeds encara es cerquen.
 """
 
 import datetime
-import json
 import shutil
 import time
 
@@ -13,7 +12,7 @@ from epf import Declined, Refusal, information, parameters, paths, terminal
 from epf.contract import matrix, record, searches
 from epf.contract.searches import configurations
 from epf.contract.split import NO_WHOLE_WEEK, WEEK
-from epf.outside import os, sys
+from epf.outside import json, os, sys
 from epf.parameters import DAYS_PER_WEEK, DEVELOPMENT, THREADS, WORKERS
 from epf.run import families, figures, pool, progress, search, tables
 
@@ -93,7 +92,7 @@ def _otherwise(where, smoke, fingerprints):
     """
     differ, begun = set(), set()
     for path in sorted(where.glob(f"*/{paths.FAMILY_RECORD}")):
-        made = json.loads(path.read_text(encoding="utf-8"))
+        made = json.read(path)
         differ |= {
             name
             for name in record.DIFFERENT
@@ -112,7 +111,7 @@ def _otherwise(where, smoke, fingerprints):
 def _other_code(where, fingerprints):
     """Diu si alguna família d'una passada es va començar amb un altre codi."""
     return any(
-        json.loads(path.read_text(encoding="utf-8")).get("code") != fingerprints["code"]
+        json.read(path).get("code") != fingerprints["code"]
         for path in where.glob(f"*/{paths.FAMILY_RECORD}")
     )
 
@@ -397,10 +396,10 @@ def _ordered(by_seed):
 def _planned(folder, seed, configurations):
     """Desa al registre d'una família el pla d'una seed, que ja no canvia."""
     path = folder / paths.FAMILY_RECORD
-    found = json.loads(path.read_text(encoding="utf-8"))
+    found = json.read(path)
     found["configurations"][str(seed)] = configurations
     found["configurations"] = _ordered(found["configurations"])
-    paths.write_record(path, found)
+    json.write(path, found)
 
 
 def _timed(folder, seed, rank, seconds, code, started, load):
@@ -411,7 +410,7 @@ def _timed(folder, seed, rank, seconds, code, started, load):
     seed i lloc.
     """
     path = folder / paths.FAMILY_RECORD
-    found = json.loads(path.read_text(encoding="utf-8"))
+    found = json.read(path)
     # El registre d'una passada començada abans que es desessin.
     for field in ("codes", "started", "load"):
         found.setdefault(field, {})
@@ -425,7 +424,7 @@ def _timed(folder, seed, rank, seconds, code, started, load):
         ranks[str(rank)] = value
         found[field][str(seed)] = _ordered(ranks)
         found[field] = _ordered(found[field])
-    paths.write_record(path, found)
+    json.write(path, found)
 
 
 class Run:
@@ -467,7 +466,7 @@ class Run:
         }
         for family in chosen:
             if families.recorded(where / family) is None:
-                paths.write_record(
+                json.write(
                     where / family / paths.FAMILY_RECORD,
                     {
                         "family": family,

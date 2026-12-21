@@ -12,8 +12,6 @@ altres números fixos, ni amb una altra `PROJECT_SEED`. Cada information set té
 seves cerques.
 """
 
-import hashlib
-import json
 import math
 import sqlite3
 from collections.abc import Callable
@@ -23,10 +21,9 @@ from typing import NamedTuple, override
 import optuna
 
 from epf import Refusal, paths
-from epf.paths import plain, write_record
 from epf.contract import matrix
 from epf.information import recorded
-from epf.outside import os
+from epf.outside import hashlib, json, os
 from epf.parameters import DEVELOPMENT, PROJECT_SEED, SHARES, seeded
 
 # Els fitxers d'una cerca, per seed: el study d'Optuna i el registre del que ha triat.
@@ -69,8 +66,9 @@ def _dealt(seed, built):
     `built`.
     """
     parts = matrix.partition(built, seed)
-    text = json.dumps([days.strftime("%Y-%m-%d").tolist() for days in parts])
-    return hashlib.sha256(text.encode()).hexdigest()
+    return hashlib.hexdigest(
+        [json.encoded([days.strftime("%Y-%m-%d").tolist() for days in parts])]
+    )
 
 
 def made_on(columns, built, seed):
@@ -79,7 +77,7 @@ def made_on(columns, built, seed):
     Són l'information set de les matrius `built`, les columnes de la matriu, `columns`,
     la partició, sense els seus dies suprimits, i els dies que la seed hi reparteix.
     """
-    return plain(
+    return json.plain(
         {
             "information": recorded(built.information),
             "columns": list(columns),
@@ -119,9 +117,9 @@ def made_otherwise(study, columns, built, seed, searcher, matrices):
     made = study.user_attrs
     if made.get("made_on") != made_on(columns, built, seed):
         return "sobre altres files"
-    if made.get("space") != plain(searcher.space):
+    if made.get("space") != json.plain(searcher.space):
         return "sobre un altre espai"
-    if made.get("fixed") != plain(searcher.fixed):
+    if made.get("fixed") != json.plain(searcher.fixed):
         return "amb uns altres números fixos"
     if made.get("PROJECT_SEED") != PROJECT_SEED:
         return "amb una altra PROJECT_SEED"
@@ -248,8 +246,8 @@ def opened(store, family, searcher, seed, columns, built, matrices):
     )
     if not study.trials:
         study.set_user_attr("made_on", made_on(columns, built, seed))
-        study.set_user_attr("space", plain(searcher.space))
-        study.set_user_attr("fixed", plain(searcher.fixed))
+        study.set_user_attr("space", json.plain(searcher.space))
+        study.set_user_attr("fixed", json.plain(searcher.fixed))
         study.set_user_attr("PROJECT_SEED", PROJECT_SEED)
     why = made_otherwise(study, columns, built, seed, searcher, matrices)
     if why:
@@ -287,9 +285,9 @@ def told(study, optuna_trial, numbers, score, stop, fingerprints):
     matrius i de les biblioteques que el fan. Un trial sense una puntuació finita ha
     divergit: el dona per fallat, marcat, i diu si ho ha fet.
     """
-    optuna_trial.set_user_attr("numbers", plain(numbers))
+    optuna_trial.set_user_attr("numbers", json.plain(numbers))
     for name, value in stop.items():
-        optuna_trial.set_user_attr(name, plain(value))
+        optuna_trial.set_user_attr(name, json.plain(value))
     # La càrrega quan el trial torna.
     optuna_trial.set_user_attr("load", os.machine_load())
     for name, value in fingerprints.items():
@@ -341,7 +339,7 @@ def record(study, family, seed, smoke):
 
 def save(found, smoke, set_name):
     """Desa el registre d'una cerca acabada, `found`, sencer o gens."""
-    write_record(
+    json.write(
         folder(smoke, set_name, found["family"]) / RECORD.format(seed=found["seed"]),
         found,
     )

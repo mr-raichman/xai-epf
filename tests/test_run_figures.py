@@ -5,6 +5,7 @@ import numpy as np
 import pytest
 
 from epf import Refusal, paths
+from epf.outside import json
 from epf.run import figures, tables
 
 MINUTE = datetime.datetime(2026, 10, 22, 14, 30)
@@ -40,7 +41,7 @@ def test_no_run_is_refused(kinds):
 def _family(where, name, saved):
     """Desa a `where` una família de dues seeds, amb els fitxers de les de `saved`."""
     folder = where / name
-    paths.write_record(
+    json.write(
         folder / paths.FAMILY_RECORD,
         {
             "configurations": {"0": [{"rank": 0}], "1": [{"rank": 0}]},

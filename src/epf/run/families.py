@@ -1,8 +1,7 @@
 """Les famílies, pels noms que pren `--family`, i quan una passada és acabada."""
 
-import json
-
 from epf import Refusal, paths
+from epf.outside import json
 
 # Each family, in the order they are run, shown and written everywhere, with the model
 # that holds it.
@@ -56,7 +55,7 @@ def recorded(folder):
     path = folder / paths.FAMILY_RECORD
     if not path.exists():
         return None
-    found = json.loads(path.read_text(encoding="utf-8"))["configurations"]
+    found = json.read(path)["configurations"]
     # JSON escriu les claus com a text.
     return {int(seed): planned for seed, planned in found.items()}
 
@@ -68,7 +67,7 @@ def missing(folder):
     seus segons al registre.
     """
     path = folder / paths.FAMILY_RECORD
-    timed = json.loads(path.read_text(encoding="utf-8"))["seconds"]
+    timed = json.read(path)["seconds"]
     found = {}
     for seed, planned in recorded(folder).items():
         absent = [
@@ -93,7 +92,7 @@ def complete(folder):
     path = folder / paths.FAMILY_RECORD
     if not path.exists():
         return False
-    found = json.loads(path.read_text(encoding="utf-8"))
+    found = json.read(path)
     if "settings" not in found:
         return False
     planned = {int(seed) for seed in found["configurations"]}

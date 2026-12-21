@@ -3,14 +3,13 @@
 Es fan dels fitxers que la passada va desar, i van al costat de les figures.
 """
 
-import json
-
 import numpy as np
 import pandas as pd
 
 from epf import paths
 from epf.contract import measures, metrics
 from epf.contract.record import fitted_files
+from epf.outside import json
 from epf.parameters import HOURS_PER_DAY
 from epf.run import families
 
@@ -228,10 +227,7 @@ def write(where, main_only=False):
     scores = _scores(where)
     complete = [family for family in scores if families.complete(where / family)]
     records = {
-        family: json.loads(
-            (where / family / paths.FAMILY_RECORD).read_text(encoding="utf-8")
-        )
-        for family in scores
+        family: json.read(where / family / paths.FAMILY_RECORD) for family in scores
     }
     # Una passada començada abans que els registres ho diguessin no té rMAE.
     denominator = next(

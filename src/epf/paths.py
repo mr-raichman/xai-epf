@@ -1,9 +1,8 @@
 """Els camins que fan servir diversos mòduls, i l'escriptura d'un fitxer sencer."""
 
-import datetime
-import hashlib
-import json
 import pathlib
+
+from epf.outside import hashlib
 
 # L'arrel del repositori, de la qual surt cada camí: la carpeta que conté `src/`, on hi ha
 # el paquet, perquè uv l'instal·la editable; instal·lat d'una altra manera, seria
@@ -88,7 +87,7 @@ def relative(path):
 
 def digest(path):
     """Torna la SHA-256 d'un fitxer, en hexadecimal."""
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    return hashlib.hexdigest([path.read_bytes()])
 
 
 def partial(path):
@@ -104,24 +103,3 @@ def write_whole(path, text):
     """
     partial(path).write_text(text, encoding="utf-8")
     partial(path).replace(path)
-
-
-def plain(value):
-    """Torna un valor tal com es pot escriure a JSON, sense perdre què era.
-
-    Converteix les dates, les tuples i les claus, i deixa que qualsevol altra cosa faci
-    fallar l'escriptura, en lloc d'escriure-la com a text sense dir-ho.
-    """
-    if isinstance(value, dict):
-        return {str(key): plain(item) for key, item in value.items()}
-    if isinstance(value, (tuple, list)):
-        return [plain(item) for item in value]
-    if isinstance(value, datetime.date):
-        return str(value)
-    return value
-
-
-def write_record(path, content):
-    """Escriu el registre `content` a JSON, sencer o gens."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    write_whole(path, json.dumps(plain(content), indent=2) + "\n")

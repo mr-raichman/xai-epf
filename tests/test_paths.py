@@ -4,6 +4,7 @@ import json
 import pytest
 
 from epf import paths
+from epf.outside import json as outside_json
 
 
 def test_a_new_run_is_named_by_its_set_and_day_and_listed_with_its_kind_and_set_alone(
@@ -31,4 +32,4 @@ def test_a_new_run_is_named_by_its_set_and_day_and_listed_with_its_kind_and_set_
 
 def test_a_value_json_cannot_write_fails_and_is_not_silently_dropped():
     with pytest.raises(TypeError):
-        json.dumps(paths.plain({"bad": object()}))
+        json.dumps(outside_json.plain({"bad": object()}))
