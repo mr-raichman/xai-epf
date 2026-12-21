@@ -25,8 +25,8 @@ import optuna
 from epf import Refusal, paths
 from epf.paths import plain, write_record
 from epf.contract import matrix
-from epf.contract.record import machine_load
 from epf.information import recorded
+from epf.outside import os
 from epf.parameters import DEVELOPMENT, PROJECT_SEED, SHARES, seeded
 
 # Els fitxers d'una cerca, per seed: el study d'Optuna i el registre del que ha triat.
@@ -291,7 +291,7 @@ def told(study, optuna_trial, numbers, score, stop, fingerprints):
     for name, value in stop.items():
         optuna_trial.set_user_attr(name, plain(value))
     # La càrrega quan el trial torna.
-    optuna_trial.set_user_attr("load", machine_load())
+    optuna_trial.set_user_attr("load", os.machine_load())
     for name, value in fingerprints.items():
         optuna_trial.set_user_attr(name, value)
     if math.isfinite(score):

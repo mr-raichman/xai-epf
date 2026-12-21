@@ -7,13 +7,13 @@ cerca té tots els trials, mentre les altres seeds encara es cerquen.
 import datetime
 import json
 import shutil
-import sys
 import time
 
 from epf import Declined, Refusal, information, parameters, paths, terminal
 from epf.contract import matrix, record, searches
 from epf.contract.searches import configurations
 from epf.contract.split import NO_WHOLE_WEEK, WEEK
+from epf.outside import os, sys
 from epf.parameters import DAYS_PER_WEEK, DEVELOPMENT, THREADS, WORKERS
 from epf.run import families, figures, pool, progress, search, tables
 
@@ -259,9 +259,9 @@ def _where(smoke, values, chosen, searched, matrices, fingerprints, answer):
     found = _on_disk(smoke, values, searched, matrices, fingerprints)
     if not found:
         return paths.next_run(smoke, set_name, datetime.datetime.now())
-    print("\n\n".join(line for _, line in found) + "\n", file=sys.stderr)
+    sys.tell("\n\n".join(line for _, line in found) + "\n")
     flag = f"--{answer}" if answer else None
-    if flag is None and not terminal.interactive():
+    if flag is None and not sys.interactive():
         raise Refusal(
             "sense terminal, no es pot preguntar si se substitueix el que hi ha en disc"
         )
@@ -290,13 +290,13 @@ def _answered(question, flag, given):
     sense cap resposta.
     """
     if flag is not None:
-        print(f"{question}{'y' if given else 'n'} ({flag})", file=sys.stderr)
+        sys.tell(f"{question}{'y' if given else 'n'} ({flag})")
         answer = given
     else:
         answer = terminal.asked(question)
         if answer is None:
             raise Refusal("sense resposta, es conserva el que hi ha en disc")
-    print(file=sys.stderr)
+    sys.tell()
     return answer
 
 
@@ -632,7 +632,7 @@ class Run:
                 seconds,
                 self.fingerprints["code"],
                 started,
-                record.machine_load(),
+                os.machine_load(),
             )
             if said is not None:
                 with open(self.where / paths.WORKERS_LOG, "a", encoding="utf-8") as log:
@@ -707,7 +707,7 @@ def main(arguments):
     )
     said = (_said(matrices.deleted) if matrices.deleted else []) + skipped
     if said:
-        print("\n".join(said) + "\n", file=sys.stderr)
+        sys.tell("\n".join(said) + "\n")
     run = Run(where, arguments.smoke, values, chosen, fingerprints, matrices)
     pool.done(
         run.tasks(),

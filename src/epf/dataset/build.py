@@ -1,7 +1,6 @@
 """El dataset, `output/data/dataset.csv`, fet dels fitxers d'ESIOS baixats."""
 
 import datetime
-import sys
 
 import numpy as np
 import pandas as pd
@@ -11,6 +10,7 @@ from epf.dataset import esios, figures
 from epf.dataset.check import checks, outliers
 from epf.dataset.esios import Indicator
 from epf.information import KINDS, REFERENCE_LAG
+from epf.outside import sys
 from epf.parameters import DAYS_PER_WEEK, DEVELOPMENT, HOURS_PER_DAY
 
 # Les dues columnes que diuen de quin dia local i de quina hora és cada fila.
@@ -88,27 +88,25 @@ def download():
     cada fitxer que ESIOS ha refusat. Si n'hi ha cap, acaba amb un refús que els compta.
     """
     if not any(esios.missing(paths.DOWNLOADS / name, SPAN) for name in INDICATORS):
-        print(
+        sys.tell(
             f"Els {len(INDICATORS)} indicadors ja estan baixats de {SPAN[0]} a "
-            f"{SPAN[1]}",
-            file=sys.stderr,
+            f"{SPAN[1]}"
         )
         return
     session = esios.session_for()
-    print("Baixant les dades d'ESIOS", file=sys.stderr)
-    print(file=sys.stderr)
+    sys.tell("Baixant les dades d'ESIOS")
+    sys.tell()
     refused = []
     for name, indicator in INDICATORS.items():
         written, failed = esios.download(
             indicator, paths.DOWNLOADS / name, SPAN, session
         )
         for path, status in failed:
-            print(
-                f"error: no s'ha pogut baixar {paths.relative(path)}: HTTP {status}",
-                file=sys.stderr,
+            sys.tell(
+                f"error: no s'ha pogut baixar {paths.relative(path)}: HTTP {status}"
             )
         files = "fitxer baixat" if written == 1 else "fitxers baixats"
-        print(f"{name}: {written} {files}", file=sys.stderr)
+        sys.tell(f"{name}: {written} {files}")
         refused += [path for path, _ in failed]
     if refused:
         first = paths.relative(refused[0])

@@ -11,8 +11,10 @@ import optuna
 import pandas as pd
 import pytest
 
-from epf import Declined, Refusal, information, parameters, paths, terminal
+from epf import Declined, Refusal, information, parameters, paths
 from epf.contract import matrix, record, searches
+from epf.outside import os as outside_os
+from epf.outside import sys as outside_sys
 from epf.parameters import DEVELOPMENT
 from epf.run import families, figures, pool, run, search, tables
 
@@ -177,7 +179,7 @@ def fake(tmp_path, monkeypatch):
     monkeypatch.setattr(
         parameters, "chosen", lambda smoke, read: real(smoke, read) | state.values
     )
-    monkeypatch.setattr(terminal, "interactive", lambda: True)
+    monkeypatch.setattr(outside_sys, "interactive", lambda: True)
     state.typed = lambda text: monkeypatch.setattr(sys, "stdin", io.StringIO(text))
     state.typed("")
     state.module = trainer
@@ -492,7 +494,7 @@ def test_continue_answers_the_question_on_other_code_without_a_terminal(
 ):
     _failed_once(fake)
     fake.fingerprints["code"] = "editat"
-    monkeypatch.setattr(terminal, "interactive", lambda: False)
+    monkeypatch.setattr(outside_sys, "interactive", lambda: False)
     fake.main(answer="continue")
     assert [(kind, family) for kind, family, *_ in fake.calls] == [("fit", "second")]
     assert (
@@ -542,7 +544,7 @@ def test_each_fits_seconds_are_kept_as_soon_as_it_returns(fake):
 
 
 def test_each_fit_records_its_start_and_load_beside_its_seconds(fake, monkeypatch):
-    monkeypatch.setattr(record, "machine_load", lambda: (1.0, 2.0, 3.0))
+    monkeypatch.setattr(outside_os, "machine_load", lambda: (1.0, 2.0, 3.0))
     fake.main()
     started = MINUTE.astimezone().isoformat(timespec="seconds")
     for family in ("first", "second", "third"):
@@ -631,7 +633,7 @@ def test_without_a_terminal_or_an_answer_nothing_goes(
     fake, monkeypatch, terminal_, typed, why
 ):
     fake.main()
-    monkeypatch.setattr(terminal, "interactive", lambda: terminal_)
+    monkeypatch.setattr(outside_sys, "interactive", lambda: terminal_)
     fake.typed(typed)
     with pytest.raises(Refusal, match=f"^{why}"):
         fake.main()
@@ -663,7 +665,7 @@ def test_the_flags_answer_both_questions_without_a_terminal(fake, monkeypatch, c
     with pytest.raises(Refusal, match="no és acabada"):
         fake.main()
     fake.failing = {}
-    monkeypatch.setattr(terminal, "interactive", lambda: False)
+    monkeypatch.setattr(outside_sys, "interactive", lambda: False)
     fake.calls.clear()
     fake.main(answer="continue")
     assert [(kind, family) for kind, family, *_ in fake.calls] == [("fit", "second")]

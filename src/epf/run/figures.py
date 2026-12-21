@@ -5,7 +5,6 @@ hi surten són els dels seus fitxers.
 """
 
 import json
-import sys
 
 import numpy as np
 import pandas as pd
@@ -15,6 +14,7 @@ from epf import Refusal, information, parameters, paths
 from epf.contract import figure, measures
 from epf.contract.explanation import PRICE_UNITS
 from epf.contract.figure import plt
+from epf.outside import sys
 from epf.parameters import HOURS_PER_DAY
 from epf.run import families, ljung_box, tables
 
@@ -457,5 +457,5 @@ def main(arguments):
         runs = paths.relative(paths.runs(arguments.smoke, set_name))
         raise Refusal(f"no hi ha cap passada {kind} a {runs}/")
     where = found[-1]
-    print(f"Passada {where.name}\n", file=sys.stderr)
+    sys.tell(f"Passada {where.name}\n")
     draw(where)

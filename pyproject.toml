@@ -186,5 +186,13 @@ Numbers = "decision"  # the figure's axis numbers with the thesis's separators: 
 
 [tool.python-praxis.set-aside]
 "src/**" = ["body", "defines", "door", "inner", "loop", "misnamed", "missing", "unrecorded"]  # Only the structure checks, the other ones for after them
+"src/epf/contract/record.py" = ["public"]  # Until the cycle that places each definition answers `public`
+"src/epf/dataset/build.py" = ["public"]  # Until the cycle that places each definition answers `public`
+"src/epf/run/figures.py" = ["public"]  # Until the cycle that places each definition answers `public`
+"src/epf/run/pool.py" = ["public"]  # Until the cycle that places each definition answers `public`
+"src/epf/run/progress.py" = ["public"]  # Until the cycle that places each definition answers `public`
+"src/epf/run/run.py" = ["public"]  # Until the cycle that places each definition answers `public`
+"src/epf/terminal.py" = ["public"]  # Until the cycle that places each definition answers `public`
+"src/epf/contract/searches.py" = ["public", "tied"]  # Until the cycles that place each definition and that give the formats their owners answer `public` and `tied`
 "tests/**" = ["body", "encoding", "expected", "inner", "loop", "misnamed", "undocumented"]  # Only the structure checks, the other ones for after them
 "tests/smoke" = ["absent"]  # Only the structure checks, the other ones for after them

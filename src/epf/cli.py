@@ -1,15 +1,11 @@
 """Everything typed by hand: one command, `epf`, declared once and read from the declaration."""
 
-import signal
 import sys
 
 from epf import Declined, Refusal
 from epf.grammar import Action, Command, Subject
-
-# The environment variable that names a program, with its arguments, which `epf start`
-# runs with the name of each subject that ends but the last, the one that ends the
-# command. Without it nothing is run.
-_NOTIFY = "EPF_NOTIFY"
+from epf.outside import epf_notify, signal
+from epf.outside.sys import tell
 
 
 def _timed(step, *handed):
@@ -18,7 +14,7 @@ def _timed(step, *handed):
 
     with terminal.Clock():
         step(*handed)
-    print("Finalitzat", file=sys.stderr)
+    tell("Finalitzat")
 
 
 def _do_download():
@@ -60,28 +56,14 @@ def _do_start(arguments):
 
 
 def _notify(name):
-    """Run the program `_NOTIFY` names with the subject's name, if the environment has one.
+    """Run the program the environment names with the subject's name, if it names one.
 
-    Nothing of the program reaches the terminal, where it would break the clock. One that
-    cannot be run is told.
+    One that cannot be run is told.
     """
-    import os
-    import shlex
-    import subprocess
-
-    if _NOTIFY in os.environ:
-        try:
-            subprocess.run(
-                [*shlex.split(os.environ[_NOTIFY]), name],
-                stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
-                check=False,
-            )
-        except OSError as error:
-            print(
-                f"error: no s'ha pogut avisar del final de {name}: {error}",
-                file=sys.stderr,
-            )
+    try:
+        epf_notify.called(name)
+    except OSError as error:
+        tell(f"error: no s'ha pogut avisar del final de {name}: {error}")
 
 
 def _download(typed):
@@ -251,12 +233,6 @@ _COMMAND = Command(
 )
 
 
-def _stopped(signum, frame):
-    """Stop the command at the first Ctrl+C; the next ones no longer cut its shutdown."""
-    signal.signal(signal.SIGINT, signal.SIG_IGN)
-    raise KeyboardInterrupt
-
-
 def main():
     """Run the words typed and return 0, 1 if refused or 130 if stopped with Ctrl+C.
 
@@ -265,17 +241,17 @@ def main():
     """
     from epf.grammar import run
 
-    signal.signal(signal.SIGINT, _stopped)
+    signal.stop_at_interrupt()
     try:
         # A value typed empty, or of spaces alone, is no value.
         run(_COMMAND, [word for word in sys.argv[1:] if word.strip()])
     except Refusal as refusal:
-        print(f"error: {refusal}", file=sys.stderr)
+        tell(f"error: {refusal}")
         return 1
     except Declined:
-        print("Aturat", file=sys.stderr)
+        tell("Aturat")
         return 1
     except KeyboardInterrupt:
-        print("Aturat", file=sys.stderr)
+        tell("Aturat")
         return 130
     return 0

@@ -4,16 +4,8 @@ Només el pare escriu al terminal, on el bloc no es podria tornar a escriure si 
 caigués una línia d'un procés.
 """
 
-import concurrent.futures
-import multiprocessing
-import multiprocessing.connection
-import os
-import signal
-import threading
-import traceback
-from concurrent.futures.process import BrokenProcessPool
-
 from epf import Refusal
+from epf.outside import concurrent, multiprocessing, os, signal, threading, traceback
 
 # Segons que el pare espera que torni alguna tasca abans de tornar-ho a mirar. On una
 # espera no es pot interrompre, com l'adquisició d'un lock fora de POSIX segons la
@@ -44,16 +36,6 @@ def environment(threads):
     }
 
 
-def _silenced(log):
-    """Afegeix la sortida i els errors d'aquest procés al fitxer `log`.
-
-    Ho fa als descriptors, de manera que hi va també el que escriu una biblioteca de C.
-    """
-    with open(log, "a", encoding="utf-8") as handle:
-        os.dup2(handle.fileno(), 1)
-        os.dup2(handle.fileno(), 2)
-
-
 def _started(log):
     """Prepara un procés del pool, amb la seva sortida a `log`.
 
@@ -62,15 +44,15 @@ def _started(log):
     """
     # Amb el Ctrl+C, que arriba a tots els processos, la tasca fallaria i el procés
     # passaria a la següent.
-    signal.signal(signal.SIGINT, signal.SIG_IGN)
-    threading.Thread(target=_orphaned, daemon=True).start()
-    _silenced(log)
+    signal.ignore_interrupt()
+    threading.background(_orphaned)
+    os.append_output_to(log)
 
 
 def _orphaned():
     """Acaba aquest procés quan el pare ja no hi és, i ningú no en recolliria res."""
-    multiprocessing.connection.wait([multiprocessing.parent_process().sentinel])
-    os._exit(1)
+    multiprocessing.wait_for_parent()
+    os.exit_now(1)
 
 
 def _task(function, *arguments):
@@ -80,7 +62,7 @@ def _task(function, *arguments):
     except Refusal:
         raise
     except Exception as error:
-        trace = "".join(traceback.format_exception(error))
+        trace = traceback.told(error)
         raise Failure(f"{type(error).__name__}: {error}", trace) from None
 
 
@@ -98,30 +80,27 @@ def _logged(log, label, message, trace):
         )
 
 
-def _fed(pool, running, tasks, workers, block, log, on_failure):
+def _fed(pool, tasks, workers, block, log, on_failure):
     """Dona al pool tasques de `tasks` fins que n'hi ha `workers` en marxa.
 
-    S'atura abans si `tasks` s'acaba o dona `None`. Apunta cada tasca a `running`, i la
-    compta a `block` com a començada. Una tasca que el pool ja no accepta, perquè un
-    procés seu ha mort, falla sense haver pres cap procés: es desa a `log`, crida
-    `on_failure(etiqueta)` i atura la seva seed a `block`. Torna llavors cert, i el
-    pool ja no ha de rebre'n cap més.
+    S'atura abans si `tasks` s'acaba o dona `None`. Compta cada tasca a `block` com a
+    començada. Una tasca que el pool ja no accepta, perquè un procés seu ha mort, falla
+    sense haver pres cap procés: es desa a `log`, crida `on_failure(etiqueta)` i atura
+    la seva seed a `block`. Torna llavors cert, i el pool ja no ha de rebre'n cap més.
     """
-    while len(running) < workers:
+    while len(pool) < workers:
         task = next(tasks, None)
         if task is None:
             return False
         label, function, arguments = task
-        try:
-            future = pool.submit(_task, function, *arguments)
-        except BrokenProcessPool as error:
+        error = pool.submit(label, _task, function, *arguments)
+        if error is not None:
             message = f"{type(error).__name__}: {error}"
-            _logged(log, label, message, "".join(traceback.format_exception(error)))
+            _logged(log, label, message, traceback.told(error))
             if on_failure is not None:
                 on_failure(label)
             block.stop(label[0], label[1], message)
             return True
-        running[future] = label
         block.start(label[0])
     return False
 
@@ -148,62 +127,46 @@ def done(tasks, workers, threads, log, block, on_return=None, on_failure=None):
     """
     # Abans d'engegar cap procés: cada un, amb `spawn`, és un intèrpret nou que llegeix
     # el límit en carregar NumPy, LightGBM i TensorFlow.
-    os.environ.update(environment(threads))
+    os.set_variables(environment(threads))
     log.parent.mkdir(parents=True, exist_ok=True)
     tasks = iter(tasks)
-    results, running, broken = {}, {}, False
-    with concurrent.futures.ProcessPoolExecutor(
-        workers,
-        mp_context=multiprocessing.get_context("spawn"),
-        initializer=_started,
-        initargs=(str(log),),
-        # Un procés nou a cada tasca: per a cada pas d'entrenament que traça, TensorFlow
-        # registra un gradient que no esborra mai i que reté les variables de la xarxa.
-        max_tasks_per_child=1,
-    ) as pool:
+    results, broken = {}, False
+    with concurrent.make_pool(workers, _started, str(log)) as pool:
         try:
-            broken = _fed(pool, running, tasks, workers, block, log, on_failure)
-            while running:
-                ready, _ = concurrent.futures.wait(
-                    running,
-                    timeout=WAIT,
-                    return_when=concurrent.futures.FIRST_COMPLETED,
-                )
-                for future in ready:
-                    label = running.pop(future)
+            broken = _fed(pool, tasks, workers, block, log, on_failure)
+            while len(pool):
+                for label, result, error in pool.settled(WAIT):
                     family, seed, kind, _ = label
                     trace = None
-                    try:
-                        results[label] = future.result()
-                    except Refusal as refusal:
-                        message = str(refusal)
-                    except Failure as failure:
-                        message, trace = failure.line, failure.trace
-                    except Exception as error:
+                    if error is None:
+                        results[label] = result
+                        if on_return is not None:
+                            on_return(label, result)
+                        block.advance(family, seed, kind)
+                        broken = broken or _fed(
+                            pool, tasks, workers, block, log, on_failure
+                        )
+                        continue
+                    if isinstance(error, Refusal):
+                        message = str(error)
+                    elif isinstance(error, Failure):
+                        message, trace = error.line, error.trace
+                    else:
                         # El procés mateix, com un que el sistema mata per falta de
                         # memòria.
                         message = f"{type(error).__name__}: {error}"
-                        trace = "".join(traceback.format_exception(error))
-                    else:
-                        if on_return is not None:
-                            on_return(label, results[label])
-                        block.advance(family, seed, kind)
-                        broken = broken or _fed(
-                            pool, running, tasks, workers, block, log, on_failure
-                        )
-                        continue
+                        trace = traceback.told(error)
                     _logged(log, label, message, trace)
                     if on_failure is not None:
                         on_failure(label)
                     block.fail(family, seed, message)
                     # Després de comptar la fallada, que la seed ja no en doni cap més.
                     broken = broken or _fed(
-                        pool, running, tasks, workers, block, log, on_failure
+                        pool, tasks, workers, block, log, on_failure
                     )
         except BaseException:
             # Sense, sortir del `with` esperaria que cada procés acabés la seva tasca.
-            for worker in multiprocessing.active_children():
-                worker.terminate()
+            multiprocessing.terminate_children()
             block.close()
             raise
     block.close()

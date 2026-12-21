@@ -4,37 +4,22 @@ En un terminal, el temps transcorregut és l'última línia mentre la comanda es
 torna a escriure cada segon, de manera que es veu que no s'ha penjat.
 """
 
-import os
-import sys
-import threading
 import time
+
+from epf.outside import ctypes, os, sys, threading
 
 # Puja el cursor n línies, i esborra del cursor al final de la pantalla.
 UP = "\x1b[{}A"
 ERASE_BELOW = "\x1b[J"
 
 
-def live(stream):
-    """Diu si `stream` és un terminal que actua sobre els codis del cursor."""
-    if not stream.isatty():
+def live():
+    """Diu si stderr és un terminal que actua sobre els codis del cursor."""
+    if not sys.stderr_is_terminal():
         return False
-    if os.name != "nt":
+    if not os.on_windows():
         return True
-    import ctypes
-
-    kernel32 = ctypes.windll.kernel32
-    # La sortida d'errors, STD_ERROR_HANDLE.
-    handle = kernel32.GetStdHandle(-12)
-    mode = ctypes.c_uint32()
-    if not kernel32.GetConsoleMode(handle, ctypes.byref(mode)):
-        return False
-    # ENABLE_VIRTUAL_TERMINAL_PROCESSING; zero vol dir que la consola no l'admet.
-    return bool(kernel32.SetConsoleMode(handle, mode.value | 0x0004))
-
-
-def interactive():
-    """Diu si qui fa la comanda pot respondre: si stdin i stderr són un terminal."""
-    return sys.stdin.isatty() and sys.stderr.isatty()
+    return ctypes.enabled_codes()
 
 
 def asked(question):
@@ -44,14 +29,9 @@ def asked(question):
     a qualsevol altra. Torna `None` si l'entrada s'acaba sense cap resposta.
     """
     while True:
-        print(question, end="", file=sys.stderr, flush=True)
-        line = sys.stdin.readline()
+        line = sys.asked(question)
         if not line:
             return None
-        # El terminal ja ha escrit la resposta i el salt de línia, i el rellotge, que no
-        # els ha vist, quedaria una fila amunt.
-        if isinstance(sys.stderr, Clock):
-            sys.stderr.echoed(line)
         answer = line.strip().lower()
         if answer in ("y", "n"):
             return answer == "y"
@@ -66,17 +46,17 @@ def elapsed(seconds):
 class Clock:
     """El temps transcorregut d'una comanda, l'última línia de stderr dins d'un `with`.
 
-    Mentre dura, `sys.stderr` és el rellotge, que treu el temps abans de cada escriptura
+    Mentre dura, stderr és el rellotge, que treu el temps abans de cada escriptura
     i el torna a posar a sota quan una línia s'acaba. En sortir, per bé o per una
     excepció, deixa el temps final i una línia en blanc. Fora d'un terminal només
     escriu el final.
     """
 
     def __init__(self):
-        self.stream = sys.stderr
-        self.live = live(self.stream)
-        self.lock = threading.Lock()
-        self.stopped = threading.Event()
+        self.stderr = sys.make_stderr(self)
+        self.live = live()
+        self.lock = threading.make_lock()
+        self.ticker = threading.make_ticker(self.lock, self._beat)
         # Els dos últims caràcters escrits, al principi com després d'una línia buida.
         self.tail = "\n\n"
         # Les files que el temps té per sobre de la seva, o `None` si no hi és.
@@ -84,18 +64,18 @@ class Clock:
 
     def __enter__(self):
         self.started = time.monotonic()
-        sys.stderr = self
+        self.stderr.take()
         if self.live:
             with self.lock:
                 self._show()
-            threading.Thread(target=self._tick, daemon=True).start()
+            self.ticker.start()
         return self
 
     def __exit__(self, *exception):
-        self.stopped.set()
+        self.ticker.stop()
         with self.lock:
             self._hide()
-            sys.stderr = self.stream
+            self.stderr.give()
             self._raw(self._line() + "\n\n")
 
     def write(self, text):
@@ -106,18 +86,11 @@ class Clock:
             self._show()
         return len(text)
 
-    def flush(self):
-        self.stream.flush()
-
     def echoed(self, text):
         """Compta `text`, que el terminal ja ha escrit, com escrit a la sortida."""
         with self.lock:
             self.tail = (self.tail + text)[-2:]
             self._show()
-
-    def __getattr__(self, name):
-        # La resta, com `isatty` i `fileno`, és la de la sortida d'errors de debò.
-        return getattr(self.stream, name)
 
     def _line(self):
         """Torna el temps, separat per una línia en blanc del que hi ha a sobre."""
@@ -127,7 +100,7 @@ class Clock:
 
     def _show(self):
         """Escriu el temps a sota, en un terminal i a l'inici d'una línia."""
-        if self.live and not self.stopped.is_set() and self.tail.endswith("\n"):
+        if self.live and not self.ticker.stopped() and self.tail.endswith("\n"):
             line = self._line()
             self._raw(line)
             self.shown = line.count("\n")
@@ -140,13 +113,10 @@ class Clock:
             self._raw("\r" + up + ERASE_BELOW)
             self.shown = None
 
-    def _tick(self):
-        while not self.stopped.wait(1):
-            with self.lock:
-                if self.shown is not None:
-                    self._hide()
-                    self._show()
+    def _beat(self):
+        if self.shown is not None:
+            self._hide()
+            self._show()
 
     def _raw(self, text):
-        self.stream.write(text)
-        self.stream.flush()
+        self.stderr.raw(text)

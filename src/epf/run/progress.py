@@ -1,8 +1,6 @@
 """El bloc que mostra una passada mentre es fa."""
 
-import os
-import sys
-
+from epf.outside import os, sys
 from epf.terminal import ERASE_BELOW, UP, live
 
 # El final d'una línia tallada.
@@ -109,10 +107,9 @@ class Block:
         }
         self.working = dict.fromkeys(planned, 0)
         self.failed = []
-        self.stream = sys.stderr
-        self.live = live(self.stream)
+        self.live = live()
         self.shown = 0
-        self._write(f"{title}\n\n")
+        sys.write(f"{title}\n\n")
         if self.live:
             self._draw()
 
@@ -133,7 +130,7 @@ class Block:
         if self.live:
             self._draw()
         elif kind == self._last(family, seed) and self._finished(family, seed):
-            self._write(f"{family}: {self._count(family)}\n")
+            sys.write(f"{family}: {self._count(family)}\n")
 
     def plan(self, family, seed, units):
         """Posa els ajustos d'una seed quan se'n fa el pla, `units`."""
@@ -157,10 +154,10 @@ class Block:
             if self.live:
                 # A sobre de les famílies, i ja no es torna a escriure: hi pot ocupar
                 # tantes files com li calguin.
-                self._write(self._erased() + line + "\n")
+                sys.write(self._erased() + line + "\n")
                 self.shown = 0
             else:
-                self._write(line + "\n")
+                sys.write(line + "\n")
         if self.live:
             self._draw()
 
@@ -237,15 +234,11 @@ class Block:
         if not whole:
             # Una línia que es partís en dues files faria pujar el cursor massa poc, i
             # un bloc més alt que la pantalla no es pot tornar a escriure.
-            columns = os.get_terminal_size(self.stream.fileno()).columns
+            columns = sys.stderr_measured(os.terminal_columns)
             lines = [_cut(line, columns) for line in lines]
-        self._write(self._erased() + "\n".join(lines) + "\n")
+        sys.write(self._erased() + "\n".join(lines) + "\n")
         self.shown = len(lines)
 
     def _erased(self):
         """Torna el que puja el cursor a l'inici del bloc escrit i l'esborra."""
         return UP.format(self.shown) + "\r" + ERASE_BELOW if self.shown else ""
-
-    def _write(self, text):
-        self.stream.write(text)
-        self.stream.flush()
