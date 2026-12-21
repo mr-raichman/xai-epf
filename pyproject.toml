@@ -133,18 +133,58 @@ filterwarnings = [
 ]
 markers = ["audit: a test of the audit's, which no cycle runs", "door(of): the function a property is at, run at a cycle that made or changed it"]
 
+[tool.python-praxis.guide.libraries]
+collections = "vocabulary"  # its containers and NamedTuples cross every interface
+datetime = "vocabulary"  # a date and a time of day cross the modules that read, hold and name the data
+itertools = "vocabulary"  # a language's own iteration, nothing could take its place
+math = "vocabulary"  # a language's own arithmetic, nothing could take its place
+numpy = "vocabulary"  # its arrays are what the data, the matrices and the models hand each other, in nearly every module
+pandas = "vocabulary"  # its frames are what the dataset, the matrices and the tables hand each other
+pathlib = "vocabulary"  # a Path crosses every interface, no module could be written without it
+types = "vocabulary"  # the language's own types, a function and a namespace
+typing = "vocabulary"  # the language of every annotation
+concurrent = "decision"  # how a pool of processes runs a task: another could replace it with the project doing the same
+contextlib = "decision"  # how a resource is closed on leaving a block: one module alone asks it
+ctypes = "decision"  # how the terminal's size is asked of the system: one module alone asks it
+hashlib = "decision"  # how a matrix and a parameter set are fingerprinted: another hash could replace it with the project doing the same
+json = "decision"  # the format the records and the parameters are kept in: another format could replace it with the project doing the same
+keras = "decision"  # the neural network's layers and its fitting: another library could replace it with the project doing the same
+lightgbm = "decision"  # the gradient boosting the model fits: another library could replace it with the project doing the same
+logging = "decision"  # how a library's own messages are silenced: one module alone asks it
+matplotlib = "decision"  # how a figure is drawn and saved: another library could draw it with the project doing the same
+multiprocessing = "decision"  # how a task starts in a process of its own: one module alone asks it
+optuna = "decision"  # the hyperparameter search and the study it keeps: another library could replace it with the project doing the same
+os = "decision"  # the operating system's environment, processes and counts: another way could reach them with the project doing the same
+requests = "decision"  # how the data is asked of the web service: another client could replace it with the project doing the same
+scipy = "decision"  # the statistical functions the measures use: another library could replace it with the project doing the same
+shap = "decision"  # how a model's attribution is computed: another could replace it with the project doing the same
+signal = "decision"  # how a running process is told to stop: another way could replace it with the project doing the same
+sklearn = "decision"  # the regression the model fits: another library could replace it with the project doing the same
+statistics = "decision"  # one module alone asks it
+subprocess = "decision"  # the program that starts programs: another could start them with the project doing the same
+sys = "decision"  # the interpreter's streams and exit: another way could reach them with the project doing the same
+threading = "decision"  # how a pool's threads wait: another could replace it with the project doing the same
+traceback = "decision"  # how a failure is told as text: another telling could replace it
+warnings = "decision"  # how a library's own warnings are silenced: one module alone asks it
+zoneinfo = "decision"  # how a time zone is named: one module alone asks it
+
+[tool.python-praxis.guide.programs]
+sh = "decision"  # the shell's syntax, which the notifying program's words are split by: another quoting could replace it
+
+[tool.python-praxis.guide.classes]
+Searcher = "vocabulary"  # a record of what a model's search says, crossing the modules of the models and the one that runs the search
+Declined = "vocabulary"  # the stop a person answers, crossing the module that asks and the one that tells it
+Clock = "decision"  # the elapsed time as the last line of stderr: the module that builds it hides it
+Failure = "decision"  # a task's failure as the pool tells it: the module that builds it hides it
+Block = "decision"  # the block of a pass the progress writes: the module that builds it hides it
+Run = "decision"  # a pass of the runner: the module that builds it hides it
+Search = "decision"  # a pass's studies of the families that are searched: the module that builds it hides it
+Median = "decision"  # the scaling by the median and the MAD: the module that builds it hides it
+Scaler = "decision"  # the asinh scaling the model fits on: the module that builds it hides it
+Numbers = "decision"  # the figure's axis numbers with the thesis's separators: the module that builds it hides it
+
 [tool.python-praxis.set-aside]
 "src/**" = ["body", "defines", "door", "inner", "loop", "misnamed", "missing", "unrecorded"]  # Only the structure checks, the other ones for after them
-"src/epf/cli.py" = ["unnamed"]  # Until the checks read the program EPF_NOTIFY names, which the cycle that gives TFG its guide answers
-"src/epf/contract/searches.py" = ["public", "unjudged"]  # Until the cycle that gives TFG its guide answers `unjudged` and the cycle that places each definition answers `public`
-"src/epf/information.py" = ["public", "unjudged"]  # Until the cycle that gives TFG its guide answers `unjudged` and the cycle that places each definition answers `public`
-"src/epf/models/dnn/search.py" = ["public", "unjudged"]  # Until the cycle that gives TFG its guide answers `unjudged` and the cycle that places each definition answers `public`
-"src/epf/models/elastic_net/search.py" = ["public", "unjudged"]  # Until the cycle that gives TFG its guide answers `unjudged` and the cycle that places each definition answers `public`
-"src/epf/models/lightgbm/search.py" = ["public", "unjudged"]  # Until the cycle that gives TFG its guide answers `unjudged` and the cycle that places each definition answers `public`
-"src/epf/parameters.py" = ["public", "unjudged"]  # Until the cycle that gives TFG its guide answers `unjudged` and the cycle that places each definition answers `public`
-"src/epf/run/figures.py" = ["public", "unjudged"]  # Until the cycle that gives TFG its guide answers `unjudged` and the cycle that places each definition answers `public`
-"src/epf/run/run.py" = ["public", "unjudged"]  # Until the cycle that gives TFG its guide answers `unjudged` and the cycle that places each definition answers `public`
-"src/epf/run/families.py" = ["unjudged"]  # Until the cycle that gives TFG its guide answers it
-"src/epf/run/search.py" = ["unjudged"]  # Until the cycle that gives TFG its guide answers it
+"src/epf/cli.py" = ["unnamed"]  # Until the program the environment names, EPF_NOTIFY, is read some way: the checks refuse a first word that is neither a literal nor a value
 "tests/**" = ["body", "encoding", "expected", "inner", "loop", "misnamed", "undocumented"]  # Only the structure checks, the other ones for after them
 "tests/smoke" = ["absent"]  # Only the structure checks, the other ones for after them
