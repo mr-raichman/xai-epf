@@ -319,18 +319,16 @@ def test_each_family_searches_its_own_trials_unless_a_number_caps_them():
 
 def test_a_space_is_sampled_by_tpe(tmp_path):
     X, _ = _table()
-    searcher = _searcher(None, [])
     study = opened(
         tmp_path / "seed_0.db",
         "fake",
-        searcher,
+        _searcher(None, []),
         0,
         X.columns,
         BUILT,
         FINGERPRINTS["matrices"],
     )
-    values = [asked(study, searcher, "fake")[1] for _ in range(3)]
-    assert all(isinstance(value, float) and 0.0 <= value <= 1.0 for value in values)
+    assert isinstance(study.sampler, optuna.samplers.TPESampler)
 
 
 def test_a_seed_keeps_its_best_distinct_configurations_past_a_twin():

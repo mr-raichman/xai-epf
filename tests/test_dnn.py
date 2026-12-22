@@ -116,17 +116,9 @@ def test_a_fits_stop_follows_from_the_epoch_it_keeps(monkeypatch, changed, why):
     monkeypatch.setattr(network, changed, {"EPOCHS": 3, "PATIENCE": 2}[changed])
     X, y = rows(150)
     tuned = TUNED | {"batch": 32}
-    epochs_run = []
-
-    class Counted(keras.callbacks.EarlyStopping):
-        def on_epoch_end(self, epoch, logs=None):
-            epochs_run.append(epoch)
-            super().on_epoch_end(epoch, logs)
-
-    monkeypatch.setattr(keras.callbacks, "EarlyStopping", Counted)
-    fit = network.fit_rows(
+    fitted, epochs = network.fit_rows(
         (X[:120], y[:120]), (X[120:], y[120:]), tuned, 0, epochs=network.EPOCHS
     )
-    found, ran = network.stopped(fit.epoch, tuned["batch"])
+    found, ran = network.stopped(epochs, tuned["batch"])
     assert found == why
-    assert ran == len(epochs_run)
+    assert ran == len(fitted.history.history["val_loss"])

@@ -92,25 +92,9 @@ def test_a_fits_stop_follows_from_the_trees_it_keeps(monkeypatch, ceiling, why):
     rng = np.random.default_rng(0)
     X = rng.normal(size=(2000, 5))
     y = X.sum(axis=1) + rng.normal(size=2000)
-    import lightgbm as library
-
-    grown = []
-    stopping = library.early_stopping
-
-    def counted(*arguments, **keywords):
-        callback = stopping(*arguments, **keywords)
-
-        def counting(env):
-            grown.append(env.iteration)
-            callback(env)
-
-        counting.order = callback.order
-        return counting
-
-    monkeypatch.setattr(library, "early_stopping", counted)
-    fit = fit_rows(
+    model = fit_rows(
         X[:1500], y[:1500], POINT, train.MOST_TREES, 0, validation=(X[1500:], y[1500:])
     )
-    found, stopped_at = train.stopped(fit.trees)
+    found, grown = train.stopped(model.best_iteration_)
     assert found == why
-    assert stopped_at == len(grown)
+    assert grown == len(model.evals_result_["valid_0"]["l2"])
