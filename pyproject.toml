@@ -113,7 +113,7 @@ ignore = [
 
 [[tool.ty.overrides]]
 include = ["src/**"]
-rules = {invalid-argument-type = "ignore", invalid-assignment = "ignore", lost-keyword-for-regular-parameter = "ignore", missing-attribute = "ignore", missing-union-attribute = "ignore" }  # Only the structure checks, the other ones for after them
+rules = {invalid-argument-type = "ignore", invalid-assignment = "ignore", lost-keyword-for-regular-parameter = "ignore", missing-attribute = "ignore", missing-union-attribute = "ignore"}  # Only the structure checks, the other ones for after them
 
 [[tool.ty.overrides]]
 include = ["tests/**"]
@@ -185,16 +185,5 @@ Scaler = "decision"  # the asinh scaling the model fits on: the module that buil
 
 [tool.python-praxis.set-aside]
 "src/**" = ["body", "defines", "door", "inner", "loop", "misnamed", "missing", "unrecorded"]  # Only the structure checks, the other ones for after them
-"src/epf/contract/figure.py" = ["public"]  # Until the cycle that places each definition answers `public`
-"src/epf/contract/searches.py" = ["public"]  # Until the cycle that places each definition answers `public`
-"src/epf/dataset/check/outliers.py" = ["public"]  # Until the cycle that places each definition answers `public`
-"src/epf/dataset/figures.py" = ["public"]  # Until the cycle that places each definition answers `public`
-"src/epf/models/dnn/search.py" = ["public"]  # Until the cycle that places each definition answers `public`
-"src/epf/models/elastic_net/search.py" = ["public"]  # Until the cycle that places each definition answers `public`
-"src/epf/models/lightgbm/figures.py" = ["public"]  # Until the cycle that places each definition answers `public`
-"src/epf/models/lightgbm/search.py" = ["public"]  # Until the cycle that places each definition answers `public`
-"src/epf/run/figures.py" = ["public"]  # Until the cycle that places each definition answers `public`
-"src/epf/run/ljung_box.py" = ["public"]  # Until the cycle that places each definition answers `public`
-"src/epf/run/run.py" = ["public"]  # Until the cycle that places each definition answers `public`
 "tests/**" = ["body", "encoding", "expected", "inner", "loop", "misnamed", "undocumented"]  # Only the structure checks, the other ones for after them
 "tests/smoke" = ["absent"]  # Only the structure checks, the other ones for after them
