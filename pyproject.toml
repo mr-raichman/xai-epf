@@ -187,4 +187,3 @@ Scaler = "decision"  # the asinh scaling the model fits on: the module that buil
 "src/**" = ["body", "defines", "door", "inner", "loop", "misnamed", "missing", "unrecorded"]  # Only the structure checks, the other ones for after them
 "tests/**" = ["body", "encoding", "expected", "inner", "loop", "misnamed", "undocumented"]  # Only the structure checks, the other ones for after them
 "tests/smoke" = ["absent"]  # Only the structure checks, the other ones for after them
-"src/epf/contract/figure.py" = ["displaced", "housed", "public"]  # Until the cycle that answers them
