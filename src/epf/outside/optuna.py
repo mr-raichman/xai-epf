@@ -8,8 +8,6 @@ from typing import NamedTuple, override
 
 import optuna
 
-from epf.parameters import seeded
-
 
 class _Done(NamedTuple):
     """A trial of a study that ended: its number, its score and what it kept.
@@ -37,6 +35,8 @@ def created(store, family, seed, grid):
     arguments of TPE are the defaults of Optuna 2.10.0, with which Marcjasz et al.
     (2023) searched; the rest of it is that of the Optuna of the day.
     """
+    from epf.parameters import seeded
+
     study = optuna.create_study(
         study_name=_name(family, seed),
         direction="minimize",

@@ -1,11 +1,12 @@
 """How a task starts in a process of its own, and how those processes end."""
 
 import multiprocessing
-import multiprocessing.connection
 
 
 def wait_for_parent():
     """Return when the process that started this one is gone."""
+    import multiprocessing.connection
+
     multiprocessing.connection.wait([multiprocessing.parent_process().sentinel])
 
 

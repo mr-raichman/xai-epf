@@ -8,11 +8,11 @@ import datetime
 import shutil
 import time
 
-from epf import Declined, Refusal, information, parameters, paths, terminal
+from epf import Declined, Refusal, information, parameters, paths
 from epf.contract import matrix, record, searches
 from epf.contract.searches import configurations
 from epf.contract.split import NO_WHOLE_WEEK, WEEK
-from epf.outside import json, os, sys
+from epf.outside import json, sys
 from epf.parameters import DAYS_PER_WEEK, DEVELOPMENT, THREADS, WORKERS
 from epf.run import families, figures, pool, progress, search, tables
 
@@ -288,6 +288,8 @@ def _answered(question, flag, given):
     lloc de preguntar-la; sense, `None`, es pregunta. Refusa que l'entrada s'acabi
     sense cap resposta.
     """
+    from epf import terminal
+
     if flag is not None:
         sys.tell(f"{question}{'y' if given else 'n'} ({flag})")
         answer = given
@@ -621,6 +623,8 @@ class Run:
         trial la cerca de la seed ja és acabada, planifica cada família triada que la
         llegeix, i en posa els ajustos a la cua.
         """
+        from epf.outside import os
+
         family, seed, kind, rank = label
         if kind == "fit":
             seconds, said, started = result

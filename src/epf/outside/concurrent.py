@@ -1,12 +1,15 @@
 """How a pool of processes runs a task: another could do it with the same project."""
 
 import concurrent.futures
-from concurrent.futures.process import BrokenProcessPool
 
 
-def make_pool(workers, started, argument):
-    """Return a pool of `workers` processes, each starting with `started(argument)`."""
-    return _Pool(workers, started, argument)
+def make_pool(workers, started, argument, environment):
+    """Return a pool of `workers` processes, each starting with `started(argument)`.
+
+    Each process inherits the variables of `environment`, `{name: value}`, set in this
+    one before any starts.
+    """
+    return _Pool(workers, started, argument, environment)
 
 
 class _Pool:
@@ -17,7 +20,12 @@ class _Pool:
     label of its own, by which it is told.
     """
 
-    def __init__(self, workers, started, argument):
+    def __init__(self, workers, started, argument, environment):
+        import os
+
+        # Before any process starts: each, with `spawn`, is a new interpreter that reads
+        # what its variables say as it loads NumPy, LightGBM and TensorFlow.
+        os.environ.update(environment)
         self._executor = concurrent.futures.ProcessPoolExecutor(
             workers,
             initializer=started,
@@ -46,6 +54,8 @@ class _Pool:
         Return `None`, or the error where the pool no longer accepts one because a
         process of it died, which then took none.
         """
+        from concurrent.futures.process import BrokenProcessPool
+
         try:
             future = self._executor.submit(function, *arguments)
         except BrokenProcessPool as error:

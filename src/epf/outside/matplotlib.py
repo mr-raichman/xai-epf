@@ -5,18 +5,12 @@ hands up is what the figure means: the drawing and its panels are `_Drawing` and
 `_Panel`, which hold the figure and its axes of matplotlib and hand out none.
 """
 
-import itertools
-
 import matplotlib
-import numpy as np
 
 # The engine without a window, chosen before `pyplot` is imported: whoever imports this
 # module has it chosen.
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
-from matplotlib.collections import LineCollection  # noqa: E402
-from matplotlib.colors import LinearSegmentedColormap  # noqa: E402
-from matplotlib.patches import Patch  # noqa: E402
 from matplotlib.ticker import ScalarFormatter  # noqa: E402
 
 
@@ -30,6 +24,8 @@ def sampled(name, start, stop, steps):
 
     The two are positions in the scale, from 0 to 1.
     """
+    import numpy as np
+
     return matplotlib.colormaps[name](np.linspace(start, stop, steps))
 
 
@@ -38,6 +34,8 @@ def scale(name, colours):
 
     It is registered: a panel takes it by its name.
     """
+    from matplotlib.colors import LinearSegmentedColormap
+
     matplotlib.colormaps.register(LinearSegmentedColormap.from_list(name, colours))
     return name
 
@@ -101,6 +99,8 @@ class _Drawing:
         The one of each panel is erased. A panel with no visible one under it keeps its
         numbers, which a shared axis leaves only to the bottom row.
         """
+        import itertools
+
         grid = self._grid
         for axes in grid.flat:
             if xlabel is not None:
@@ -141,6 +141,8 @@ class _Drawing:
 
     def legend(self, entries, place, columns):
         """Add a legend of `entries`, `(colour, text)`, in `columns`, at `place`."""
+        from matplotlib.patches import Patch
+
         self._figure.legend(
             handles=[Patch(facecolor=colour, label=text) for colour, text in entries],
             loc=place,
@@ -208,6 +210,8 @@ class _Panel:
 
     def strokes(self, lines, colour, **style):
         """Draw each of `lines`, each its points, as a collection of one `colour`."""
+        from matplotlib.collections import LineCollection
+
         self._axes.add_collection(LineCollection(lines, colors=colour, **style))
 
     def violins(self, datasets, positions, widths, colours):

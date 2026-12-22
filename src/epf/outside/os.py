@@ -1,21 +1,6 @@
-"""The operating system: a process's variables, descriptors, load and end."""
+"""The operating system: a process's descriptors, load and end."""
 
 import os
-
-
-def variable(name):
-    """Return the value of the environment variable `name`, or `None` if unset."""
-    return os.environ.get(name)
-
-
-def default_variable(name, value):
-    """Set the environment variable `name` to `value` if it is not set."""
-    os.environ.setdefault(name, value)
-
-
-def set_variables(variables):
-    """Set each variable of `variables`, which the processes it starts inherit."""
-    os.environ.update(variables)
 
 
 def machine_load():

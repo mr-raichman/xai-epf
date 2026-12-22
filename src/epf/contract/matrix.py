@@ -232,6 +232,8 @@ def fingerprint(built):
 
 def _fingerprinted(built):
     """Torna, un a un, els bytes de les matrius `built` que n'entren a l'empremta."""
+    from epf.contract import writable
+
     (X, y), (rows, target) = built.daily, built.hourly
     for part in (X, y, rows, target, built.actual, built.price, built.reference):
         if part is None:
@@ -241,7 +243,7 @@ def _fingerprinted(built):
         yield json.encoded([str(name) for name in names])
         yield part.index.asi8.tobytes()
         yield part.to_numpy(dtype=np.float64).tobytes()
-    yield json.encoded(json.plain(built.deleted))
+    yield json.encoded(writable.plain(built.deleted))
 
 
 def write(found, folder):

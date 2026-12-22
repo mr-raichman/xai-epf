@@ -7,7 +7,7 @@ import pandas as pd
 
 from epf.contract.explanation import summed
 from epf.contract.matrix import HOUR
-from epf.models.elastic_net.regression import by_hour, design, linear
+from epf.models.elastic_net.regression import by_hour, design
 
 # L'atribució de cada fila, a l'espai transformat: les contribucions per columna, la
 # base de l'hora de la fila i la predicció de la fila al mateix espai, que és la que
@@ -23,6 +23,8 @@ def attribute_rows(model, X):
     no en EUR/MWh: `sinh` no és lineal i no en surt cap versió exacta. Una columna que
     el model d'una hora no porta hi té zero.
     """
+    from epf.models.elastic_net.regression import linear
+
     columns = [column for column in X.columns if column != HOUR]
     values = np.zeros((len(X), len(columns)))
     base, transformed = np.empty(len(X)), np.empty(len(X))

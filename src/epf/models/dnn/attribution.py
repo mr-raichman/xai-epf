@@ -3,7 +3,6 @@
 import collections
 
 from epf.contract.explanation import explained_prediction, summed
-from epf.models.dnn.network import inputs
 from epf.parameters import HOURS_PER_DAY
 
 # L'atribució de la predicció de cada hora, en EUR/MWh: `base` és `(24,)`, `values`
@@ -19,6 +18,8 @@ def explained(X, found):
     base, contra la predicció mitjana de les files de fons. Com que la xarxa no escala
     el que prediu, l'atribució surt ja en EUR/MWh.
     """
+    from epf.models.dnn.network import inputs
+
     shown = inputs(X)
     values, base = found
     return Explanation(list(shown.columns), shown.to_numpy(), values, base)

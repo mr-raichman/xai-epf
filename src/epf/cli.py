@@ -1,10 +1,7 @@
 """Everything typed by hand: one command, `epf`, declared once and read from the declaration."""
 
-import sys
-
 from epf import Declined, Refusal
 from epf.grammar import Action, Command, Subject
-from epf.outside import epf_notify, signal
 from epf.outside.sys import tell
 
 
@@ -60,6 +57,8 @@ def _notify(name):
 
     One that cannot be run is told.
     """
+    from epf.outside import epf_notify
+
     try:
         epf_notify.called(name)
     except OSError as error:
@@ -240,7 +239,10 @@ def main():
     where stopped with Ctrl+C. A subject writes the elapsed time while it runs and at
     its end, then `Finalitzat`; a refusal or a stop is told instead.
     """
+    import sys
+
     from epf.grammar import run
+    from epf.outside import signal
 
     signal.stop_at_interrupt()
     try:

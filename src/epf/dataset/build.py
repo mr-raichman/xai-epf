@@ -10,7 +10,7 @@ from epf.dataset import esios, figures
 from epf.dataset.check import checks, outliers
 from epf.dataset.esios import Indicator
 from epf.information import KINDS, REFERENCE_LAG
-from epf.outside import json, sys
+from epf.outside import sys
 from epf.parameters import DAYS_PER_WEEK, DEVELOPMENT, HOURS_PER_DAY
 
 # Les dues columnes que diuen de quin dia local i de quina hora és cada fila.
@@ -201,6 +201,8 @@ def write(rows, read):
     porta l'empremta de cada fitxer de `read`, pel seu camí sota `output/downloads/`, i
     la del dataset.
     """
+    from epf.outside import json
+
     paths.DATA.mkdir(parents=True, exist_ok=True)
     partial = paths.partial(paths.DATASET)
     rows.to_csv(partial, index=False, lineterminator="\n", encoding="utf-8")

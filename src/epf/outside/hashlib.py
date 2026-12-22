@@ -1,7 +1,5 @@
 """How a file, a matrix and a parameter set are fingerprinted: the SHA-256 of bytes."""
 
-import hashlib
-
 
 def hexdigest(chunks):
     """Return the fingerprint of the bytes `chunks` gives one after another, in hexadecimal."""
@@ -19,6 +17,8 @@ def number(chunks, size):
 
 def _hashed(chunks):
     """Return the SHA-256 fed with the bytes `chunks` gives, in order."""
+    import hashlib
+
     digest = hashlib.sha256()
     for chunk in chunks:
         digest.update(chunk)

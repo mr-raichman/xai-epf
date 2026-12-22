@@ -5,7 +5,7 @@ caigués una línia d'un procés.
 """
 
 from epf import Refusal
-from epf.outside import concurrent, multiprocessing, os, signal, threading, traceback
+from epf.outside import multiprocessing, os, signal, threading, traceback
 
 # Segons que el pare espera que torni alguna tasca abans de tornar-ho a mirar. On una
 # espera no es pot interrompre, com l'adquisició d'un lock fora de POSIX segons la
@@ -125,13 +125,14 @@ def done(tasks, workers, threads, log, block, on_return=None, on_failure=None):
     missatge i qualsevol altra pel seu traceback. Deixa el límit de fils a l'entorn
     d'aquest procés. Cada tasca té un procés nou.
     """
-    # Abans d'engegar cap procés: cada un, amb `spawn`, és un intèrpret nou que llegeix
-    # el límit en carregar NumPy, LightGBM i TensorFlow.
-    os.set_variables(environment(threads))
+    from epf.outside import concurrent
+
     log.parent.mkdir(parents=True, exist_ok=True)
     tasks = iter(tasks)
     results, broken = {}, False
-    with concurrent.make_pool(workers, _started, str(log)) as pool:
+    with concurrent.make_pool(
+        workers, _started, str(log), environment(threads)
+    ) as pool:
         try:
             broken = _fed(pool, tasks, workers, block, log, on_failure)
             while len(pool):

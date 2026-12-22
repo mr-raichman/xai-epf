@@ -17,9 +17,9 @@ from collections.abc import Callable
 from typing import NamedTuple
 
 from epf import Refusal, paths
-from epf.contract import matrix
+from epf.contract import matrix, writable
 from epf.information import recorded
-from epf.outside import hashlib, json, optuna, os, sqlite3
+from epf.outside import hashlib, json, optuna
 from epf.parameters import DEVELOPMENT, PROJECT_SEED, SHARES
 
 # Els fitxers d'una cerca, per seed: el study d'Optuna i el registre del que ha triat.
@@ -73,7 +73,7 @@ def made_on(columns, built, seed):
     Són l'information set de les matrius `built`, les columnes de la matriu, `columns`,
     la partició, sense els seus dies suprimits, i els dies que la seed hi reparteix.
     """
-    return json.plain(
+    return writable.plain(
         {
             "information": recorded(built.information),
             "columns": list(columns),
@@ -102,9 +102,9 @@ def made_otherwise(study, columns, built, seed, searcher, matrices):
     made = study.attributes()
     if made.get("made_on") != made_on(columns, built, seed):
         return "sobre altres files"
-    if made.get("space") != json.plain(searcher.space):
+    if made.get("space") != writable.plain(searcher.space):
         return "sobre un altre espai"
-    if made.get("fixed") != json.plain(searcher.fixed):
+    if made.get("fixed") != writable.plain(searcher.fixed):
         return "amb uns altres números fixos"
     if made.get("PROJECT_SEED") != PROJECT_SEED:
         return "amb una altra PROJECT_SEED"
@@ -150,8 +150,8 @@ def opened(store, family, searcher, seed, columns, built, matrices):
     study = optuna.created(store, family, seed, searcher.grid)
     if not study.count():
         study.keep("made_on", made_on(columns, built, seed))
-        study.keep("space", json.plain(searcher.space))
-        study.keep("fixed", json.plain(searcher.fixed))
+        study.keep("space", writable.plain(searcher.space))
+        study.keep("fixed", writable.plain(searcher.fixed))
         study.keep("PROJECT_SEED", PROJECT_SEED)
     why = made_otherwise(study, columns, built, seed, searcher, matrices)
     if why:
@@ -188,9 +188,11 @@ def told(trial, numbers, score, stop, fingerprints):
     matrius i de les biblioteques que el fan. Un trial sense una puntuació finita ha
     divergit: el dona per fallat, marcat, i diu si ho ha fet.
     """
+    from epf.outside import os
+
     attributes = {
-        "numbers": json.plain(numbers),
-        **{name: json.plain(value) for name, value in stop.items()},
+        "numbers": writable.plain(numbers),
+        **{name: writable.plain(value) for name, value in stop.items()},
         # La càrrega quan el trial torna.
         "load": os.machine_load(),
         **fingerprints,
@@ -261,8 +263,26 @@ def copied(store, path):
     partial.unlink(missing_ok=True)
     # No els bytes del fitxer, que copiats a mig escriure o amb el diari que els desfà
     # al costat s'obririen sense cap error amb trials a mitges.
-    sqlite3.copy(store, partial)
+    _copy(store, partial)
     partial.replace(path)
+
+
+def _copy(source, target):
+    """Copy the database at `source`, whole or not at all, into the file `target`.
+
+    SQLite reads it as any connection of its own does, so a database being written, or
+    with the journal that undoes its half-written changes beside it, is copied as it
+    stands once those are undone, and never to a state with trials half there.
+    """
+    import sqlite3
+
+    from epf.outside import contextlib
+
+    with (
+        contextlib.closing(sqlite3.connect(source)) as origin,
+        contextlib.closing(sqlite3.connect(target)) as destination,
+    ):
+        origin.backup(destination)
 
 
 def configurations(found, kept):
