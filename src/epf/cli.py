@@ -1,7 +1,9 @@
 """Everything typed by hand: one command, `epf`, declared once and read from the declaration."""
 
-from epf import Declined, Refusal
-from epf.grammar import Action, Command, Subject
+from typing import NamedTuple
+
+from epf import Refusal
+from epf.grammar import Action, Command, Option, Subject
 from epf.outside.sys import tell
 
 
@@ -74,67 +76,66 @@ def _dataset(typed):
 
 
 def _run(typed):
-    arguments = _read(typed, _set, _smoke, _family, _replace, _continue)
-    _timed(_do_run, arguments)
+    typed.run(_train, typed)
+
+
+def _train(typed):
+    _timed(_do_run, _read(typed, _train))
 
 
 def _figures(typed):
-    arguments = _read(typed, _set, _smoke)
-    _timed(_do_figures, arguments)
+    typed.run(_draw, typed)
+
+
+def _draw(typed):
+    _timed(_do_figures, _read(typed, _draw))
 
 
 def _start(typed):
-    arguments = _read(typed, _set, _smoke, _replace, _continue)
-    _timed(_do_start, arguments)
+    typed.run(_chain, typed)
 
 
-def _read(typed, *actions):
-    """Return what the flags typed ask of a subject, each by the field it is read from.
+def _chain(typed):
+    _timed(_do_start, _read(typed, _chain))
+
+
+class _Arguments(NamedTuple):
+    """What the options typed ask of a subject: a field each, as `_read` says."""
+
+    set_name: str
+    smoke: str | bool
+    family: list[str] | None
+    answer: str | None
+
+
+def _read(typed, action):
+    """Return what the options typed after the subject ask of it, each by its field.
 
     `set_name` is the information set's name, `smoke` the name of the trial variant or
     false for a measurement, `family` the names of the families chosen or none for every
-    one, and `answer` `replace`, `continue` or none. A flag the subject does not declare
-    is never typed, and its field keeps its default.
-    """
-    import types
-
-    arguments = types.SimpleNamespace(
-        set_name=None, smoke=False, family=None, answer=None
-    )
-    for action in actions:
-        typed.run(action, arguments)
-    if arguments.set_name is None:
-        raise Refusal("--set takes the name of an information set, and none was typed")
-    return arguments
-
-
-def _set(arguments, values):
-    arguments.set_name = values[0]
-
-
-def _smoke(arguments, values=()):
-    """Choose the trial variant: `--smoke` the base one, `--smoke 1` the numbered one.
-
-    `epf figures` declares the flag with no value, as its trial pass is one for every
-    variant.
+    one, and `answer` `replace`, `continue` or none. An option the subject does not
+    declare is never typed, and its field keeps its default. `epf figures` declares
+    `--smoke` with no value, as its trial pass is one for every variant.
     """
     from epf import parameters
 
-    arguments.smoke = parameters.variant(*values)
-
-
-def _family(arguments, values):
-    arguments.family = list(values)
-
-
-def _replace(arguments):
-    arguments.answer = "replace"
-
-
-def _continue(arguments):
-    if arguments.answer is not None:
+    smoke = parameters.variant(*typed.option(action, "--smoke"))
+    replace = typed.given(action, "--replace")
+    if replace and typed.given(action, "--continue"):
         raise Refusal("--replace and --continue are typed together")
-    arguments.answer = "continue"
+    set_name = typed.option(action, "--set")
+    if not set_name:
+        raise Refusal("--set takes the name of an information set, and none was typed")
+    return _Arguments(
+        set_name=set_name[0],
+        smoke=smoke if typed.given(action, "--smoke") else False,
+        family=list(typed.option(action, "--family")) or None,
+        answer="replace"
+        if replace
+        else "continue"
+        if typed.given(action, "--continue")
+        else None,
+    )
 
 
 _COMMAND = Command(
@@ -154,31 +155,32 @@ _COMMAND = Command(
             "protocol de Trebbien et al. (2023)",
             (
                 Action(
-                    "--set",
-                    "l'information set d'aquest nom a information.py",
-                    value="name",
-                    bare=False,
-                ),
-                Action(
-                    "--smoke",
-                    "els valors de SMOKE de parameters.py, o de SMOKE_N amb un número, "
-                    "en lloc dels de la mesura",
-                    value="variant",
-                    optional=True,
-                    bare=False,
-                ),
-                Action(
-                    "--family",
-                    "només aquestes famílies o models",
-                    value="name",
-                    many=True,
-                    bare=False,
-                ),
-                Action("--replace", "substitueix el que hi ha en disc", bare=False),
-                Action(
-                    "--continue",
-                    "continua la passada en disc si es pot i, si no, s'atura",
-                    bare=False,
+                    "train",
+                    options=(
+                        Option(
+                            "--set",
+                            "l'information set d'aquest nom a information.py",
+                            value="name",
+                        ),
+                        Option(
+                            "--smoke",
+                            "els valors de SMOKE de parameters.py, o de SMOKE_N amb un "
+                            "número, en lloc dels de la mesura",
+                            value="variant",
+                            optional=True,
+                        ),
+                        Option(
+                            "--family",
+                            "només aquestes famílies o models",
+                            value="name",
+                            many=True,
+                        ),
+                        Option("--replace", "substitueix el que hi ha en disc"),
+                        Option(
+                            "--continue",
+                            "continua la passada en disc si es pot i, si no, s'atura",
+                        ),
+                    ),
                 ),
             ),
         ),
@@ -189,15 +191,19 @@ _COMMAND = Command(
             "disc",
             (
                 Action(
-                    "--set",
-                    "l'information set d'aquest nom a information.py",
-                    value="name",
-                    bare=False,
-                ),
-                Action(
-                    "--smoke",
-                    "la passada d'assaig, a assaig_output/, en lloc de la de mesura",
-                    bare=False,
+                    "draw",
+                    options=(
+                        Option(
+                            "--set",
+                            "l'information set d'aquest nom a information.py",
+                            value="name",
+                        ),
+                        Option(
+                            "--smoke",
+                            "la passada d'assaig, a assaig_output/, en lloc de la de "
+                            "mesura",
+                        ),
+                    ),
                 ),
             ),
         ),
@@ -207,24 +213,26 @@ _COMMAND = Command(
             'fa "download", "dataset" i "run", en ordre',
             (
                 Action(
-                    "--set",
-                    "l'information set d'aquest nom a information.py",
-                    value="name",
-                    bare=False,
-                ),
-                Action(
-                    "--smoke",
-                    "els valors de SMOKE de parameters.py, o de SMOKE_N amb un número, "
-                    "en lloc dels de la mesura",
-                    value="variant",
-                    optional=True,
-                    bare=False,
-                ),
-                Action("--replace", "substitueix el que hi ha en disc", bare=False),
-                Action(
-                    "--continue",
-                    "continua la passada en disc si es pot i, si no, s'atura",
-                    bare=False,
+                    "chain",
+                    options=(
+                        Option(
+                            "--set",
+                            "l'information set d'aquest nom a information.py",
+                            value="name",
+                        ),
+                        Option(
+                            "--smoke",
+                            "els valors de SMOKE de parameters.py, o de SMOKE_N amb un "
+                            "número, en lloc dels de la mesura",
+                            value="variant",
+                            optional=True,
+                        ),
+                        Option("--replace", "substitueix el que hi ha en disc"),
+                        Option(
+                            "--continue",
+                            "continua la passada en disc si es pot i, si no, s'atura",
+                        ),
+                    ),
                 ),
             ),
         ),
@@ -241,13 +249,13 @@ def main():
     """
     import sys
 
+    from epf import Declined
     from epf.grammar import run
     from epf.outside import signal
 
     signal.stop_at_interrupt()
     try:
-        # A value typed empty, or of spaces alone, is no value.
-        run(_COMMAND, [word for word in sys.argv[1:] if word.strip()])
+        run(_COMMAND, sys.argv[1:])
     except Refusal as refusal:
         tell(f"error: {refusal}")
         return 2
