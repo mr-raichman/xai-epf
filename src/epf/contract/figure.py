@@ -4,10 +4,8 @@ Les dels models explicats es dibuixen dels models ajustats que la passada va des
 """
 
 import collections
-import itertools
 import math
 
-import matplotlib
 import numpy as np
 
 from epf import information
@@ -17,14 +15,8 @@ from epf.contract import measures
 from epf.contract.measures import PER_GW
 from epf.contract.record import fitted_files
 from epf.information import KINDS, SERIES
+from epf.outside import matplotlib
 from epf.parameters import HOUR_COLUMNS
-
-# El motor sense finestra, triat abans d'importar `pyplot`: qui importa aquest mòdul ja
-# el té triat.
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-from matplotlib.colors import LinearSegmentedColormap, to_rgba  # noqa: E402
-from matplotlib.ticker import ScalarFormatter  # noqa: E402
 
 
 ### Aspecte ###
@@ -88,15 +80,12 @@ MARK_COLOUR = rgb(120, 20, 20)
 # L'escala d'un recompte, de pocs a molts: magma, perceptualment uniforme (Crameri,
 # Shephard i Heron, 2020), del seu 0.85, clar, al seu negre, perquè un recompte petit
 # es vegi sobre el blanc. La pren `image.cmap` pel seu nom.
-SCALE = LinearSegmentedColormap.from_list(
-    "count", matplotlib.colormaps["magma"](np.linspace(0.85, 0, 256))
-)
-matplotlib.colormaps.register(SCALE)
+SCALE = matplotlib.scale("count", matplotlib.sampled("magma", 0.85, 0, 256))
 
 # L'escala del valor d'una sèrie als punts que pinta, de baix a dalt: la vermella i
 # blava del beeswarm de SHAP (Lundberg i Lee, 2017), presa a cinc punts, perquè les
 # figures no importen shap.
-VALUE_SCALE = LinearSegmentedColormap.from_list(
+VALUE_SCALE = matplotlib.scale(
     "value",
     [
         rgb(0, 139, 251),
@@ -203,7 +192,7 @@ STYLE = {
     "mathtext.fallback": "stix",
     # Cada xifra sencera, sense un desplaçament comú a l'extrem de l'eix.
     "axes.formatter.useoffset": False,
-    "image.cmap": SCALE.name,
+    "image.cmap": SCALE,
     "lines.linewidth": LINE_WIDTH,
     "lines.markersize": MARKER_SIZE,
     "axes.grid": GRID_SHOWN,
@@ -230,7 +219,7 @@ STYLE = {
     "figure.constrained_layout.h_pad": PANEL_GAP / MM_PER_INCH,
     "figure.constrained_layout.w_pad": PANEL_GAP / MM_PER_INCH,
 }
-plt.rcParams.update(STYLE)
+matplotlib.styled(STYLE)
 
 # Com es dibuixa una línia de referència.
 REFERENCE_LINE = {
@@ -251,9 +240,8 @@ def shade(model, number):
     La primera pren el color del model, i cada una de les següents és `SHADE` més a prop
     del blanc que l'anterior, amb la mateixa opacitat.
     """
-    *channels, alpha = to_rgba(MODEL_COLOURS[model])
-    lighter = 1 - (1 - np.array(channels)) * (1 - SHADE) ** number
-    return (*lighter, alpha)
+    lighter = 1 - (1 - np.array(MODEL_COLOURS[model])) * (1 - SHADE) ** number
+    return (*lighter, 1.0)
 
 
 def family_colours(models):
@@ -292,31 +280,20 @@ def catalan(text):
     )
 
 
-class Numbers(ScalarFormatter):
-    """Les xifres d'un eix, amb els separadors de la memòria."""
+def colorbar(drawing, source, over, label):
+    """Afegeix la barra de colors de la imatge del panell `source` al costat de `over`.
 
-    def __call__(self, value, position=None):
-        return catalan(super().__call__(value, position))
-
-
-def localise(drawing):
-    """Posa els separadors de la memòria a les xifres de tots els eixos d'una figura.
-
-    Només als eixos de nombres: un de dates o d'etiquetes ja té el seu format.
+    `over` és un panell, o una llista.
     """
-    for axes in drawing.axes:
-        for axis in (axes.xaxis, axes.yaxis):
-            if type(axis.get_major_formatter()) is ScalarFormatter:
-                axis.set_major_formatter(Numbers())
-
-
-def colorbar(drawing, image, axes, label):
-    """Afegeix la barra de colors d'una imatge al costat dels eixos `axes`."""
-    bar = drawing.colorbar(image, ax=axes, aspect=COLORBAR_ASPECT)
-    bar.set_label(label, fontsize=AXIS_TEXT_SIZE)
-    bar.ax.tick_params(labelsize=AXIS_TEXT_SIZE)
-    bar.outline.set_linewidth(FRAME_WIDTH)
-    bar.outline.set_edgecolor(FRAME_COLOUR)
+    drawing.colorbar(
+        source,
+        over,
+        label,
+        size=AXIS_TEXT_SIZE,
+        aspect=COLORBAR_ASPECT,
+        outline=FRAME_WIDTH,
+        colour=FRAME_COLOUR,
+    )
 
 
 def line_style(count, overlapping):
@@ -355,63 +332,51 @@ def rows_height(count):
     return count * ROW_PITCH + ROW_PANEL_FRAME
 
 
-def label_once(drawing, axes, xlabel=None, ylabel=None):
+def label_once(drawing, xlabel=None, ylabel=None):
     """Posa una sola vegada el títol de cada eix que comparteix una graella.
 
     Esborra el de cada panell. Un panell sense cap de visible a sota hi conserva les
     xifres, que un eix compartit deixa només a la fila de baix.
     """
-    grid = np.atleast_2d(axes)
-    for axis in grid.flat:
-        if xlabel is not None:
-            axis.set_xlabel("")
-        if ylabel is not None:
-            axis.set_ylabel("")
-    if xlabel is not None:
-        drawing.supxlabel(xlabel, fontsize=AXIS_TEXT_SIZE)
-    if ylabel is not None:
-        drawing.supylabel(ylabel, fontsize=AXIS_TEXT_SIZE)
-    for row, column in itertools.product(range(grid.shape[0]), range(grid.shape[1])):
-        below = grid[row + 1 :, column]
-        if grid[row, column].get_visible() and not any(
-            one.get_visible() for one in below
-        ):
-            grid[row, column].tick_params(labelbottom=True)
+    drawing.label_once(xlabel, ylabel, AXIS_TEXT_SIZE)
 
 
 def grey(number):
     """Torna el gris `number` d'una llegenda, més clar com el to d'una família."""
-    *channels, alpha = to_rgba(LEGEND_GREY)
-    return (*(1 - (1 - np.array(channels)) * (1 - SHADE) ** number), alpha)
+    return (*(1 - (1 - np.array(LEGEND_GREY)) * (1 - SHADE) ** number), 1.0)
+
+
+def canvas(rows, columns, height, **options):
+    """Torna una figura de `rows` files i `columns` columnes de panells, `height` mm d'alt.
+
+    `options` és com es comparteixen els números d'un eix, `sharex` o `sharey`.
+    """
+    return matplotlib.drawing(rows, columns, size(height), **options)
 
 
 def panel_grid(count, per_row, aspect, **options):
-    """Torna una figura de `count` panells, `per_row` per fila, i la seva graella.
+    """Torna una figura de `count` panells, `per_row` per fila.
 
     L'alçada de cada panell és `aspect` vegades la seva amplada, i els de la graella que
-    passen de `count` s'amaguen. `options` va a `plt.subplots`, com `sharey`.
+    passen de `count` s'amaguen. `options` és com es comparteixen els números d'un eix,
+    `sharex` o `sharey`.
     """
     rows = math.ceil(count / per_row)
-    drawing, axes = plt.subplots(
+    return matplotlib.drawing(
         rows,
         per_row,
-        figsize=size(rows * WIDTH / per_row * aspect),
-        squeeze=False,
+        size(rows * WIDTH / per_row * aspect),
+        count,
         **options,
     )
-    for axis in axes.flat[count:]:
-        axis.set_visible(False)
-    return drawing, axes
 
 
 def save(drawing, folder, name):
     """Desa una figura a `folder/<name>.svg` i la tanca.
 
-    Abans hi posa els separadors de la memòria a les xifres dels eixos.
+    Hi posa els separadors de la memòria a les xifres dels eixos.
     """
-    localise(drawing)
-    drawing.savefig(folder / f"{name}.svg")
-    plt.close(drawing)
+    drawing.save(folder / f"{name}.svg", catalan)
 
 
 ### Noms i unitats ###
@@ -571,14 +536,14 @@ def dependence(folder, seed, model, main, secondary, colour):
     if not present:
         return
     values = measures.contributions(model)
-    panels, axes = panel_grid(len(present), DEPENDENCE_PER_ROW, DEPENDENCE_ASPECT)
-    for axis, name in zip(axes.flat, present, strict=False):
+    drawing = panel_grid(len(present), DEPENDENCE_PER_ROW, DEPENDENCE_ASPECT)
+    for panel, name in zip(drawing.panels, present, strict=False):
         x, y = measures.pairs(model, values, name)
         slope, intercept = measures.line(model, values, name)
-        axis.scatter(x / PER_GW, y, color=colour, **point_style(x.size))
+        panel.points(x / PER_GW, y, color=colour, **point_style(x.size))
         span = np.array([x.min(), x.max()]) / PER_GW
-        axis.plot(span, slope * span + intercept, **REFERENCE_LINE)
-        axis.set_xlabel(unit_label(GROUP_LABELS[name], "GW"))
+        panel.line(span, slope * span + intercept, **REFERENCE_LINE)
+        panel.xlabel(unit_label(GROUP_LABELS[name], "GW"))
         found = number(
             secondary,
             "model_slope",
@@ -591,11 +556,9 @@ def dependence(folder, seed, model, main, secondary, colour):
             number(main, f"slope_{kind}", family, seed=None, subject=name)
             for kind in ("mean", "std")
         )
-        axis.set_title(
+        panel.title(
             f"pendent {catalan(f'{found:.2g}')}\n"
             f"mitjana {catalan(f'{mean:.2g}')} ± {catalan(f'{spread:.2g}')}"
         )
-    panels.supylabel(
-        unit_label("contribució", str(model["unit"])), fontsize=AXIS_TEXT_SIZE
-    )
-    save(panels, folder, "dependence")
+    drawing.ylabel(unit_label("contribució", str(model["unit"])), AXIS_TEXT_SIZE)
+    save(drawing, folder, "dependence")

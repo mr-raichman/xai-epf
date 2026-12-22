@@ -48,22 +48,17 @@ SPACE = {
 }
 
 
-def drawn(family, optuna_trial):
+def drawn(family, trial):
     """Torna els números d'un trial, com els llegeixen `network.build` i `fit_rows`."""
     layers = range(1, LAYERS + 1)
     # El sampler els treu tots d'un sol flux, i en un altre ordre en treuria uns altres.
     return {
-        "hidden": [
-            optuna_trial.suggest_int(f"neurons_{layer}", *NEURONS) for layer in layers
-        ],
+        "hidden": [trial.integer(f"neurons_{layer}", *NEURONS) for layer in layers],
         "activation": [
-            optuna_trial.suggest_categorical(f"activation_{layer}", ACTIVATIONS)
-            for layer in layers
+            trial.categorical(f"activation_{layer}", ACTIVATIONS) for layer in layers
         ],
-        "learning_rate": optuna_trial.suggest_float(
-            "learning_rate", *LEARNING_RATE, log=True
-        ),
-        "batch": optuna_trial.suggest_categorical("batch", BATCHES),
+        "learning_rate": trial.real("learning_rate", *LEARNING_RATE, log=True),
+        "batch": trial.categorical("batch", BATCHES),
     }
 
 

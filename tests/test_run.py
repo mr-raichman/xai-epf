@@ -47,6 +47,7 @@ def fake(tmp_path, monkeypatch):
         failing={},
         diverging=set(),
         opened=0,
+        seeds={},
         fingerprints={
             "code": "codi",
             "dataset": "conjunt",
@@ -102,7 +103,7 @@ def fake(tmp_path, monkeypatch):
         grid={"value": GRID},
         space={"value": GRID},
         fixed={"patience": 1},
-        drawn=lambda family, one: one.suggest_categorical("value", GRID),
+        drawn=lambda family, one: one.categorical("value", GRID),
         trial=trial,
         trials=None,
         per_wave=1,
@@ -142,7 +143,9 @@ def fake(tmp_path, monkeypatch):
 
     def counted(*arguments):
         state.opened += 1
-        return opened(*arguments)
+        study = opened(*arguments)
+        state.seeds[id(study)] = arguments[3]
+        return study
 
     monkeypatch.setattr(searches, "opened", counted)
 
@@ -205,6 +208,13 @@ def _recorded(family, where=None):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def _raw(store, seed):
+    """Torna el study de `first` a `seed` de `store`, com el veu Optuna."""
+    return optuna.load_study(
+        study_name=f"first_seed_{seed}", storage=f"sqlite:///{store}"
+    )
+
+
 def _ranked(seed):
     """Torna els valors de la cerca de `first` a una seed, del millor al pitjor."""
     path = searches.folder("SMOKE", SET, "first") / searches.RECORD.format(seed=seed)
@@ -220,10 +230,8 @@ def test_each_searched_seed_s_study_is_copied_into_its_searcher_s_folder(fake):
         found = [
             [(one.number, one.state, one.params, one.value) for one in study.trials]
             for study in (
-                searches.stored(
-                    searches.folder("SMOKE", SET, "first") / name, "first", seed
-                ),
-                searches.stored(where / "first" / name, "first", seed),
+                _raw(searches.folder("SMOKE", SET, "first") / name, seed),
+                _raw(where / "first" / name, seed),
             )
         ]
         assert len(found[1]) == 4 and found[1] == found[0]
@@ -277,7 +285,7 @@ def test_a_seeds_next_wave_is_asked_once_its_last_has_returned_whole(fake, monke
     real = searches.asked
 
     def asked(study, searcher, family):
-        seed = int(study.study_name.rsplit("_", 1)[1])
+        seed = fake.seeds[id(study)]
         fake.calls.append(("ask", family, seed, None))
         return real(study, searcher, family)
 
@@ -334,7 +342,7 @@ def test_a_failed_trial_stops_its_seed_and_a_continuation_replaces_it(fake):
         ("fit", 1)
     ] * 3
     store = searches.folder("SMOKE", SET, "first") / searches.STUDY.format(seed=1)
-    study = optuna.load_study(study_name="first_seed_1", storage=f"sqlite:///{store}")
+    study = _raw(store, 1)
     assert [one.state.name for one in study.trials] == ["FAIL"] + ["COMPLETE"] * 4
     # El punt del trial fallat es torna a fer, i no un altre dues vegades.
     assert study.trials[0].params["value"] in [
@@ -350,7 +358,7 @@ def test_a_diverged_trial_counts_and_its_seed_ranks_the_others(fake):
     fake.diverging = {("first", 0, 1)}
     fake.main()
     store = searches.folder("SMOKE", SET, "first") / searches.STUDY.format(seed=0)
-    study = optuna.load_study(study_name="first_seed_0", storage=f"sqlite:///{store}")
+    study = _raw(store, 0)
     assert [one.state.name for one in study.trials] == [
         "COMPLETE",
         "FAIL",

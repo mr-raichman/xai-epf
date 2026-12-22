@@ -13,18 +13,14 @@ seves cerques.
 """
 
 import math
-import sqlite3
 from collections.abc import Callable
-from contextlib import closing
-from typing import NamedTuple, override
-
-import optuna
+from typing import NamedTuple
 
 from epf import Refusal, paths
 from epf.contract import matrix
 from epf.information import recorded
-from epf.outside import hashlib, json, os
-from epf.parameters import DEVELOPMENT, PROJECT_SEED, SHARES, seeded
+from epf.outside import hashlib, json, optuna, os, sqlite3
+from epf.parameters import DEVELOPMENT, PROJECT_SEED, SHARES
 
 # Els fitxers d'una cerca, per seed: el study d'Optuna i el registre del que ha triat.
 STUDY = "seed_{seed}.db"
@@ -37,7 +33,7 @@ class Searcher(NamedTuple):
     The matrix it searches on, `matrix`, `"daily"` or `"hourly"`; its grid, `grid`, or
     `None` where TPE samples `space`; the trials of a search without a grid, `trials`;
     the trials of a wave, `per_wave`; the space and the fixed numbers the study keeps and
-    compares, `space` and `fixed`; `drawn`, which gives the numbers of an Optuna trial;
+    compares, `space` and `fixed`; `drawn`, which gives the numbers of a trial;
     and `trial`, which fits them and scores them.
     """
 
@@ -92,17 +88,6 @@ def made_on(columns, built, seed):
     )
 
 
-def completed(study):
-    return [
-        one for one in study.trials if one.state == optuna.trial.TrialState.COMPLETE
-    ]
-
-
-def diverged(study):
-    """Torna els trials d'un study que han divergit, sense cap puntuació finita."""
-    return [one for one in study.trials if one.user_attrs.get("diverged")]
-
-
 def made_otherwise(study, columns, built, seed, searcher, matrices):
     """Torna en què es va fer diferent el study d'una seed, o `None` si no ho va fer.
 
@@ -114,7 +99,7 @@ def made_otherwise(study, columns, built, seed, searcher, matrices):
     d'ara. Un study que no diu la seva `PROJECT_SEED`, el seu espai o els seus números
     fixos es va fer amb uns altres.
     """
-    made = study.user_attrs
+    made = study.attributes()
     if made.get("made_on") != made_on(columns, built, seed):
         return "sobre altres files"
     if made.get("space") != json.plain(searcher.space):
@@ -124,7 +109,7 @@ def made_otherwise(study, columns, built, seed, searcher, matrices):
     if made.get("PROJECT_SEED") != PROJECT_SEED:
         return "amb una altra PROJECT_SEED"
     found = {
-        one.user_attrs.get("matrices") for one in completed(study) + diverged(study)
+        one.attributes.get("matrices") for one in study.completed() + study.diverged()
     }
     if found - {matrices}:
         return "sobre unes altres matrius"
@@ -144,54 +129,6 @@ def trials(searcher, cap):
     return own if cap is None else min(own, cap)
 
 
-def _sampler(searcher, family, seed, study):
-    """Torna el sampler d'un study: la graella del cercador, `grid`, o TPE a l'espai.
-
-    Una graella dona a cada trial, a l'atzar amb una seed de la família i de la
-    partició, un punt que cap altre trial no ha començat, de manera que cap punt no es
-    repeteix. TPE pren una seed que compta també els trials que el study ja porta,
-    perquè una cerca continuada no torni a proposar els primers. El nom de la família
-    hi entra perquè dues famílies del mateix espai no proposin les mateixes.
-    """
-    if searcher.grid is not None:
-        return _Grid(
-            {name: list(values) for name, values in searcher.grid.items()},
-            seed=seeded("sampler", family, seed),
-        )
-    # L'espai de la xarxa en diu el nom i els arguments: un altre sampler l'hi ha de
-    # canviar, o els seus studies es continuarien amb el nou. Els arguments són els
-    # valors per defecte de l'Optuna 2.10.0 amb què cercaven Marcjasz et al. (2023); la
-    # resta de TPE és la de l'Optuna d'ara.
-    return optuna.samplers.TPESampler(
-        seed=seeded("sampler", family, seed, len(study.trials)),
-        multivariate=False,
-        constant_liar=False,
-    )
-
-
-class _Grid(optuna.samplers.GridSampler):
-    """La graella d'Optuna, que no atura el study quan se n'acaba l'últim punt.
-
-    Ho faria amb `study.stop`, que fora d'`optimize` falla, i el pare demana i desa cada
-    trial fora d'`optimize`.
-    """
-
-    @override
-    def after_trial(self, study, trial, state, values):
-        pass
-
-
-def _name(family, seed):
-    """Torna el nom del study d'una família en una seed."""
-    return f"{family}_seed_{seed}"
-
-
-def _storage(store):
-    """Torna l'adreça d'Optuna del fitxer d'un study, `store`."""
-    # El camí amb `/`, que és el que la URL d'SQLite admet també a Windows.
-    return f"sqlite:///{store.as_posix()}"
-
-
 def stored(store, family, seed):
     """Torna el study d'una família en una seed que hi ha a `store`, o `None`.
 
@@ -199,34 +136,7 @@ def stored(store, family, seed):
     """
     if not store.exists():
         return None
-    return optuna.load_study(study_name=_name(family, seed), storage=_storage(store))
-
-
-def _requeued(study):
-    """Torna a posar a la cua el punt de cada trial fallat sense divergir.
-
-    Només el d'un punt que cap altre trial no té, ni acabat, ni divergit, ni a la cua.
-    """
-    # La graella d'Optuna dona per visitat el punt d'un trial fallat: una cerca
-    # continuada no el tornaria a fer, i en faria un altre dues vegades.
-    lost = [
-        one
-        for one in study.trials
-        if one.state == optuna.trial.TrialState.FAIL
-        and not one.user_attrs.get("diverged")
-    ]
-    numbers = {one.number for one in lost}
-    # Un trial de la cua porta el seu punt a `fixed_params`, i cap a `params`. Un que
-    # corre és d'una passada aturada, i ningú no l'acabarà.
-    held = [
-        one.system_attrs.get("fixed_params", one.params)
-        for one in study.trials
-        if one.number not in numbers and one.state != optuna.trial.TrialState.RUNNING
-    ]
-    for one in lost:
-        if one.params not in held:
-            study.enqueue_trial(one.params)
-            held.append(one.params)
+    return optuna.loaded(store, family, seed)
 
 
 def opened(store, family, searcher, seed, columns, built, matrices):
@@ -235,33 +145,26 @@ def opened(store, family, searcher, seed, columns, built, matrices):
     `searcher` és el `Searcher` del model de la família, `columns` les columnes de la
     matriu sobre la qual es cerca, `built` les matrius d'ara i `matrices` la seva
     empremta. Refusa un study fet d'una altra manera, com diu `made_otherwise`. D'una
-    graella, torna a posar a la cua el punt de cada trial fallat sense divergir, com diu
-    `_requeued`.
+    graella, torna a posar a la cua el punt de cada trial fallat sense divergir.
     """
-    study = optuna.create_study(
-        study_name=_name(family, seed),
-        direction="minimize",
-        storage=_storage(store),
-        load_if_exists=True,
-    )
-    if not study.trials:
-        study.set_user_attr("made_on", made_on(columns, built, seed))
-        study.set_user_attr("space", json.plain(searcher.space))
-        study.set_user_attr("fixed", json.plain(searcher.fixed))
-        study.set_user_attr("PROJECT_SEED", PROJECT_SEED)
+    study = optuna.created(store, family, seed, searcher.grid)
+    if not study.count():
+        study.keep("made_on", made_on(columns, built, seed))
+        study.keep("space", json.plain(searcher.space))
+        study.keep("fixed", json.plain(searcher.fixed))
+        study.keep("PROJECT_SEED", PROJECT_SEED)
     why = made_otherwise(study, columns, built, seed, searcher, matrices)
     if why:
         raise Refusal(f"el study es va fer {why}; esborrar {paths.relative(store)}")
-    study.sampler = _sampler(searcher, family, seed, study)
     if searcher.grid is not None:
-        _requeued(study)
+        study.requeue()
     return study
 
 
 def asked(study, searcher, family):
     """Demana un trial al study i el torna amb els valors que el cercador en treu."""
-    optuna_trial = study.ask()
-    return optuna_trial, searcher.drawn(family, optuna_trial)
+    trial = study.ask()
+    return trial, searcher.drawn(family, trial)
 
 
 def tried(searcher, family, drawn, X, y, parts, seed):
@@ -277,34 +180,33 @@ def tried(searcher, family, drawn, X, y, parts, seed):
     )
 
 
-def told(study, optuna_trial, numbers, score, stop, fingerprints):
-    """Desa al study el resultat d'un trial i el dona per acabat.
+def told(trial, numbers, score, stop, fingerprints):
+    """Desa al seu study el resultat d'un trial i el dona per acabat.
 
     Hi desa els números, on s'ha aturat l'ajust, `stop`, cada valor pel seu nom, la
     càrrega de la màquina i les empremtes, `fingerprints`, del codi, del dataset, de les
     matrius i de les biblioteques que el fan. Un trial sense una puntuació finita ha
     divergit: el dona per fallat, marcat, i diu si ho ha fet.
     """
-    optuna_trial.set_user_attr("numbers", json.plain(numbers))
-    for name, value in stop.items():
-        optuna_trial.set_user_attr(name, json.plain(value))
-    # La càrrega quan el trial torna.
-    optuna_trial.set_user_attr("load", os.machine_load())
-    for name, value in fingerprints.items():
-        optuna_trial.set_user_attr(name, value)
+    attributes = {
+        "numbers": json.plain(numbers),
+        **{name: json.plain(value) for name, value in stop.items()},
+        # La càrrega quan el trial torna.
+        "load": os.machine_load(),
+        **fingerprints,
+    }
     if math.isfinite(score):
-        study.tell(optuna_trial, score)
+        trial.tell(attributes, score)
         return False
     # Optuna també falla un trial que rep un NaN, però n'avisa a sobre del bloc i el
     # deixa igual que un d'abandonat.
-    optuna_trial.set_user_attr("diverged", True)
-    study.tell(optuna_trial, state=optuna.trial.TrialState.FAIL)
+    trial.fail(attributes, diverged=True)
     return True
 
 
-def abandoned(study, optuna_trial):
-    """Dona per fallat al study un trial que no ha tornat cap resultat."""
-    study.tell(optuna_trial, state=optuna.trial.TrialState.FAIL)
+def abandoned(trial):
+    """Dona per fallat al seu study un trial que no ha tornat cap resultat."""
+    trial.fail()
 
 
 def record(study, family, seed, smoke):
@@ -312,25 +214,26 @@ def record(study, family, seed, smoke):
 
     Els seus `trials` compten també els que han divergit, com la cerca.
     """
-    done = sorted(completed(study), key=lambda one: one.value)
+    done = sorted(study.completed(), key=lambda one: one.score)
+    kept = study.attributes()
     return {
         "family": family,
         "smoke": smoke,
         "seed": seed,
-        "trials": len(done) + len(diverged(study)),
-        "made_on": study.user_attrs["made_on"],
-        "space": study.user_attrs["space"],
-        "fixed": study.user_attrs["fixed"],
-        "PROJECT_SEED": study.user_attrs["PROJECT_SEED"],
+        "trials": len(done) + len(study.diverged()),
+        "made_on": kept["made_on"],
+        "space": kept["space"],
+        "fixed": kept["fixed"],
+        "PROJECT_SEED": kept["PROJECT_SEED"],
         "ranked": [
             {
-                "numbers": one.user_attrs["numbers"],
-                "score": one.value,
+                "numbers": one.attributes["numbers"],
+                "score": one.score,
                 "trial": one.number,
-                "code": one.user_attrs["code"],
-                "dataset": one.user_attrs["dataset"],
-                "matrices": one.user_attrs["matrices"],
-                "environment": one.user_attrs["environment"],
+                "code": one.attributes["code"],
+                "dataset": one.attributes["dataset"],
+                "matrices": one.attributes["matrices"],
+                "environment": one.attributes["environment"],
             }
             for one in done
         ],
@@ -358,11 +261,7 @@ def copied(store, path):
     partial.unlink(missing_ok=True)
     # No els bytes del fitxer, que copiats a mig escriure o amb el diari que els desfà
     # al costat s'obririen sense cap error amb trials a mitges.
-    with (
-        closing(sqlite3.connect(store)) as source,
-        closing(sqlite3.connect(partial)) as target,
-    ):
-        source.backup(target)
+    sqlite3.copy(store, partial)
     partial.replace(path)
 
 

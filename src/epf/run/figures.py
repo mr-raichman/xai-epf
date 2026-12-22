@@ -6,12 +6,10 @@ hi surten són els dels seus fitxers.
 
 import numpy as np
 import pandas as pd
-from matplotlib.patches import Patch
 
 from epf import Refusal, information, parameters, paths
 from epf.contract import figure, measures
 from epf.contract.explanation import PRICE_UNITS
-from epf.contract.figure import plt
 from epf.outside import json, sys
 from epf.parameters import HOURS_PER_DAY
 from epf.run import families, ljung_box, tables
@@ -87,15 +85,11 @@ def _performance(where, main, complete, colours):
     metrics = [("r2", "R²"), ("mae", figure.unit_label("MAE", PRICE_UNITS))]
     if (main["measure"] == "rmae").any():
         metrics.append(("rmae", "rMAE"))
-    panels, axes = plt.subplots(
-        1,
-        len(metrics),
-        figsize=figure.size(figure.rows_height(len(complete))),
-        sharey=True,
-        squeeze=False,
+    drawing = figure.canvas(
+        1, len(metrics), figure.rows_height(len(complete)), sharey=True
     )
     positions = np.arange(len(complete))[::-1]
-    for axis, (metric, label) in zip(axes.flat, metrics, strict=True):
+    for panel, (metric, label) in zip(drawing.panels, metrics, strict=True):
         for position, family in zip(positions, complete, strict=True):
             found = figure.rows(main, metric, family)
             for best, marker, opacity in (
@@ -103,7 +97,7 @@ def _performance(where, main, complete, colours):
                 (True, figure.MARKER_SIZE, 1),
             ):
                 values = found.loc[(found["rank"] == 0) == best, "value"].astype(float)
-                axis.plot(
+                panel.line(
                     values,
                     [position] * len(values),
                     "o",
@@ -112,12 +106,12 @@ def _performance(where, main, complete, colours):
                     alpha=opacity,
                 )
         if metric == "rmae":
-            axis.axvline(1, **figure.REFERENCE_LINE)
-        axis.set_xlabel(label)
-    axes[0, 0].set_yticks(
+            panel.vertical(1, **figure.REFERENCE_LINE)
+        panel.xlabel(label)
+    drawing.panels[0].yticks(
         positions, [figure.FAMILY_LABELS[family] for family in complete]
     )
-    figure.save(panels, where, "performance")
+    figure.save(drawing, where, "performance")
 
 
 def _breakdowns(where, secondary, complete, colours):
@@ -137,29 +131,29 @@ def _breakdowns(where, secondary, complete, colours):
         shown = [family for family in complete if not found[family].empty]
         if not shown:
             return
-        panels, axes = figure.panel_grid(
+        drawing = figure.panel_grid(
             len(shown) + 1, BREAKDOWN_PER_ROW, BREAKDOWN_ASPECT, sharex=True
         )
-        total = axes.flat[len(shown)]
-        for axis, family in zip(axes.flat, shown, strict=False):
+        total = drawing.panels[len(shown)]
+        for panel, family in zip(drawing.panels, shown, strict=False):
             rows = found[family].assign(place=found[family][key].astype(int))
             for seed, one in rows.groupby("seed", dropna=False):
                 one = one.sort_values("place")
                 x = one["place"] + (key == "hour")
                 values = one["value"].astype(float)
                 if pd.isna(seed):
-                    axis.plot(x, values, "o-", color=colours[family])
-                    total.plot(x, values, "o-", color=colours[family])
+                    panel.line(x, values, "o-", color=colours[family])
+                    total.line(x, values, "o-", color=colours[family])
                 else:
-                    axis.plot(
+                    panel.line(
                         x,
                         values,
                         "o-",
                         color=colours[family],
                         alpha=figure.BAND_OPACITY,
                     )
-            axis.set_title(figure.FAMILY_LABELS[family])
-        total.set_title("totes les famílies")
+            panel.title(figure.FAMILY_LABELS[family])
+        total.title("totes les famílies")
         places = sorted(set(found[shown[0]][key].astype(int)))
         if key == "hour":
             ticks = [place + 1 for place in places][::HOUR_STEP]
@@ -174,11 +168,11 @@ def _breakdowns(where, secondary, complete, colours):
         else:
             ticks, labels = places, [str(place) for place in places]
         turned = 90 if sum(map(len, labels)) > LEVEL_CHARACTERS else 0
-        for axis in axes.flat[: len(shown) + 1]:
-            axis.axhline(1, **figure.REFERENCE_LINE)
-            axis.set_xticks(ticks, labels, rotation=turned)
-        figure.label_once(panels, axes, xlabel, "rMAE")
-        figure.save(panels, where, name)
+        for panel in drawing.panels[: len(shown) + 1]:
+            panel.horizontal(1, **figure.REFERENCE_LINE)
+            panel.xticks(ticks, labels, rotation=turned)
+        figure.label_once(drawing, xlabel, "rMAE")
+        figure.save(drawing, where, name)
 
 
 def _density(where, complete):
@@ -200,23 +194,22 @@ def _density(where, complete):
     every = np.concatenate([np.concatenate(found) for found in pairs.values()])
     edges = np.linspace(every.min(), every.max(), DENSITY_BINS + 1)
     top = max(np.histogram2d(*found, bins=edges)[0].max() for found in pairs.values())
-    panels, axes = figure.panel_grid(
+    drawing = figure.panel_grid(
         len(complete), DENSITY_PER_ROW, 1, sharex=True, sharey=True
     )
-    for axis, family in zip(axes.flat, complete, strict=False):
-        image = axis.hist2d(
+    for panel, family in zip(drawing.panels, complete, strict=False):
+        panel.density(
             *pairs[family], bins=edges, cmin=1, vmin=1, vmax=top, rasterized=True
-        )[3]
-        axis.plot(edges[[0, -1]], edges[[0, -1]], **figure.REFERENCE_LINE)
-        axis.set_title(figure.FAMILY_LABELS[family])
+        )
+        panel.line(edges[[0, -1]], edges[[0, -1]], **figure.REFERENCE_LINE)
+        panel.title(figure.FAMILY_LABELS[family])
     figure.label_once(
-        panels,
-        axes,
+        drawing,
         figure.unit_label("preu real", PRICE_UNITS),
         figure.unit_label("previsió", PRICE_UNITS),
     )
-    figure.colorbar(panels, image, axes, "hores a la casella")
-    figure.save(panels, where, "actual_against_forecast")
+    figure.colorbar(drawing, panel, drawing.panels, "hores a la casella")
+    figure.save(drawing, where, "actual_against_forecast")
 
 
 def _groups(where, main, secondary, interpreted, colours):
@@ -225,14 +218,14 @@ def _groups(where, main, secondary, interpreted, colours):
     Dels números de la Part II, `main` i `secondary`: la mitjana de les seeds en una
     barra, del color de la família, i cada model ajustat en un punt.
     """
-    panels, axes = figure.panel_grid(
+    drawing = figure.panel_grid(
         len(interpreted), 1, FAMILY_ASPECT, sharex=True, sharey=True
     )
-    for axis, family in zip(axes.flat, interpreted, strict=True):
+    for panel, family in zip(drawing.panels, interpreted, strict=True):
         means = figure.rows(main, "share_mean", family, seed=None)
         names = list(means["subject"])
         positions = np.arange(len(names))
-        axis.bar(
+        panel.bars(
             positions,
             means["value"].astype(float),
             color=colours[family],
@@ -240,19 +233,19 @@ def _groups(where, main, secondary, interpreted, colours):
         )
         models = figure.rows(secondary, "model_share", family)
         for _, one in models.groupby(["seed", "rank"]):
-            axis.plot(
+            panel.line(
                 positions,
                 one.set_index("subject").loc[names, "value"].astype(float),
                 "o",
                 color=figure.TEXT_COLOUR,
                 alpha=figure.POINT_OPACITY,
             )
-        axis.set_title(figure.FAMILY_LABELS[family])
-    axes.flat[len(interpreted) - 1].set_xticks(
+        panel.title(figure.FAMILY_LABELS[family])
+    drawing.panels[len(interpreted) - 1].xticks(
         positions, [figure.GROUP_LABELS[name] for name in names], rotation=90
     )
-    figure.label_once(panels, axes, ylabel="part de la importància")
-    figure.save(panels, where, "groups")
+    figure.label_once(drawing, ylabel="part de la importància")
+    figure.save(drawing, where, "groups")
 
 
 def _beeswarm(where, interpreted):
@@ -263,9 +256,9 @@ def _beeswarm(where, interpreted):
     l'hora de la fila entre els quantils de `BEESWARM_RANGE`, i el grup que més pesa, a
     dalt, com el resum per grups de Pesenti i O'Sullivan (2026).
     """
-    panels, axes = figure.panel_grid(len(interpreted), 1, BEESWARM_ASPECT)
+    drawing = figure.panel_grid(len(interpreted), 1, BEESWARM_ASPECT)
     rng = np.random.default_rng(parameters.seeded("beeswarm"))
-    for axis, family in zip(axes.flat, interpreted, strict=True):
+    for panel, family in zip(drawing.panels, interpreted, strict=True):
         _, path = figure.first_explained(where / family)
         with np.load(path) as model:
             values = np.asarray(measures.contributions(model), dtype=np.float64)
@@ -280,7 +273,7 @@ def _beeswarm(where, interpreted):
         for place, number in enumerate(order):
             value = coloured[names[number]]
             low, high = np.nanquantile(value, BEESWARM_RANGE)
-            axis.scatter(
+            panel.points(
                 by_group[:, number],
                 place + rng.uniform(-BEESWARM_JITTER, BEESWARM_JITTER, len(value)),
                 c=np.clip((value - low) / ((high - low) or 1), 0, 1),
@@ -289,13 +282,13 @@ def _beeswarm(where, interpreted):
                 linewidths=0,
                 rasterized=True,
             )
-        axis.set_yticks(
+        panel.yticks(
             np.arange(len(order)), [figure.GROUP_LABELS[names[j]] for j in order]
         )
-        axis.axvline(0, **figure.REFERENCE_LINE)
-        axis.set_title(f"{figure.FAMILY_LABELS[family]}, en {unit}")
-    figure.label_once(panels, axes, xlabel="contribució del grup")
-    figure.save(panels, where, "beeswarm")
+        panel.vertical(0, **figure.REFERENCE_LINE)
+        panel.title(f"{figure.FAMILY_LABELS[family]}, en {unit}")
+    figure.label_once(drawing, xlabel="contribució del grup")
+    figure.save(drawing, where, "beeswarm")
 
 
 def _spearman(where, secondary, interpreted, colours):
@@ -313,7 +306,8 @@ def _spearman(where, secondary, interpreted, colours):
             names
         ]
         pairs[family] = measures.spearman_pairs(table.to_numpy(dtype=float))
-    panels, axis = plt.subplots(figsize=figure.size(SPEARMAN_HEIGHT))
+    drawing = figure.canvas(1, 1, SPEARMAN_HEIGHT)
+    (panel,) = drawing.panels
     positions = np.arange(len(interpreted))
     spread = [
         number
@@ -321,23 +315,19 @@ def _spearman(where, secondary, interpreted, colours):
         if len(pairs[family]) > 1 and np.ptp(pairs[family]) > 0
     ]
     if spread:
-        drawn = axis.violinplot(
+        panel.violins(
             [pairs[interpreted[number]] for number in spread],
             positions[spread],
-            widths=figure.BAR_WIDTH,
-            showextrema=False,
+            figure.BAR_WIDTH,
+            [colours[interpreted[number]] for number in spread],
         )
-        for body, number in zip(drawn["bodies"], spread, strict=True):
-            body.set_facecolor(colours[interpreted[number]])
-            body.set_edgecolor("none")
-            body.set_alpha(1)
     half = figure.BAR_WIDTH / 2
     for position, family in zip(positions, interpreted, strict=True):
         mean = figure.number(secondary, "spearman_mean", family)
-        axis.hlines(mean, position - half, position + half, color=figure.TEXT_COLOUR)
-    axis.set_xticks(positions, [figure.FAMILY_LABELS[family] for family in interpreted])
-    axis.set_ylabel("correlació de Spearman d'un parell de models")
-    figure.save(panels, where, "spearman")
+        panel.segment(mean, position - half, position + half, color=figure.TEXT_COLOUR)
+    panel.xticks(positions, [figure.FAMILY_LABELS[family] for family in interpreted])
+    panel.ylabel("correlació de Spearman d'un parell de models")
+    figure.save(drawing, where, "spearman")
 
 
 def _late_against_own(where, secondary, interpreted):
@@ -357,32 +347,32 @@ def _late_against_own(where, secondary, interpreted):
     if not shown:
         return
     shades = {"own_hour": 0, "late_evening": 2}
-    panels, axes = figure.panel_grid(len(shown), 1, FAMILY_ASPECT, sharex=True)
-    for axis, family in zip(axes.flat, shown, strict=True):
+    drawing = figure.panel_grid(len(shown), 1, FAMILY_ASPECT, sharex=True)
+    for panel, family in zip(drawing.panels, shown, strict=True):
         model = families.MODEL_OF[family]
         for kind, number in shades.items():
             found = figure.rows(secondary, kind, family, seed=None).sort_values("hour")
-            axis.plot(
+            panel.line(
                 found["hour"].astype(int) + 1,
                 found["value"].astype(float),
                 color=figure.shade(model, number),
             )
         unit = figure.rows(secondary, "own_hour", family, seed=None)["unit"].iloc[0]
-        axis.set_title(f"{figure.FAMILY_LABELS[family]}, en {unit}")
-        axis.set_xticks(np.arange(1, HOURS_PER_DAY + 1)[::HOUR_STEP])
-    figure.label_once(panels, axes, "hora prevista", "contribució absoluta mitjana")
-    panels.legend(
-        handles=[
-            Patch(facecolor=figure.grey(shades[kind]), label=label)
+        panel.title(f"{figure.FAMILY_LABELS[family]}, en {unit}")
+        panel.xticks(np.arange(1, HOURS_PER_DAY + 1)[::HOUR_STEP])
+    figure.label_once(drawing, "hora prevista", "contribució absoluta mitjana")
+    drawing.legend(
+        [
+            (figure.grey(shades[kind]), label)
             for kind, label in (
                 ("own_hour", "la mateixa hora del dia abans"),
                 ("late_evening", "les hores 22 a 24 del dia abans, la mitjana"),
             )
         ],
-        loc="outside upper center",
-        ncols=2,
+        "outside upper center",
+        2,
     )
-    figure.save(panels, where, "late_against_own")
+    figure.save(drawing, where, "late_against_own")
 
 
 def _model_figures(where, family, explained, colour):

@@ -33,12 +33,9 @@ SPACE = GRID
 FIXED = FAMILIES[NAME]["fixed"]
 
 
-def drawn(family, optuna_trial):
+def drawn(family, trial):
     """Torna el punt de la graella que proposa un trial."""
-    return {
-        name: optuna_trial.suggest_categorical(name, values)
-        for name, values in GRID.items()
-    }
+    return {name: trial.categorical(name, values) for name, values in GRID.items()}
 
 
 def trial(family, drawn, train, validate, seed):

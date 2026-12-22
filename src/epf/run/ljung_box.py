@@ -37,22 +37,22 @@ def report(where, numbers, colours):
     # El mateix a cada família d'una passada, el del seu information set.
     record = where / checked[0] / paths.FAMILY_RECORD
     gap = json.read(record)["gap"]
-    panels, axes = figure.panel_grid(
+    drawing = figure.panel_grid(
         len(checked), AUTOCORRELATION_PER_ROW, AUTOCORRELATION_ASPECT, sharey=True
     )
-    for axis, family in zip(axes.flat, checked, strict=False):
+    for panel, family in zip(drawing.panels, checked, strict=False):
         rows = stitched[stitched["family"] == family]
         lags = rows[rows["measure"] == "autocorrelation"]
         value = rows.loc[rows["measure"] == "ljung_box_p", "value"].item()
         days = rows.loc[rows["measure"] == "ljung_box_days", "value"].item()
-        axis.bar(
+        panel.bars(
             lags["subject"].astype(int),
             lags["value"].astype(float),
             color=colours[family],
             width=figure.BAR_WIDTH,
         )
         bound = WHITE_NOISE_Z / np.sqrt(days)
-        axis.axhspan(
+        panel.band(
             -bound,
             bound,
             color=figure.REFERENCE_COLOUR,
@@ -60,10 +60,8 @@ def report(where, numbers, colours):
             linewidth=0,
         )
         for lag in (gap, DAYS_PER_WEEK):
-            axis.axvline(lag, **figure.REFERENCE_LINE)
-        axis.axhline(0, **figure.REFERENCE_LINE)
-        axis.set_title(f"{figure.FAMILY_LABELS[family]}\n{figure.p_value(value)}")
-    figure.label_once(
-        panels, axes, figure.unit_label("retard", "dies"), "autocorrelació"
-    )
-    figure.save(panels, where, "autocorrelation")
+            panel.vertical(lag, **figure.REFERENCE_LINE)
+        panel.horizontal(0, **figure.REFERENCE_LINE)
+        panel.title(f"{figure.FAMILY_LABELS[family]}\n{figure.p_value(value)}")
+    figure.label_once(drawing, figure.unit_label("retard", "dies"), "autocorrelació")
+    figure.save(drawing, where, "autocorrelation")

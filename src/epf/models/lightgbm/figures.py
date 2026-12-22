@@ -51,14 +51,14 @@ def _interactions(folder, seed, model, main, colour):
             for partner in partners
         ]
         x = inputs[:, j] / measures.PER_GW
-        panels, axes = figure.panel_grid(
+        drawing = figure.panel_grid(
             len(shown), INTERACTIONS_PER_ROW, INTERACTIONS_ASPECT, sharex=True
         )
-        for axis, (y, partner, title) in zip(axes.flat, shown, strict=False):
+        for panel, (y, partner, title) in zip(drawing.panels, shown, strict=False):
             if partner is None:
-                axis.scatter(x, y, color=colour, **figure.point_style(x.size))
+                panel.points(x, y, color=colour, **figure.point_style(x.size))
             else:
-                image = axis.scatter(
+                panel.points(
                     x,
                     y,
                     c=coloured[partner],
@@ -66,19 +66,18 @@ def _interactions(folder, seed, model, main, colour):
                     **figure.point_style(x.size, coloured=True),
                 )
                 figure.colorbar(
-                    panels,
-                    image,
-                    axis,
+                    drawing,
+                    panel,
+                    panel,
                     figure.unit_label("valor del grup", figure.GROUP_UNITS[partner]),
                 )
-            axis.set_title(title)
+            panel.title(title)
         figure.label_once(
-            panels,
-            axes,
+            drawing,
             figure.unit_label(figure.GROUP_LABELS[name], "GW"),
             figure.unit_label("contribució", str(model["unit"])),
         )
-        figure.save(panels, folder, f"interactions_{name}")
+        figure.save(drawing, folder, f"interactions_{name}")
 
 
 def draw(folder, main, secondary, colour):

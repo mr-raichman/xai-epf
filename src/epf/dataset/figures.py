@@ -5,7 +5,6 @@ import pandas as pd
 
 from epf import information, paths
 from epf.contract import figure
-from epf.contract.figure import plt
 from epf.parameters import HOURS_PER_DAY
 
 # L'alçada de la figura, en mm.
@@ -37,9 +36,10 @@ def draw(name, frame):
         np.tile(np.arange(HOURS_PER_DAY), len(frame)), unit="h"
     )
 
-    panels, axis = plt.subplots(figsize=figure.size(HEIGHT))
+    drawing = figure.canvas(1, 1, HEIGHT)
+    (panel,) = drawing.panels
     values = frame.to_numpy().ravel()
-    axis.plot(
+    panel.line(
         instants,
         values,
         color=figure.OTHER_COLOUR,
@@ -47,10 +47,10 @@ def draw(name, frame):
     )
 
     unit = information.KINDS[information.SERIES[name].kind].unit
-    axis.set_title(f"{title(name)}, de {frame.index[0].year} a {frame.index[-1].year}")
-    axis.set_ylabel(figure.unit_label("valor horari", unit))
-    axis.set_xlim(instants[0], instants[-1])
-    figure.save(panels, paths.DATA_FIGURES / name, name)
+    panel.title(f"{title(name)}, de {frame.index[0].year} a {frame.index[-1].year}")
+    panel.ylabel(figure.unit_label("valor horari", unit))
+    panel.xlimits(instants[0], instants[-1])
+    figure.save(drawing, paths.DATA_FIGURES / name, name)
 
 
 def histograms(name, frame):
@@ -64,12 +64,12 @@ def histograms(name, frame):
         ("totes les hores", frame.to_numpy().ravel()),
         (f"hora {HISTOGRAM_HOUR + 1}", frame.iloc[:, HISTOGRAM_HOUR].to_numpy()),
     )
-    panels, axes = figure.panel_grid(len(shown), 1, HISTOGRAM_ASPECT, sharex=True)
-    for axis, (heading, values) in zip(axes.flat, shown, strict=True):
-        axis.hist(
+    drawing = figure.panel_grid(len(shown), 1, HISTOGRAM_ASPECT, sharex=True)
+    for panel, (heading, values) in zip(drawing.panels, shown, strict=True):
+        panel.histogram(
             values[~np.isnan(values)], bins=HISTOGRAM_BINS, color=figure.OTHER_COLOUR
         )
-        axis.set_title(heading)
+        panel.title(heading)
     unit = information.KINDS[information.SERIES[name].kind].unit
-    figure.label_once(panels, axes, figure.unit_label("valor horari", unit), "hores")
-    figure.save(panels, paths.DATA_FIGURES / name, f"histograms_{name}")
+    figure.label_once(drawing, figure.unit_label("valor horari", unit), "hores")
+    figure.save(drawing, paths.DATA_FIGURES / name, f"histograms_{name}")

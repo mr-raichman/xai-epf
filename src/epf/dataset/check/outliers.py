@@ -5,12 +5,10 @@ L'informe no refusa res i no porta cap llindar.
 
 import numpy as np
 import pandas as pd
-from matplotlib.collections import LineCollection
 from numpy.lib.stride_tricks import sliding_window_view
 
 from epf import paths
 from epf.contract import figure
-from epf.contract.figure import plt
 from epf.contract.matrix import HOUR
 from epf.parameters import HOURS_PER_DAY
 
@@ -134,10 +132,10 @@ def report(name, frame):
     return by_hours, by_days
 
 
-def _style(axis, title):
-    """Dona a uns eixos el títol i l'escala vertical."""
-    axis.set_title(title)
-    axis.set_yscale("symlog", linthresh=LINEAR_UP_TO)
+def _style(panel, title):
+    """Dona a un panell el títol i l'escala vertical."""
+    panel.title(title)
+    panel.symlog(LINEAR_UP_TO)
 
 
 def draw(name, title, frame, by_hours, by_days):
@@ -148,29 +146,28 @@ def draw(name, title, frame, by_hours, by_days):
     del voltant, `by_days`, en el temps, amb les `HIGHEST` més altes de cada
     neighbourhood en vermell.
     """
-    panels, (top, bottom) = plt.subplots(2, 1, figsize=figure.size(HEIGHT))
+    drawing = figure.canvas(2, 1, HEIGHT)
+    top, bottom = drawing.panels
 
     hours = np.arange(HOURS_PER_DAY)
-    top.add_collection(
-        LineCollection(
-            [np.column_stack([hours, day]) for day in by_hours],
-            colors=figure.OTHER_COLOUR,
-            **figure.line_style(by_hours.size, overlapping=True),
-        )
+    top.strokes(
+        [np.column_stack([hours, day]) for day in by_hours],
+        figure.OTHER_COLOUR,
+        **figure.line_style(by_hours.size, overlapping=True),
     )
     top_marks = highest(by_hours)
-    top.scatter(
+    top.points(
         top_marks % HOURS_PER_DAY,
         by_hours.ravel()[top_marks],
         s=MARK_SIZE**2,
         color=figure.MARK_COLOUR,
         zorder=3,
     )
-    top.set_xlim(0, HOURS_PER_DAY - 1)
-    top.set_ylim(0, np.nanmax(by_hours) * AXIS_TOP)
+    top.xlimits(0, HOURS_PER_DAY - 1)
+    top.ylimits(0, np.nanmax(by_hours) * AXIS_TOP)
     # Les hores d'1 a 24, com les numera l'OMIE.
-    top.set_xticks(hours, [str(hour + 1) for hour in hours])
-    top.set_xlabel(figure.CALENDAR_LABELS[HOUR])
+    top.xticks(hours, [str(hour + 1) for hour in hours])
+    top.xlabel(figure.CALENDAR_LABELS[HOUR])
     _style(
         top,
         f"Respecte de les hores adjacents (±{HOUR_HALF_WIDTH} h), un dia per línia, "
@@ -180,34 +177,33 @@ def draw(name, title, frame, by_hours, by_days):
     instants = frame.index.repeat(HOURS_PER_DAY) + pd.to_timedelta(
         np.tile(hours, len(frame)), unit="h"
     )
-    bottom.scatter(
+    bottom.points(
         instants,
         by_days.ravel(),
         color=figure.OTHER_COLOUR,
         **figure.point_style(by_days.size),
     )
     bottom_marks = highest(by_days)
-    bottom.scatter(
+    bottom.points(
         instants[bottom_marks],
         by_days.ravel()[bottom_marks],
         s=MARK_SIZE**2,
         color=figure.MARK_COLOUR,
         zorder=3,
     )
-    bottom.set_xlim(instants[0], instants[-1])
-    bottom.set_ylim(0, np.nanmax(by_days) * AXIS_TOP)
+    bottom.xlimits(instants[0], instants[-1])
+    bottom.ylimits(0, np.nanmax(by_days) * AXIS_TOP)
     _style(
         bottom,
         f"Respecte de la mateixa hora dels dies del voltant (±{DAY_HALF_WIDTH} "
         f"dies), en vermell les {HIGHEST} més altes",
     )
 
-    panels.suptitle(
+    drawing.title(
         f"{title}\ndistància de cada valor horari als seus veïns, de "
         f"{frame.index[0].year} a {frame.index[-1].year}"
     )
-    panels.supylabel(
-        figure.unit_label("distància a la mediana", "MAD"),
-        fontsize=figure.AXIS_TEXT_SIZE,
+    drawing.ylabel(
+        figure.unit_label("distància a la mediana", "MAD"), figure.AXIS_TEXT_SIZE
     )
-    figure.save(panels, paths.DATA_FIGURES / name, OUTLIERS.format(series=name))
+    figure.save(drawing, paths.DATA_FIGURES / name, OUTLIERS.format(series=name))

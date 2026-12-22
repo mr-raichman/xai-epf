@@ -40,11 +40,9 @@ def penalties(X, y):
     return found
 
 
-def drawn(family, optuna_trial):
+def drawn(family, trial):
     """Torna el punt de la graella que proposa un trial: la barreja i el pas."""
-    return tuple(
-        optuna_trial.suggest_categorical(name, values) for name, values in GRID.items()
-    )
+    return tuple(trial.categorical(name, values) for name, values in GRID.items())
 
 
 def trial(family, drawn, train, validate, seed):

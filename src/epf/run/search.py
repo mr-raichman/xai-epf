@@ -1,8 +1,7 @@
 """La cerca de Trebbien et al. (2023), dins d'una passada."""
 
-import optuna
-
 from epf.contract import matrix, record, searches
+from epf.outside import optuna
 
 
 def searcher_of(family):
@@ -51,7 +50,7 @@ class Search:
         seed que ja té tots els seus trials.
         """
         # Al pare, cada study que crea seria una línia d'Optuna a sobre del bloc.
-        optuna.logging.set_verbosity(optuna.logging.WARNING)
+        optuna.quiet()
         self.smoke, self.fingerprints = smoke, fingerprints
         self.set_name = built.information.name
         self.log = log
@@ -78,7 +77,7 @@ class Search:
         # (2023), on l'`optimize` d'Optuna el compta entre els seus, i no se'n demana
         # cap altre en lloc seu.
         self.done = {
-            key: len(searches.completed(study)) + len(searches.diverged(study))
+            key: len(study.completed()) + len(study.diverged())
             for key, study in self.studies.items()
         }
         self.pending = {}
@@ -110,9 +109,9 @@ class Search:
             queued += [
                 searches.asked(study, searcher, family) for _ in range(min(wave, left))
             ]
-        optuna_trial, drawn = queued.pop(0)
-        label = (family, seed, "trial", optuna_trial.number)
-        self.pending[label] = optuna_trial
+        trial, drawn = queued.pop(0)
+        label = (family, seed, "trial", trial.number)
+        self.pending[label] = trial
         return label, _trial, (family, seed, drawn, self.fingerprints, self.set_name)
 
     def store(self, family, seed):
@@ -134,7 +133,6 @@ class Search:
         family, seed, _, number = label
         numbers, score, stop = result
         if searches.told(
-            self.studies[family, seed],
             self.pending.pop(label),
             numbers,
             score,
@@ -154,8 +152,7 @@ class Search:
 
     def failed(self, label):
         """Dona per fallat al seu study un trial que no ha tornat cap resultat."""
-        family, seed, _, _ = label
-        searches.abandoned(self.studies[family, seed], self.pending.pop(label))
+        searches.abandoned(self.pending.pop(label))
 
     def found(self, family, seed):
         """Torna el registre d'una seed que ja té tots els seus trials, o `None`."""
@@ -169,7 +166,7 @@ class Search:
         found = self.records.get((family, seed))
         if found is None or found["ranked"]:
             return None
-        count = len(searches.diverged(self.studies[family, seed]))
+        count = len(self.studies[family, seed].diverged())
         if count == 1:
             return "el seu trial ha divergit"
         return f"els seus {count} trials han divergit"

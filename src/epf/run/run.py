@@ -212,7 +212,7 @@ def _on_disk(smoke, values, searched, matrices, fingerprints):
                 (
                     [store] + ([kept] if kept.exists() else []),
                     f"{paths.relative(store)}: "
-                    f"{_counted(len(study.trials), 'trial', 'trials')}, "
+                    f"{_counted(study.count(), 'trial', 'trials')}, "
                     f"es va fer {why}",
                 )
             )

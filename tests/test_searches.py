@@ -13,13 +13,11 @@ from epf.contract.searches import (
     Searcher,
     abandoned,
     asked,
-    completed,
     configurations,
     copied,
     folder,
     opened,
     record,
-    stored,
     told,
     tried,
     trials,
@@ -62,10 +60,10 @@ def _searcher(grid, seen):
     Desa a `seen` els dies que veu cada trial, i la puntuació és el valor proposat.
     """
 
-    def drawn(family, optuna_trial):
+    def drawn(family, trial):
         if grid is None:
-            return optuna_trial.suggest_float("value", 0.0, 1.0)
-        return optuna_trial.suggest_categorical("value", grid["value"])
+            return trial.real("value", 0.0, 1.0)
+        return trial.categorical("value", grid["value"])
 
     def trial(family, drawn, train, validate, seed):
         seen.append((train[0].index, validate[0].index))
@@ -86,11 +84,27 @@ def _study(store, searcher, X, y, parts, seed, trials):
     study = opened(
         store, "fake", searcher, seed, X.columns, BUILT, FINGERPRINTS["matrices"]
     )
-    while len(completed(study)) < trials:
-        optuna_trial, drawn = asked(study, searcher, "fake")
+    while len(study.completed()) < trials:
+        trial, drawn = asked(study, searcher, "fake")
         numbers, score, stop = tried(searcher, "fake", drawn, X, y, parts, seed)
-        told(study, optuna_trial, numbers, score, stop, FINGERPRINTS)
+        told(trial, numbers, score, stop, FINGERPRINTS)
     return study
+
+
+def _raw(store, seed=0):
+    """Torna el study de `fake` a `seed`, com el veu Optuna, de `store`."""
+    return optuna.load_study(
+        study_name=f"fake_seed_{seed}", storage=f"sqlite:///{store}"
+    )
+
+
+def _values(store, seed=0):
+    """Torna el valor dels trials acabats del study de `fake` a `seed`."""
+    return [
+        one.params["value"]
+        for one in _raw(store, seed).trials
+        if one.state == optuna.trial.TrialState.COMPLETE
+    ]
 
 
 def test_a_trial_sees_the_training_and_validation_days_and_no_test_day():
@@ -112,8 +126,8 @@ def test_a_continued_search_does_not_repeat_its_trials(tmp_path, grid):
     parts = split(0, PERIOD, DELETED, 1)
     searcher = _searcher(grid, [])
     _study(tmp_path / "study.db", searcher, X, y, parts, 0, 3)
-    study = _study(tmp_path / "study.db", searcher, X, y, parts, 0, 6)
-    values = [one.params["value"] for one in completed(study)]
+    _study(tmp_path / "study.db", searcher, X, y, parts, 0, 6)
+    values = _values(tmp_path / "study.db")
     assert len(values) == 6 and len(set(values)) == 6
 
 
@@ -122,8 +136,8 @@ def test_a_grid_with_more_trials_than_points_goes_on_and_draws_one_again(tmp_pat
     X, y = _table()
     parts = split(0, PERIOD, DELETED, 1)
     searcher = _searcher({"value": (3, 1, 2)}, [])
-    study = _study(tmp_path / "study.db", searcher, X, y, parts, 0, 5)
-    values = [one.params["value"] for one in completed(study)]
+    _study(tmp_path / "study.db", searcher, X, y, parts, 0, 5)
+    values = _values(tmp_path / "study.db")
     assert len(values) == 5 and set(values) == {1, 2, 3}
 
 
@@ -137,12 +151,12 @@ def test_a_failed_grid_point_is_tried_again_when_the_search_is_continued(tmp_pat
     study = opened(
         store, "fake", searcher, 1, X.columns, BUILT, FINGERPRINTS["matrices"]
     )
-    optuna_trial, _ = asked(study, searcher, "fake")
-    abandoned(study, optuna_trial)
+    trial, _ = asked(study, searcher, "fake")
+    abandoned(trial)
     # Obert dues vegades abans de continuar: el punt va a la cua una sola vegada.
     opened(store, "fake", searcher, 1, X.columns, BUILT, FINGERPRINTS["matrices"])
-    study = _study(store, searcher, X, y, parts, 1, 3)
-    assert sorted(one.params["value"] for one in completed(study)) == [1, 2, 3]
+    _study(store, searcher, X, y, parts, 1, 3)
+    assert sorted(_values(store, 1)) == [1, 2, 3]
 
 
 def test_a_requeued_point_left_running_is_queued_again(tmp_path):
@@ -154,15 +168,15 @@ def test_a_requeued_point_left_running_is_queued_again(tmp_path):
     study = opened(
         store, "fake", searcher, 1, X.columns, BUILT, FINGERPRINTS["matrices"]
     )
-    optuna_trial, _ = asked(study, searcher, "fake")
-    abandoned(study, optuna_trial)
+    trial, _ = asked(study, searcher, "fake")
+    abandoned(trial)
     study = opened(
         store, "fake", searcher, 1, X.columns, BUILT, FINGERPRINTS["matrices"]
     )
     # El punt de la cua, demanat i deixat corrent, com després d'un Ctrl+C.
     asked(study, searcher, "fake")
-    study = _study(store, searcher, X, y, parts, 1, 3)
-    assert sorted(one.params["value"] for one in completed(study)) == [1, 2, 3]
+    _study(store, searcher, X, y, parts, 1, 3)
+    assert sorted(_values(store, 1)) == [1, 2, 3]
 
 
 def _studied(tmp_path, monkeypatch, X, y):
@@ -263,9 +277,9 @@ def test_a_trial_without_a_finite_score_diverges_and_keeps_its_matrices(
     study = opened(
         store, "fake", searcher, 0, X.columns, BUILT, FINGERPRINTS["matrices"]
     )
-    optuna_trial, drawn = asked(study, searcher, "fake")
-    assert told(study, optuna_trial, {"value": drawn}, score, {}, FINGERPRINTS)
-    assert [one.state.name for one in study.trials] == ["FAIL"]
+    trial, drawn = asked(study, searcher, "fake")
+    assert told(trial, {"value": drawn}, score, {}, FINGERPRINTS)
+    assert [one.state.name for one in _raw(store).trials] == ["FAIL"]
     with pytest.raises(Refusal, match="sobre unes altres matrius"):
         opened(store, "fake", searcher, 0, X.columns, BUILT, "unes altres")
 
@@ -305,16 +319,18 @@ def test_each_family_searches_its_own_trials_unless_a_number_caps_them():
 
 def test_a_space_is_sampled_by_tpe(tmp_path):
     X, _ = _table()
+    searcher = _searcher(None, [])
     study = opened(
         tmp_path / "seed_0.db",
         "fake",
-        _searcher(None, []),
+        searcher,
         0,
         X.columns,
         BUILT,
         FINGERPRINTS["matrices"],
     )
-    assert isinstance(study.sampler, optuna.samplers.TPESampler)
+    values = [asked(study, searcher, "fake")[1] for _ in range(3)]
+    assert all(isinstance(value, float) and 0.0 <= value <= 1.0 for value in values)
 
 
 def test_a_seed_keeps_its_best_distinct_configurations_past_a_twin():
@@ -343,8 +359,8 @@ def test_a_wave_told_in_any_order_gives_the_same_next_wave(tmp_path):
             tmp_path / f"{name}.db", searcher, X, y, split(0, PERIOD, DELETED, 1), 0, 10
         )
         wave = [asked(study, searcher, "fake") for _ in range(5)]
-        for optuna_trial, drawn in wave[order]:
-            told(study, optuna_trial, {"value": drawn}, drawn, {}, FINGERPRINTS)
+        for trial, drawn in wave[order]:
+            told(trial, {"value": drawn}, drawn, {}, FINGERPRINTS)
         waves.append([asked(study, searcher, "fake")[1] for _ in range(5)])
     assert waves[0] == waves[1]
 
@@ -361,7 +377,7 @@ def test_a_copy_holds_every_trial_and_is_not_taken_again(tmp_path):
     copied(store, path)
     found = [
         [(one.number, one.state, one.params, one.value) for one in study.trials]
-        for study in (stored(store, "fake", 0), stored(path, "fake", 0))
+        for study in (_raw(store), _raw(path))
     ]
     assert len(found[1]) == 3 and found[1] == found[0][:3]
     assert not paths.partial(path).exists()
