@@ -1,13 +1,12 @@
 """La xarxa neuronal, la xarxa de punt de Marcjasz et al. (2023).
 
-Es construeix com al codi de l'article, sobre la matriu diària.
+Les entrades i l'ajust, sobre la matriu diària; la xarxa es construeix com al codi de
+l'article.
 """
-
-import keras
 
 from epf.contract.matrix import DAY_OF_WEEK, DAY_OF_WEEK_COLUMNS
 from epf.models.dnn.hyperparameters import EPOCHS, PATIENCE, PATIENCE_BATCH
-from epf.parameters import HOURS_PER_DAY, seeded
+from epf.parameters import seeded
 
 
 def inputs(X):
@@ -20,22 +19,6 @@ def inputs(X):
         0, DAY_OF_WEEK, X[DAY_OF_WEEK_COLUMNS].to_numpy().argmax(axis=1).astype(float)
     )
     return found
-
-
-def build(columns, tuned):
-    """Torna la xarxa compilada d'uns números, `tuned`, sobre `columns` entrades."""
-    entry = keras.Input(shape=(columns,))
-    # L'únic escalador, com al codi de l'article; el que prediu no s'escala.
-    tensor = keras.layers.BatchNormalization()(entry)
-    for neurons, activation in zip(tuned["hidden"], tuned["activation"], strict=True):
-        tensor = keras.layers.Dense(neurons, activation=activation)(tensor)
-    model = keras.Model(entry, keras.layers.Dense(HOURS_PER_DAY)(tensor))
-    # L'error absolut, la pèrdua `'mae'` del codi de l'article.
-    model.compile(
-        optimizer=keras.optimizers.Adam(learning_rate=tuned["learning_rate"]),
-        loss=keras.losses.mean_absolute_error,
-    )
-    return model
 
 
 def patience_at(batch):
@@ -58,38 +41,43 @@ def stopped(epochs, batch):
     return "patience", epochs + patience_at(batch)
 
 
-def fit_rows(train, validate, tuned, seed, epochs=EPOCHS, patience=None):
-    """Ajusta una xarxa amb `train`, amb early stopping sobre `validate`.
+def fit_rows(
+    train,
+    validate,
+    tuned,
+    seed,
+    epochs=EPOCHS,
+    patience=None,
+    predicting=(),
+    explaining=None,
+    scoring=False,
+):
+    """Ajusta una xarxa amb `train`, amb early stopping sobre `validate`, i la fa dir.
 
     Tots dos són parelles `(X, y)`. El batch és el de `tuned`, i `patience`, en èpoques,
-    la d'aquest batch si és `None`. Torna la xarxa amb els pesos de la millor època, i
-    aquesta època, comptada des d'1. Fixa totes les seeds globals amb la de l'ajust de
-    la partició `seed`.
+    la d'aquest batch si és `None`. Fixa totes les seeds globals amb la de l'ajust de la
+    partició `seed`. La xarxa és la de les èpoques de la millor, i no es desa: torna
+    la millor època, comptada des d'1, la predicció de cada `X` de `predicting`, `(files,
+    24)`, i, amb `explaining`, una parella `(background, X)`, l'atribució de la
+    predicció de `X` contra la mitjana de la de `background`, i, amb `scoring`, la
+    pèrdua de validació de Keras.
     """
+    from epf.outside import keras
+
     (X, y), (X_validate, y_validate) = train, validate
-    values = inputs(X).to_numpy()
-    keras.utils.set_random_seed(seeded("fit", seed))
-    model = build(values.shape[1], tuned)
-    stop = keras.callbacks.EarlyStopping(
-        monitor="val_loss",
-        patience=patience_at(tuned["batch"]) if patience is None else patience,
-        restore_best_weights=True,
+    return keras.fitted(
+        (inputs(X).to_numpy(), y.to_numpy(dtype=float)),
+        (inputs(X_validate).to_numpy(), y_validate.to_numpy(dtype=float)),
+        tuned["hidden"],
+        tuned["activation"],
+        tuned["learning_rate"],
+        tuned["batch"],
+        epochs,
+        patience_at(tuned["batch"]) if patience is None else patience,
+        seeded("fit", seed),
+        predicting=[inputs(rows).to_numpy() for rows in predicting],
+        explaining=None
+        if explaining is None
+        else tuple(inputs(rows).to_numpy() for rows in explaining),
+        scoring=scoring,
     )
-    model.fit(
-        values,
-        y.to_numpy(dtype=float),
-        batch_size=tuned["batch"],
-        epochs=epochs,
-        validation_data=(
-            inputs(X_validate).to_numpy(),
-            y_validate.to_numpy(dtype=float),
-        ),
-        callbacks=[stop],
-        verbose=0,
-    )
-    return model, stop.best_epoch + 1
-
-
-def predict_rows(fitted, X):
-    """Torna la predicció de cada fila de `X` i cada hora, `(files, 24)`."""
-    return fitted.predict(inputs(X).to_numpy(), verbose=0)

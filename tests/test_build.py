@@ -29,11 +29,11 @@ def test_every_schedule_indicator_is_asked_for_the_hours_sum(monkeypatch):
     # seu número.
     asked = {}
     monkeypatch.setattr(esios, "missing", lambda folder, span: [folder])
-    monkeypatch.setattr(esios, "session_for", lambda: None)
+    monkeypatch.setattr(esios, "api_key", lambda name: None)
     monkeypatch.setattr(
         esios,
         "download",
-        lambda indicator, folder, span, session: (
+        lambda indicator, folder, span, key: (
             asked.__setitem__(folder.name, indicator.aggregation) or (0, [])
         ),
     )

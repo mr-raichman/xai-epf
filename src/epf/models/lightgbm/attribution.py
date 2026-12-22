@@ -1,28 +1,7 @@
-"""L'atribució de l'arbre, TreeSHAP i les seves interaccions."""
-
-import numpy as np
-import shap
+"""L'atribució de l'arbre, TreeSHAP i les seves interaccions, sobre el seu fitxer."""
 
 from epf.contract.explanation import explained_prediction, summed
 from epf.parameters import HOURS_PER_DAY
-
-
-def attribute_rows(model, X):
-    """Torna els valors de SHAP de cada fila, `(files, columnes)`, i la base.
-
-    TreeSHAP al mode que LightGBM calcula ell mateix; com que el model és un de sol per
-    a les 24 hores, la base és la mateixa per a totes les files.
-    """
-    explainer = shap.TreeExplainer(model)
-    return explainer.shap_values(X), float(np.ravel(explainer.expected_value)[0])
-
-
-def interaction_rows(model, X):
-    """Torna els valors d'interacció de SHAP de cada fila.
-
-    Són `(files, columnes, columnes)`.
-    """
-    return shap.TreeExplainer(model).shap_interaction_values(X)
 
 
 def sums(found, with_interactions):

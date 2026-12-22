@@ -49,7 +49,7 @@ SPACE = {
 
 
 def drawn(family, trial):
-    """Torna els números d'un trial, com els llegeixen `network.build` i `fit_rows`."""
+    """Torna els números d'un trial, com els llegeix `network.fit_rows`."""
     layers = range(1, LAYERS + 1)
     # El sampler els treu tots d'un sol flux, i en un altre ordre en treuria uns altres.
     return {
@@ -70,14 +70,8 @@ def trial(family, drawn, train, validate, seed):
     codi de l'article, i sense cap càstig és el MAE. Torna els números, la puntuació i
     l'època amb què es queda.
     """
-    X_validate, y_validate = validate
-    fitted, epochs = network.fit_rows(train, validate, drawn, seed)
-    score = fitted.evaluate(
-        network.inputs(X_validate).to_numpy(),
-        y_validate.to_numpy(dtype=float),
-        verbose=0,
-    )
-    return drawn, float(score), {"epochs": epochs}
+    fit = network.fit_rows(train, validate, drawn, seed, scoring=True)
+    return drawn, fit.loss, {"epochs": fit.epoch}
 
 
 # What the runner reads of this search.

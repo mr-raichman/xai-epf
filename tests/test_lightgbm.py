@@ -4,8 +4,10 @@ import pytest
 
 from epf.contract.split import split
 from epf.models.lightgbm import search, train
-from epf.models.lightgbm.train import fit_rows, predict_rows
-from epf.parameters import DEVELOPMENT, seeded
+from epf.models.lightgbm.hyperparameters import MIN_CHILD_WEIGHT, SUBSAMPLE_FREQ
+from epf.models.lightgbm.train import fit_rows
+from epf.outside import lightgbm
+from epf.parameters import DEVELOPMENT, THREADS, seeded
 
 # Les files i les columnes de la matriu on dos ajustos van donar arbres diferents, 1085
 # dies de 24 hores i 98 columnes: una matriu petita no ho destapa mai.
@@ -27,8 +29,10 @@ def test_two_fits_on_the_same_rows_make_the_same_trees():
     rng = np.random.default_rng(0)
     X = np.cumsum(rng.normal(size=(ROWS, COLUMNS)), axis=0)
     y = X[:, :10].sum(axis=1) + rng.normal(scale=5, size=ROWS)
-    first, second = (fit_rows(X, y, POINT, TREES, 0) for _ in range(2))
-    assert np.array_equal(predict_rows(first, X[:500]), predict_rows(second, X[:500]))
+    first, second = (
+        fit_rows(X, y, POINT, TREES, 0, predicting=(X[:500],)) for _ in range(2)
+    )
+    assert np.array_equal(first.predictions[0], second.predictions[0])
 
 
 def test_a_fit_seed_of_2_31_or_more_reaches_lightgbm_as_itself_less_2_32():
@@ -39,9 +43,17 @@ def test_a_fit_seed_of_2_31_or_more_reaches_lightgbm_as_itself_less_2_32():
     y = X.sum(axis=1) + rng.normal(size=2000)
 
     def predicted(shift):
-        model = train.lightgbm(POINT | {"subsample": 0.5}, 20, seed)
-        model.set_params(random_state=model.random_state + shift).fit(X, y)
-        return predict_rows(model, X[:100])
+        return lightgbm.fitted(
+            X,
+            y,
+            POINT | {"subsample": 0.5},
+            20,
+            seeded("fit", seed) + shift,
+            SUBSAMPLE_FREQ,
+            MIN_CHILD_WEIGHT,
+            THREADS,
+            predicting=(X[:100],),
+        ).predictions[0]
 
     assert np.array_equal(predicted(0), predicted(-(2**32)))
     assert not np.array_equal(predicted(0), predicted(1))
@@ -80,9 +92,25 @@ def test_a_fits_stop_follows_from_the_trees_it_keeps(monkeypatch, ceiling, why):
     rng = np.random.default_rng(0)
     X = rng.normal(size=(2000, 5))
     y = X.sum(axis=1) + rng.normal(size=2000)
-    model = fit_rows(
+    import lightgbm as library
+
+    grown = []
+    stopping = library.early_stopping
+
+    def counted(*arguments, **keywords):
+        callback = stopping(*arguments, **keywords)
+
+        def counting(env):
+            grown.append(env.iteration)
+            callback(env)
+
+        counting.order = callback.order
+        return counting
+
+    monkeypatch.setattr(library, "early_stopping", counted)
+    fit = fit_rows(
         X[:1500], y[:1500], POINT, train.MOST_TREES, 0, validation=(X[1500:], y[1500:])
     )
-    found, grown = train.stopped(model.best_iteration_)
+    found, stopped_at = train.stopped(fit.trees)
     assert found == why
-    assert grown == len(model.evals_result_["valid_0"]["l2"])
+    assert stopped_at == len(grown)

@@ -93,14 +93,12 @@ def download():
             f"{SPAN[1]}"
         )
         return
-    session = esios.session_for()
+    key = esios.api_key("ESIOS_KEY")
     sys.tell("Baixant les dades d'ESIOS")
     sys.tell()
     refused = []
     for name, indicator in INDICATORS.items():
-        written, failed = esios.download(
-            indicator, paths.DOWNLOADS / name, SPAN, session
-        )
+        written, failed = esios.download(indicator, paths.DOWNLOADS / name, SPAN, key)
         for path, status in failed:
             sys.tell(
                 f"error: no s'ha pogut baixar {paths.relative(path)}: HTTP {status}"

@@ -5,11 +5,12 @@ import pytest
 
 from epf import Refusal
 from epf.dataset.esios import (
-    MARKET_TIMEZONE,
     files,
     hourly,
     repair_dst,
 )
+
+MARKET_TIMEZONE = "Europe/Madrid"
 
 # 2024-10-27, demanda real (1293): la primera 02:00 porta `datetime_utc` 01:00Z, que és
 # la de la segona.

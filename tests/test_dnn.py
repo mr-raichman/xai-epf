@@ -5,9 +5,8 @@ import pytest
 
 from epf.contract.matrix import DAY_OF_WEEK_COLUMNS
 from epf.contract.split import split
-from epf.models.dnn import network, search
+from epf.models.dnn import attribution, network, search
 from epf.models.dnn import train as dnn
-from epf.models.dnn.attribution import attribute_rows
 from epf.parameters import DEVELOPMENT, HOUR_COLUMNS
 
 # Una xarxa petita i un entrenament curt: el que es comprova és la suma, que no depèn de
@@ -44,13 +43,20 @@ def test_the_base_and_contributions_add_up_to_the_prediction():
     # La base i les contribucions de DeepExplainer contra la predicció de la xarxa, a
     # través de la normalització per lots de l'entrada.
     X, y = rows(150)
-    fitted, _ = network.fit_rows(
-        (X[:120], y[:120]), (X[120:], y[120:]), TUNED, 0, epochs=5, patience=2
+    fit = network.fit_rows(
+        (X[:120], y[:120]),
+        (X[120:], y[120:]),
+        TUNED,
+        0,
+        epochs=5,
+        patience=2,
+        predicting=[X[:5]],
+        explaining=(X[:120], X[:5]),
     )
-    explained = attribute_rows(fitted, X[:5], background=X[:120])
+    explained = attribution.explained(X[:5], fit.explanation)
     assert explained.values.shape == (5, 7, 24)
     rebuilt = explained.base + explained.values.sum(axis=1)
-    assert np.allclose(rebuilt, network.predict_rows(fitted, X[:5]), atol=1e-3)
+    assert np.allclose(rebuilt, fit.predictions[0], atol=1e-3)
 
 
 def test_a_trial_and_the_run_hand_the_networks_fit_the_same_seed(monkeypatch):
@@ -110,9 +116,17 @@ def test_a_fits_stop_follows_from_the_epoch_it_keeps(monkeypatch, changed, why):
     monkeypatch.setattr(network, changed, {"EPOCHS": 3, "PATIENCE": 2}[changed])
     X, y = rows(150)
     tuned = TUNED | {"batch": 32}
-    fitted, epochs = network.fit_rows(
+    epochs_run = []
+
+    class Counted(keras.callbacks.EarlyStopping):
+        def on_epoch_end(self, epoch, logs=None):
+            epochs_run.append(epoch)
+            super().on_epoch_end(epoch, logs)
+
+    monkeypatch.setattr(keras.callbacks, "EarlyStopping", Counted)
+    fit = network.fit_rows(
         (X[:120], y[:120]), (X[120:], y[120:]), tuned, 0, epochs=network.EPOCHS
     )
-    found, ran = network.stopped(epochs, tuned["batch"])
+    found, ran = network.stopped(fit.epoch, tuned["batch"])
     assert found == why
-    assert ran == len(fitted.history.history["val_loss"])
+    assert ran == len(epochs_run)

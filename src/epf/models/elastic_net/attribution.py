@@ -7,7 +7,7 @@ import pandas as pd
 
 from epf.contract.explanation import summed
 from epf.contract.matrix import HOUR
-from epf.models.elastic_net.regression import by_hour, design
+from epf.models.elastic_net.regression import by_hour, design, linear
 
 # L'atribució de cada fila, a l'espai transformat: les contribucions per columna, la
 # base de l'hora de la fila i la predicció de la fila al mateix espai, que és la que
@@ -30,11 +30,11 @@ def attribute_rows(model, X):
         if not len(rows):
             continue
         matrix = design(X.iloc[rows], fitted)
-        coefficients = fitted.model.coef_
+        coefficients = fitted.model.coefficients
         positions = [columns.index(column) for column in fitted.columns]
         values[np.ix_(rows, positions)] = coefficients * (matrix - fitted.background)
-        base[rows] = fitted.model.intercept_ + coefficients @ fitted.background
-        transformed[rows] = fitted.model.predict(matrix)
+        base[rows] = fitted.model.intercept + coefficients @ fitted.background
+        transformed[rows] = linear(fitted.model, matrix)
     return Explanation(
         pd.DataFrame(values, index=X.index, columns=columns),
         pd.Series(base, index=X.index),

@@ -3,28 +3,16 @@
 import collections
 import datetime
 import pathlib
-import statistics
-import zoneinfo
 
 import pandas as pd
-import requests
 
 from epf import Refusal
-from epf.outside import json
+from epf.outside import json, zoneinfo
 from epf.parameters import HOUR_COLUMNS, HOURS_PER_DAY
-from epf.paths import KEYS, relative, write_whole
-
-# La zona horària del mercat diari espanyol, en la qual es compten els dies i les hores.
-MARKET_TIMEZONE = zoneinfo.ZoneInfo("Europe/Madrid")
+from epf.paths import KEYS, relative
 
 # Hora local que falta l'últim diumenge de març i es repeteix l'últim d'octubre.
 DST_HOUR = 2
-
-URL = "https://api.esios.ree.es/indicators/"
-ACCEPT = "application/json; application/vnd.esios-api-v1+json"
-
-# Segons que una petició espera la resposta d'ESIOS.
-TIMEOUT = 600
 
 # Temps després de l'últim dia que es llegeix d'un any a partir del qual el seu fitxer
 # es dona per complet.
@@ -58,21 +46,9 @@ def _is_complete(path, last):
     if not path.exists():
         return False
     closed = (
-        datetime.datetime.combine(
-            last + datetime.timedelta(days=1), datetime.time(), MARKET_TIMEZONE
-        )
-        + PUBLICATION_MARGIN
+        zoneinfo.market_midnight(last + datetime.timedelta(days=1)) + PUBLICATION_MARGIN
     )
-    return (
-        datetime.datetime.fromtimestamp(path.stat().st_mtime, MARKET_TIMEZONE) >= closed
-    )
-
-
-def _json_or_empty(response):
-    try:
-        return response.json()
-    except ValueError:
-        return {}
+    return zoneinfo.market_time(path.stat().st_mtime) >= closed
 
 
 def api_key(name, path=KEYS):
@@ -93,16 +69,6 @@ def api_key(name, path=KEYS):
     raise Refusal(f"{relative(path)} no té la línia {name}=<clau>")
 
 
-def session_for(key=None):
-    """Torna una sessió amb la clau i la capçalera que l'API demana.
-
-    Sense `key`, la clau és la línia `ESIOS_KEY` del fitxer de claus.
-    """
-    session = requests.Session()
-    session.headers.update({"x-api-key": key or api_key("ESIOS_KEY"), "Accept": ACCEPT})
-    return session
-
-
 def missing(folder, span):
     """Torna cada any de `span` que `folder` no té complet, sense demanar res a ESIOS.
 
@@ -116,37 +82,24 @@ def missing(folder, span):
     ]
 
 
-def download(indicator, folder, span, session=None):
+def download(indicator, folder, span, key):
     """Baixa a `folder` cada any d'un indicador que no hi té un fitxer complet.
 
-    Els anys són els de `span`, el primer i l'últim dia que es llegeixen. Desa la
-    resposta tal com arriba, amb l'agregació de les hores que l'indicador demana. Torna
-    quants fitxers ha escrit i, de cada any que ESIOS ha refusat, el camí i l'estat
-    HTTP.
+    Els anys són els de `span`, el primer i l'últim dia que es llegeixen, i `key` la
+    clau d'ESIOS. Desa la resposta tal com arriba, amb l'agregació de les hores que
+    l'indicador demana. Torna quants fitxers ha escrit i, de cada any que ESIOS ha
+    refusat, el camí i l'estat HTTP.
     """
-    session = session or session_for()
+    from epf.outside import requests
+
     folder = pathlib.Path(folder)
-    written, refused = 0, []
-    for name, first, last in missing(folder, span):
-        path = folder / f"{name}.json"
-        # ESIOS interpreta les dates en hora local.
-        response = session.get(
-            URL + str(indicator.id),
-            timeout=TIMEOUT,
-            params={
-                "start_date": f"{first}T00:00",
-                "end_date": f"{last}T23:59",
-                "time_trunc": "hour",
-                "time_agg": indicator.aggregation,
-            },
-        )
-        if response.status_code != 200 or "indicator" not in _json_or_empty(response):
-            refused.append((path, response.status_code))
-            continue
-        folder.mkdir(parents=True, exist_ok=True)
-        write_whole(path, response.text)
-        written += 1
-    return written, refused
+    # ESIOS interpreta les dates en hora local.
+    queries = [
+        (first, last, folder / f"{name}.json")
+        for name, first, last in missing(folder, span)
+    ]
+    refused = requests.fetched(key, indicator.id, indicator.aggregation, queries)
+    return len(queries) - len(refused), refused
 
 
 def files(folder, span):
@@ -208,6 +161,8 @@ def repair_dst(hours):
     fusiona les dues hores repetides en la seva mitjana. Falla amb un dia de qualsevol
     altre nombre d'hores.
     """
+    from epf.outside import statistics
+
     if len(hours) == HOURS_PER_DAY:
         return hours
     if len(hours) == HOURS_PER_DAY - 1:
@@ -265,15 +220,13 @@ def hourly(values, anchor=None):
         )
     series = pd.Series([value["value"] for value in values], index=instants)
 
-    published = set(series.index.tz_convert(MARKET_TIMEZONE).date)
+    published = set(zoneinfo.market_dates(series.index))
     first, last = min(published), max(published)
     if anchor:
-        anchored = pd.DatetimeIndex(list(anchor)).tz_convert(MARKET_TIMEZONE).date
+        anchored = zoneinfo.market_dates(list(anchor))
         first, last = min(first, min(anchored)), max(last, max(anchored))
 
-    start = pd.Timestamp(first).tz_localize(MARKET_TIMEZONE)
-    end = pd.Timestamp(last).tz_localize(MARKET_TIMEZONE) + pd.DateOffset(days=1)
-    grid = pd.date_range(start, end, freq="h", inclusive="left")
+    grid = zoneinfo.market_hours(first, last)
     zero = grid.tz_convert("UTC").isin(list(anchor or ()))
     frame = pd.DataFrame(
         {

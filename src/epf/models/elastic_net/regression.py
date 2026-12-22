@@ -14,15 +14,15 @@ import collections
 
 import numpy as np
 import pandas as pd
-from sklearn.linear_model import ElasticNet
 
 from epf.contract.matrix import DAY_OF_WEEK_COLUMNS, HOUR
 from epf.models.elastic_net.hyperparameters import MAX_ITER, NAME
 from epf.models.elastic_net.scaling import Scaler
 from epf.parameters import HOURS_PER_DAY
 
-# El model d'una hora i el que cal per llegir-lo. `columns` són les de la matriu del
-# model en el seu ordre, les escalades i després les dummies del dia de la setmana,
+# El model d'una hora i el que cal per llegir-lo. `model` són els coeficients, el terme
+# constant i les iteracions de la recta ajustada, `sklearn.Fit`, i `columns` les de la
+# matriu del model en el seu ordre, les escalades i després les dummies del dia de la setmana,
 # sense cap de les que no es mouen a les files de l'hora. `inputs` escala les entrades,
 # `standard` estandarditza la matriu, `target` escala l'objectiu i és qui torna a
 # EUR/MWh, i `background` és la mitjana de cada columna de la matriu, d'on surten les
@@ -84,13 +84,10 @@ def _prepared(rows, target):
 def _fit_hour(rows, target, penalty, mixing):
     """Ajusta el model d'una hora amb les seves files i prou."""
     fitted, matrix, scaled_target = _prepared(rows, target)
-    # `lasso.m` s'atura quan el vector de coeficients canvia, en norma L2, menys d'1e-4
-    # en relatiu, i scikit-learn quan la bretxa de dualitat no passa d'1e-4 per y·y:
-    # el mateix número sobre una altra quantitat, l'únic criteri de scikit-learn.
-    model = ElasticNet(alpha=penalty, l1_ratio=mixing, max_iter=MAX_ITER)
-    return fitted._replace(
-        model=model.fit(matrix, scaled_target), background=matrix.mean(axis=0)
-    )
+    from epf.outside import sklearn
+
+    model = sklearn.elastic_net(matrix, scaled_target, penalty, mixing, MAX_ITER)
+    return fitted._replace(model=model, background=matrix.mean(axis=0))
 
 
 def by_hour(X):
@@ -108,7 +105,7 @@ def fit_rows(X, y, penalty, mixing):
 
 def iterations(model):
     """Torna les iteracions del descens de coordenades del model de cada hora."""
-    return [int(fitted.model.n_iter_) for fitted in model]
+    return [fitted.model.iterations for fitted in model]
 
 
 def stopped(iterations):
@@ -138,11 +135,20 @@ def largest_penalty(X, y, mixing):
     return max(found)
 
 
+def linear(model, matrix):
+    """Torna la predicció del model d'una hora, `model`, de cada fila de `matrix`.
+
+    El producte de la fila pels coeficients, més el terme constant, a l'espai
+    transformat.
+    """
+    return matrix @ model.coefficients + model.intercept
+
+
 def predict_rows(model, X):
     """Torna la predicció de cada fila en EUR/MWh, del model de la seva hora."""
     predicted = np.empty(len(X))
     for fitted, rows in zip(model, by_hour(X), strict=True):
         if len(rows):
-            transformed = fitted.model.predict(design(X.iloc[rows], fitted))
+            transformed = linear(fitted.model, design(X.iloc[rows], fitted))
             predicted[rows] = fitted.target.back(transformed[:, np.newaxis]).ravel()
     return pd.Series(predicted, index=X.index, name=NAME)

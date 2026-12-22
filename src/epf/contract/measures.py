@@ -8,12 +8,12 @@ import itertools
 import math
 
 import numpy as np
-from scipy import stats
 
 from epf import information
 from epf.contract.explanation import CALENDAR, DATE, UNITLESS
 from epf.contract.metrics import sample_spread
 from epf.information import KINDS, SERIES
+from epf.outside import scipy
 from epf.parameters import HOUR_COLUMNS, HOURS_PER_DAY
 
 # MW per GW, perquè els pendents es llegeixen per GW, com fan Trebbien et al. (2023).
@@ -410,7 +410,7 @@ def spearman_pairs(table):
     """
     if len(table) < 2:
         return np.array([])
-    found = np.atleast_2d(stats.spearmanr(table, axis=1).statistic)
+    found = np.atleast_2d(scipy.rank_correlations(table))
     return found[np.triu_indices_from(found, k=1)]
 
 
@@ -453,7 +453,7 @@ def _agreements(first, second):
     other_order = np.argsort(-other_shares, kind="stable")
     pairs = list(itertools.combinations(range(len(shares)), 2))
     return {
-        "rank_correlation": float(stats.spearmanr(shares, other_shares).statistic),
+        "rank_correlation": float(scipy.rank_correlation(shares, other_shares)),
         "pairwise_rank_agreement": float(
             np.mean(
                 [

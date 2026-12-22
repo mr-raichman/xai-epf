@@ -4,7 +4,6 @@ Un sol model per a les 24 hores, que rep l'hora com a columna.
 """
 
 import numpy as np
-from lightgbm import LGBMRegressor, early_stopping
 
 from epf import paths
 from epf.contract import matrix
@@ -41,58 +40,45 @@ FAMILIES = {
 }
 
 
-def lightgbm(point, trees, seed):
-    """Torna un regressor de LightGBM sense ajustar d'un punt de la graella, `point`.
-
-    Fa `trees` arbres com a molt. La seed de l'ajust de la partició `seed` fixa quines
-    files pren cada arbre quan el punt en pren menys de totes.
-    """
-    return LGBMRegressor(
-        n_estimators=trees,
-        learning_rate=point["learning_rate"],
-        num_leaves=point["num_leaves"],
-        max_depth=point["max_depth"],
-        subsample=point["subsample"],
-        subsample_freq=SUBSAMPLE_FREQ,
-        min_child_samples=point["min_child_samples"],
-        min_child_weight=MIN_CHILD_WEIGHT,
-        # LightGBM llegeix la seed en un `int` de C++, i una de 2^31 o més hi entra com
-        # ella menys 2^32.
-        random_state=seeded("fit", seed),
-        n_jobs=THREADS,
-        verbose=-1,
-        # Sense totes dues, dos ajustos de la mateixa finestra no donen els mateixos
-        # arbres, i la predicció no ho destapa perquè segueix un sol camí per arbre
-        # mentre SHAP recorre tots els camins pesats per la cobertura.
-        deterministic=True,
-        force_row_wise=True,
-    )
-
-
-def fit_rows(X, y, point, trees, seed, validation=None):
-    """Ajusta i torna un model d'un punt de la graella amb les files donades.
+def fit_rows(
+    X,
+    y,
+    point,
+    trees,
+    seed,
+    validation=None,
+    predicting=(),
+    explaining=None,
+    interacting=None,
+):
+    """Ajusta un model d'un punt de la graella amb les files donades, i el fa dir.
 
     `seed` és la de la partició, d'on surt la de l'ajust. Sense `validation` fa
     `trees` arbres, ni un més ni un menys. Amb `validation`, una parella `(X, y)`,
     `trees` és el sostre, i l'early stopping atura l'entrenament quan porta `PATIENCE`
     arbres sense millorar, i el model es queda amb el millor. Cada crida fa un
-    regressor nou, de manera que cap ajust no hereta res de l'anterior.
+    regressor nou, de manera que cap ajust no hereta res de l'anterior. El model no
+    es desa: torna els arbres amb què es queda, la predicció de cada `X` de
+    `predicting`, i, amb `explaining`, l'atribució de la predicció de les seves files
+    i, amb `interacting`, les interaccions de les d'aquestes.
     """
-    model = lightgbm(point, trees, seed)
-    if validation is None:
-        return model.fit(X, y)
-    X_validate, y_validate = validation
-    return model.fit(
+    from epf.outside import lightgbm
+
+    return lightgbm.fitted(
         X,
         y,
-        eval_X=X_validate,
-        eval_y=y_validate,
-        callbacks=[early_stopping(PATIENCE, verbose=False)],
+        point,
+        trees,
+        seeded("fit", seed),
+        SUBSAMPLE_FREQ,
+        MIN_CHILD_WEIGHT,
+        THREADS,
+        validation=validation,
+        patience=PATIENCE,
+        predicting=predicting,
+        explaining=explaining,
+        interacting=interacting,
     )
-
-
-def predict_rows(model, X):
-    return model.predict(X)
 
 
 def stopped(trees):
@@ -123,26 +109,6 @@ def fitted(X, y, groups, parts, explained, seed, numbers, with_interactions):
     training, validation, test, shown = (
         X.index.isin(days) for days in (*parts, explained)
     )
-    model = fit_rows(
-        X[training],
-        y[training],
-        numbers,
-        MOST_TREES,
-        seed,
-        validation=(X[validation], y[validation]),
-    )
-    values, base = attribution.attribute_rows(model, X[shown])
-    # La base més les contribucions torna la predicció.
-    gap = np.abs(base + values.sum(axis=1) - predict_rows(model, X[shown])).max()
-    arrays = {
-        "columns": np.array(X.columns, dtype=str),
-        "groups": groups,
-        "inputs": X[shown].to_numpy(),
-        "unit": PRICE_UNITS,
-        "values": values,
-        "base": base,
-        "trees": model.best_iteration_,
-    }
     if with_interactions:
         count = int(shown.sum())
         sample = np.sort(
@@ -150,12 +116,36 @@ def fitted(X, y, groups, parts, explained, seed, numbers, with_interactions):
                 count, min(INTERACTION_ROWS, count), replace=False
             )
         )
-        interactions = attribution.interaction_rows(model, X[shown].iloc[sample])
+    fit = fit_rows(
+        X[training],
+        y[training],
+        numbers,
+        MOST_TREES,
+        seed,
+        validation=(X[validation], y[validation]),
+        predicting=(X[shown], X[test]),
+        explaining=X[shown],
+        interacting=X[shown].iloc[sample] if with_interactions else None,
+    )
+    values, base = fit.attribution
+    shown_predicted, test_predicted = fit.predictions
+    # La base més les contribucions torna la predicció.
+    gap = np.abs(base + values.sum(axis=1) - shown_predicted).max()
+    arrays = {
+        "columns": np.array(X.columns, dtype=str),
+        "groups": groups,
+        "inputs": X[shown].to_numpy(),
+        "unit": PRICE_UNITS,
+        "values": values,
+        "base": base,
+        "trees": fit.trees,
+    }
+    if with_interactions:
         # Cada fila d'interaccions torna la contribució de la seva columna.
-        gap = max(gap, np.abs(interactions.sum(axis=2) - values[sample]).max())
-        arrays |= {"interaction_rows": sample, "interactions": interactions}
+        gap = max(gap, np.abs(fit.interactions.sum(axis=2) - values[sample]).max())
+        arrays |= {"interaction_rows": sample, "interactions": fit.interactions}
     return Fitted(
-        predict_rows(model, X[test]),
+        test_predicted,
         y[test].to_numpy(),
         arrays,
         gap,

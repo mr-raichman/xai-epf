@@ -36,26 +36,28 @@ def _fitted(X, y, parts, explained, seed, numbers, information_set):
     training, validation, test, shown = (
         X.index.isin(days) for days in (*parts, explained)
     )
-    fitted, epochs = network.fit_rows(
+    fit = network.fit_rows(
         (X[training], y[training]),
         (X[validation], y[validation]),
         numbers,
         seed,
+        predicting=(X[shown], X[training], X[test]),
+        explaining=(X[training], X[shown]),
     )
-    explanation = attribution.attribute_rows(fitted, X[shown], background=X[training])
+    explanation = attribution.explained(X[shown], fit.explanation)
+    shown_predicted, training_predicted, test_predicted = fit.predictions
     # La base més les contribucions torna la predicció de cada fila, i la base és la
     # mitjana de la predicció sobre tots els dies d'entrenament. Tot en `float64`: en
     # `float32`, la mitjana d'un miler de dies se'n va més que el marge.
     total, _ = summed(explanation.base, explanation.values, 1)
     gap = max(
-        np.abs(total - network.predict_rows(fitted, X[shown])).max(),
+        np.abs(total - shown_predicted).max(),
         np.abs(
-            explanation.base
-            - network.predict_rows(fitted, X[training]).mean(axis=0, dtype=np.float64)
+            explanation.base - training_predicted.mean(axis=0, dtype=np.float64)
         ).max(),
     )
     return Fitted(
-        network.predict_rows(fitted, X[test]).ravel(),
+        test_predicted.ravel(),
         y[test].to_numpy().ravel(),
         {
             "columns": np.array(explanation.columns),
@@ -66,7 +68,7 @@ def _fitted(X, y, parts, explained, seed, numbers, information_set):
             "unit": PRICE_UNITS,
             "values": explanation.values,
             "base": explanation.base,
-            "epochs": epochs,
+            "epochs": fit.epoch,
         },
         gap,
         TOLERANCE,

@@ -3,10 +3,10 @@
 import math
 
 import numpy as np
-from scipy import stats
 
 from epf import Refusal
 from epf.contract.explanation import PRICE_UNITS, UNITLESS
+from epf.outside import scipy
 from epf.parameters import DAYS_PER_WEEK, DEVELOPMENT, HOURS_PER_DAY
 
 # Les mètriques principals de la Part I.
@@ -215,7 +215,7 @@ def ljung_box(series, lags=LAGS):
         * (present + 2)
         * np.sum(correlations**2 / (present - np.arange(1, lags + 1)))
     )
-    return statistic, stats.chi2.sf(statistic, lags), correlations
+    return statistic, scipy.chi_square_tail(statistic, lags), correlations
 
 
 def _spearman_by_day(actual, predicted):
@@ -223,7 +223,7 @@ def _spearman_by_day(actual, predicted):
 
     Amb els rangs mitjans dels empats, com `scipy.stats.spearmanr`.
     """
-    ranks = [stats.rankdata(values, axis=1) for values in (actual, predicted)]
+    ranks = [scipy.ranks(values) for values in (actual, predicted)]
     ranks = [one - one.mean(axis=1, keepdims=True) for one in ranks]
     return (ranks[0] * ranks[1]).sum(axis=1) / np.sqrt(
         (ranks[0] ** 2).sum(axis=1) * (ranks[1] ** 2).sum(axis=1)
@@ -489,7 +489,7 @@ def diebold_mariano(first, second):
 
     def tested(found):
         statistic = found.mean(axis=0) / np.sqrt(found.var(axis=0) / len(found))
-        return 1 - stats.norm.cdf(statistic)
+        return 1 - scipy.normal_cdf(statistic)
 
     return float(tested(differences.mean(axis=1))), tested(differences)
 
@@ -513,13 +513,15 @@ def corrected_t_test(differences, ratio, rope):
         )
     mean = float(np.mean(differences))
     statistic = mean / scale
-    posterior = stats.t(n - 1, loc=mean, scale=scale)
     return {
-        "t_test": float(2 * stats.t.sf(abs(statistic), n - 1)),
+        "t_test": float(2 * scipy.t_tail(abs(statistic), n - 1)),
         "t_statistic": statistic,
-        "t_left": float(posterior.cdf(-rope)),
-        "t_rope": float(posterior.cdf(rope) - posterior.cdf(-rope)),
-        "t_right": float(posterior.sf(rope)),
+        "t_left": float(scipy.t_cdf(-rope, n - 1, mean, scale)),
+        "t_rope": float(
+            scipy.t_cdf(rope, n - 1, mean, scale)
+            - scipy.t_cdf(-rope, n - 1, mean, scale)
+        ),
+        "t_right": float(scipy.t_tail(rope, n - 1, mean, scale)),
     }
 
 

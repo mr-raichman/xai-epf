@@ -1,11 +1,6 @@
-"""L'atribució de la xarxa neuronal, DeepExplainer."""
+"""L'atribució de la xarxa neuronal, DeepExplainer, i la seva suma sobre el fitxer."""
 
 import collections
-import logging
-import warnings
-
-import numpy as np
-import shap
 
 from epf.contract.explanation import explained_prediction, summed
 from epf.models.dnn.network import inputs
@@ -17,45 +12,16 @@ from epf.parameters import HOURS_PER_DAY
 Explanation = collections.namedtuple("Explanation", "columns inputs values base")
 
 
-def _not_subsampled(record):
-    """Diu si un registre de shap no és el que diu que retalla el fons a 100 files."""
-    return not record.getMessage().startswith("Background dataset has")
+def explained(X, found):
+    """Torna l'atribució de la xarxa de les files de `X`, en una `Explanation`.
 
-
-def attribute_rows(fitted, X, background):
-    """Torna l'atribució de la predicció de cada fila de `X` i hora, amb DeepExplainer.
-
-    La base és la predicció mitjana sobre les files de `background`. Com que la xarxa
-    no escala el que prediu, l'atribució surt ja en EUR/MWh.
+    `found` és el que `network.fit_rows` torna de l'atribució: les contribucions i la
+    base, contra la predicció mitjana de les files de fons. Com que la xarxa no escala
+    el que prediu, l'atribució surt ja en EUR/MWh.
     """
     shown = inputs(X)
-    # Tres avisos inofensius: la base i les sumes de l'explicació ja es comproven, i
-    # Keras desembolica la llista que li passa shap.
-    with warnings.catch_warnings():
-        warnings.filterwarnings(
-            "ignore", "Your TensorFlow version is newer than 2.4.0", UserWarning
-        )
-        warnings.filterwarnings(
-            "ignore",
-            "The structure of `inputs` doesn't match the expected structure",
-            UserWarning,
-        )
-        # El tercer és un registre del logger de shap, i no un avís.
-        log = logging.getLogger("shap")
-        log.addFilter(_not_subsampled)
-        try:
-            explainer = shap.DeepExplainer(fitted, inputs(background).to_numpy())
-        finally:
-            log.removeFilter(_not_subsampled)
-        values = np.asarray(
-            explainer.shap_values(shown.to_numpy(), check_additivity=False)
-        )
-    return Explanation(
-        list(shown.columns),
-        shown.to_numpy(),
-        values,
-        np.asarray(explainer.expected_value),
-    )
+    values, base = found
+    return Explanation(list(shown.columns), shown.to_numpy(), values, base)
 
 
 def sums(found):

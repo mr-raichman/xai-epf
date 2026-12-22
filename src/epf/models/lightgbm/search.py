@@ -10,7 +10,7 @@ from epf.models.lightgbm.hyperparameters import (
     MOST_TREES,
     NAME,
 )
-from epf.models.lightgbm.train import FAMILIES, fit_rows, predict_rows
+from epf.models.lightgbm.train import FAMILIES, fit_rows
 
 # La matriu de la cerca, la per hora, com la de la passada.
 MATRIX = "hourly"
@@ -46,12 +46,10 @@ def trial(family, drawn, train, validate, seed):
     puntuació i els arbres amb què es queda.
     """
     (X, y), (X_validate, y_validate) = train, validate
-    model = fit_rows(X, y, drawn, MOST_TREES, seed, validation=validate)
-    return (
-        drawn,
-        mae(predict_rows(model, X_validate), y_validate),
-        {"trees": model.best_iteration_},
+    fit = fit_rows(
+        X, y, drawn, MOST_TREES, seed, validation=validate, predicting=(X_validate,)
     )
+    return drawn, mae(fit.predictions[0], y_validate), {"trees": fit.trees}
 
 
 # What the runner reads of this search.

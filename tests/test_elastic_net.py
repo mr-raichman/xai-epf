@@ -51,7 +51,9 @@ def test_each_hours_model_reads_only_the_rows_of_its_hour():
     changed[(X[HOUR] == 5).to_numpy()] += 40 * np.arange((X[HOUR] == 5).sum()) % 90
     after = fit_rows(X, changed, PENALTY, MIXING)
     for hour in range(24):
-        same = np.array_equal(before[hour].model.coef_, after[hour].model.coef_)
+        same = np.array_equal(
+            before[hour].model.coefficients, after[hour].model.coefficients
+        )
         assert same == (hour != 5)
 
 
@@ -137,7 +139,7 @@ def test_each_sequence_starts_at_the_smallest_penalty_that_empties_every_hour():
         ]
         assert np.isclose(steps[0], max(theirs), rtol=1e-9)
         top = fit_rows(X, y, steps[0], mixing)
-        assert max(np.abs(hour.model.coef_).max() for hour in top) < 1e-12
+        assert max(np.abs(hour.model.coefficients).max() for hour in top) < 1e-12
 
 
 def test_each_hours_design_is_standardized_over_its_fitting_rows():
