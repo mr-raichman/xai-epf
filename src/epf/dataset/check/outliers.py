@@ -135,7 +135,7 @@ def report(name, frame):
 def _style(panel, title):
     """Dona a un panell el títol i l'escala vertical."""
     panel.title(title)
-    panel.symlog(LINEAR_UP_TO)
+    panel.logarithmic(LINEAR_UP_TO)
 
 
 def draw(name, title, frame, by_hours, by_days):
@@ -159,9 +159,9 @@ def draw(name, title, frame, by_hours, by_days):
     top.points(
         top_marks % HOURS_PER_DAY,
         by_hours.ravel()[top_marks],
-        s=MARK_SIZE**2,
-        color=figure.MARK_COLOUR,
-        zorder=3,
+        size=MARK_SIZE,
+        colour=figure.MARK_COLOUR,
+        on_top=True,
     )
     top.xlimits(0, HOURS_PER_DAY - 1)
     top.ylimits(0, np.nanmax(by_hours) * AXIS_TOP)
@@ -180,16 +180,16 @@ def draw(name, title, frame, by_hours, by_days):
     bottom.points(
         instants,
         by_days.ravel(),
-        color=figure.OTHER_COLOUR,
+        colour=figure.OTHER_COLOUR,
         **figure.point_style(by_days.size),
     )
     bottom_marks = highest(by_days)
     bottom.points(
         instants[bottom_marks],
         by_days.ravel()[bottom_marks],
-        s=MARK_SIZE**2,
-        color=figure.MARK_COLOUR,
-        zorder=3,
+        size=MARK_SIZE,
+        colour=figure.MARK_COLOUR,
+        on_top=True,
     )
     bottom.xlimits(instants[0], instants[-1])
     bottom.ylimits(0, np.nanmax(by_days) * AXIS_TOP)

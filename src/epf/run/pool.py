@@ -16,7 +16,8 @@ WAIT = 1
 class Failure(Exception):
     """La fallada d'una tasca que no és un refús, amb el traceback del seu procés.
 
-    `line` és la classe i el missatge de l'error.
+    També la d'una tasca que un procés mort ha deixat sense fer, com un que el sistema
+    mata. `line` és la classe i el missatge de l'error.
     """
 
     def __init__(self, line, trace):
@@ -95,11 +96,10 @@ def _fed(pool, tasks, workers, block, log, on_failure):
         label, function, arguments = task
         error = pool.submit(label, _task, function, *arguments)
         if error is not None:
-            message = f"{type(error).__name__}: {error}"
-            _logged(log, label, message, traceback.told(error))
+            _logged(log, label, error.line, error.trace)
             if on_failure is not None:
                 on_failure(label)
-            block.stop(label[0], label[1], message)
+            block.stop(label[0], label[1], error.line)
             return True
         block.start(label[0])
     return False
@@ -131,7 +131,7 @@ def done(tasks, workers, threads, log, block, on_return=None, on_failure=None):
     tasks = iter(tasks)
     results, broken = {}, False
     with concurrent.make_pool(
-        workers, _started, str(log), environment(threads)
+        workers, _started, str(log), environment(threads), Failure
     ) as pool:
         try:
             broken = _fed(pool, tasks, workers, block, log, on_failure)
@@ -153,8 +153,8 @@ def done(tasks, workers, threads, log, block, on_return=None, on_failure=None):
                     elif isinstance(error, Failure):
                         message, trace = error.line, error.trace
                     else:
-                        # El procés mateix, com un que el sistema mata per falta de
-                        # memòria.
+                        # El pool mateix, no la tasca, com un resultat que no es pot
+                        # transmetre.
                         message = f"{type(error).__name__}: {error}"
                         trace = traceback.told(error)
                     _logged(log, label, message, trace)

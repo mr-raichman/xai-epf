@@ -38,7 +38,7 @@ def report(where, numbers, colours):
     record = where / checked[0] / paths.FAMILY_RECORD
     gap = json.read(record)["gap"]
     drawing = figure.panel_grid(
-        len(checked), AUTOCORRELATION_PER_ROW, AUTOCORRELATION_ASPECT, sharey=True
+        len(checked), AUTOCORRELATION_PER_ROW, AUTOCORRELATION_ASPECT, shared_y=True
     )
     for panel, family in zip(drawing.panels, checked, strict=False):
         rows = stitched[stitched["family"] == family]
@@ -48,16 +48,16 @@ def report(where, numbers, colours):
         panel.bars(
             lags["subject"].astype(int),
             lags["value"].astype(float),
-            color=colours[family],
+            colour=colours[family],
             width=figure.BAR_WIDTH,
         )
         bound = WHITE_NOISE_Z / np.sqrt(days)
         panel.band(
             -bound,
             bound,
-            color=figure.REFERENCE_COLOUR,
-            alpha=figure.BAND_OPACITY,
-            linewidth=0,
+            colour=figure.REFERENCE_COLOUR,
+            opacity=figure.BAND_OPACITY,
+            bordered=False,
         )
         for lag in (gap, DAYS_PER_WEEK):
             panel.vertical(lag, **figure.REFERENCE_LINE)

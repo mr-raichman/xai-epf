@@ -23,7 +23,7 @@ from epf.parameters import HOUR_COLUMNS
 
 
 def rgb(red, green, blue):
-    """Torna el color dels tres canals, de 0 a 255, en els de 0 a 1 de matplotlib."""
+    """Torna el color dels tres canals, de 0 a 255, en els de 0 a 1 de les figures."""
     return (red / 255, green / 255, blue / 255)
 
 
@@ -79,7 +79,7 @@ MARK_COLOUR = rgb(120, 20, 20)
 
 # L'escala d'un recompte, de pocs a molts: magma, perceptualment uniforme (Crameri,
 # Shephard i Heron, 2020), del seu 0.85, clar, al seu negre, perquè un recompte petit
-# es vegi sobre el blanc. La pren `image.cmap` pel seu nom.
+# es vegi sobre el blanc. Les figures la prenen pel seu nom.
 SCALE = matplotlib.scale("count", matplotlib.sampled("magma", 0.85, 0, 256))
 
 # L'escala del valor d'una sèrie als punts que pinta, de baix a dalt: la vermella i
@@ -106,7 +106,7 @@ LEGEND_GREY = rgb(91, 91, 91)
 LINE_WIDTH = 0.75
 REFERENCE_WIDTH = 0.5
 REFERENCE_COLOUR = rgb(0, 0, 0)
-REFERENCE_STYLE = "--"
+REFERENCE_PATTERN = "dashed"
 MARKER_SIZE = 2
 POINT_OPACITY = 0.5
 BAND_OPACITY = 0.2
@@ -124,7 +124,7 @@ GRID_SHOWN = True
 GRID_AXIS = "both"
 GRID_COLOUR = rgb(221, 221, 221)
 GRID_WIDTH = 0.3
-GRID_STYLE = "-"
+GRID_PATTERN = "solid"
 
 # Els costats del marc que es dibuixen.
 FRAME_SIDES = ("left", "bottom")
@@ -154,78 +154,57 @@ DENSE_MARKER_SIZE = 0.6
 DENSE_LINE_OPACITY = 0.15
 DENSE_POINT_OPACITY = 0.3
 
-# `SVG_TEXT`, "path", el text com a traços, o "none", com a text, que el PDF deixa
-# seleccionar i cercar.
-SVG_TEXT = "none"
+# El text de l'SVG com a traços, o, si no, com a text, que el PDF deixa seleccionar i
+# cercar.
+SVG_TEXT_AS_PATHS = False
 
 # Els separadors de les xifres, els de la memòria.
 DECIMAL_SEPARATOR = ","
 THOUSANDS_SEPARATOR = "."
 
-# El que matplotlib pren per defecte, fet de les variables de dalt: qui importa aquest
-# mòdul ja el té.
+# L'aspecte de tota figura, fet de les variables de dalt, pel nom amb què el pren
+# `matplotlib.styled`: qui importa aquest mòdul ja el té.
 STYLE = {
-    "font.family": [FONT, FALLBACK_FONT],
-    "text.color": TEXT_COLOUR,
-    "axes.labelcolor": TEXT_COLOUR,
-    "xtick.color": TEXT_COLOUR,
-    "ytick.color": TEXT_COLOUR,
-    "axes.labelsize": AXIS_TEXT_SIZE,
-    "axes.titlesize": PANEL_HEADING_SIZE,
-    "axes.titlelocation": PANEL_HEADING_PLACE,
-    "figure.titlesize": PANEL_HEADING_SIZE,
-    "xtick.labelsize": AXIS_TEXT_SIZE,
-    "ytick.labelsize": AXIS_TEXT_SIZE,
-    "legend.fontsize": AXIS_TEXT_SIZE,
-    "legend.title_fontsize": AXIS_TEXT_SIZE,
-    "legend.frameon": LEGEND_FRAME,
-    "figure.facecolor": BACKGROUND,
-    "axes.facecolor": BACKGROUND,
-    "savefig.facecolor": BACKGROUND,
-    "savefig.dpi": DPI,
-    "svg.fonttype": SVG_TEXT,
+    "font": [FONT, FALLBACK_FONT],
+    "text_colour": TEXT_COLOUR,
+    "axis_text_size": AXIS_TEXT_SIZE,
+    "panel_title_size": PANEL_HEADING_SIZE,
+    "panel_title_place": PANEL_HEADING_PLACE,
+    "drawing_title_size": PANEL_HEADING_SIZE,
+    "legend_text_size": AXIS_TEXT_SIZE,
+    "legend_frame": LEGEND_FRAME,
+    "background": BACKGROUND,
+    "image_resolution": DPI,
+    "svg_text_as_paths": SVG_TEXT_AS_PATHS,
     # Les fórmules, com R² o σ, en la lletra del text.
-    "mathtext.fontset": "custom",
-    "mathtext.rm": FONT,
-    "mathtext.it": f"{FONT}:italic",
-    "mathtext.bf": f"{FONT}:bold",
-    "mathtext.fallback": "stix",
+    "formula_font": FONT,
     # Cada xifra sencera, sense un desplaçament comú a l'extrem de l'eix.
-    "axes.formatter.useoffset": False,
-    "image.cmap": SCALE,
-    "lines.linewidth": LINE_WIDTH,
-    "lines.markersize": MARKER_SIZE,
-    "axes.grid": GRID_SHOWN,
-    "axes.grid.axis": GRID_AXIS,
-    "axes.axisbelow": True,
-    "grid.color": GRID_COLOUR,
-    "grid.linewidth": GRID_WIDTH,
-    "grid.linestyle": GRID_STYLE,
-    "axes.edgecolor": FRAME_COLOUR,
-    "axes.linewidth": FRAME_WIDTH,
-    **{
-        f"axes.spines.{side}": side in FRAME_SIDES
-        for side in ("left", "right", "top", "bottom")
-    },
-    "xtick.major.size": TICK_LENGTH,
-    "ytick.major.size": TICK_LENGTH,
-    "xtick.major.width": TICK_WIDTH,
-    "ytick.major.width": TICK_WIDTH,
-    "xtick.direction": TICK_DIRECTION,
-    "ytick.direction": TICK_DIRECTION,
-    # Els panells alineats entre ells, cosa que `tight_layout` no fa amb una barra de
-    # colors.
-    "figure.constrained_layout.use": True,
-    "figure.constrained_layout.h_pad": PANEL_GAP / MM_PER_INCH,
-    "figure.constrained_layout.w_pad": PANEL_GAP / MM_PER_INCH,
+    "common_offset": False,
+    "scale": SCALE,
+    "line_width": LINE_WIDTH,
+    "dot_size": MARKER_SIZE,
+    "grid": GRID_SHOWN,
+    "grid_axis": GRID_AXIS,
+    "grid_below": True,
+    "grid_colour": GRID_COLOUR,
+    "grid_width": GRID_WIDTH,
+    "grid_pattern": GRID_PATTERN,
+    "frame_sides": FRAME_SIDES,
+    "frame_colour": FRAME_COLOUR,
+    "frame_width": FRAME_WIDTH,
+    "tick_length": TICK_LENGTH,
+    "tick_width": TICK_WIDTH,
+    "tick_direction": TICK_DIRECTION,
+    # Els panells alineats entre ells.
+    "panel_gap": PANEL_GAP / MM_PER_INCH,
 }
-matplotlib.styled(STYLE)
+matplotlib.styled(**STYLE)
 
 # Com es dibuixa una línia de referència.
 REFERENCE_LINE = {
-    "color": REFERENCE_COLOUR,
-    "linewidth": REFERENCE_WIDTH,
-    "linestyle": REFERENCE_STYLE,
+    "colour": REFERENCE_COLOUR,
+    "width": REFERENCE_WIDTH,
+    "pattern": REFERENCE_PATTERN,
 }
 
 
@@ -281,7 +260,7 @@ def catalan(text):
 
 
 def colorbar(drawing, source, over, label):
-    """Afegeix la barra de colors de la imatge del panell `source` al costat de `over`.
+    """Afegeix la barra de colors de les marques del panell `source` al costat de `over`.
 
     `over` és un panell, o una llista.
     """
@@ -299,31 +278,31 @@ def colorbar(drawing, source, over, label):
 def line_style(count, overlapping):
     """Torna com es dibuixa una capa de línies de `count` punts en total.
 
-    El gruix i si es desa com a imatge, per a `plot` o una col·lecció de línies, i
-    l'opacitat si les seves línies se superposen, `overlapping`.
+    El gruix i si es desa com a imatge, per a `line` o `strokes`, i l'opacitat si les
+    seves línies se superposen, `overlapping`.
     """
     dense = count > DENSE_POINTS
     found = {
-        "linewidth": DENSE_LINE_WIDTH if dense else LINE_WIDTH,
-        "rasterized": dense,
+        "width": DENSE_LINE_WIDTH if dense else LINE_WIDTH,
+        "as_image": dense,
     }
     if overlapping:
-        found["alpha"] = DENSE_LINE_OPACITY if dense else POINT_OPACITY
+        found["opacity"] = DENSE_LINE_OPACITY if dense else POINT_OPACITY
     return found
 
 
 def point_style(count, coloured=False):
-    """Torna com es dibuixa una capa de `count` punts, per a `scatter`.
+    """Torna com es dibuixa una capa de `count` punts, per a `points`.
 
     La mida, l'opacitat, cap vora, i si es desa com a imatge. Uns punts pintats pel seu
     valor, `coloured`, són opacs: transparents, el seu color ja no diria el valor.
     """
     dense = count > DENSE_POINTS
     return {
-        "s": (DENSE_MARKER_SIZE if dense else MARKER_SIZE) ** 2,
-        "alpha": 1 if coloured else DENSE_POINT_OPACITY if dense else POINT_OPACITY,
-        "linewidths": 0,
-        "rasterized": dense,
+        "size": DENSE_MARKER_SIZE if dense else MARKER_SIZE,
+        "opacity": 1 if coloured else DENSE_POINT_OPACITY if dense else POINT_OPACITY,
+        "bordered": False,
+        "as_image": dense,
     }
 
 
@@ -346,20 +325,23 @@ def grey(number):
     return (*(1 - (1 - np.array(LEGEND_GREY)) * (1 - SHADE) ** number), 1.0)
 
 
-def canvas(rows, columns, height, **options):
+def canvas(rows, columns, height, shared_x=False, shared_y=False):
     """Torna una figura de `rows` files i `columns` columnes de panells, `height` mm d'alt.
 
-    `options` és com es comparteixen els números d'un eix, `sharex` o `sharey`.
+    Els panells comparteixen els números de l'eix horitzontal, `shared_x`, o del
+    vertical, `shared_y`.
     """
-    return matplotlib.drawing(rows, columns, size(height), **options)
+    return matplotlib.drawing(
+        rows, columns, size(height), shared_x=shared_x, shared_y=shared_y
+    )
 
 
-def panel_grid(count, per_row, aspect, **options):
+def panel_grid(count, per_row, aspect, shared_x=False, shared_y=False):
     """Torna una figura de `count` panells, `per_row` per fila.
 
     L'alçada de cada panell és `aspect` vegades la seva amplada, i els de la graella que
-    passen de `count` s'amaguen. `options` és com es comparteixen els números d'un eix,
-    `sharex` o `sharey`.
+    passen de `count` s'amaguen. Els panells comparteixen els números de l'eix
+    horitzontal, `shared_x`, o del vertical, `shared_y`.
     """
     rows = math.ceil(count / per_row)
     return matplotlib.drawing(
@@ -367,7 +349,8 @@ def panel_grid(count, per_row, aspect, **options):
         per_row,
         size(rows * WIDTH / per_row * aspect),
         count,
-        **options,
+        shared_x=shared_x,
+        shared_y=shared_y,
     )
 
 
@@ -540,7 +523,7 @@ def dependence(folder, seed, model, main, secondary, colour):
     for panel, name in zip(drawing.panels, present, strict=False):
         x, y = measures.pairs(model, values, name)
         slope, intercept = measures.line(model, values, name)
-        panel.points(x / PER_GW, y, color=colour, **point_style(x.size))
+        panel.points(x / PER_GW, y, colour=colour, **point_style(x.size))
         span = np.array([x.min(), x.max()]) / PER_GW
         panel.line(span, slope * span + intercept, **REFERENCE_LINE)
         panel.xlabel(unit_label(GROUP_LABELS[name], "GW"))

@@ -3,13 +3,15 @@
 import concurrent.futures
 
 
-def make_pool(workers, started, argument, environment):
+def make_pool(workers, started, argument, environment, broken):
     """Return a pool of `workers` processes, each starting with `started(argument)`.
 
     Each process inherits the variables of `environment`, `{name: value}`, set in this
-    one before any starts.
+    one before any starts. A process that dies breaks the pool: each task that cannot
+    run or end for it is handed up as `broken(line, trace)`, `line` being the class and
+    the message of the error and `trace` its traceback, both as text.
     """
-    return _Pool(workers, started, argument, environment)
+    return _Pool(workers, started, argument, environment, broken)
 
 
 class _Pool:
@@ -20,7 +22,7 @@ class _Pool:
     label of its own, by which it is told.
     """
 
-    def __init__(self, workers, started, argument, environment):
+    def __init__(self, workers, started, argument, environment, broken):
         import os
 
         # Before any process starts: each, with `spawn`, is a new interpreter that reads
@@ -36,6 +38,7 @@ class _Pool:
             # `spawn`, each a new interpreter.
             max_tasks_per_child=1,
         )
+        self._broken = broken
         self._running = {}
 
     def __enter__(self):
@@ -51,15 +54,13 @@ class _Pool:
     def submit(self, label, function, *arguments):
         """Give the pool a task, `function` called with `arguments`, named `label`.
 
-        Return `None`, or the error where the pool no longer accepts one because a
-        process of it died, which then took none.
+        Return `None`, or what `make_pool`'s `broken` made where the pool no longer
+        accepts one because a process of it died, which then took none.
         """
-        from concurrent.futures.process import BrokenProcessPool
-
         try:
             future = self._executor.submit(function, *arguments)
-        except BrokenProcessPool as error:
-            return error
+        except concurrent.futures.BrokenExecutor as error:
+            return self._told(error)
         self._running[future] = label
         return None
 
@@ -67,8 +68,8 @@ class _Pool:
         """Wait up to `seconds` for a task to end, and yield each of those that ended.
 
         Each is `(label, result, error)`: `error` is what the task raised, none where it
-        returned `result`. A task that ended is no longer counted as running once it is
-        yielded.
+        returned `result`, or what `make_pool`'s `broken` made where a process of the
+        pool died. A task that ended is no longer counted as running once it is yielded.
         """
         ready, _ = concurrent.futures.wait(
             self._running,
@@ -80,6 +81,14 @@ class _Pool:
             result, error = None, None
             try:
                 result = future.result()
+            except concurrent.futures.BrokenExecutor as raised:
+                error = self._told(raised)
             except Exception as raised:
                 error = raised
             yield label, result, error
+
+    def _told(self, error):
+        """Return what `broken` makes of the error of a pool that broke."""
+        from epf.outside import traceback
+
+        return self._broken(f"{type(error).__name__}: {error}", traceback.told(error))

@@ -52,17 +52,17 @@ def _interactions(folder, seed, model, main, colour):
         ]
         x = inputs[:, j] / measures.PER_GW
         drawing = figure.panel_grid(
-            len(shown), INTERACTIONS_PER_ROW, INTERACTIONS_ASPECT, sharex=True
+            len(shown), INTERACTIONS_PER_ROW, INTERACTIONS_ASPECT, shared_x=True
         )
         for panel, (y, partner, title) in zip(drawing.panels, shown, strict=False):
             if partner is None:
-                panel.points(x, y, color=colour, **figure.point_style(x.size))
+                panel.points(x, y, colour=colour, **figure.point_style(x.size))
             else:
                 panel.points(
                     x,
                     y,
-                    c=coloured[partner],
-                    cmap=figure.VALUE_SCALE,
+                    by_value=coloured[partner],
+                    scale=figure.VALUE_SCALE,
                     **figure.point_style(x.size, coloured=True),
                 )
                 figure.colorbar(

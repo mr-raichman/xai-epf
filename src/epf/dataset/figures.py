@@ -42,7 +42,7 @@ def draw(name, frame):
     panel.line(
         instants,
         values,
-        color=figure.OTHER_COLOUR,
+        colour=figure.OTHER_COLOUR,
         **figure.line_style(values.size, overlapping=False),
     )
 
@@ -64,10 +64,10 @@ def histograms(name, frame):
         ("totes les hores", frame.to_numpy().ravel()),
         (f"hora {HISTOGRAM_HOUR + 1}", frame.iloc[:, HISTOGRAM_HOUR].to_numpy()),
     )
-    drawing = figure.panel_grid(len(shown), 1, HISTOGRAM_ASPECT, sharex=True)
+    drawing = figure.panel_grid(len(shown), 1, HISTOGRAM_ASPECT, shared_x=True)
     for panel, (heading, values) in zip(drawing.panels, shown, strict=True):
         panel.histogram(
-            values[~np.isnan(values)], bins=HISTOGRAM_BINS, color=figure.OTHER_COLOUR
+            values[~np.isnan(values)], bins=HISTOGRAM_BINS, colour=figure.OTHER_COLOUR
         )
         panel.title(heading)
     unit = information.KINDS[information.SERIES[name].kind].unit
