@@ -229,7 +229,7 @@ REFERENCE_LINE = {
 }
 
 
-def _size(height):
+def size(height):
     """Torna en polzades la mida d'una figura de `WIDTH` mm i `height` mm d'alt."""
     return (WIDTH / MM_PER_INCH, height / MM_PER_INCH)
 
@@ -351,7 +351,7 @@ def canvas(rows, columns, height, **options):
 
     `options` és com es comparteixen els números d'un eix, `sharex` o `sharey`.
     """
-    return matplotlib.drawing(rows, columns, _size(height), **options)
+    return matplotlib.drawing(rows, columns, size(height), **options)
 
 
 def panel_grid(count, per_row, aspect, **options):
@@ -365,7 +365,7 @@ def panel_grid(count, per_row, aspect, **options):
     return matplotlib.drawing(
         rows,
         per_row,
-        _size(rows * WIDTH / per_row * aspect),
+        size(rows * WIDTH / per_row * aspect),
         count,
         **options,
     )
