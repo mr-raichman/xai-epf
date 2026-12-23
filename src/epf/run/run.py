@@ -8,7 +8,7 @@ import datetime
 
 from epf import Refusal, information, parameters, paths
 from epf.contract import matrix, record, searches
-from epf.outside import json, os, sys
+from epf.outside import json, optuna, os, sys
 from epf.run import completion, families
 
 # Els valors que una passada llegeix de `parameters.chosen`, els únics que una variant
@@ -38,6 +38,10 @@ _WORKER = "·"
 # Les unitats d'una seed, en l'ordre de les seves columnes: els trials de la seva cerca
 # i els seus ajustos.
 _KINDS = ("trial", "fit")
+
+# Els fitxers d'una cerca, per seed: el study d'Optuna i el registre del que ha triat.
+_STUDY = "seed_{seed}.db"
+_RECORD = "seed_{seed}.json"
 
 
 def _trainer(family):
@@ -146,7 +150,7 @@ def _progress(where, values, readable):
         planned = 1
         if kept[family]:
             searcher = _searcher_of(plans[family]["searched_as"])
-            planned = min(kept[family], searches.trials(searcher, values["TRIALS"]))
+            planned = min(kept[family], _trials(searcher, values["TRIALS"]))
         done = fits = 0
         for seed in values["SEEDS"]:
             configured = recorded.get(seed)
@@ -199,10 +203,10 @@ def _on_disk(smoke, values, searched, matrices, fingerprints):
     for family in searched:
         searcher = _searcher_of(family)
         X, _ = getattr(matrices, searcher.matrix)
-        folder = searches.folder(smoke, set_name, family)
+        folder = _folder(smoke, set_name, family)
         for seed in values["SEEDS"]:
-            store = folder / searches.STUDY.format(seed=seed)
-            study = searches.stored(store, family, seed)
+            store = folder / _STUDY.format(seed=seed)
+            study = _stored(store, family, seed)
             if study is None:
                 continue
             why = searches.made_otherwise(
@@ -215,7 +219,7 @@ def _on_disk(smoke, values, searched, matrices, fingerprints):
             )
             if why is None:
                 continue
-            kept = folder / searches.RECORD.format(seed=seed)
+            kept = folder / _RECORD.format(seed=seed)
             found.append(
                 (
                     [store] + ([kept] if kept.exists() else []),
@@ -548,7 +552,7 @@ class _Run:
         study de la seed a la passada, a la carpeta de la família que el va fer, si
         encara no hi és.
         """
-        from epf.contract.searches import configurations
+        from epf.run import study_copy
 
         made = None
         if self.kept[family]:
@@ -558,11 +562,11 @@ class _Run:
                 return None
             # Abans del pla: una passada continuada no torna a fer el d'una seed, i
             # una aturada entre tots dos la deixaria sense còpia.
-            searches.copied(
+            study_copy.copied(
                 self.searching.store(searched_as, seed),
-                self.where / searched_as / searches.STUDY.format(seed=seed),
+                self.where / searched_as / _STUDY.format(seed=seed),
             )
-        configured = configurations(made, self.kept[family])
+        configured = _configurations(made, self.kept[family])
         _planned(self.where / family, seed, configured)
         return configured
 
@@ -1045,7 +1049,7 @@ def _trial(family, seed, drawn, fingerprints, set_name):
     searcher = _searcher_of(family)
     X, y = getattr(built, searcher.matrix)
     parts = matrix.partition(built, seed)
-    return searches.tried(searcher, family, drawn, X, y, parts, seed)
+    return _tried(searcher, family, drawn, X, y, parts, seed)
 
 
 class _Search:
@@ -1065,8 +1069,6 @@ class _Search:
         un study fet d'una altra manera abans de desar cap registre, i desa el de cada
         seed que ja té tots els seus trials.
         """
-        from epf.outside import optuna
-
         # Al pare, cada study que crea seria una línia d'Optuna a sobre del bloc.
         optuna.quiet()
         self.smoke, self.fingerprints = smoke, fingerprints
@@ -1075,11 +1077,9 @@ class _Search:
         self.trials, self.studies = {}, {}
         for family in searched:
             searcher = _searcher_of(family)
-            self.trials[family] = searches.trials(searcher, trials)
+            self.trials[family] = _trials(searcher, trials)
             X, _ = getattr(built, searcher.matrix)
-            searches.folder(smoke, self.set_name, family).mkdir(
-                parents=True, exist_ok=True
-            )
+            _folder(smoke, self.set_name, family).mkdir(parents=True, exist_ok=True)
             for seed in seeds:
                 self.studies[family, seed] = searches.opened(
                     self.store(family, seed),
@@ -1124,9 +1124,7 @@ class _Search:
             if left <= 0 or (out and wave > 1):
                 return None
             study = self.studies[family, seed]
-            queued += [
-                searches.asked(study, searcher, family) for _ in range(min(wave, left))
-            ]
+            queued += [_asked(study, searcher, family) for _ in range(min(wave, left))]
         trial, drawn = queued.pop(0)
         label = (family, seed, "trial", trial.number)
         self.pending[label] = trial
@@ -1134,8 +1132,8 @@ class _Search:
 
     def store(self, family, seed):
         """Torna el fitxer del study d'una família en una seed."""
-        folder = searches.folder(self.smoke, self.set_name, family)
-        return folder / searches.STUDY.format(seed=seed)
+        folder = _folder(self.smoke, self.set_name, family)
+        return folder / _STUDY.format(seed=seed)
 
     def in_flight(self):
         """Diu si algun trial demanat encara no ha tornat."""
@@ -1170,7 +1168,7 @@ class _Search:
 
     def failed(self, label):
         """Dona per fallat al seu study un trial que no ha tornat cap resultat."""
-        searches.abandoned(self.pending.pop(label))
+        _abandoned(self.pending.pop(label))
 
     def found(self, family, seed):
         """Torna el registre d'una seed que ja té tots els seus trials, o `None`."""
@@ -1201,6 +1199,100 @@ class _Search:
     def _saved(self, family, seed):
         """Desa el registre d'una seed que ja té tots els seus trials, i el torna."""
         found = searches.record(self.studies[family, seed], family, seed, self.smoke)
-        searches.save(found, self.smoke, self.set_name)
+        _save(found, self.smoke, self.set_name)
         self.records[family, seed] = found
         return found
+
+
+def _folder(smoke, set_name, family):
+    """Torna la carpeta de la cerca d'una família en un information set.
+
+    La d'assaig si `smoke`.
+    """
+    return paths.searches(smoke, set_name) / family
+
+
+def _trials(searcher, cap):
+    """Torna els trials de la cerca d'un cercador a cada seed.
+
+    Són tots els punts de la seva graella, `grid`, o, sense, els seus `trials`; i com
+    a molt `cap`, si no és `None`.
+    """
+    import math
+
+    if searcher.grid is None:
+        own = searcher.trials
+    else:
+        own = math.prod(len(values) for values in searcher.grid.values())
+    return own if cap is None else min(own, cap)
+
+
+def _stored(store, family, seed):
+    """Torna el study d'una família en una seed que hi ha a `store`, o `None`.
+
+    No el crea mai: sense el fitxer, torna `None`.
+    """
+    if not store.exists():
+        return None
+    return optuna.loaded(store, family, seed)
+
+
+def _asked(study, searcher, family):
+    """Demana un trial al study i el torna amb els valors que el cercador en treu."""
+    trial = study.ask()
+    return trial, searcher.drawn(family, trial)
+
+
+def _tried(searcher, family, drawn, X, y, parts, seed):
+    """Ajusta els valors d'un trial, `drawn`, i en torna els números i la puntuació.
+
+    S'ajusta amb les files d'entrenament de `parts` i es puntua sobre les de validació,
+    i la matriu no n'hi dona cap altra. Els números són els valors en la forma en què
+    els pren l'ajust. Torna també on s'ha aturat l'ajust, el que en desa el cercador.
+    """
+    train, validate = X.index.isin(parts.training), X.index.isin(parts.validation)
+    return searcher.trial(
+        family, drawn, (X[train], y[train]), (X[validate], y[validate]), seed
+    )
+
+
+def _abandoned(trial):
+    """Dona per fallat al seu study un trial que no ha tornat cap resultat."""
+    trial.fail()
+
+
+def _save(found, smoke, set_name):
+    """Desa el registre d'una cerca acabada, `found`, sencer o gens."""
+    json.write(
+        _folder(smoke, set_name, found["family"]) / _RECORD.format(seed=found["seed"]),
+        found,
+    )
+
+
+def _configurations(found, kept):
+    """Torna les configuracions que s'ajusten a una seed, de la millor a la pitjor.
+
+    Cada una porta el seu lloc entre les que s'ajusten. Són les `kept` millors
+    diferents del registre de la cerca de la seed, `found`, o, amb `kept` zero, una
+    sola sense números, la d'una família que no es cerca.
+    """
+    if not kept:
+        return [{"rank": 0}]
+    chosen = []
+    for one in found["ranked"]:
+        # Un altre punt que puntua fins a l'últim dígit com un de guardat n'és el mateix
+        # model, com 900 fulles que les files per fulla deixen en 200.
+        if len(chosen) < kept and all(
+            one["score"] != other["score"] for other in chosen
+        ):
+            chosen.append(one)
+    return [
+        {
+            "rank": rank,
+            "numbers": one["numbers"],
+            "score": one["score"],
+            "trial": one["trial"],
+            "trials": found["trials"],
+        }
+        for rank, one in enumerate(chosen)
+    ]

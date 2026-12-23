@@ -1,9 +1,9 @@
 """La cerca de l'elastic net, sobre la graella d'Uniejewski et al. (2016)."""
 
-from epf.contract.searches import Searcher
 from epf.models.elastic_net import regression
 from epf.models.elastic_net.name import NAME
 from epf.models.elastic_net.plan import FAMILIES
+from epf.models.searcher import Searcher
 
 # La matriu de la cerca, la per hora, com la de la passada.
 _MATRIX = "hourly"

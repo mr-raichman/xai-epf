@@ -4,9 +4,9 @@ L'article no publica la seva cerca, i el seu codi, que la porta, no és enlloc. 
 graella és la del codi de dos dels seus autors per a un altre problema, amb LightGBM.
 """
 
-from epf.contract.searches import Searcher
 from epf.models.lightgbm.name import NAME
 from epf.models.lightgbm.plan import FAMILIES
+from epf.models.searcher import Searcher
 
 # La matriu de la cerca, la per hora, com la de la passada.
 _MATRIX = "hourly"

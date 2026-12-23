@@ -6,7 +6,6 @@ import pandas as pd
 import pytest
 
 from epf import Declined, Refusal, paths
-from epf.contract import searches
 from epf.outside import sys as outside_sys
 from epf.run import figures, number_files, run
 
@@ -39,7 +38,7 @@ def fake(tmp_path, monkeypatch):
     import numpy as np
 
     from epf import information, parameters
-    from epf.contract import matrix, record
+    from epf.contract import matrix, record, searches
     from epf.parameters import DEVELOPMENT
     from epf.run import families, pool
 
@@ -222,7 +221,7 @@ def _raw(store, seed):
 
 def _ranked(seed):
     """Torna els valors de la cerca de `first` a una seed, del millor al pitjor."""
-    path = searches.folder("SMOKE", SET, "first") / searches.RECORD.format(seed=seed)
+    path = run._folder("SMOKE", SET, "first") / run._RECORD.format(seed=seed)
     found = json.loads(path.read_text(encoding="utf-8"))
     return [one["numbers"]["value"] for one in found["ranked"]]
 
@@ -231,11 +230,11 @@ def test_each_searched_seed_s_study_is_copied_into_its_searcher_s_folder(fake):
     fake.main()
     where = paths.next_run(True, SET, MINUTE)
     for seed in (0, 1):
-        name = searches.STUDY.format(seed=seed)
+        name = run._STUDY.format(seed=seed)
         found = [
             [(one.number, one.state, one.params, one.value) for one in study.trials]
             for study in (
-                _raw(searches.folder("SMOKE", SET, "first") / name, seed),
+                _raw(run._folder("SMOKE", SET, "first") / name, seed),
                 _raw(where / "first" / name, seed),
             )
         ]
@@ -287,14 +286,14 @@ def test_a_seeds_next_wave_is_asked_once_its_last_has_returned_whole(fake, monke
     """Demanada abans, l'onada sortiria de quins trials han tornat primer."""
     fake.searcher.per_wave = 2
     monkeypatch.setattr(run, "WORKERS", 3)
-    real = searches.asked
+    real = run._asked
 
     def asked(study, searcher, family):
         seed = fake.seeds[id(study)]
         fake.calls.append(("ask", family, seed, None))
         return real(study, searcher, family)
 
-    monkeypatch.setattr(searches, "asked", asked)
+    monkeypatch.setattr(run, "_asked", asked)
     fake.main()
     assert [kind for kind, _, seed, _ in fake.calls if seed == 0 and kind != "fit"] == [
         "ask",
@@ -346,7 +345,7 @@ def test_a_failed_trial_stops_its_seed_and_a_continuation_replaces_it(fake):
     assert [(kind, seed) for kind, _, seed, _ in fake.calls] == [("trial", 1)] * 4 + [
         ("fit", 1)
     ] * 3
-    store = searches.folder("SMOKE", SET, "first") / searches.STUDY.format(seed=1)
+    store = run._folder("SMOKE", SET, "first") / run._STUDY.format(seed=1)
     study = _raw(store, 1)
     assert [one.state.name for one in study.trials] == ["FAIL"] + ["COMPLETE"] * 4
     # El punt del trial fallat es torna a fer, i no un altre dues vegades.
@@ -362,7 +361,7 @@ def test_a_diverged_trial_counts_and_its_seed_ranks_the_others(fake):
     """
     fake.diverging = {("first", 0, 1)}
     fake.main()
-    store = searches.folder("SMOKE", SET, "first") / searches.STUDY.format(seed=0)
+    store = run._folder("SMOKE", SET, "first") / run._STUDY.format(seed=0)
     study = _raw(store, 0)
     assert [one.state.name for one in study.trials] == [
         "COMPLETE",
@@ -742,7 +741,7 @@ def test_a_set_s_run_replaces_its_own_run_and_studies_alone(fake):
         assert paths.named_runs(True, set_name) == [
             paths.next_run(True, set_name, MINUTE)
         ]
-        assert (searches.folder("SMOKE", set_name, "first") / "seed_0.db").exists()
+        assert (run._folder("SMOKE", set_name, "first") / "seed_0.db").exists()
 
 
 def test_a_family_whose_columns_the_set_lacks_is_left_out_and_said():

@@ -1,7 +1,7 @@
 """La cerca de la xarxa neuronal, sobre l'espai del codi de Marcjasz et al. (2023)."""
 
-from epf.contract.searches import Searcher
 from epf.models.dnn import fixed
+from epf.models.searcher import Searcher
 
 # La matriu de la cerca, la diària, com la de la passada.
 _MATRIX = "daily"

@@ -7,18 +7,11 @@ import pandas as pd
 import pytest
 
 from epf import Refusal, paths
-from epf.contract.searches import (
-    Searcher,
-    abandoned,
-    asked,
-    configurations,
-    folder,
-    opened,
-    told,
-    tried,
-)
+from epf.contract.searches import opened, told
 from epf.contract.split import split
 from epf.information import resolved
+from epf.models.searcher import Searcher
+from epf.run.run import _abandoned, _asked, _configurations, _folder, _tried
 
 # Un període curt de setmanes senceres, de dimarts a dilluns, amb una setmana suprimida.
 PERIOD = (datetime.date(2019, 1, 1), datetime.date(2019, 7, 29))
@@ -79,8 +72,8 @@ def _study(store, searcher, X, y, parts, seed, trials):
         store, "fake", searcher, seed, X.columns, BUILT, FINGERPRINTS["matrices"]
     )
     while len(study.completed()) < trials:
-        trial, drawn = asked(study, searcher, "fake")
-        numbers, score, stop = tried(searcher, "fake", drawn, X, y, parts, seed)
+        trial, drawn = _asked(study, searcher, "fake")
+        numbers, score, stop = _tried(searcher, "fake", drawn, X, y, parts, seed)
         told(trial, numbers, score, stop, FINGERPRINTS)
     return study
 
@@ -106,7 +99,7 @@ def test_a_trial_sees_the_training_and_validation_days_and_no_test_day():
     X, y = _table()
     parts = split(0, PERIOD, DELETED, 1)
     seen = []
-    tried(_searcher({"value": tuple(range(8))}, seen), "fake", 3, X, y, parts, 0)
+    _tried(_searcher({"value": tuple(range(8))}, seen), "fake", 3, X, y, parts, 0)
     ((train, validate),) = seen
     assert train.equals(parts.training) and validate.equals(parts.validation)
     assert not train.isin(parts.test).any() and not validate.isin(parts.test).any()
@@ -145,8 +138,8 @@ def test_a_failed_grid_point_is_tried_again_when_the_search_is_continued(tmp_pat
     study = opened(
         store, "fake", searcher, 1, X.columns, BUILT, FINGERPRINTS["matrices"]
     )
-    trial, _ = asked(study, searcher, "fake")
-    abandoned(trial)
+    trial, _ = _asked(study, searcher, "fake")
+    _abandoned(trial)
     # Obert dues vegades abans de continuar: el punt va a la cua una sola vegada.
     opened(store, "fake", searcher, 1, X.columns, BUILT, FINGERPRINTS["matrices"])
     _study(store, searcher, X, y, parts, 1, 3)
@@ -162,13 +155,13 @@ def test_a_requeued_point_left_running_is_queued_again(tmp_path):
     study = opened(
         store, "fake", searcher, 1, X.columns, BUILT, FINGERPRINTS["matrices"]
     )
-    trial, _ = asked(study, searcher, "fake")
-    abandoned(trial)
+    trial, _ = _asked(study, searcher, "fake")
+    _abandoned(trial)
     study = opened(
         store, "fake", searcher, 1, X.columns, BUILT, FINGERPRINTS["matrices"]
     )
     # El punt de la cua, demanat i deixat corrent, com després d'un Ctrl+C.
-    asked(study, searcher, "fake")
+    _asked(study, searcher, "fake")
     _study(store, searcher, X, y, parts, 1, 3)
     assert sorted(_values(store, 1)) == [1, 2, 3]
 
@@ -176,7 +169,7 @@ def test_a_requeued_point_left_running_is_queued_again(tmp_path):
 def _studied(tmp_path, monkeypatch, X, y):
     """Torna el study d'una cerca de dos trials de `fake` a la seed 0, a l'assaig."""
     monkeypatch.setattr(paths, "_SMOKE_OUTPUT", tmp_path)
-    where = folder(True, "WITH_PRICE", "fake")
+    where = _folder(True, "WITH_PRICE", "fake")
     where.mkdir(parents=True)
     return _study(
         where / "seed_0.db",
@@ -192,7 +185,7 @@ def _studied(tmp_path, monkeypatch, X, y):
 def _continued(searcher, columns, matrices=FINGERPRINTS["matrices"]):
     """Torna a obrir el study de `fake` a la seed 0 amb el que es cerca ara."""
     return opened(
-        folder(True, "WITH_PRICE", "fake") / "seed_0.db",
+        _folder(True, "WITH_PRICE", "fake") / "seed_0.db",
         "fake",
         searcher,
         0,
@@ -273,7 +266,7 @@ def test_a_trial_without_a_finite_score_diverges_and_keeps_its_matrices(
     study = opened(
         store, "fake", searcher, 0, X.columns, BUILT, FINGERPRINTS["matrices"]
     )
-    trial, drawn = asked(study, searcher, "fake")
+    trial, drawn = _asked(study, searcher, "fake")
     assert told(trial, {"value": drawn}, score, {}, FINGERPRINTS)
     assert [one.state.name for one in _raw(store).trials] == ["FAIL"]
     with pytest.raises(Refusal, match="sobre unes altres matrius"):
@@ -297,27 +290,27 @@ def test_a_seed_fits_the_best_of_its_search_and_the_date_probe_the_best_alone(
         4,
     )
     found = record(study, "fake", 0, True)
-    best = configurations(found, 2)
+    best = _configurations(found, 2)
     assert [one["rank"] for one in best] == [0, 1]
     assert [one["numbers"]["value"] for one in best] == [1, 2]
     assert all(one["trials"] == 4 for one in best)
-    assert [one["numbers"]["value"] for one in configurations(found, 1)] == [1]
+    assert [one["numbers"]["value"] for one in _configurations(found, 1)] == [1]
 
 
 def test_a_family_never_searched_fits_once_with_no_numbers():
-    assert configurations(None, 0) == [{"rank": 0}]
+    assert _configurations(None, 0) == [{"rank": 0}]
 
 
 def test_each_family_searches_its_own_trials_unless_a_number_caps_them():
     """Cinquanta trials de cada família deixaven les graelles a mitges."""
-    from epf.contract.searches import trials
     from epf.models.dnn import search as dnn
     from epf.models.elastic_net import search as elastic_net
     from epf.models.lightgbm import search as lightgbm
+    from epf.run.run import _trials
 
     searchers = (lightgbm.SEARCH, elastic_net.SEARCH, dnn.SEARCH)
-    assert [trials(one, None) for one in searchers] == [288, 150, 100]
-    assert [trials(one, 2) for one in searchers] == [2, 2, 2]
+    assert [_trials(one, None) for one in searchers] == [288, 150, 100]
+    assert [_trials(one, 2) for one in searchers] == [2, 2, 2]
 
 
 def test_a_space_is_sampled_by_tpe(tmp_path):
@@ -345,7 +338,7 @@ def test_a_seed_keeps_its_best_distinct_configurations_past_a_twin():
             )
         ],
     }
-    kept = configurations(found, 3)
+    kept = _configurations(found, 3)
     assert [one["numbers"]["value"] for one in kept] == [200, 30, 10]
     assert [one["rank"] for one in kept] == [0, 1, 2]
 
@@ -359,16 +352,16 @@ def test_a_wave_told_in_any_order_gives_the_same_next_wave(tmp_path):
         study = _study(
             tmp_path / f"{name}.db", searcher, X, y, split(0, PERIOD, DELETED, 1), 0, 10
         )
-        wave = [asked(study, searcher, "fake") for _ in range(5)]
+        wave = [_asked(study, searcher, "fake") for _ in range(5)]
         for trial, drawn in wave[order]:
             told(trial, {"value": drawn}, drawn, {}, FINGERPRINTS)
-        waves.append([asked(study, searcher, "fake")[1] for _ in range(5)])
+        waves.append([_asked(study, searcher, "fake")[1] for _ in range(5)])
     assert waves[0] == waves[1]
 
 
 def test_a_copy_holds_every_trial_and_is_not_taken_again(tmp_path):
     """El pla de la sonda de datació ve després del de l'arbre, a la mateixa seed."""
-    from epf.contract.searches import copied
+    from epf.run.study_copy import copied
 
     X, y = _table()
     parts = split(0, PERIOD, DELETED, 1)
