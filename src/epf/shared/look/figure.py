@@ -5,8 +5,6 @@ the rest is chosen here: each colour, width and opacity, what a dense layer beco
 size of a figure and of its panels, and the file a figure is saved to.
 """
 
-import numpy as np
-
 from epf.outside import matplotlib
 
 
@@ -201,29 +199,34 @@ def _size(height):
     return (_WIDTH / _MM_PER_INCH, height / _MM_PER_INCH)
 
 
+def _lighter(colour, number):
+    """Return a colour `number` times `_SHADE` closer to white, opaque."""
+    import numpy as np
+
+    return (*(1 - (1 - np.array(colour)) * (1 - _SHADE) ** number), 1.0)
+
+
 def shade(model, number):
     """Return the colour of the family `number` of a model, counting from zero.
 
     The first takes the model's colour, and each of the following ones is `_SHADE`
     closer to white than the previous one, with the same opacity.
     """
-    lighter = 1 - (1 - np.array(_MODEL_COLOURS[model])) * (1 - _SHADE) ** number
-    return (*lighter, 1.0)
+    return _lighter(_MODEL_COLOURS[model], number)
 
 
-def family_colours(models):
+def family_colours(model_of):
     """Return the colour of each family, by its name.
 
-    `models` gives the families of each model, in order.
+    `model_of` gives the model of each family, in the families' order.
     """
     import collections
 
     taken = collections.Counter()
     found = {}
-    for model, families in models.items():
-        for family in families:
-            found[family] = shade(model, taken[_MODEL_COLOURS[model]])
-            taken[_MODEL_COLOURS[model]] += 1
+    for family, model in model_of.items():
+        found[family] = shade(model, taken[_MODEL_COLOURS[model]])
+        taken[_MODEL_COLOURS[model]] += 1
     return found
 
 
@@ -315,7 +318,7 @@ def label_once(drawing, xlabel: str | None, ylabel: str | None) -> None:
 
 def grey(number):
     """Return the grey `number` of a legend, lighter as a family's shade is."""
-    return (*(1 - (1 - np.array(_LEGEND_GREY)) * (1 - _SHADE) ** number), 1.0)
+    return _lighter(_LEGEND_GREY, number)
 
 
 def canvas(rows: int, columns: int, height: float, *, shared_y: bool):

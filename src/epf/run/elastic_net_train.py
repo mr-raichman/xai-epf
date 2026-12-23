@@ -59,6 +59,7 @@ def train(family, folder, seed, configuration, explained_days, built):
     from epf.run.shared.priced import priced
     from epf.run.shared.record import save_model
     from epf.run.shared.stop_reasons import STOPPED
+    from epf.shared.counted import counted
     from epf.shared.family_folders import family_files
 
     X, y = built.hourly
@@ -73,8 +74,8 @@ def train(family, folder, seed, configuration, explained_days, built):
     path = folder / family_files.MODEL.format(seed=seed, rank=rank)
     save_model(path, parts, explained, fitted, rank)
     why, most = _stopped(fitted.arrays["iterations"])
-    counted = "1 iteration" if most == 1 else f"{most} iterations"
-    return f"at most {counted} in one of the hours; {STOPPED[why]}"
+    made = counted(most, "iteration", "iterations")
+    return f"at most {made} in one of the hours; {STOPPED[why]}"
 
 
 def _sums(found):

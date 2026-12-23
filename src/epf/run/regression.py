@@ -182,18 +182,21 @@ class _Median:
     ) -> None:
         from epf import Refusal
         from epf.run.normal_consistency import NORMAL_CONSISTENCY
+        from epf.shared.counted import with_first
 
         self.median = np.median(values, axis=0)
         scale = np.median(np.abs(values - self.median), axis=0) / NORMAL_CONSISTENCY
         if std_where_flat:
             scale = np.where(scale > 0, scale, np.std(values, axis=0))
         flat = [name for name, spread in zip(names, scale, strict=True) if not spread]
-        if len(flat) == 1:
-            raise Refusal(f"1 column has no dispersion in the fitting rows, {flat[0]}")
         if flat:
             raise Refusal(
-                f"{len(flat)} columns have no dispersion in the fitting rows, the "
-                f"first {flat[0]}"
+                with_first(
+                    len(flat),
+                    "column has no dispersion in the fitting rows",
+                    "columns have no dispersion in the fitting rows",
+                    flat[0],
+                )
             )
         self.scale = scale
 
@@ -222,7 +225,7 @@ def attribute_rows(model, X):
     (2021) and not in EUR/MWh: `sinh` is not linear and no exact version comes out of
     it. A column the model of an hour does not carry has zero there.
     """
-    columns = [column for column in X.columns if column != HOUR]
+    columns = X.columns.drop(HOUR)
     values = np.zeros((len(X), len(columns)))
     base, transformed = np.empty(len(X)), np.empty(len(X))
     for fitted, rows in zip(model, _by_hour(X), strict=True):
@@ -230,7 +233,7 @@ def attribute_rows(model, X):
             continue
         matrix = _design(X.iloc[rows], fitted)
         coefficients = fitted.model.coefficients
-        positions = [columns.index(column) for column in fitted.columns]
+        positions = columns.get_indexer(fitted.columns)
         values[np.ix_(rows, positions)] = coefficients * (matrix - fitted.background)
         base[rows] = fitted.model.intercept + coefficients @ fitted.background
         transformed[rows] = _linear(fitted.model, matrix)

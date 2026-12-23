@@ -8,6 +8,8 @@ written whole, and none is special. The calendar always enters, and is of no set
 
 import collections
 
+from epf import Refusal
+
 # What a series' kind decides: how ESIOS aggregates it each hour, `average` or `sum`;
 # the geography taken from it and, with `only`, whether it must be the only one of the
 # file or, without, whether it is chosen among those it carries; with `anchored`,
@@ -118,9 +120,6 @@ def _refused(found):
     It says the first reason it finds: of `SERIES` before any set's, and of each set in
     its order.
     """
-    from epf import Refusal
-    from epf.shared.information_sets.series_column import column
-
     for name, row in SERIES.items():
         if row.kind not in KINDS:
             raise Refusal(
@@ -128,38 +127,67 @@ def _refused(found):
                 f"kinds: {', '.join(KINDS)}"
             )
     for one in found.values():
-        ids, columns = {}, set()
-        for name, lags in one.series.items():
-            if name not in SERIES:
-                raise Refusal(
-                    f"{one.name} reads the series {name}, which SERIES does not have"
-                )
-            for number in SERIES[name].ids:
-                if number in ids:
-                    raise Refusal(
-                        f"the indicator {number} is in two series of {one.name}, "
-                        f"{ids[number]} and {name}"
-                    )
-                ids[number] = name
-            for lag in lags:
-                if lag < 0:
-                    raise Refusal(
-                        f"the series {name} of {one.name} has a negative lag, {lag}"
-                    )
-                if name == PRICE and lag == 0:
-                    raise Refusal(
-                        f"the price enters {one.name} at lag 0, the day that is "
-                        f"predicted"
-                    )
-                built = column(name, lag)
-                if built in columns:
-                    raise Refusal(f"the column {built} is made twice in {one.name}")
-                columns.add(built)
+        _refuse_series(one)
     if any(one.reference for one in found.values()) and _TARGET.weights not in SERIES:
         raise Refusal(
             f"the reference is weighed with {_TARGET.weights}, which SERIES does not "
             f"have"
         )
+
+
+def _refuse_series(one):
+    """Refuse a resolved information set, `one`, whose series cannot be read.
+
+    One that `SERIES` lacks, two that sum the same indicator, or a lag that cannot be.
+    """
+    ids, columns = {}, set()
+    for name, lags in one.series.items():
+        if name not in SERIES:
+            raise Refusal(
+                f"{one.name} reads the series {name}, which SERIES does not have"
+            )
+        _sum_ids(ids, one.name, name)
+        _make_columns(columns, one.name, name, lags)
+
+
+def _sum_ids(ids, set_name, name):
+    """Put in `ids`, the series that sums each indicator, those of the series `name`.
+
+    An indicator that is already there is refused.
+    """
+    for number in SERIES[name].ids:
+        if number in ids:
+            raise Refusal(
+                f"the indicator {number} is in two series of {set_name}, "
+                f"{ids[number]} and {name}"
+            )
+        ids[number] = name
+
+
+def _make_columns(columns, set_name, name, lags):
+    """Put in `columns` the one a series makes at each of its lags.
+
+    A negative lag is refused, as are the price on the day predicted and a column that
+    is already there.
+    """
+    from epf.shared.information_sets.series_column import column
+
+    for lag in lags:
+        if lag < 0:
+            raise Refusal(f"the series {name} of {set_name} has a negative lag, {lag}")
+        if name == PRICE and lag == 0:
+            raise Refusal(
+                f"the price enters {set_name} at lag 0, the day that is predicted"
+            )
+        built = column(name, lag)
+        if built in columns:
+            raise Refusal(f"the column {built} is made twice in {set_name}")
+        columns.add(built)
+
+
+def kind_of(name):
+    """Return the kind of a series, by its name, and all it decides."""
+    return KINDS[SERIES[name].kind]
 
 
 def every():

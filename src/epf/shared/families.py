@@ -20,3 +20,8 @@ MODELS = {
     model: tuple(family for family in EVERY if MODEL_OF[family] == model)
     for model in dict.fromkeys(MODEL_OF.values())
 }
+
+
+def in_order(named):
+    """Return the families of `named`, each once, in the order of all of them."""
+    return [family for family in EVERY if family in named]

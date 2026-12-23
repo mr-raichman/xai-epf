@@ -32,6 +32,6 @@ def histograms(name, frame):
             values[~np.isnan(values)], bins=_HISTOGRAM_BINS, colour=figure.OTHER_COLOUR
         )
         panel.title(heading)
-    unit = information.KINDS[information.SERIES[name].kind].unit
+    unit = information.kind_of(name).unit
     figure.label_once(drawing, unit_label.unit_label("valor horari", unit), "hores")
     figure.save(drawing, paths.DATA_FIGURES / name, f"histograms_{name}")

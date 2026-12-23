@@ -30,7 +30,7 @@ DATA_FIGURES = DATA / "figures"
 
 def runs(lean, set_name):
     """Return the folder of the lean or measurement passes of an information set."""
-    return (_LEAN_OUTPUT if lean else _OUTPUT) / "runs" / set_name.lower()
+    return _of_set(lean, "runs", set_name)
 
 
 def searches(lean, set_name):
@@ -38,7 +38,15 @@ def searches(lean, set_name):
 
     There is a folder per family.
     """
-    return (_LEAN_OUTPUT if lean else _OUTPUT) / "searches" / set_name.lower()
+    return _of_set(lean, "searches", set_name)
+
+
+def _of_set(lean, kept, set_name):
+    """Return the folder of what is `kept`, passes or searches, of an information set.
+
+    A lean one is apart from the measurements.
+    """
+    return (_LEAN_OUTPUT if lean else _OUTPUT) / kept / set_name.lower()
 
 
 def relative(path):

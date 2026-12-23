@@ -4,10 +4,9 @@ The report refuses nothing and carries no threshold.
 """
 
 import numpy as np
-import pandas as pd
 
+from epf.build import hourly_rows
 from epf.shared import paths
-from epf.shared.calendar.hours_per_day import HOURS_PER_DAY
 from epf.shared.look import figure
 
 # Neighbours of a value, on each side: the adjacent hours of the chronological series, a
@@ -83,6 +82,8 @@ def report(name, frame):
     be there, each with the value and the median and the MAD of its window. It returns
     all the scores of each neighbourhood, in days by hours, to draw them.
     """
+    import pandas as pd
+
     values = frame.to_numpy().ravel()
     by_hours = _hampel_score(values, _HOUR_HALF_WIDTH).reshape(frame.shape)
     by_days = np.column_stack(
@@ -105,8 +106,7 @@ def report(name, frame):
             np.column_stack([part[1] for part in day_parts]).ravel(),
         ),
     )
-    days = frame.index.repeat(HOURS_PER_DAY).strftime("%Y-%m-%d")
-    hours = np.tile(np.arange(HOURS_PER_DAY), len(frame))
+    days, hours = hourly_rows.written(frame.index)
     rows = []
     for view, scores, median, mad in views:
         marks = _highest(scores)
@@ -148,6 +148,7 @@ def draw(name, title, frame, by_hours, by_days):
     neighbourhood in red.
     """
     from epf.shared.calendar.calendar_columns import HOUR
+    from epf.shared.calendar.hours_per_day import HOURS_PER_DAY
     from epf.shared.look import figure_labels, unit_label
 
     drawing = figure.canvas(2, 1, _HEIGHT, shared_y=False)
@@ -179,9 +180,7 @@ def draw(name, title, frame, by_hours, by_days):
         f"en vermell les {_HIGHEST} més altes",
     )
 
-    instants = frame.index.repeat(HOURS_PER_DAY) + pd.to_timedelta(
-        np.tile(hours, len(frame)), unit="h"
-    )
+    instants = hourly_rows.instants(frame.index)
     bottom.points(
         instants,
         by_days.ravel(),

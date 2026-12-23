@@ -2,16 +2,13 @@
 
 import collections
 
-import numpy as np
 import pandas as pd
 
 from epf import Refusal
 from epf.build import esios
-from epf.outside import json
-from epf.shared import paths
-from epf.shared.calendar.hours_per_day import HOURS_PER_DAY
+from epf.outside import json, sys
+from epf.shared import counted, paths
 from epf.shared.information_sets import information
-from epf.shared.information_sets.information import KINDS
 from epf.shared.paths import KEYS
 
 # The two columns that say which local day and which hour each row is.
@@ -53,61 +50,53 @@ def _span(sets):
     from epf.shared.calendar.days_per_week import DAYS_PER_WEEK
     from epf.shared.information_sets.information import REFERENCE_LAG
 
-    lags = [
-        lag for one in sets.values() for read in one.series.values() for lag in read
-    ]
-    lags += [REFERENCE_LAG for one in sets.values() if one.reference]
+    lags = [lag for one in sets for read in one.series.values() for lag in read]
+    lags += [REFERENCE_LAG for one in sets if one.reference]
     before = dt.timedelta(days=max([*lags, DAYS_PER_WEEK]))
     return DEVELOPMENT[0] - before, DEVELOPMENT[1]
 
 
-_SPAN = _span(information.every())
-
-
-def _in_dataset():
+def _in_dataset(sets):
     """Return each series of the dataset, in the order of `SERIES`.
 
-    They are the price, each series that some information set reads and the one that the
-    reference weighs, if some set has one.
+    They are the price, each series that some of the resolved information sets, `sets`,
+    reads and the one that the reference weighs, if some set has one.
     """
-    from epf.shared.information_sets.information import PRICE, SERIES, every
+    from epf.shared.information_sets.information import PRICE, SERIES
 
-    sets = every().values()
     read = {PRICE} | {name for one in sets for name in one.series}
     read |= {one.reference for one in sets if one.reference}
     return {name: row for name, row in SERIES.items() if name in read}
 
 
+# The information sets, which one dataset serves.
+_SETS = tuple(information.every().values())
+
+_SPAN = _span(_SETS)
+
 # Each series of the dataset, a column.
-_SERIES = _in_dataset()
+_SERIES = _in_dataset(_SETS)
 
 
-def _declared():
-    """Return each indicator, by the name of its folder, as ESIOS serves it.
+def _served(number, kind, anchor):
+    """Return the indicator `number` as ESIOS serves those of a kind of series."""
+    return _Indicator(number, kind.aggregation, kind.geography, kind.only, anchor)
 
-    The anchor is the first, because `_indicators` must read it before the ones anchored
-    to it.
-    """
-    schedule = KINDS["schedule"]
-    found = {
-        _ANCHOR: _Indicator(
-            _ANCHOR_ID, schedule.aggregation, schedule.geography, schedule.only, None
+
+# Each indicator, by the name of its folder. The anchor is the first, because
+# `_indicators` must read it before the ones anchored to it.
+_INDICATORS = {
+    _ANCHOR: _served(_ANCHOR_ID, information.KINDS["schedule"], None),
+    **{
+        _FOLDER.format(series=name, id=number): _served(
+            number,
+            information.kind_of(name),
+            _ANCHOR if information.kind_of(name).anchored else None,
         )
-    }
-    for name, row in _SERIES.items():
-        kind = KINDS[row.kind]
-        for number in row.ids:
-            found[_FOLDER.format(series=name, id=number)] = _Indicator(
-                number,
-                kind.aggregation,
-                kind.geography,
-                kind.only,
-                _ANCHOR if kind.anchored else None,
-            )
-    return found
-
-
-_INDICATORS = _declared()
+        for name, row in _SERIES.items()
+        for number in row.ids
+    },
+}
 
 
 def download():
@@ -118,8 +107,6 @@ def download():
     each indicator and each file that ESIOS refused. If there is any, it ends with a
     refusal that counts them.
     """
-    from epf.outside import sys
-
     if not any(esios.missing(paths.DOWNLOADS / name, _SPAN) for name in _INDICATORS):
         sys.tell(
             f"The {len(_INDICATORS)} indicators are already downloaded from {_SPAN[0]} "
@@ -130,19 +117,25 @@ def download():
     sys.tell("Downloading the data from ESIOS\n")
     refused = []
     for name, indicator in _INDICATORS.items():
-        written, failed = _fetch(indicator, paths.DOWNLOADS / name, _SPAN, key)
-        for path, status in failed:
-            sys.tell(f"error: could not download {paths.relative(path)}: HTTP {status}")
-        files = "file downloaded" if written == 1 else "files downloaded"
-        sys.tell(f"{name}: {written} {files}")
-        refused += [path for path, _ in failed]
+        refused += _refused(name, indicator, key)
     if refused:
-        first = paths.relative(refused[0])
-        raise Refusal(
-            f"could not download 1 file, {first}"
-            if len(refused) == 1
-            else f"could not download {len(refused)} files, the first {first}"
+        files = counted.with_first(
+            len(refused), "file", "files", paths.relative(refused[0])
         )
+        raise Refusal(f"could not download {files}")
+
+
+def _refused(name, indicator, key):
+    """Return the files ESIOS refused of what an indicator, `name`, still lacks.
+
+    It downloads the others, and says how many they are and each one refused.
+    """
+    written, failed = _fetch(indicator, paths.DOWNLOADS / name, _SPAN, key)
+    for path, status in failed:
+        sys.tell(f"error: could not download {paths.relative(path)}: HTTP {status}")
+    files = counted.counted(written, "file downloaded", "files downloaded")
+    sys.tell(f"{name}: {files}")
+    return [path for path, _ in failed]
 
 
 def _indicators(directory):
@@ -168,7 +161,7 @@ def _indicators(directory):
         if not values:
             raise Refusal(f"the indicator {name} has no value")
         if name in anchors:
-            published[name] = _published_instants(values)
+            published[name] = set(hourly.instants(values))
         anchor = published[indicator.anchor] if indicator.anchor else None
         try:
             frames[name] = hourly.hourly(values, anchor)
@@ -179,26 +172,34 @@ def _indicators(directory):
 
 
 def _series(frames):
-    """Return each series, the sum of its indicators, in days by hours.
+    """Return each series in days by hours.
 
-    `frames` are the indicators, by the name of their folder. Each series goes from its
-    first day within `_SPAN` to the last without any day missing: a day that none of
-    its indicators published, like that of the blackout, is left empty in it.
+    `frames` are the indicators, by the name of their folder.
     """
-    found = {}
-    for name, row in _SERIES.items():
-        parts = [frames[_FOLDER.format(series=name, id=number)] for number in row.ids]
-        total = sum(parts[1:], parts[0])
-        total = total.loc[pd.Timestamp(_SPAN[0]) : pd.Timestamp(_SPAN[1])]
-        found[name] = total.reindex(
-            pd.date_range(total.index[0], total.index[-1], freq="D", name="day")
+    return {
+        name: _summed(
+            [frames[_FOLDER.format(series=name, id=number)] for number in row.ids]
         )
-    return found
+        for name, row in _SERIES.items()
+    }
+
+
+def _summed(parts):
+    """Return a series, the sum of its indicators, `parts`, in days by hours.
+
+    It goes from its first day within `_SPAN` to the last without any day missing: a day
+    that none of its indicators published, like that of the blackout, is left empty.
+    """
+    total = sum(parts[1:], parts[0])
+    total = total.loc[pd.Timestamp(_SPAN[0]) : pd.Timestamp(_SPAN[1])]
+    return total.reindex(
+        pd.date_range(total.index[0], total.index[-1], freq="D", name="day")
+    )
 
 
 def _gaps(name):
     """Return the hours of a series that the source did not publish."""
-    if KINDS[_SERIES[name].kind].anchored:
+    if information.kind_of(name).anchored:
         return _BLACKOUT
     return pd.DatetimeIndex([])
 
@@ -209,17 +210,15 @@ def _table(found):
     It goes from the first day that some series has to the last, and each column is
     empty outside the stretch of its series.
     """
+    from epf.build import hourly_rows
+
     days = pd.date_range(
         min(frame.index[0] for frame in found.values()),
         max(frame.index[-1] for frame in found.values()),
         freq="D",
     )
-    rows = pd.DataFrame(
-        {
-            _DAY: days.repeat(HOURS_PER_DAY).strftime("%Y-%m-%d"),
-            _HOUR: np.tile(np.arange(HOURS_PER_DAY), len(days)),
-        }
-    )
+    day, hour = hourly_rows.written(days)
+    rows = pd.DataFrame({_DAY: day, _HOUR: hour})
     for name, frame in found.items():
         rows[name] = frame.reindex(days).to_numpy().ravel()
     return rows
@@ -277,6 +276,11 @@ def main():
         outliers.draw(name, title.title(name), frame, *outliers.report(name, frame))
 
 
+def _inconsistent(detail):
+    """Return the refusal of a dataset that is not consistent, for the reason given."""
+    return Refusal(f"the dataset is not consistent: {detail}")
+
+
 def _check(table, gaps):
     """Refuse the dataset if it is not consistent.
 
@@ -291,40 +295,29 @@ def _check(table, gaps):
     would shift the lags towards a day that is not the right one, a day without its 24
     hours would misalign the hours, and an absent value would propagate to the model.
     """
+    import numpy as np
 
-    def refused(detail):
-        return Refusal(f"the dataset is not consistent: {detail}")
-
-    def counted(count, one, many, first=None):
-        """Return `3 days without 24 hours, the first 2020-03-29`, singular or plural.
-
-        `one` and `many` are the name in the singular and in the plural, and without
-        `first` it does not say the first.
-        """
-        found = f"1 {one}" if count == 1 else f"{count} {many}"
-        if first is None:
-            return found
-        return f"{found}, {first}" if count == 1 else f"{found}, the first {first}"
+    from epf.shared.calendar.hours_per_day import HOURS_PER_DAY
 
     days = pd.to_datetime(table.index.get_level_values(0), format="%Y-%m-%d")
     hours = table.index.get_level_values(1)
     repeated = int(table.index.duplicated().sum())
     if repeated:
-        raise refused(
-            counted(
+        raise _inconsistent(
+            counted.counted(
                 repeated,
                 "row repeats a day and an hour",
                 "rows repeat a day and an hour",
             )
         )
     if not table.index.is_monotonic_increasing:
-        raise refused("the rows are not in order")
+        raise _inconsistent("the rows are not in order")
     present = days.unique()
     missing = pd.date_range(present[0], present[-1], freq="D").difference(present)
     if len(missing):
         span = f"from {present[0].date()} to {present[-1].date()}"
-        raise refused(
-            counted(
+        raise _inconsistent(
+            counted.with_first(
                 len(missing),
                 f"day with no row {span}",
                 f"days with no row {span}",
@@ -334,14 +327,16 @@ def _check(table, gaps):
     outside = int((~np.isin(hours, np.arange(HOURS_PER_DAY))).sum())
     if outside:
         wrong_hour = f"an hour outside 0 to {HOURS_PER_DAY - 1}"
-        raise refused(
-            counted(outside, f"row with {wrong_hour}", f"rows with {wrong_hour}")
+        raise _inconsistent(
+            counted.counted(
+                outside, f"row with {wrong_hour}", f"rows with {wrong_hour}"
+            )
         )
     counts = days.value_counts()
     short = counts.index[counts != HOURS_PER_DAY].sort_values()
     if len(short):
-        raise refused(
-            counted(
+        raise _inconsistent(
+            counted.with_first(
                 len(short),
                 f"day without {HOURS_PER_DAY} hours",
                 f"days without {HOURS_PER_DAY} hours",
@@ -354,17 +349,17 @@ def _check(table, gaps):
         values = table[name].to_numpy()
         found = np.flatnonzero(~np.isnan(values))
         if not len(found):
-            raise refused(f"the series {name} has no value")
+            raise _inconsistent(f"the series {name} has no value")
         span = (days >= days[found[0]]) & (days <= days[found[-1]])
         absent = instants[span & np.isnan(values)].difference(gaps[name])
         if len(absent):
-            moment = f"{absent[0]:%Y-%m-%d %H:%M}"
-            raise refused(
-                f"the series {name} has 1 absent value, at {moment}"
-                if len(absent) == 1
-                else f"the series {name} has {len(absent)} absent values, the first at "
-                f"{moment}"
+            values_absent = counted.with_first(
+                len(absent),
+                "absent value",
+                "absent values",
+                f"at {absent[0]:%Y-%m-%d %H:%M}",
             )
+            raise _inconsistent(f"the series {name} has {values_absent}")
 
 
 def _api_key(name, path=KEYS):
@@ -431,12 +426,3 @@ def _admissible(values, indicator):
                 f"{', '.join(sorted(others))}"
             )
     return [value for value in values if value["geo_name"] == indicator.geography]
-
-
-def _published_instants(values):
-    """Return the instants, in UTC, at which there is some value."""
-    return set(
-        pd.to_datetime(
-            [value["datetime"] for value in values], format="ISO8601", utc=True
-        )
-    )

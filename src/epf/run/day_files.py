@@ -19,6 +19,7 @@ def _refuse_stale():
     from epf import Refusal
     from epf.outside import json
     from epf.shared import file_digest
+    from epf.shared.counted import with_first
 
     again = 'recreate with "uv run epf dataset"'
     if not (paths.DATASET.is_file() and paths.DATASET_RECORD.is_file()):
@@ -34,14 +35,13 @@ def _refuse_stale():
         or file_digest.digest(paths.DOWNLOADS / name) != digest
     ]
     if changed:
-        first = paths.relative(paths.DOWNLOADS / changed[0])
-        counted = (
-            f"1 of the downloaded files it read has changed or is not there, {first}"
-            if len(changed) == 1
-            else f"{len(changed)} of the downloaded files it read have changed or are "
-            f"not there, the first {first}"
+        files = with_first(
+            len(changed),
+            "of the downloaded files it read has changed or is not there",
+            "of the downloaded files it read have changed or are not there",
+            paths.relative(paths.DOWNLOADS / changed[0]),
         )
-        raise Refusal(f"the dataset is stale: {counted}; {again}")
+        raise Refusal(f"the dataset is stale: {files}; {again}")
     if file_digest.digest(paths.DATASET) != record["dataset"]:
         raise Refusal(
             f"{paths.relative(paths.DATASET)} has changed since it was made; {again}"

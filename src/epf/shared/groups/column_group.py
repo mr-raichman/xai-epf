@@ -13,10 +13,13 @@ def group(column, information_set):
     from epf.shared.groups.seriesless_groups import CALENDAR
     from epf.shared.information_sets import series_column
 
-    for name, lags in information_set.series.items():
-        for lag in lags:
-            found = series_column.column(name, lag)
-            hour = column.removeprefix(f"{found}_")
-            if column == found or (hour != column and hour in HOUR_COLUMNS):
-                return found
+    groups = [
+        series_column.column(name, lag)
+        for name, lags in information_set.series.items()
+        for lag in lags
+    ]
+    for found in groups:
+        hour = column.removeprefix(f"{found}_")
+        if column == found or (hour != column and hour in HOUR_COLUMNS):
+            return found
     return CALENDAR

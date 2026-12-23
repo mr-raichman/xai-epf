@@ -9,7 +9,7 @@ import datetime as dt
 from epf import Refusal, parameters
 from epf.outside import json, optuna, os, sys
 from epf.run import day_files, pass_fingerprints, searches, task_matrices
-from epf.shared import families, pass_names, paths
+from epf.shared import counted, families, pass_names, paths
 from epf.shared.family_folders import completion, family_files
 
 # The values a pass reads from `parameters.chosen`, the only ones a lean variant can
@@ -176,11 +176,6 @@ def _other_code(where, fingerprints):
     )
 
 
-def _counted(count, one, many):
-    """Return `1 trial` or `3 trials`, from `one` and `many`, singular and plural."""
-    return f"{count} {one if count == 1 else many}"
-
-
 def _progress(where, values, readable):
     """Return how far each family of a pass has got, as the pass's block does.
 
@@ -238,7 +233,7 @@ def _on_disk(lean, values, searched, matrices, fingerprints):
             count = ""
             if path.is_dir():
                 files = sum(one.is_file() for one in path.rglob("*"))
-                count = _counted(files, "file", "files") + ", "
+                count = counted.counted(files, "file", "files") + ", "
             found.append(([path], f"{shown}: {count}is not a pass"))
             continue
         otherwise = _otherwise(path, lean, fingerprints)
@@ -273,7 +268,7 @@ def _on_disk(lean, values, searched, matrices, fingerprints):
                     [store] + ([kept] if kept.exists() else []),
                     (
                         f"{paths.relative(store)}: "
-                        f"{_counted(study.count(), 'trial', 'trials')}, "
+                        f"{counted.counted(study.count(), 'trial', 'trials')}, "
                         f"made {why}"
                     ),
                 )
@@ -413,12 +408,9 @@ def _said(deleted):
 
     days = (DEVELOPMENT[1] - DEVELOPMENT[0]).days + 1
     weeks = sum(why != NO_WHOLE_WEEK for why in deleted.values()) // DAYS_PER_WEEK
-    lines = [
-        (
-            f"{_counted(len(deleted), 'deleted day', 'deleted days')} of the period, "
-            f"{_counted(weeks, 'week', 'weeks')} of {days // DAYS_PER_WEEK}"
-        )
-    ]
+    gone = counted.counted(len(deleted), "deleted day", "deleted days")
+    of_them = counted.counted(weeks, "week", "weeks")
+    lines = [f"{gone} of the period, {of_them} of {days // DAYS_PER_WEEK}"]
     stretches = []
     for day, why in deleted.items():
         if stretches and stretches[-1][2] == why and (day - stretches[-1][1]).days == 1:
@@ -798,9 +790,9 @@ def main(arguments):
     )
     if run.block.failed:
         tables.write_main(where)
-        counted = _counted_failed(run.block.failed, families.EVERY)
+        seeds = _counted_failed(run.block.failed, families.EVERY)
         log = paths.relative(where / _WORKERS_LOG)
-        unfinished = f"the pass {where.name} is not finished: {counted}; read {log}"
+        unfinished = f"the pass {where.name} is not finished: {seeds}; read {log}"
         if bugs:
             bugs[0].add_note(unfinished)
             raise bugs[0]
@@ -810,13 +802,14 @@ def main(arguments):
         tables.write_main(where)
         # With no failed seed, only an error of the code leaves anything to do there,
         # and it shows its traceback.
+        lacking = counted.with_first(
+            len(undone),
+            "family is not complete",
+            "families are not complete",
+            undone[0],
+        )
         raise RuntimeError(
-            f"the pass {where.name} is not finished and no seed failed: "
-            + (
-                f"1 family is not complete, {undone[0]}"
-                if len(undone) == 1
-                else f"{len(undone)} families are not complete, the first {undone[0]}"
-            )
+            f"the pass {where.name} is not finished and no seed failed: {lacking}"
         )
     figures.draw(where)
 
@@ -829,7 +822,7 @@ def _named(names):
     `lightgbm` means the tree and its date probe. It refuses a name that is no family
     and no model.
     """
-    from epf.shared.families import EVERY, MODELS
+    from epf.shared.families import EVERY, MODELS, in_order
 
     if names is None:
         return list(EVERY)
@@ -841,8 +834,7 @@ def _named(names):
             f"{quoted} {verb} no family or model; the families: "
             f"{', '.join(EVERY)}; the models: {', '.join(MODELS)}"
         )
-    wanted = {family for name in names for family in MODELS.get(name, (name,))}
-    return [family for family in EVERY if family in wanted]
+    return in_order({family for name in names for family in MODELS.get(name, (name,))})
 
 
 def _cut(line, columns):
@@ -876,10 +868,9 @@ def _counted_failed(failed, order):
     the families, `order`.
     """
     family, seed = min(failed, key=lambda one: (order.index(one[0]), one[1]))
-    first = f"{family} seed {seed}"
-    if len(failed) == 1:
-        return f"1 seed failed, {first}"
-    return f"{len(failed)} seeds failed, the first {first}"
+    return counted.with_first(
+        len(failed), "seed failed", "seeds failed", f"{family} seed {seed}"
+    )
 
 
 def _aligned(columns):
@@ -890,23 +881,25 @@ def _aligned(columns):
     `floor  2/2 seeds    2/2 fits`.
     """
     width = max(len(family) for family in columns)
-    # Each column some family has, with the digits of its longest total and the letters
-    # of its longest word, which align it.
-    shown = []
-    for number in range(1 + len(_KINDS)):
-        present = [found[number] for found in columns.values() if found[number]]
-        if present:
-            digits = max(len(str(total)) for _, total, _ in present)
-            letters = max(len(_word(word, total)) for _, total, word in present)
-            shown.append((number, digits, letters))
-    counts = {}
-    for family, found in columns.items():
-        parts = []
-        for number, digits, letters in shown:
-            text = _tally(*found[number], digits) if found[number] else ""
-            parts.append(f"{text:<{2 * digits + 2 + letters}}")
-        counts[family] = f"{family:<{width}}  {'    '.join(parts)}".rstrip()
-    return counts
+    # Each column some family has.
+    shown = [
+        _column(counts) for counts in zip(*columns.values(), strict=True) if any(counts)
+    ]
+    return {
+        family: f"{family:<{width}}  {'    '.join(texts)}".rstrip()
+        for family, texts in zip(columns, zip(*shown, strict=True), strict=True)
+    }
+
+
+def _column(counts):
+    """Return the text of each count of a column, all as wide and their digits aligned.
+
+    The text of a count that is `None` is blank.
+    """
+    digits = max(len(str(count[1])) for count in counts if count)
+    texts = [_tally(*count, digits) if count else "" for count in counts]
+    width = max(map(len, texts))
+    return [f"{text:<{width}}" for text in texts]
 
 
 class _Block:
@@ -943,14 +936,12 @@ class _Block:
         self.live = live()
         self.shown = 0
         sys.write(f"{title}\n\n")
-        if self.live:
-            self._draw()
+        self._draw()
 
     def start(self, family):
         """Count a process that begins a unit of a family."""
         self.working[family] += 1
-        if self.live:
-            self._draw()
+        self._draw()
 
     def advance(self, family, seed, kind):
         """Count a finished unit of a seed, and the seed when it is its last.
@@ -960,16 +951,15 @@ class _Block:
         """
         self.working[family] -= 1
         self.done[family][seed][kind] += 1
-        if self.live:
-            self._draw()
-        elif kind == self._last(family, seed) and self._finished(family, seed):
+        self._draw()
+        last = kind == self._last(family, seed) and self._finished(family, seed)
+        if last and not self.live:
             sys.write(f"{family}: {self._count(family)}\n")
 
     def plan(self, family, seed, units):
         """Put a seed's fits when its plan is made, `units`."""
         self.units[family][seed]["fit"] = units
-        if self.live:
-            self._draw()
+        self._draw()
 
     def fail(self, family, seed, message):
         """Count a failed unit and, the first time, the seed and its message.
@@ -983,16 +973,12 @@ class _Block:
         """Count a failed seed, the first time, with its message."""
         if not self.stopped(family, seed):
             self.failed.append((family, seed))
-            line = f"error: {family} seed {seed} failed: {message}"
-            if self.live:
-                # Above the families, and no longer written again: it can take as many
-                # rows there as it needs.
-                sys.write(self._erased() + line + "\n")
-                self.shown = 0
-            else:
-                sys.write(line + "\n")
-        if self.live:
-            self._draw()
+            # Above the families, and no longer written again: it can take as many rows
+            # there as it needs.
+            line = f"error: {family} seed {seed} failed: {message}\n"
+            sys.write(self._erased() + line)
+            self.shown = 0
+        self._draw()
 
     def stopped(self, family, seed):
         """Say whether a seed has failed, and no other unit of it is to be done."""
@@ -1027,17 +1013,19 @@ class _Block:
         `None`.
         """
         seeds = self.units[family]
-        found = [
-            (sum(self._finished(family, seed) for seed in seeds), len(seeds), "seed")
+        finished = sum(self._finished(family, seed) for seed in seeds)
+        return [
+            (finished, len(seeds), "seed"),
+            *(self._made(family, kind) for kind in _KINDS),
         ]
-        for kind in _KINDS:
-            if any(kind in units for units in seeds.values()):
-                done = sum(self.done[family][seed][kind] for seed in seeds)
-                total = sum(units[kind] for units in seeds.values())
-                found.append((done, total, kind))
-            else:
-                found.append(None)
-        return found
+
+    def _made(self, family, kind):
+        """Return the count of a family's units of a kind, as `_columns` says."""
+        seeds = self.units[family]
+        if not any(kind in units for units in seeds.values()):
+            return None
+        done = sum(self.done[family][seed][kind] for seed in seeds)
+        return done, sum(units[kind] for units in seeds.values()), kind
 
     def _count(self, family):
         """Return `3/10 seeds    212/500 trials    3/10 fits` of a family."""
@@ -1050,18 +1038,27 @@ class _Block:
         # The lines are not the same width.
         longest = max(len(count) for count in counts.values())
         # Apart from the failures above.
-        lines = [""] if self.failed else []
-        for family, counted in counts.items():
-            working = _WORKER * self.working[family]
-            line = f"{counted:<{longest}}    {working}" if working else counted
-            count = sum(failed == family for failed, _ in self.failed)
-            if count:
-                line += f", {count} failed"
-            lines.append(line)
-        return lines
+        return ([""] if self.failed else []) + [
+            self._line(family, count, longest) for family, count in counts.items()
+        ]
+
+    def _line(self, family, count, longest):
+        """Return the line of a family: its count, who works on it and what failed.
+
+        The processes stand in one column, past the `longest` count.
+        """
+        working = _WORKER * self.working[family]
+        line = f"{count:<{longest}}    {working}" if working else count
+        failed = sum(one == family for one, _ in self.failed)
+        return f"{line}, {failed} failed" if failed else line
 
     def _draw(self) -> None:
-        """Write the block again in its place, each line cut at one row."""
+        """Write the block again in its place, each line cut at one row.
+
+        Outside a terminal it writes nothing.
+        """
+        if not self.live:
+            return
         # A line that broke into two rows would make the cursor go up too little, and a
         # block taller than the screen cannot be written again.
         columns = sys.stderr_measured(os.terminal_columns)

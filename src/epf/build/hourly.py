@@ -26,16 +26,26 @@ def _repair_dst(hours):
     raise ValueError(f"a day of {len(hours)} hours")
 
 
-def _counted(instants, one, many):
+def _counted(found, one, many):
     """Return `3 values off the hour, the first at 2019-05-01 08:15 UTC`.
 
-    `instants` are in UTC, and `one` and `many` the name in the singular and in the
-    plural.
+    `found` are the instants of some values, in UTC, and `one` and `many` what they are
+    in the singular and in the plural.
     """
-    first = f"{instants[0]:%Y-%m-%d %H:%M} UTC"
-    if len(instants) == 1:
-        return f"1 {one}, at {first}"
-    return f"{len(instants)} {many}, the first at {first}"
+    from epf.shared.counted import with_first
+
+    return with_first(len(found), one, many, f"at {found[0]:%Y-%m-%d %H:%M} UTC")
+
+
+def instants(values):
+    """Return the instant of each value of ESIOS, in UTC."""
+    import pandas as pd
+
+    # `datetime` and not `datetime_utc`, which mislabels the first 02:00 of the clock
+    # change of October.
+    return pd.to_datetime(
+        [value["datetime"] for value in values], format="ISO8601", utc=True
+    )
 
 
 def hourly(values, anchor=None):
@@ -59,15 +69,11 @@ def hourly(values, anchor=None):
         return pd.DataFrame(
             columns=HOUR_COLUMNS, index=pd.DatetimeIndex([], name="day")
         )
-    # `datetime` and not `datetime_utc`, which mislabels the first 02:00 of the clock
-    # change of October.
-    instants = pd.to_datetime(
-        [value["datetime"] for value in values], format="ISO8601", utc=True
-    )
-    off = instants[instants != instants.floor("h")]
+    served = instants(values)
+    off = served[served != served.floor("h")]
     if len(off):
         raise Refusal(_counted(off, "value off the hour", "values off the hour"))
-    repeated = instants[instants.duplicated()]
+    repeated = served[served.duplicated()]
     if len(repeated):
         raise Refusal(
             _counted(
@@ -76,7 +82,7 @@ def hourly(values, anchor=None):
                 "instants with more than one value",
             )
         )
-    series = pd.Series([value["value"] for value in values], index=instants)
+    series = pd.Series([value["value"] for value in values], index=served)
 
     published = set(zoneinfo.market_dates(series.index))
     first, last = min(published), max(published)

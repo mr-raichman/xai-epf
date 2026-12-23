@@ -87,10 +87,18 @@ def _notify(name):
 
 
 def _download(typed):
+    typed.run(_fetch)
+
+
+def _fetch():
     _timed(_do_download)
 
 
 def _dataset(typed):
+    typed.run(_build)
+
+
+def _build():
     _timed(_do_dataset)
 
 
@@ -160,12 +168,15 @@ def _read(typed, action):
 _COMMAND = Command(
     "epf",
     (
-        Subject("download", _download, "downloads the data from ESIOS"),
+        Subject(
+            "download", _download, "downloads the data from ESIOS", (Action("fetch"),)
+        ),
         Subject(
             "dataset",
             _dataset,
             "creates the dataset from the downloaded files, checks it and makes the "
             "outlier study",
+            (Action("build"),),
         ),
         Subject(
             "run",
@@ -342,15 +353,18 @@ class _Clock:
         with self.lock:
             self._hide()
             self._raw(text)
-            self.tail = (self.tail + text)[-2:]
-            self._show()
+            self._follow(text)
         return len(text)
 
     def echoed(self, text):
         """Count `text`, which the terminal wrote itself, as written to the output."""
         with self.lock:
-            self.tail = (self.tail + text)[-2:]
-            self._show()
+            self._follow(text)
+
+    def _follow(self, text):
+        """Write the time below `text`, the last that is written."""
+        self.tail = (self.tail + text)[-2:]
+        self._show()
 
     def _line(self):
         """Return the time, separated by a blank line from what is above."""

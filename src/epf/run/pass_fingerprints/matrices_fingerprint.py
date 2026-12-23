@@ -1,5 +1,7 @@
 """The fingerprint of the matrices: the SHA-256 of all that is read of them."""
 
+from epf.outside import json
+
 
 def fingerprint(built):
     """Return some matrices' fingerprint, `built`, the SHA-256 of all read of them.
@@ -15,19 +17,24 @@ def fingerprint(built):
 
 def _fingerprinted(built):
     """Return one by one the bytes of the matrices `built` entering the fingerprint."""
-    import numpy as np
-    import pandas as pd
-
-    from epf.outside import json
     from epf.shared import writable
 
     (X, y), (rows, target) = built.daily, built.hourly
     for part in (X, y, rows, target, built.actual, built.price, built.reference):
-        if part is None:
-            yield b"None"
-            continue
-        names = part.columns if isinstance(part, pd.DataFrame) else [part.name]
-        yield json.encoded([str(name) for name in names])
-        yield part.index.asi8.tobytes()
-        yield part.to_numpy(dtype=np.float64).tobytes()
+        yield from _written(part)
     yield json.encoded(writable.plain(built.deleted))
+
+
+def _written(part):
+    """Return the bytes of a table, `part`: its columns, its days and its values."""
+    import numpy as np
+    import pandas as pd
+
+    if part is None:
+        return [b"None"]
+    names = part.columns if isinstance(part, pd.DataFrame) else [part.name]
+    return [
+        json.encoded([str(name) for name in names]),
+        part.index.asi8.tobytes(),
+        part.to_numpy(dtype=np.float64).tobytes(),
+    ]

@@ -31,8 +31,9 @@ def report(where, numbers, colours):
 
     found = numbers[PART_I_SECONDARY]
     stitched = found[found["seed"].isna()]
-    tested = set(stitched.loc[stitched["measure"] == "ljung_box_q", "family"])
-    checked = [family for family in families.EVERY if family in tested]
+    checked = families.in_order(
+        set(stitched.loc[stitched["measure"] == "ljung_box_q", "family"])
+    )
     if not checked:
         return
     # The same for each family of a pass, that of its information set.

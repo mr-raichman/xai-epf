@@ -6,7 +6,7 @@ A group of columns, with its unit, a column of the calendar and a family.
 from epf.shared.calendar.calendar_columns import DAY_OF_WEEK, DAY_OF_WEEK_COLUMNS, HOUR
 from epf.shared.groups import series_groups
 from epf.shared.groups.seriesless_groups import CALENDAR, DATE
-from epf.shared.information_sets.information import KINDS, SERIES
+from epf.shared.information_sets.information import SERIES, kind_of
 from epf.shared.units import UNITLESS
 
 # Each group some information set makes, with its series and its lag.
@@ -25,7 +25,7 @@ GROUP_LABELS = {
 
 # The unit of each group of columns, that of its series in the dataset.
 GROUP_UNITS = {
-    **{name: KINDS[SERIES[series].kind].unit for name, (series, _) in _GROUPS.items()},
+    **{name: kind_of(series).unit for name, (series, _) in _GROUPS.items()},
     CALENDAR: UNITLESS,
     DATE: "dies",
 }

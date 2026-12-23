@@ -54,6 +54,7 @@ def files(folder, span):
     left there. It refuses a folder that lacks some year of `span`.
     """
     from epf import Refusal
+    from epf.shared.counted import with_first
     from epf.shared.paths import relative
 
     found = {int(path.stem): path for path in pathlib.Path(folder).glob("????.json")}
@@ -61,10 +62,11 @@ def files(folder, span):
     # The missing year of an anchored indicator would be read as zeros of the anchor.
     if absent:
         where = f"{relative(folder)}/"
-        said = (
-            f"1 year missing in {where}, {absent[0]}"
-            if len(absent) == 1
-            else f"{len(absent)} years missing in {where}, the first {absent[0]}"
+        said = with_first(
+            len(absent),
+            f"year missing in {where}",
+            f"years missing in {where}",
+            absent[0],
         )
         raise Refusal(f'{said}; download with "uv run epf download"')
     return [found[year] for year in _years(span)]

@@ -15,7 +15,9 @@ _DAY_LAG = 1
 
 
 def _copied(price, days, lag):
-    return price.shift(lag, freq="D").reindex(days).to_numpy(dtype=float)
+    from epf.run.lagged import lagged
+
+    return lagged(price, lag, days).to_numpy(dtype=float)
 
 
 def _similar_day(price, days):

@@ -2,6 +2,8 @@
 
 import numpy as np
 
+from epf.shared.counted import counted
+
 
 def scored(predicted, actual):
     """Return the R² and the MAE of all the rows together.
@@ -16,11 +18,8 @@ def scored(predicted, actual):
     _fail_on_absent(actual)
     wrong = int((~np.isfinite(predicted)).sum())
     if wrong:
-        raise Refusal(
-            "the prediction has 1 non-finite value"
-            if wrong == 1
-            else f"the prediction has {wrong} non-finite values"
-        )
+        values = counted(wrong, "non-finite value", "non-finite values")
+        raise Refusal(f"the prediction has {values}")
     error = predicted - actual
     spread = actual - np.mean(actual)
     return {
@@ -39,8 +38,5 @@ def _fail_on_absent(actual):
     # Only an error of the code reaches here, and the count is enough: the dataset has
     # no absent price within its stretch, and each series is read trimmed to its own.
     if absent:
-        raise ValueError(
-            "the actual price has 1 absent value"
-            if absent == 1
-            else f"the actual price has {absent} absent values"
-        )
+        values = counted(absent, "absent value", "absent values")
+        raise ValueError(f"the actual price has {values}")

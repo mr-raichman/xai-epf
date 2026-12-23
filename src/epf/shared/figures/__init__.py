@@ -474,4 +474,4 @@ def draw(where):
     if not complete:
         raise Refusal(f"the pass {where.name} has no complete family")
     numbers = tables.write(where)
-    _drawn(where, numbers, complete, figure.family_colours(families.MODELS))
+    _drawn(where, numbers, complete, figure.family_colours(families.MODEL_OF))
