@@ -797,7 +797,7 @@ def main(arguments):
         bugs.append,
     )
     if run.block.failed:
-        tables.write(where, main_only=True)
+        tables.write_main(where)
         counted = _counted_failed(run.block.failed, families.EVERY)
         log = paths.relative(where / _WORKERS_LOG)
         unfinished = f"the pass {where.name} is not finished: {counted}; read {log}"
@@ -807,7 +807,7 @@ def main(arguments):
         raise Refusal(unfinished)
     undone = run.undone()
     if undone:
-        tables.write(where, main_only=True)
+        tables.write_main(where)
         # With no failed seed, only an error of the code leaves anything to do there,
         # and it shows its traceback.
         raise RuntimeError(

@@ -1,5 +1,8 @@
 """What Part II's measures read of an explained fitted model, from its contributions."""
 
+from collections.abc import Mapping
+from typing import Any
+
 import numpy as np
 
 from epf.shared.groups.group_order import ordered
@@ -62,7 +65,9 @@ def _strengths(model):
     return found
 
 
-def summarised(model, selection=False):
+def summarised(
+    model: Mapping[str, np.ndarray], *, selection: bool
+) -> dict[str, Any] | None:
     """Return what the measures read of an open fitted model.
 
     `None` if it has no contribution. Otherwise, the share of each group in the

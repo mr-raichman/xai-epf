@@ -116,7 +116,7 @@ extend-ignore-names = ["X", "X_*"]  # the sector writes the matrix a model reads
 
 [[tool.ty.overrides]]
 include = ["src/**"]
-rules = {invalid-argument-type = "ignore", invalid-assignment = "ignore", lost-keyword-for-regular-parameter = "ignore", missing-attribute = "ignore", missing-union-attribute = "ignore"}  # Only the structure checks, the other ones for after them
+rules = {invalid-argument-type = "ignore",  lost-keyword-for-regular-parameter = "ignore", missing-attribute = "ignore", missing-union-attribute = "ignore"}  # Only the structure checks, the other ones for after them
 
 [[tool.ty.overrides]]
 include = ["tests/**"]

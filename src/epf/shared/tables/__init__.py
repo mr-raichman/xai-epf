@@ -3,7 +3,10 @@
 They are made from the files the pass saved, and go beside the figures.
 """
 
+import pathlib
+
 import numpy as np
+import pandas as pd
 
 from epf.shared import families
 from epf.shared.family_folders.fitted_files import fitted_files
@@ -71,7 +74,7 @@ def _explained(where, complete, records):
                 if one == seed:
                     with np.load(path) as model:
                         models[family][seed, rank] = measures.summarised(
-                            model, found.get("selection")
+                            model, selection=found.get("selection", False)
                         )
             kept = [
                 summary
@@ -106,8 +109,6 @@ def _ordered(rows):
 
 def _written(path, rows):
     """Write the rows of a numbers file, whole or not at all, and return its table."""
-    import pandas as pd
-
     from epf.shared.whole_files import write_whole
 
     rows = _ordered(rows)
@@ -120,7 +121,56 @@ def _written(path, rows):
     return frame
 
 
-def write(where, main_only=False):
+def _saved(
+    where: pathlib.Path,
+) -> tuple[dict[str, dict], list[str], dict[str, dict]]:
+    """Return what the numbers of the pass `where` are made of.
+
+    The scores of its families, as `_scores` returns them, those that are complete, and
+    the record of each.
+    """
+    from epf.outside import json
+    from epf.shared.family_folders import completion, family_files
+
+    scores = _scores(where)
+    complete = [family for family in scores if completion.complete(where / family)]
+    records = {
+        family: json.read(where / family / family_files.FAMILY_RECORD)
+        for family in scores
+    }
+    return scores, complete, records
+
+
+def _main_written(
+    where: pathlib.Path,
+    scores: dict[str, dict],
+    complete: list[str],
+    records: dict[str, dict],
+) -> pd.DataFrame:
+    """Write the main metrics of Part I of the pass `where`, and return their table."""
+    from epf.shared.shared.number_files import PART_I_MAIN
+    from epf.shared.tables import metrics
+
+    # A pass begun before the records said so has no rMAE.
+    denominator = next(
+        (
+            family
+            for family, found in records.items()
+            if found.get("denominator") == "main"
+        ),
+        None,
+    )
+    return _written(
+        where / PART_I_MAIN, metrics.part_i_main(scores, denominator, complete)
+    )
+
+
+def write_main(where: pathlib.Path) -> None:
+    """Write of the pass `where` only the main metrics of Part I, `part_i_main.csv`."""
+    _main_written(where, *_saved(where))
+
+
+def write(where: pathlib.Path) -> dict[str, pd.DataFrame]:
     """Write the numbers of the pass `where` to its files, and return them.
 
     Each file has a row per number, with the columns of `_COLUMNS`: the measure; the
@@ -183,11 +233,8 @@ def write(where, main_only=False):
     `seed` empty, over all; and `counter_share` of each model of the family that has a
     day counter.
 
-    It returns the table of each file by its name. With `main_only`, that of a pass that
-    stops before the figures, it writes only `part_i_main.csv`.
+    It returns the table of each file by its name.
     """
-    from epf.outside import json
-    from epf.shared.family_folders import completion, family_files
     from epf.shared.family_folders.best_fits import best_fits
     from epf.shared.shared.number_files import (
         PART_I_MAIN,
@@ -197,28 +244,8 @@ def write(where, main_only=False):
     )
     from epf.shared.tables import metrics, part_ii_main, part_ii_secondary
 
-    scores = _scores(where)
-    complete = [family for family in scores if completion.complete(where / family)]
-    records = {
-        family: json.read(where / family / family_files.FAMILY_RECORD)
-        for family in scores
-    }
-    # A pass begun before the records said so has no rMAE.
-    denominator = next(
-        (
-            family
-            for family, found in records.items()
-            if found.get("denominator") == "main"
-        ),
-        None,
-    )
-    numbers = {
-        PART_I_MAIN: _written(
-            where / PART_I_MAIN, metrics.part_i_main(scores, denominator, complete)
-        )
-    }
-    if main_only:
-        return numbers
+    scores, complete, records = _saved(where)
+    numbers = {PART_I_MAIN: _main_written(where, scores, complete, records)}
     best = best_fits(where, complete)
     numbers[PART_I_SECONDARY] = _written(
         where / PART_I_SECONDARY,
