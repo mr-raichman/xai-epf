@@ -39,7 +39,11 @@ def report(where, numbers, colours):
     record = where / checked[0] / family_files.FAMILY_RECORD
     gap = json.read(record)["gap"]
     drawing = figure.panel_grid(
-        len(checked), _AUTOCORRELATION_PER_ROW, _AUTOCORRELATION_ASPECT, shared_y=True
+        len(checked),
+        _AUTOCORRELATION_PER_ROW,
+        _AUTOCORRELATION_ASPECT,
+        shared_x=False,
+        shared_y=True,
     )
     for panel, family in zip(drawing.panels, checked, strict=False):
         rows = stitched[stitched["family"] == family]

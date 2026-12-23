@@ -96,13 +96,12 @@ def _performance(where, main, complete, colours):
                 (True, figure.MARKER_SIZE, 1),
             ):
                 values = found.loc[(found["rank"] == 0) == best, "value"].astype(float)
-                panel.line(
+                panel.dots(
                     values,
                     [position] * len(values),
                     colour=colours[family],
+                    size=marker,
                     opacity=opacity,
-                    dots=marker,
-                    joined=False,
                 )
         if metric == "rmae":
             panel.vertical(1, **figure.REFERENCE_LINE)
@@ -133,7 +132,11 @@ def _breakdowns(where, secondary, complete, colours):
         if not shown:
             return
         drawing = figure.panel_grid(
-            len(shown) + 1, _BREAKDOWN_PER_ROW, _BREAKDOWN_ASPECT, shared_x=True
+            len(shown) + 1,
+            _BREAKDOWN_PER_ROW,
+            _BREAKDOWN_ASPECT,
+            shared_x=True,
+            shared_y=False,
         )
         total = drawing.panels[len(shown)]
         for panel, family in zip(drawing.panels, shown, strict=False):
@@ -236,19 +239,18 @@ def _groups(where, main, secondary, interpreted, colours):
         )
         models = measure_rows.rows(secondary, "model_share", family)
         for _, one in models.groupby(["seed", "rank"]):
-            panel.line(
+            panel.dots(
                 positions,
                 one.set_index("subject").loc[names, "value"].astype(float),
                 colour=figure.TEXT_COLOUR,
+                size=figure.MARKER_SIZE,
                 opacity=figure.POINT_OPACITY,
-                dots=figure.MARKER_SIZE,
-                joined=False,
             )
         panel.title(figure_labels.FAMILY_LABELS[family])
     drawing.panels[len(interpreted) - 1].xticks(
         positions, [figure_labels.GROUP_LABELS[name] for name in names], turned=90
     )
-    figure.label_once(drawing, ylabel="part de la importància")
+    figure.label_once(drawing, xlabel=None, ylabel="part de la importància")
     figure.save(drawing, where, "groups")
 
 
@@ -265,7 +267,9 @@ def _beeswarm(where, interpreted):
     from epf.shared.groups import group_order
     from epf.shared.shared.saved_explanations import contributions
 
-    drawing = figure.panel_grid(len(interpreted), 1, _BEESWARM_ASPECT)
+    drawing = figure.panel_grid(
+        len(interpreted), 1, _BEESWARM_ASPECT, shared_x=False, shared_y=False
+    )
     rng = np.random.default_rng(seeded.seeded("beeswarm"))
     for panel, family in zip(drawing.panels, interpreted, strict=True):
         _, path = first_explained.first_explained(where / family)
@@ -289,6 +293,7 @@ def _beeswarm(where, interpreted):
                 scale=figure.VALUE_SCALE,
                 size=_BEESWARM_DOT,
                 bordered=False,
+                on_top=False,
                 as_image=True,
             )
         panel.yticks(
@@ -296,7 +301,7 @@ def _beeswarm(where, interpreted):
         )
         panel.vertical(0, **figure.REFERENCE_LINE)
         panel.title(f"{figure_labels.FAMILY_LABELS[family]}, en {unit}")
-    figure.label_once(drawing, xlabel="contribució del grup")
+    figure.label_once(drawing, xlabel="contribució del grup", ylabel=None)
     figure.save(drawing, where, "beeswarm")
 
 
@@ -317,7 +322,7 @@ def _spearman(where, secondary, interpreted, colours):
             names
         ]
         pairs[family] = spearman_pairs.spearman_pairs(table.to_numpy(dtype=float))
-    drawing = figure.canvas(1, 1, _SPEARMAN_HEIGHT)
+    drawing = figure.canvas(1, 1, _SPEARMAN_HEIGHT, shared_y=False)
     (panel,) = drawing.panels
     positions = np.arange(len(interpreted))
     spread = [
@@ -362,7 +367,9 @@ def _late_against_own(where, secondary, interpreted):
     if not shown:
         return
     shades = {"own_hour": 0, "late_evening": 2}
-    drawing = figure.panel_grid(len(shown), 1, _FAMILY_ASPECT, shared_x=True)
+    drawing = figure.panel_grid(
+        len(shown), 1, _FAMILY_ASPECT, shared_x=True, shared_y=False
+    )
     for panel, family in zip(drawing.panels, shown, strict=True):
         model = families.MODEL_OF[family]
         for kind, number in shades.items():

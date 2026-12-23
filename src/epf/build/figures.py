@@ -24,7 +24,9 @@ def histograms(name, frame):
         ("totes les hores", frame.to_numpy().ravel()),
         (f"hora {_HISTOGRAM_HOUR + 1}", frame.iloc[:, _HISTOGRAM_HOUR].to_numpy()),
     )
-    drawing = figure.panel_grid(len(shown), 1, _HISTOGRAM_ASPECT, shared_x=True)
+    drawing = figure.panel_grid(
+        len(shown), 1, _HISTOGRAM_ASPECT, shared_x=True, shared_y=False
+    )
     for panel, (heading, values) in zip(drawing.panels, shown, strict=True):
         panel.histogram(
             values[~np.isnan(values)], bins=_HISTOGRAM_BINS, colour=figure.OTHER_COLOUR

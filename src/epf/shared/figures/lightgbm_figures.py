@@ -57,11 +57,17 @@ def _interactions(folder, seed, model, main, colour):
         ]
         x = inputs[:, j] / per_gw.PER_GW
         drawing = figure.panel_grid(
-            len(shown), _INTERACTIONS_PER_ROW, _INTERACTIONS_ASPECT, shared_x=True
+            len(shown),
+            _INTERACTIONS_PER_ROW,
+            _INTERACTIONS_ASPECT,
+            shared_x=True,
+            shared_y=False,
         )
         for panel, (y, partner, title) in zip(drawing.panels, shown, strict=False):
             if partner is None:
-                panel.points(x, y, colour=colour, **figure.point_style(x.size))
+                panel.points(
+                    x, y, colour=colour, **figure.point_style(x.size, coloured=False)
+                )
             else:
                 panel.points(
                     x,

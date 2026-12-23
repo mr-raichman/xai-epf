@@ -281,18 +281,19 @@ def line_style(count, overlapping):
     return found
 
 
-def point_style(count, coloured=False):
+def point_style(count: int, *, coloured: bool) -> dict[str, float | bool]:
     """Return how a layer of `count` points is drawn, for `points`.
 
-    The size, the opacity, no edge, and whether it is saved as an image. Points painted
-    by their value, `coloured`, are opaque: transparent, their colour would no longer
-    say the value.
+    The size, the opacity, no edge, under the lines, and whether it is saved as an
+    image. Points painted by their value, `coloured`, are opaque: transparent, their
+    colour would no longer say the value.
     """
     dense = count > _DENSE_POINTS
     return {
         "size": _DENSE_MARKER_SIZE if dense else MARKER_SIZE,
         "opacity": 1 if coloured else _DENSE_POINT_OPACITY if dense else POINT_OPACITY,
         "bordered": False,
+        "on_top": False,
         "as_image": dense,
     }
 
@@ -302,11 +303,12 @@ def rows_height(count):
     return count * _ROW_PITCH + _ROW_PANEL_FRAME
 
 
-def label_once(drawing, xlabel=None, ylabel=None):
+def label_once(drawing, xlabel: str | None, ylabel: str | None) -> None:
     """Put only once the title of each axis that a grid of panels shares.
 
-    It deletes that of each panel. A panel with none visible below it keeps its digits
-    there, which a shared axis leaves only on the bottom row.
+    It deletes that of each panel. The title of an axis whose panels keep their own is
+    `None`. A panel with none visible below it keeps its digits there, which a shared
+    axis leaves only on the bottom row.
     """
     drawing.label_once(xlabel, ylabel, AXIS_TEXT_SIZE)
 
@@ -316,18 +318,25 @@ def grey(number):
     return (*(1 - (1 - np.array(_LEGEND_GREY)) * (1 - _SHADE) ** number), 1.0)
 
 
-def canvas(rows, columns, height, shared_x=False, shared_y=False):
+def canvas(rows: int, columns: int, height: float, *, shared_y: bool):
     """Return a figure of `rows` rows and `columns` columns of panels, `height` mm high.
 
-    The panels share the numbers of the horizontal axis, `shared_x`, or of the vertical,
-    `shared_y`.
+    The panels share the numbers of the vertical axis if `shared_y`, and never those of
+    the horizontal.
     """
     return matplotlib.drawing(
-        rows, columns, _size(height), shared_x=shared_x, shared_y=shared_y
+        rows,
+        columns,
+        _size(height),
+        rows * columns,
+        shared_x=False,
+        shared_y=shared_y,
     )
 
 
-def panel_grid(count, per_row, aspect, shared_x=False, shared_y=False):
+def panel_grid(
+    count: int, per_row: int, aspect: float, *, shared_x: bool, shared_y: bool
+):
     """Return a figure of `count` panels, `per_row` per row.
 
     The height of each panel is `aspect` times its width, and those of the grid of

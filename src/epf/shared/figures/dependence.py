@@ -44,11 +44,19 @@ def dependence(folder, seed, model, main, secondary, colour):
     if not present:
         return
     values = contributions.contributions(model)
-    drawing = panel_grid(len(present), _DEPENDENCE_PER_ROW, _DEPENDENCE_ASPECT)
+    drawing = panel_grid(
+        len(present),
+        _DEPENDENCE_PER_ROW,
+        _DEPENDENCE_ASPECT,
+        shared_x=False,
+        shared_y=False,
+    )
     for panel, name in zip(drawing.panels, present, strict=False):
         x, y = contribution_pairs.pairs(model, values, name)
         slope, intercept = contribution_line.line(model, values, name)
-        panel.points(x / PER_GW, y, colour=colour, **point_style(x.size))
+        panel.points(
+            x / PER_GW, y, colour=colour, **point_style(x.size, coloured=False)
+        )
         span = np.array([x.min(), x.max()]) / PER_GW
         panel.line(span, slope * span + intercept, **REFERENCE_LINE)
         panel.xlabel(unit_label(GROUP_LABELS[name], "GW"))

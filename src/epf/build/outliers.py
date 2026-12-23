@@ -150,7 +150,7 @@ def draw(name, title, frame, by_hours, by_days):
     from epf.shared.calendar.calendar_columns import HOUR
     from epf.shared.look import figure_labels, unit_label
 
-    drawing = figure.canvas(2, 1, _HEIGHT)
+    drawing = figure.canvas(2, 1, _HEIGHT, shared_y=False)
     top, bottom = drawing.panels
 
     hours = np.arange(HOURS_PER_DAY)
@@ -165,6 +165,7 @@ def draw(name, title, frame, by_hours, by_days):
         by_hours.ravel()[top_marks],
         size=_MARK_SIZE,
         colour=figure.MARK_COLOUR,
+        bordered=True,
         on_top=True,
     )
     top.xlimits(0, HOURS_PER_DAY - 1)
@@ -185,7 +186,7 @@ def draw(name, title, frame, by_hours, by_days):
         instants,
         by_days.ravel(),
         colour=figure.OTHER_COLOUR,
-        **figure.point_style(by_days.size),
+        **figure.point_style(by_days.size, coloured=False),
     )
     bottom_marks = _highest(by_days)
     bottom.points(
@@ -193,6 +194,7 @@ def draw(name, title, frame, by_hours, by_days):
         by_days.ravel()[bottom_marks],
         size=_MARK_SIZE,
         colour=figure.MARK_COLOUR,
+        bordered=True,
         on_top=True,
     )
     bottom.xlimits(instants[0], instants[-1])

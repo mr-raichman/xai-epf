@@ -23,7 +23,7 @@ def draw(name, frame):
         np.tile(np.arange(HOURS_PER_DAY), len(frame)), unit="h"
     )
 
-    drawing = figure.canvas(1, 1, _HEIGHT)
+    drawing = figure.canvas(1, 1, _HEIGHT, shared_y=False)
     (panel,) = drawing.panels
     values = frame.to_numpy().ravel()
     panel.line(

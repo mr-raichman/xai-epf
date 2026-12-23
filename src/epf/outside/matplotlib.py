@@ -15,6 +15,7 @@ import matplotlib as mpl
 mpl.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.ticker import ScalarFormatter
+from numpy.typing import ArrayLike
 
 _PATTERNS = {"solid": "-", "dashed": "--"}
 # The place of what is drawn `on_top`: over lines and points, which take the ones below.
@@ -164,7 +165,15 @@ def scale(name, colours):
     return name
 
 
-def drawing(rows, columns, size, count=None, shared_x=False, shared_y=False):
+def drawing(
+    rows: int,
+    columns: int,
+    size: tuple[float, float],
+    count: int,
+    *,
+    shared_x: bool,
+    shared_y: bool,
+):
     """Return a drawing of `rows` by `columns` panels, `size` inches wide and high.
 
     The panels after the first `count` are hidden. Each panel has the same range on the
@@ -179,9 +188,8 @@ def drawing(rows, columns, size, count=None, shared_x=False, shared_y=False):
         sharex=shared_x,
         sharey=shared_y,
     )
-    if count is not None:
-        for axes in grid.flat[count:]:
-            axes.set_visible(False)
+    for axes in grid.flat[count:]:
+        axes.set_visible(False)
     return _Drawing(figure, grid)
 
 
@@ -297,21 +305,20 @@ class _Panel:
 
     def line(
         self,
-        x,
-        y,
-        colour=None,
-        width=None,
-        opacity=None,
-        pattern=None,
-        dots=None,
-        joined=True,
-        as_image=None,
-    ):
+        x: ArrayLike,
+        y: ArrayLike,
+        colour: tuple[float, ...] | None = None,
+        width: float | None = None,
+        opacity: float | None = None,
+        pattern: str | None = None,
+        dots: float | None = None,
+        *,
+        as_image: bool | None = None,
+    ) -> None:
         """Draw the line through the points `x`, `y`.
 
         What is not given is the look's. With `dots`, a size, each point has a dot of
-        it, and `joined` false leaves the line out. With `as_image`, it is saved as an
-        image and no more strokes.
+        it. With `as_image`, it is saved as an image and no more strokes.
         """
         look = _given(
             color=colour,
@@ -324,21 +331,33 @@ class _Panel:
         if dots is None:
             self._axes.plot(x, y, **look)
         else:
-            self._axes.plot(x, y, "o-" if joined else "o", **look)
+            self._axes.plot(x, y, "o-", **look)
+
+    def dots(
+        self,
+        x: ArrayLike,
+        y: ArrayLike,
+        colour: tuple[float, ...],
+        size: float,
+        opacity: float,
+    ) -> None:
+        """Draw the dots a line through the points `x`, `y` would have, and no line."""
+        self._axes.plot(x, y, "o", color=colour, markersize=size, alpha=opacity)
 
     def points(
         self,
-        x,
-        y,
-        colour=None,
-        by_value=None,
-        scale=None,
-        size=None,
-        opacity=None,
-        bordered=True,
-        as_image=None,
-        on_top=False,
-    ):
+        x: ArrayLike,
+        y: ArrayLike,
+        colour: tuple[float, ...] | None = None,
+        by_value: ArrayLike | None = None,
+        scale: str | None = None,
+        size: float | None = None,
+        opacity: float | None = None,
+        *,
+        bordered: bool,
+        on_top: bool,
+        as_image: bool | None = None,
+    ) -> None:
         """Draw the points `x`, `y`, which `colorbar` of the drawing may explain.
 
         They are of one `colour`, or painted by their `by_value`, a number each, on the
