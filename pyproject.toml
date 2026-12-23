@@ -134,6 +134,7 @@ filterwarnings = [
     "ignore:The set_(bad|over|under) function will be deprecated:PendingDeprecationWarning",  # shap calls them on its own colormaps: a known warning of a library.
     "ignore:unclosed database:ResourceWarning",  # The SQLite connections of Optuna's studies, which the collector closes.
 ]
+strict_xfail = true
 markers = ["audit: a test of the audit's, which no cycle runs", "operation(of): the function a property is at, run at a cycle that made or changed it"]
 
 [tool.python-praxis.guide]
