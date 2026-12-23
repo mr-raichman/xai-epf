@@ -10,10 +10,10 @@ from epf.outside import scipy
 from epf.parameters import DAYS_PER_WEEK, DEVELOPMENT, HOURS_PER_DAY
 
 # Les mètriques principals de la Part I.
-MAIN = ("r2", "mae", "rmae")
+_MAIN = ("r2", "mae", "rmae")
 
 # Les unitats de cada mètrica, i de cada número que se'n fa.
-UNITS = {
+_UNITS = {
     "r2": UNITLESS,
     "mae": PRICE_UNITS,
     "rmae": UNITLESS,
@@ -52,14 +52,14 @@ UNITS = {
 
 # Retards del test de Ljung-Box, dues vegades el període setmanal, com aconsellen
 # Hyndman i Athanasopoulos (2021) per a una sèrie estacional.
-LAGS = 2 * DAYS_PER_WEEK
+_LAGS = 2 * DAYS_PER_WEEK
 
 # Els límits de les deu parts del preu.
-DECILES = np.linspace(0, 1, 11)
+_DECILES = np.linspace(0, 1, 11)
 
 # La meitat de la regió d'equivalència de la t bayesiana, en part del MAE mitjà del
 # parell sobre les seeds: l'1 % que Benavoli et al. (2017) prenen en l'exactitud.
-ROPE = 0.01
+_ROPE = 0.01
 
 
 def _fail_on_absent(actual):
@@ -129,7 +129,7 @@ def part_i_main(scores, denominator, complete):
     seed no es resumeix. Cada fila és un diccionari amb les claus que s'hi apliquen.
     """
     base = scores.get(denominator, {})
-    found = {name: {} for name in MAIN}
+    found = {name: {} for name in _MAIN}
     for family, fits in scores.items():
         for name in found:
             found[name][family] = {}
@@ -149,7 +149,7 @@ def part_i_main(scores, denominator, complete):
                     "seed": seed,
                     "rank": rank,
                     "value": value,
-                    "unit": UNITS[name],
+                    "unit": _UNITS[name],
                 }
                 for (seed, rank), value in values.items()
             ]
@@ -172,13 +172,13 @@ def part_i_main(scores, denominator, complete):
                         **({"other_family": denominator} if name == "rmae" else {}),
                         "rank": 0,
                         "value": value,
-                        "unit": UNITS[name],
+                        "unit": _UNITS[name],
                     }
                 )
     return rows
 
 
-def daily_errors(seeds):
+def _daily_errors(seeds):
     """Torna l'error mitjà de cada dia, del primer al darrer dia de prova.
 
     `seeds` dona, en ordre de seed, els dies de prova i els errors `(dies, 24)` de la
@@ -193,7 +193,7 @@ def daily_errors(seeds):
     return np.array([found.get(day, np.nan) for day in span])
 
 
-def ljung_box(series, lags=LAGS):
+def _ljung_box(series, lags=_LAGS):
     """Torna la Q de Ljung-Box, el seu valor p i les autocorrelacions d'una sèrie.
 
     Com `Box.test` de R, amb els dies buits passats a `acf`; sense cap dia buit és
@@ -252,7 +252,7 @@ def _extremes(actual, predicted):
     return distance, price
 
 
-def one_seed(days, actual, predicted):
+def _one_seed(days, actual, predicted):
     """Torna les mètriques secundàries d'una família en una seed, fetes d'ella sola.
 
     `days` són els dies de prova, i `actual` i `predicted` el preu i la predicció de
@@ -320,7 +320,7 @@ def _binned(error, base, bins, keys):
     }
 
 
-def deciles(best):
+def _deciles(best):
     """Torna els límits de les deu parts del preu dels dies de prova de totes les seeds.
 
     `best` és com a `part_i_secondary`; cada dia i hora hi compta una vegada.
@@ -331,7 +331,7 @@ def deciles(best):
             days.append(fit["days"])
             prices.append(fit["actual"])
     _, first = np.unique(np.concatenate(days), return_index=True)
-    return np.quantile(np.concatenate(prices)[first], DECILES)
+    return np.quantile(np.concatenate(prices)[first], _DECILES)
 
 
 def part_i_secondary(best, roles):
@@ -357,13 +357,13 @@ def part_i_secondary(best, roles):
         for family in best
         if roles[family].get("interpreted") or roles[family].get("benchmark")
     ]
-    edges = deciles(best)
+    edges = _deciles(best)
     rows = []
 
     def add(measure, family, value, **keys):
         rows.append(
             {"measure": measure, "family": family, **keys, "value": value}
-            | {"unit": UNITS[measure]}
+            | {"unit": _UNITS[measure]}
         )
 
     for family, fits in best.items():
@@ -374,14 +374,14 @@ def part_i_secondary(best, roles):
         cuts = {
             "rmae": ("hour", range(HOURS_PER_DAY)),
             "rmae_year": ("subject", years),
-            "rmae_decile": ("subject", range(1, len(DECILES))),
+            "rmae_decile": ("subject", range(1, len(_DECILES))),
         }
         found = {measure: [] for measure in cuts}
         deviations = []
         for seed, fit in fits.items():
             seeded = {"seed": seed, "rank": 0}
             error = fit["actual"] - fit["predicted"]
-            for name, value in one_seed(
+            for name, value in _one_seed(
                 fit["days"], fit["actual"], fit["predicted"]
             ).items():
                 add(name, family, value, **seeded)
@@ -427,7 +427,7 @@ def part_i_secondary(best, roles):
                 "rmae_decile": np.clip(
                     np.searchsorted(edges, fit["actual"], side="right"),
                     1,
-                    len(DECILES) - 1,
+                    len(_DECILES) - 1,
                 ),
             }
             base = copy["actual"] - copy["predicted"]
@@ -454,11 +454,11 @@ def part_i_secondary(best, roles):
                 for seed, fit in fits.items()
             }
             # La sèrie cosida de totes les seeds, i la de cada una.
-            series = {None: daily_errors(errors.values())} | {
-                seed: daily_errors([one]) for seed, one in errors.items()
+            series = {None: _daily_errors(errors.values())} | {
+                seed: _daily_errors([one]) for seed, one in errors.items()
             }
             for seed, one in series.items():
-                statistic, value, correlations = ljung_box(one)
+                statistic, value, correlations = _ljung_box(one)
                 keys = {"rank": 0} | ({} if seed is None else {"seed": seed})
                 add("ljung_box_q", family, float(statistic), **keys)
                 add("ljung_box_p", family, float(value), **keys)
@@ -477,7 +477,7 @@ def part_i_secondary(best, roles):
     return rows
 
 
-def diebold_mariano(first, second):
+def _diebold_mariano(first, second):
     """Torna el valor p de Diebold-Mariano que `second` és més precís que `first`.
 
     `first` i `second` són els errors de les dues prediccions, `(dies, 24)`. Com el
@@ -494,7 +494,7 @@ def diebold_mariano(first, second):
     return float(tested(differences.mean(axis=1))), tested(differences)
 
 
-def corrected_t_test(differences, ratio, rope):
+def _corrected_t_test(differences, ratio, rope):
     """Torna la t corregida d'unes diferències de MAE, i la seva forma bayesiana.
 
     `differences` són les de cada seed, `ratio` les setmanes de prova sobre les
@@ -540,7 +540,7 @@ def part_i_tests(best):
     del dia i de cada hora; a cada seed i parell, una vegada en l'ordre de les
     famílies, la correlació de Pearson dels seus errors mitjans de cada dia; i, amb més
     d'una seed, la t corregida de cada parell sobre el MAE de la primera menys el de la
-    segona, amb la regió d'equivalència de `ROPE`. Falla si les seeds no tenen les
+    segona, amb la regió d'equivalència de `_ROPE`. Falla si les seeds no tenen les
     mateixes setmanes a cada part.
     """
     rows = []
@@ -549,7 +549,7 @@ def part_i_tests(best):
         rows.append(
             {"measure": measure, "family": family, "other_family": other}
             | keys
-            | {"rank": 0, "value": value, "unit": UNITS[measure]}
+            | {"rank": 0, "value": value, "unit": _UNITS[measure]}
         )
 
     errors = {
@@ -561,7 +561,7 @@ def part_i_tests(best):
             if other == family:
                 continue
             for seed in fits.keys() & others.keys():
-                day, hours = diebold_mariano(fits[seed], others[seed])
+                day, hours = _diebold_mariano(fits[seed], others[seed])
                 add("dm_day", family, other, day, seed=seed)
                 for hour, value in enumerate(hours):
                     add("dm_hour", family, other, float(value), seed=seed, hour=hour)
@@ -594,7 +594,7 @@ def part_i_tests(best):
                 for name in (family, other)
             ]
         )
-        found = corrected_t_test(maes[0] - maes[1], ratio, ROPE * maes.mean())
+        found = _corrected_t_test(maes[0] - maes[1], ratio, _ROPE * maes.mean())
         for name, value in found.items():
             add(name, family, other, value)
     return rows

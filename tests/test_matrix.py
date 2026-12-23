@@ -7,20 +7,20 @@ import pytest
 from epf import Refusal, paths
 from epf.contract import matrix, split
 from epf.contract.matrix import (
-    DAY,
+    _DAY,
     DAY_OF_WEEK_COLUMNS,
     HOUR,
-    build,
-    lacking,
+    _build,
+    _lacking,
     matrices,
-    per_hour,
+    _per_hour,
 )
 from epf.dataset import build as dataset
-from epf.information import PRICE, SERIES, WITH_PRICE, resolved
+from epf.information import PRICE, SERIES, _WITH_PRICE, resolved
 from epf.parameters import HOUR_COLUMNS
 
 # Només el preu, als seus retards.
-PREVIOUS_DAY = WITH_PRICE.series[PRICE]
+PREVIOUS_DAY = _WITH_PRICE.series[PRICE]
 PRICE_ONLY = {PRICE: PREVIOUS_DAY}
 
 
@@ -37,13 +37,13 @@ def every_series(days=range(30)):
     """Torna cada sèrie de l'information set, el preu per un nombre diferent."""
     return {
         name: frame_of(days) * (number + 1)
-        for number, name in enumerate(WITH_PRICE.series)
+        for number, name in enumerate(_WITH_PRICE.series)
     }
 
 
 def test_each_lag_carries_the_right_day():
     price = frame_of(range(30))
-    X, y = build({PRICE: price}, PRICE_ONLY)
+    X, y = _build({PRICE: price}, PRICE_ONLY)
     day = X.index[10]
     for lag in PREVIOUS_DAY:
         source = price.loc[day - pd.Timedelta(days=lag)]
@@ -53,19 +53,19 @@ def test_each_lag_carries_the_right_day():
 
 def test_the_target_is_the_day_itself():
     price = frame_of(range(30))
-    X, y = build({PRICE: price}, PRICE_ONLY)
+    X, y = _build({PRICE: price}, PRICE_ONLY)
     assert (y.loc[X.index[10]] == price.loc[X.index[10]]).all()
 
 
 def test_the_first_complete_row_is_the_longest_lag_away():
     price = frame_of(range(30))
-    X, _ = build({PRICE: price}, PRICE_ONLY)
+    X, _ = _build({PRICE: price}, PRICE_ONLY)
     assert (X.index[0] - price.index[0]).days == max(PREVIOUS_DAY)
 
 
 def test_a_gap_removes_the_rows_that_need_it_instead_of_shifting_them():
-    complete = build({PRICE: frame_of(range(30))}, PRICE_ONLY)[0]
-    with_gap = build({PRICE: frame_of([d for d in range(30) if d != 15])}, PRICE_ONLY)[
+    complete = _build({PRICE: frame_of(range(30))}, PRICE_ONLY)[0]
+    with_gap = _build({PRICE: frame_of([d for d in range(30) if d != 15])}, PRICE_ONLY)[
         0
     ]
 
@@ -80,7 +80,7 @@ def test_a_gap_removes_the_rows_that_need_it_instead_of_shifting_them():
 
 
 def test_the_day_of_week_is_seven_indicators_on_the_delivery_day():
-    X, _ = build({PRICE: frame_of(range(30))}, PRICE_ONLY)
+    X, _ = _build({PRICE: frame_of(range(30))}, PRICE_ONLY)
     day = X.index[5]
     row = X.loc[day, DAY_OF_WEEK_COLUMNS]
     assert list(row) == [
@@ -93,13 +93,13 @@ def test_the_day_of_week_is_seven_indicators_on_the_delivery_day():
 def test_wrong_columns_fail_loudly():
     price = frame_of(range(10)).rename(columns={"h00": "hora0"})
     with pytest.raises(ValueError) as raised:
-        build({PRICE: price}, PRICE_ONLY)
+        _build({PRICE: price}, PRICE_ONLY)
     assert not isinstance(raised.value, Refusal)
 
 
 def test_the_per_hour_row_carries_its_day_and_its_own_hour():
-    X, y = build({PRICE: frame_of(range(30))}, PRICE_ONLY)
-    rows, target = per_hour(X, y)
+    X, y = _build({PRICE: frame_of(range(30))}, PRICE_ONLY)
+    rows, target = _per_hour(X, y)
     assert len(rows) == len(X) * 24
     day = X.index[10]
     for hour in range(24):
@@ -166,7 +166,7 @@ def downloaded(tmp_path, monkeypatch):
     path.write_text('{"indicator": {"values": []}}')
     price = frame_of(range(3)).astype(float)
     price.iloc[0, 0] = 0.1 + 0.2
-    dataset.write(dataset.table({PRICE: price}), [path])
+    dataset._write(dataset._table({PRICE: price}), [path])
     return path
 
 
@@ -203,8 +203,8 @@ def test_the_stored_matrices_read_back_as_the_ones_the_models_read(tmp_path):
     ):
         stored = pd.read_csv(
             tmp_path / paths.MATRIX.format(name=name),
-            index_col=DAY,
-            parse_dates=[DAY],
+            index_col=_DAY,
+            parse_dates=[_DAY],
             float_precision="round_trip",
         )
         assert list(stored.columns) == list(X.columns) + target
@@ -222,21 +222,23 @@ def test_the_blackout_deletes_its_week_by_the_two_days_that_read_its_schedule():
     """
     period = (datetime.date(2025, 4, 22), datetime.date(2025, 5, 12))
     needed = [(PRICE, 0)] + [
-        (name, lag) for name, lags in WITH_PRICE.series.items() for lag in lags
+        (name, lag) for name, lags in _WITH_PRICE.series.items() for lag in lags
     ]
     series = {
         name: frame_of(range(22), start=datetime.date(2025, 4, 21)).astype(float)
-        for name in WITH_PRICE.series
+        for name in _WITH_PRICE.series
     }
-    schedule = [name for name in WITH_PRICE.series if SERIES[name].kind == "schedule"]
+    schedule = [name for name in _WITH_PRICE.series if SERIES[name].kind == "schedule"]
     for name in schedule:
         series[name].loc["2025-04-28", "h12":] = np.nan
         series[name].loc["2025-04-29"] = np.nan
     days = pd.date_range(*period, freq="D")
-    found = split.deleted(period, lacking(series, needed, days))
+    found = split.deleted(period, _lacking(series, needed, days))
     assert list(found) == list(pd.date_range("2025-04-29", "2025-05-05").date)
     read = [
-        matrix.column(name, lag) for name in schedule for lag in WITH_PRICE.series[name]
+        matrix.column(name, lag)
+        for name in schedule
+        for lag in _WITH_PRICE.series[name]
     ]
     assert (
         found[datetime.date(2025, 4, 29)] == found[datetime.date(2025, 4, 30)] == read
@@ -260,7 +262,7 @@ def test_a_series_beginning_on_the_period_s_first_day_deletes_its_first_week_at_
     days = pd.date_range(*period, freq="D")
     found = split.deleted(
         period,
-        lacking(
+        _lacking(
             series,
             [(PRICE, 0), (PRICE, 1), ("demand_fcst", 0), ("demand_fcst", 1)],
             days,
@@ -281,4 +283,4 @@ def test_the_reference_is_d_minus_1_s_price_weighed_by_d_minus_1_s_demand_foreca
     weights = pd.DataFrame(1.0, index=days, columns=HOUR_COLUMNS)
     weights.iloc[0] = 0.0
     weights.iloc[0, :2] = (1.0, 3.0)
-    assert matrix.references(price, weights).loc[days[1]] == (10 * 1 + 30 * 3) / 4
+    assert matrix._references(price, weights).loc[days[1]] == (10 * 1 + 30 * 3) / 4

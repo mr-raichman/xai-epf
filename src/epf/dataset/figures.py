@@ -8,13 +8,13 @@ from epf.contract import figure
 from epf.parameters import HOURS_PER_DAY
 
 # L'alçada de la figura, en mm.
-HEIGHT = 46
+_HEIGHT = 46
 
 # Les caselles de cada histograma; l'hora, comptada des de 0, que en té un de sol, la
 # que comença a les 12:00; i l'alçada de cada panell entre la seva amplada.
-HISTOGRAM_BINS = 80
-HISTOGRAM_HOUR = 12
-HISTOGRAM_ASPECT = 0.3
+_HISTOGRAM_BINS = 80
+_HISTOGRAM_HOUR = 12
+_HISTOGRAM_ASPECT = 0.3
 
 
 def title(name):
@@ -36,7 +36,7 @@ def draw(name, frame):
         np.tile(np.arange(HOURS_PER_DAY), len(frame)), unit="h"
     )
 
-    drawing = figure.canvas(1, 1, HEIGHT)
+    drawing = figure.canvas(1, 1, _HEIGHT)
     (panel,) = drawing.panels
     values = frame.to_numpy().ravel()
     panel.line(
@@ -62,12 +62,12 @@ def histograms(name, frame):
     """
     shown = (
         ("totes les hores", frame.to_numpy().ravel()),
-        (f"hora {HISTOGRAM_HOUR + 1}", frame.iloc[:, HISTOGRAM_HOUR].to_numpy()),
+        (f"hora {_HISTOGRAM_HOUR + 1}", frame.iloc[:, _HISTOGRAM_HOUR].to_numpy()),
     )
-    drawing = figure.panel_grid(len(shown), 1, HISTOGRAM_ASPECT, shared_x=True)
+    drawing = figure.panel_grid(len(shown), 1, _HISTOGRAM_ASPECT, shared_x=True)
     for panel, (heading, values) in zip(drawing.panels, shown, strict=True):
         panel.histogram(
-            values[~np.isnan(values)], bins=HISTOGRAM_BINS, colour=figure.OTHER_COLOUR
+            values[~np.isnan(values)], bins=_HISTOGRAM_BINS, colour=figure.OTHER_COLOUR
         )
         panel.title(heading)
     unit = information.KINDS[information.SERIES[name].kind].unit

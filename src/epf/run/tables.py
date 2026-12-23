@@ -20,7 +20,7 @@ PART_II_SECONDARY = "part_ii_secondary.csv"
 
 # Les columnes de tots els fitxers, i les que són enters, que amb una casella buida
 # pandas escriuria com a decimals, `3.0`.
-COLUMNS = (
+_COLUMNS = (
     "measure",
     "family",
     "other_family",
@@ -32,7 +32,7 @@ COLUMNS = (
     "value",
     "unit",
 )
-INTEGERS = ("seed", "rank", "hour")
+_INTEGERS = ("seed", "rank", "hour")
 
 
 def _scores(where):
@@ -140,7 +140,7 @@ def _ordered(rows):
         return (
             measures.index(row["measure"]),
             -1 if family is None else families.EVERY.index(family),
-            *(-1 if row.get(name) is None else row[name] for name in INTEGERS),
+            *(-1 if row.get(name) is None else row[name] for name in _INTEGERS),
         )
 
     return sorted(rows, key=key)
@@ -149,8 +149,8 @@ def _ordered(rows):
 def _written(path, rows):
     """Escriu les files d'un fitxer de números, sencer o gens, i en torna la taula."""
     rows = _ordered(rows)
-    frame = pd.DataFrame(rows, columns=COLUMNS)
-    for name in INTEGERS:
+    frame = pd.DataFrame(rows, columns=_COLUMNS)
+    for name in _INTEGERS:
         frame[name] = frame[name].astype("Int64")
     # Un recompte, que amb els decimals pandas escriuria com un d'ells, `3.0`.
     frame["value"] = pd.Series([row["value"] for row in rows], dtype=object)
@@ -161,7 +161,7 @@ def _written(path, rows):
 def write(where, main_only=False):
     """Escriu els números de la passada `where` als seus fitxers, i els torna.
 
-    Cada fitxer té una fila per número, amb les columnes de `COLUMNS`: la mesura; la
+    Cada fitxer té una fila per número, amb les columnes de `_COLUMNS`: la mesura; la
     família i, d'una mesura entre dues, l'altra; la seed i la configuració del model,
     pel seu lloc a la cerca de la seed; l'hora, de 0 a 23, la del codi; el que es
     mesura i, d'una mesura entre dos, l'altre; el valor, amb tota la precisió, i la seva

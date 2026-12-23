@@ -52,7 +52,7 @@ def test_the_numbers_go_by_measure_and_family_their_keys_integers(tmp_path):
     )
     tables.write(tmp_path, main_only=True)
     lines = (tmp_path / tables.PART_I_MAIN).read_text(encoding="utf-8").splitlines()
-    assert lines[0] == ",".join(tables.COLUMNS)
+    assert lines[0] == ",".join(tables._COLUMNS)
     assert [line for line in lines if line.startswith("r2,")] == [
         "r2,lightgbm,,0,0,,,,0.5,sense unitats",
         "r2,lightgbm,,0,1,,,,0.25,sense unitats",

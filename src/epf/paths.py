@@ -8,23 +8,23 @@ from epf.outside import hashlib
 # el paquet, perquè uv l'instal·la editable; instal·lat d'una altra manera, seria
 # `site-packages`.
 PACKAGE = pathlib.Path(__file__).resolve().parent
-ROOT = PACKAGE.parent.parent
-KEYS = ROOT / "api-keys"
+_ROOT = PACKAGE.parent.parent
+KEYS = _ROOT / "api-keys"
 
 # La versió exacta de cada biblioteca, que `uv run` instal·la abans de cada comanda.
-LOCK = ROOT / "uv.lock"
+LOCK = _ROOT / "uv.lock"
 
 # Tot el que escriuen les comandes, i a part, la passada i les cerques d'un assaig.
-OUTPUT = ROOT / "output"
-SMOKE_OUTPUT = ROOT / "assaig_output"
+_OUTPUT = _ROOT / "output"
+_SMOKE_OUTPUT = _ROOT / "assaig_output"
 
 # Els fitxers tal com els serveix ESIOS, on només escriu la baixada: una carpeta per
 # indicador, `output/downloads/<sèrie>_<número>/<any>.json`.
-DOWNLOADS = OUTPUT / "downloads"
+DOWNLOADS = _OUTPUT / "downloads"
 
 # El dataset, el registre dels fitxers baixats d'on es va fer, i les figures que el
 # descriuen, una carpeta per sèrie.
-DATA = OUTPUT / "data"
+DATA = _OUTPUT / "data"
 DATASET = DATA / "dataset.csv"
 DATASET_RECORD = DATA / "dataset.json"
 DATA_FIGURES = DATA / "figures"
@@ -44,13 +44,13 @@ WORKERS_LOG = "workers.log"
 
 # Una passada es diu pel seu information set, en minúscules, i el dia i el mes locals
 # en què va començar, `with_price_27-10`, i la d'un assaig porta davant
-# `SMOKE_PREFIX`.
-SMOKE_PREFIX = "assaig_"
+# `_SMOKE_PREFIX`.
+_SMOKE_PREFIX = "assaig_"
 
 
 def runs(smoke, set_name):
     """Torna la carpeta de les passades d'assaig o de mesura d'un information set."""
-    return (SMOKE_OUTPUT if smoke else OUTPUT) / "runs" / set_name.lower()
+    return (_SMOKE_OUTPUT if smoke else _OUTPUT) / "runs" / set_name.lower()
 
 
 def searches(smoke, set_name):
@@ -58,7 +58,7 @@ def searches(smoke, set_name):
 
     Hi ha una carpeta per família.
     """
-    return (SMOKE_OUTPUT if smoke else OUTPUT) / "searches" / set_name.lower()
+    return (_SMOKE_OUTPUT if smoke else _OUTPUT) / "searches" / set_name.lower()
 
 
 def named_runs(smoke, set_name):
@@ -67,7 +67,7 @@ def named_runs(smoke, set_name):
     Per ordre de nom. Cap altra carpeta de `runs(smoke, set_name)` no és una passada que
     es pugui continuar.
     """
-    prefix = SMOKE_PREFIX if smoke else ""
+    prefix = _SMOKE_PREFIX if smoke else ""
     return sorted(runs(smoke, set_name).glob(f"{prefix}{set_name.lower()}_??-??"))
 
 
@@ -76,13 +76,13 @@ def next_run(smoke, set_name, day):
 
     D'assaig si `smoke`.
     """
-    prefix = SMOKE_PREFIX if smoke else ""
+    prefix = _SMOKE_PREFIX if smoke else ""
     return runs(smoke, set_name) / f"{prefix}{set_name.lower()}_{day:%d-%m}"
 
 
 def relative(path):
     """Torna un camí relatiu a l'arrel i amb `/`, com el mostra la consola."""
-    return pathlib.Path(path).relative_to(ROOT, walk_up=True).as_posix()
+    return pathlib.Path(path).relative_to(_ROOT, walk_up=True).as_posix()
 
 
 def digest(path):

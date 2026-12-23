@@ -14,8 +14,8 @@ MINUTE = datetime.datetime(2026, 10, 22, 14, 30)
 @pytest.fixture
 def kinds(tmp_path, monkeypatch):
     """Posa les passades a `tmp_path`, i torna les que es dibuixen."""
-    monkeypatch.setattr(paths, "OUTPUT", tmp_path / "output")
-    monkeypatch.setattr(paths, "SMOKE_OUTPUT", tmp_path / "assaig_output")
+    monkeypatch.setattr(paths, "_OUTPUT", tmp_path / "output")
+    monkeypatch.setattr(paths, "_SMOKE_OUTPUT", tmp_path / "assaig_output")
     drawn = []
     monkeypatch.setattr(figures, "draw", drawn.append)
     return drawn

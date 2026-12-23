@@ -67,7 +67,7 @@ def _dealt(seed, built):
     )
 
 
-def made_on(columns, built, seed):
+def _made_on(columns, built, seed):
     """Torna les files de la cerca d'una seed.
 
     Són l'information set de les matrius `built`, les columnes de la matriu, `columns`,
@@ -100,7 +100,7 @@ def made_otherwise(study, columns, built, seed, searcher, matrices):
     fixos es va fer amb uns altres.
     """
     made = study.attributes()
-    if made.get("made_on") != made_on(columns, built, seed):
+    if made.get("made_on") != _made_on(columns, built, seed):
         return "sobre altres files"
     if made.get("space") != writable.plain(searcher.space):
         return "sobre un altre espai"
@@ -149,7 +149,7 @@ def opened(store, family, searcher, seed, columns, built, matrices):
     """
     study = optuna.created(store, family, seed, searcher.grid)
     if not study.count():
-        study.keep("made_on", made_on(columns, built, seed))
+        study.keep("made_on", _made_on(columns, built, seed))
         study.keep("space", writable.plain(searcher.space))
         study.keep("fixed", writable.plain(searcher.fixed))
         study.keep("PROJECT_SEED", PROJECT_SEED)

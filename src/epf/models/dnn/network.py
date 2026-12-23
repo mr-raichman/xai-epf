@@ -21,7 +21,7 @@ def inputs(X):
     return found
 
 
-def patience_at(batch):
+def _patience_at(batch):
     """Torna la paciència de l'early stopping en èpoques a un batch de `batch` dies.
 
     Són les èpoques que fan tantes actualitzacions dels pesos com `PATIENCE` èpoques a
@@ -36,9 +36,9 @@ def stopped(epochs, batch):
     Per `"ceiling"`, `EPOCHS`, si amb la paciència del seu batch, `batch`, el passaria,
     i si no per `"patience"`.
     """
-    if epochs + patience_at(batch) > EPOCHS:
+    if epochs + _patience_at(batch) > EPOCHS:
         return "ceiling", EPOCHS
-    return "patience", epochs + patience_at(batch)
+    return "patience", epochs + _patience_at(batch)
 
 
 def fit_rows(
@@ -73,7 +73,7 @@ def fit_rows(
         tuned["learning_rate"],
         tuned["batch"],
         epochs,
-        patience_at(tuned["batch"]) if patience is None else patience,
+        _patience_at(tuned["batch"]) if patience is None else patience,
         seeded("fit", seed),
         predicting=[inputs(rows).to_numpy() for rows in predicting],
         explaining=None

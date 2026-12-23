@@ -16,7 +16,7 @@ from epf.information import KINDS, PRICE, REFERENCE_LAG, SERIES, column
 from epf.outside import hashlib, json
 from epf.parameters import DAYS_PER_WEEK, DEVELOPMENT, HOUR_COLUMNS, HOURS_PER_DAY
 
-DAY = "day"
+_DAY = "day"
 HOUR = "hour"
 
 # El dia de la setmana, en set dummies, com les llegeixen l'arbre i l'elastic net; la
@@ -31,12 +31,12 @@ DAY_OF_WEEK_COLUMNS = [f"{DAY_OF_WEEK}_{number}" for number in range(DAYS_PER_WE
 # la qual copien les còpies; `reference`, la referència de cada fila de la diària, o
 # `None`; `deleted`, els dies suprimits amb el seu motiu, com els torna
 # `split.deleted`; i `information`, l'information set resolt.
-Matrices = collections.namedtuple(
-    "Matrices", "daily hourly actual price reference deleted information"
+_Matrices = collections.namedtuple(
+    "_Matrices", "daily hourly actual price reference deleted information"
 )
 
 
-def build(series, information):
+def _build(series, information):
     """Torna la matriu diària, `(X, y)` amb el preu com a `y`, sense files incompletes.
 
     Un dia absent elimina les files que el necessiten en lloc de desplaçar-les. `series`
@@ -72,7 +72,7 @@ def build(series, information):
     return features[complete], price[complete]
 
 
-def per_hour(X, y, at_the_hour=()):
+def _per_hour(X, y, at_the_hour=()):
     """Reparteix cada fila en una per hora del dia, amb l'hora com a columna.
 
     L'índex continua sent el dia de lliurament, repetit 24 vegades, perquè la partició
@@ -136,21 +136,21 @@ def series():
     # `round_trip`, l'únic lector de pandas que torna exactament el que es va escriure:
     # el de per defecte canvia `0.1 + 0.2`.
     table = pd.read_csv(paths.DATASET, float_precision="round_trip", encoding="utf-8")
-    wide = table.pivot(index=DAY, columns=HOUR)
-    days = pd.DatetimeIndex(pd.to_datetime(wide.index, format="%Y-%m-%d"), name=DAY)
+    wide = table.pivot(index=_DAY, columns=HOUR)
+    days = pd.DatetimeIndex(pd.to_datetime(wide.index, format="%Y-%m-%d"), name=_DAY)
     found = {}
-    for name in table.columns.drop([DAY, HOUR]):
+    for name in table.columns.drop([_DAY, HOUR]):
         frame = pd.DataFrame(wide[name].to_numpy(), index=days, columns=HOUR_COLUMNS)
         present = frame.index[frame.notna().any(axis="columns")]
         found[name] = frame.loc[present[0] : present[-1]]
     return found
 
 
-def lacking(series, needed, days):
+def _lacking(series, needed, days):
     """Torna, de cada dia de `days` al qual falta alguna columna, les que li falten.
 
     `needed` són les parelles `(sèrie, retard)` que llegeix cada dia, i una columna es
-    diu com la diu `column`. `series` són les sèries per nom, com a `build`.
+    diu com la diu `column`. `series` són les sèries per nom, com a `_build`.
     """
     found = {}
     for name, lag in needed:
@@ -160,7 +160,7 @@ def lacking(series, needed, days):
     return found
 
 
-def references(price, weights):
+def _references(price, weights):
     """Torna la referència de cada dia: la mitjana del preu del dia abans.
 
     Cada hora hi pesa per la previsió de `weights` de la mateixa hora i el mateix dia.
@@ -173,7 +173,7 @@ def references(price, weights):
 
 
 def matrices(series, information_set):
-    """Torna les matrius d'un information set resolt, `information_set`, com `Matrices`.
+    """Torna les matrius d'un information set resolt, `information_set`, com `_Matrices`.
 
     Cada família pren les previsions i el programa com la seva font pren una previsió:
     la diària, la de la xarxa neuronal, amb les 24 hores de cada sèrie, i la per hora,
@@ -183,10 +183,10 @@ def matrices(series, information_set):
     que no es reparteixen, com diu `split.deleted`.
     """
     lags, weights = information_set.series, information_set.reference
-    X, price = build(series, lags)
+    X, price = _build(series, lags)
     reference = None
     if weights:
-        reference = references(series[PRICE], series[weights]).reindex(X.index)
+        reference = _references(series[PRICE], series[weights]).reindex(X.index)
         kept = reference.notna().to_numpy()
         X, price, reference = X[kept], price[kept], reference[kept]
     y = price if reference is None else price.sub(reference, axis="index")
@@ -201,13 +201,13 @@ def matrices(series, information_set):
     if weights:
         needed += [(PRICE, REFERENCE_LAG), (weights, REFERENCE_LAG)]
     days = pd.date_range(*DEVELOPMENT, freq="D")
-    return Matrices(
+    return _Matrices(
         (X, y),
-        per_hour(X, y, at_the_hour=at_the_hour),
+        _per_hour(X, y, at_the_hour=at_the_hour),
         price,
         series[PRICE],
         reference,
-        split.deleted(DEVELOPMENT, lacking(series, dict.fromkeys(needed), days)),
+        split.deleted(DEVELOPMENT, _lacking(series, dict.fromkeys(needed), days)),
         information_set,
     )
 
@@ -265,4 +265,4 @@ def write(found, folder):
     for name, frame in (("daily", daily), ("hourly", hourly)):
         path = folder / paths.MATRIX.format(name=name)
         if not path.exists():
-            paths.write_whole(path, frame.to_csv(index_label=DAY, lineterminator="\n"))
+            paths.write_whole(path, frame.to_csv(index_label=_DAY, lineterminator="\n"))

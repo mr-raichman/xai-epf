@@ -12,7 +12,7 @@ from epf.models.elastic_net.regression import by_hour, design
 # L'atribució de cada fila, a l'espai transformat: les contribucions per columna, la
 # base de l'hora de la fila i la predicció de la fila al mateix espai, que és la que
 # base més contribucions ha de tornar.
-Explanation = collections.namedtuple("Explanation", "values base transformed")
+_Explanation = collections.namedtuple("_Explanation", "values base transformed")
 
 
 def attribute_rows(model, X):
@@ -37,7 +37,7 @@ def attribute_rows(model, X):
         values[np.ix_(rows, positions)] = coefficients * (matrix - fitted.background)
         base[rows] = fitted.model.intercept + coefficients @ fitted.background
         transformed[rows] = linear(fitted.model, matrix)
-    return Explanation(
+    return _Explanation(
         pd.DataFrame(values, index=X.index, columns=columns),
         pd.Series(base, index=X.index),
         pd.Series(transformed, index=X.index),

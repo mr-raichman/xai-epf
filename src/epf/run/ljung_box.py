@@ -11,12 +11,12 @@ from epf.run.tables import PART_I_SECONDARY
 
 # On cauen el 95 % de les autocorrelacions d'un soroll blanc: dins de ±1.96/√T, amb T la
 # llargada de la sèrie, aquí els dies amb error (Hyndman i Athanasopoulos, 2021).
-WHITE_NOISE_Z = 1.96
+_WHITE_NOISE_Z = 1.96
 
 # Columnes de la figura, una família per panell, i l'alçada de cada panell entre la seva
 # amplada.
-AUTOCORRELATION_PER_ROW = 3
-AUTOCORRELATION_ASPECT = 3 / 4
+_AUTOCORRELATION_PER_ROW = 3
+_AUTOCORRELATION_ASPECT = 3 / 4
 
 
 def report(where, numbers, colours):
@@ -38,7 +38,7 @@ def report(where, numbers, colours):
     record = where / checked[0] / paths.FAMILY_RECORD
     gap = json.read(record)["gap"]
     drawing = figure.panel_grid(
-        len(checked), AUTOCORRELATION_PER_ROW, AUTOCORRELATION_ASPECT, shared_y=True
+        len(checked), _AUTOCORRELATION_PER_ROW, _AUTOCORRELATION_ASPECT, shared_y=True
     )
     for panel, family in zip(drawing.panels, checked, strict=False):
         rows = stitched[stitched["family"] == family]
@@ -51,7 +51,7 @@ def report(where, numbers, colours):
             colour=colours[family],
             width=figure.BAR_WIDTH,
         )
-        bound = WHITE_NOISE_Z / np.sqrt(days)
+        bound = _WHITE_NOISE_Z / np.sqrt(days)
         panel.band(
             -bound,
             bound,

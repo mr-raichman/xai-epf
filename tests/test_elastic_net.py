@@ -10,7 +10,7 @@ from epf.models.elastic_net.attribution import attribute_rows
 from epf.models.elastic_net import regression
 from epf.models.elastic_net.regression import _prepared, by_hour, fit_rows, predict_rows
 from epf.models.elastic_net.scaling import Scaler
-from epf.models.elastic_net.search import penalties
+from epf.models.elastic_net.search import _penalties
 from epf.parameters import HOUR_COLUMNS
 
 PENALTY, MIXING = 0.01, 0.5
@@ -130,7 +130,7 @@ def test_each_sequence_starts_at_the_smallest_penalty_that_empties_every_hour():
     # solucionador torna el model buit mentre la diferència li cap a la tolerància. Es
     # compara amb el primer càstig de `ElasticNetCV`, hora per hora.
     X, y = per_hour_table()
-    for mixing, steps in penalties(X, y).items():
+    for mixing, steps in _penalties(X, y).items():
         theirs = [
             ElasticNetCV(l1_ratio=mixing, alphas=2, cv=2).fit(design, target).alphas_[0]
             for design, target in (

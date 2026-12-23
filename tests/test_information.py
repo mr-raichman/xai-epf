@@ -1,12 +1,12 @@
 import pytest
 
 from epf import Refusal, information
-from epf.information import PRICE, SERIES, WITH_PRICE, InformationSet, Series
+from epf.information import PRICE, SERIES, _WITH_PRICE, _InformationSet, _Series
 
 
 def _other(monkeypatch, series, reference=False):
     """Posa a `information` un information set més, `OTHER`, de `series`."""
-    monkeypatch.setitem(information.SETS, "OTHER", InformationSet(series, reference))
+    monkeypatch.setitem(information._SETS, "OTHER", _InformationSet(series, reference))
 
 
 @pytest.mark.parametrize(
@@ -47,7 +47,7 @@ def test_a_set_that_cannot_be_used_is_refused_whichever_set_is_asked_for(
     # Les sèries d'un sol cas, a la llista de totes.
     added = {
         "nuclear_again": SERIES["nuclear_sched"],
-        "price_lag1": Series([99], "forecast", ""),
+        "price_lag1": _Series([99], "forecast", ""),
     }
     monkeypatch.setattr(
         information,
@@ -75,7 +75,7 @@ def test_a_series_of_an_unknown_kind_is_refused(monkeypatch):
 
 def test_a_reference_weighed_by_a_series_the_list_lacks_is_refused(monkeypatch):
     monkeypatch.setattr(
-        information, "TARGET", information.TARGET._replace(weights="load_fcst")
+        information, "_TARGET", information._TARGET._replace(weights="load_fcst")
     )
     with pytest.raises(Refusal, match="^la referència es pesa amb load_fcst, que"):
         information.every()
@@ -98,6 +98,6 @@ def test_the_gap_is_the_price_s_longest_lag_in_its_set_the_reference_s_among_the
     assert information.resolved("WITHOUT_PRICE").gap == 1
     _other(
         monkeypatch,
-        {name: lags for name, lags in WITH_PRICE.series.items() if name != PRICE},
+        {name: lags for name, lags in _WITH_PRICE.series.items() if name != PRICE},
     )
     assert information.resolved("OTHER").gap == 0

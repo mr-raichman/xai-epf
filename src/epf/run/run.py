@@ -18,14 +18,14 @@ from epf.run import families, figures, pool, progress, search, tables
 
 # Els valors que una passada llegeix de `parameters.chosen`, els únics que una variant
 # d'assaig pot canviar; la resta s'importen on es fan servir.
-READ = ("SEEDS", "TRIALS", "BEST", "EXPLAINED_DAYS")
+_READ = ("SEEDS", "TRIALS", "BEST", "EXPLAINED_DAYS")
 
 # El que les taules i les figures de la passada llegeixen d'una família, que el seu
 # registre copia de `FAMILIES`: si se'n fa el test de Ljung-Box dels errors; si
 # s'interpreta a la Part II; si és un banc de comparació; si divideix l'rMAE,
 # `"main"`, o un rMAE secundari, `"secondary"`; si se'n compta la selecció d'Uniejewski
 # et al. (2016); i, de la que en té, la columna del comptador de dies.
-COPIED = (
+_COPIED = (
     "ljung_box_tested",
     "interpreted",
     "benchmark",
@@ -429,7 +429,7 @@ def _timed(folder, seed, rank, seconds, code, started, load):
     json.write(path, found)
 
 
-class Run:
+class _Run:
     """Una passada: els plans de les famílies triades, la seva cerca i la cua d'ajustos.
 
     Dona al pool les tasques família per família, i el pla d'una seed d'una família que
@@ -477,7 +477,7 @@ class Run:
                         "fixed": self.plans[family]["fixed"],
                         **{
                             name: self.plans[family][name]
-                            for name in COPIED
+                            for name in _COPIED
                             if name in self.plans[family]
                         },
                         "configurations": {},
@@ -689,7 +689,7 @@ def main(arguments):
     refús si alguna seed ha fallat, i amb un `RuntimeError` si, sense cap fallada, a
     alguna família li falta el pla d'una seed o un ajust.
     """
-    values = parameters.chosen(arguments.smoke, READ)
+    values = parameters.chosen(arguments.smoke, _READ)
     information_set = information.resolved(arguments.set_name)
     matrices = matrix.matrices(matrix.series(), information_set)
     chosen, skipped = _readable(families.named(arguments.family), matrices)
@@ -711,7 +711,7 @@ def main(arguments):
     said = (_said(matrices.deleted) if matrices.deleted else []) + skipped
     if said:
         sys.tell("\n".join(said) + "\n")
-    run = Run(where, arguments.smoke, values, chosen, fingerprints, matrices)
+    run = _Run(where, arguments.smoke, values, chosen, fingerprints, matrices)
     pool.done(
         run.tasks(),
         WORKERS,

@@ -7,7 +7,7 @@ import pytest
 from epf import Refusal, information
 from epf.contract.explanation import CALENDAR, TOLERANCE, group
 from epf.contract.record import Fitted, priced, save_model
-from epf.contract.split import Split
+from epf.contract.split import _Split
 from epf.models.dnn import attribution as network
 from epf.models.elastic_net import attribution as net
 from epf.models.lightgbm import attribution as tree
@@ -31,7 +31,7 @@ def _saved(
     # Un preu real que varia, perquè l'R² en surti.
     actual = np.arange(len(predicted), dtype=float)
     fitted = Fitted(predicted, actual, arrays, gap, margin, stored=stored)
-    save_model(path, Split(none, none, TEST_DAYS), explained, fitted, 0)
+    save_model(path, _Split(none, none, TEST_DAYS), explained, fitted, 0)
     return path
 
 
@@ -182,13 +182,13 @@ def test_a_file_with_a_reference_adds_up_once_the_reference_is_taken_away(tmp_pa
     )
     with_reference = priced(fitted, built, TEST_DAYS)
     path = tmp_path / "seed_0_0.npz"
-    save_model(path, Split(none, none, TEST_DAYS), EXPLAINED, with_reference, 0)
+    save_model(path, _Split(none, none, TEST_DAYS), EXPLAINED, with_reference, 0)
     assert path.exists()
     # La mateixa predicció en preu, sense la referència desada, no sumaria.
     lost = with_reference._replace(arrays={"values": values, "base": 50.0})
     with pytest.raises(Refusal, match="desada de la configuració 0 no torna"):
         save_model(
-            tmp_path / "seed_0_1.npz", Split(none, none, TEST_DAYS), EXPLAINED, lost, 0
+            tmp_path / "seed_0_1.npz", _Split(none, none, TEST_DAYS), EXPLAINED, lost, 0
         )
 
 
@@ -201,7 +201,7 @@ def test_a_column_s_group_is_its_series_at_its_lag_and_no_other():
     assert group("price_lag1_h23", with_price) == "price_lag1"
     assert group("day_of_week_3", with_price) == CALENDAR
     # Una sèrie que comença pel nom del preu entrava al grup del preu.
-    other = information.Resolved(
+    other = information._Resolved(
         "OTHER", {information.PRICE: [1], "price_spread": [0]}, None, 1
     )
     assert group("price_spread_h03", other) == "price_spread"

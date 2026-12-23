@@ -78,7 +78,7 @@ def test_a_trial_and_the_run_hand_the_fit_the_same_seed(monkeypatch):
     y = pd.Series(np.zeros(len(days)), index=days)
     parts = split(3, DEVELOPMENT, {}, 1)
     with pytest.raises(Stopped):
-        search.trial("lightgbm", POINT, (X, y), (X, y), 3)
+        search._trial("lightgbm", POINT, (X, y), (X, y), 3)
     with pytest.raises(Stopped):
         train.fitted(X, y, np.array(["x"]), parts, parts.test, 3, POINT, False)
     assert seen == [3, 3]
@@ -95,6 +95,6 @@ def test_a_fits_stop_follows_from_the_trees_it_keeps(monkeypatch, ceiling, why):
     model = fit_rows(
         X[:1500], y[:1500], POINT, train.MOST_TREES, 0, validation=(X[1500:], y[1500:])
     )
-    found, grown = train.stopped(model.best_iteration_)
+    found, grown = train._stopped(model.best_iteration_)
     assert found == why
     assert grown == len(model.evals_result_["valid_0"]["l2"])

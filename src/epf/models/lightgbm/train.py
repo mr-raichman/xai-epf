@@ -81,7 +81,7 @@ def fit_rows(
     )
 
 
-def stopped(trees):
+def _stopped(trees):
     """Torna per què s'atura un ajust que es queda `trees` arbres, i quants en fa.
 
     Per `"ceiling"`, `MOST_TREES`, si amb `PATIENCE` arbres més el passaria, i si no per
@@ -94,7 +94,7 @@ def stopped(trees):
 
 def said(trees):
     """Torna com s'ha aturat un ajust que es queda `trees` arbres, en una línia."""
-    why, grown = stopped(trees)
+    why, grown = _stopped(trees)
     return f"{grown} arbres, el millor el {trees}; {STOPPED[why]}"
 
 

@@ -33,7 +33,7 @@ TRANSFORMED_TOLERANCE = 1e-4
 
 # El que es pot moure un nombre, en relatiu, en desar-lo a `float32`, que és com es
 # desen les taules de més d'una dimensió: la meitat de l'èpsilon del format.
-ROUNDING = np.finfo(np.float32).eps / 2
+_ROUNDING = np.finfo(np.float32).eps / 2
 
 
 def group(column, information_set):
@@ -77,7 +77,7 @@ def summed(base, values, axis):
     return base + values.sum(axis=axis), np.abs(base) + np.abs(values).sum(axis=axis)
 
 
-def explained_rows(found, per_day):
+def _explained_rows(found, per_day):
     """Torna les files de prova d'un fitxer, `found`, que són dels dies explicats.
 
     Són les primeres, `per_day` per dia, perquè la partició dona els dies de cada part
@@ -96,9 +96,9 @@ def explained_prediction(found, per_day):
     """Torna la predicció que explica un fitxer, `found`, a les seves files explicades.
 
     És la de la família: la desada, en preu, menys la referència de cada fila si el
-    fitxer en porta. `per_day` són les files de cada dia, com a `explained_rows`.
+    fitxer en porta. `per_day` són les files de cada dia, com a `_explained_rows`.
     """
-    rows = explained_rows(found, per_day)
+    rows = _explained_rows(found, per_day)
     if "reference" not in found:
         return found["predicted"][rows]
     return found["predicted"][rows] - found["reference"][rows]
@@ -116,7 +116,7 @@ def read_back(path, stored, tolerance):
         for total, magnitude, target in stored(found):
             target = np.asarray(target, dtype=np.float64)
             distance = np.abs(total - target).ravel()
-            margin = (tolerance + ROUNDING * (magnitude + np.abs(target))).ravel()
+            margin = (tolerance + _ROUNDING * (magnitude + np.abs(target))).ravel()
             # `argmax` i no `nanargmax`: una suma que no és un número ha de guanyar.
             index = int(np.argmax(distance - margin))
             worst.append((float(distance[index]), float(margin[index])))

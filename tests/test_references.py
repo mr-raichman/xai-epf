@@ -5,7 +5,7 @@ import pytest
 
 from epf import paths
 
-REFERENCES = paths.ROOT / "references.bib"
+REFERENCES = paths._ROOT / "references.bib"
 
 # Una cita per autor i any: el primer cognom, els altres darrere de comes i d'una «i», o
 # «et al.», i l'any entre parèntesis o, dins d'un parèntesi, darrere d'una coma. Un
@@ -76,7 +76,7 @@ def test_a_citation_gives_its_first_author_and_year(text, key):
 
 def test_every_citation_in_the_code_has_its_entry():
     cited = set()
-    for path in sorted((paths.ROOT / "src" / "epf").rglob("*.py")):
+    for path in sorted((paths._ROOT / "src" / "epf").rglob("*.py")):
         cited |= keys(path.read_text(encoding="utf-8"))
     listed = set(
         re.findall(r"@\w+\{([^,\s]+),", REFERENCES.read_text(encoding="utf-8"))

@@ -13,13 +13,13 @@ from epf.models.lightgbm.hyperparameters import (
 from epf.models.lightgbm.train import FAMILIES, fit_rows
 
 # La matriu de la cerca, la per hora, com la de la passada.
-MATRIX = "hourly"
+_MATRIX = "hourly"
 
 # La graella del codi de Kruse, Schäfer i Witthaut (2022) per a l'activació de la
 # reserva secundària, `scripts/6_model_fit.py` de `johkruse/XAI-for-aFRR-activation`; la
 # mostra de files 0.75 en lloc del seu 0.9, que deixa fora les files de quart en quart
 # fins a la meitat.
-GRID = {
+_GRID = {
     "num_leaves": (10, 30, 200, 900),
     "max_depth": (10, 5),
     "subsample": (1.0, 0.75, 0.5),
@@ -29,16 +29,16 @@ GRID = {
 
 # Com es cerca, que el study desa i compara amb el d'ara: la graella, i els números
 # fixos de la família.
-SPACE = GRID
-FIXED = FAMILIES[NAME]["fixed"]
+_SPACE = _GRID
+_FIXED = FAMILIES[NAME]["fixed"]
 
 
-def drawn(family, trial):
+def _drawn(family, trial):
     """Torna el punt de la graella que proposa un trial."""
-    return {name: trial.categorical(name, values) for name, values in GRID.items()}
+    return {name: trial.categorical(name, values) for name, values in _GRID.items()}
 
 
-def trial(family, drawn, train, validate, seed):
+def _trial(family, drawn, train, validate, seed):
     """Ajusta el punt d'un trial, `drawn`, i el puntua pel MAE de la validació.
 
     S'ajusta amb les files d'entrenament, `train`, i l'early stopping l'atura quan la
@@ -54,5 +54,5 @@ def trial(family, drawn, train, validate, seed):
 
 # What the runner reads of this search.
 SEARCH = Searcher(
-    matrix=MATRIX, grid=GRID, space=SPACE, fixed=FIXED, drawn=drawn, trial=trial
+    matrix=_MATRIX, grid=_GRID, space=_SPACE, fixed=_FIXED, drawn=_drawn, trial=_trial
 )

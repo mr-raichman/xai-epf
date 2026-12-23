@@ -75,7 +75,7 @@ def test_a_trial_and_the_run_hand_the_networks_fit_the_same_seed(monkeypatch):
     X, y = rows(10)
     parts = split(3, DEVELOPMENT, {}, 1)
     for fit in (
-        lambda: search.trial(dnn.NAME, TUNED, (X, y), (X, y), 3),
+        lambda: search._trial(dnn._NAME, TUNED, (X, y), (X, y), 3),
         lambda: dnn._fitted(X, y, parts, parts.test, 3, TUNED, None),
     ):
         with pytest.raises(Stopped):
@@ -85,7 +85,7 @@ def test_a_trial_and_the_run_hand_the_networks_fit_the_same_seed(monkeypatch):
 
 def test_a_fit_waits_as_many_weight_updates_at_any_batch(monkeypatch):
     """A batch 256, 50 èpoques aturaven una xarxa encara al seu altiplà inicial."""
-    assert [network.patience_at(batch) for batch in (32, 64, 128, 256)] == [
+    assert [network._patience_at(batch) for batch in (32, 64, 128, 256)] == [
         50,
         100,
         200,

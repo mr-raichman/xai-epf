@@ -27,10 +27,12 @@ from epf.parameters import HOURS_PER_DAY
 # `standard` estandarditza la matriu, `target` escala l'objectiu i és qui torna a
 # EUR/MWh, i `background` és la mitjana de cada columna de la matriu, d'on surten les
 # contribucions.
-Hour = collections.namedtuple("Hour", "model columns inputs standard target background")
+_Hour = collections.namedtuple(
+    "_Hour", "model columns inputs standard target background"
+)
 
 # La mitjana i la desviació típica de cada columna de la matriu sobre les files d'ajust.
-Standard = collections.namedtuple("Standard", "mean scale")
+_Standard = collections.namedtuple("_Standard", "mean scale")
 
 
 def _unstandardized(rows, fitted):
@@ -68,14 +70,14 @@ def _prepared(rows, target):
     dummies = [column for column in moving if column in DAY_OF_WEEK_COLUMNS]
     inputs = Scaler(rows[scaled].to_numpy(dtype=float), scaled, std_where_flat=True)
     output = Scaler(target.to_numpy(dtype=float)[:, np.newaxis], [target.name])
-    fitted = Hour(None, scaled + dummies, inputs, None, output, None)
+    fitted = _Hour(None, scaled + dummies, inputs, None, output, None)
     unstandardized = _unstandardized(rows, fitted)
     # Cada columna, les dummies també, a mitjana zero i variància u sobre les files
     # d'ajust abans del càstig, com fa `lasso.m` amb les d'Uniejewski et al. (2016).
     # La variància divideix per n, com NumPy: la documentació de `lasso.m` no diu per
     # quant.
     fitted = fitted._replace(
-        standard=Standard(unstandardized.mean(axis=0), unstandardized.std(axis=0))
+        standard=_Standard(unstandardized.mean(axis=0), unstandardized.std(axis=0))
     )
     scaled_target = output.forward(target.to_numpy(dtype=float)[:, np.newaxis]).ravel()
     return fitted, design(rows, fitted), scaled_target

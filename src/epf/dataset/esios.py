@@ -12,11 +12,11 @@ from epf.parameters import HOUR_COLUMNS, HOURS_PER_DAY
 from epf.paths import KEYS, relative
 
 # Hora local que falta l'últim diumenge de març i es repeteix l'últim d'octubre.
-DST_HOUR = 2
+_DST_HOUR = 2
 
 # Temps després de l'últim dia que es llegeix d'un any a partir del qual el seu fitxer
 # es dona per complet.
-PUBLICATION_MARGIN = datetime.timedelta(days=2)
+_PUBLICATION_MARGIN = datetime.timedelta(days=2)
 
 # Com serveix ESIOS un indicador: el seu número; com n'agrega el servidor cada hora,
 # `average` o `sum`, el seu `time_agg`; la geografia que se'n pren i, amb `only`, si ha
@@ -25,18 +25,18 @@ PUBLICATION_MARGIN = datetime.timedelta(days=2)
 Indicator = collections.namedtuple("Indicator", "id aggregation geography only anchor")
 
 
-def years(span):
+def _years(span):
     """Torna els anys que toca `span`, el primer i l'últim dia que es llegeixen."""
     return range(span[0].year, span[1].year + 1)
 
 
-def periods(span):
+def _periods(span):
     """Dona, de cada any de `span`, el nom del fitxer, el primer dia i l'últim.
 
     Dona també l'últim dia que se'n llegeix, el de l'any o el de `span`. Cada any es
     demana sencer.
     """
-    for year in years(span):
+    for year in _years(span):
         last = datetime.date(year, 12, 31)
         yield str(year), datetime.date(year, 1, 1), last, min(last, span[1])
 
@@ -46,7 +46,8 @@ def _is_complete(path, last):
     if not path.exists():
         return False
     closed = (
-        zoneinfo.market_midnight(last + datetime.timedelta(days=1)) + PUBLICATION_MARGIN
+        zoneinfo.market_midnight(last + datetime.timedelta(days=1))
+        + _PUBLICATION_MARGIN
     )
     return zoneinfo.market_time(path.stat().st_mtime) >= closed
 
@@ -77,7 +78,7 @@ def missing(folder, span):
     """
     return [
         (name, first, last)
-        for name, first, last, read in periods(span)
+        for name, first, last, read in _periods(span)
         if not _is_complete(pathlib.Path(folder) / f"{name}.json", read)
     ]
 
@@ -109,7 +110,7 @@ def files(folder, span):
     Refusa una carpeta a la qual falta algun any de `span`.
     """
     found = {int(path.stem): path for path in pathlib.Path(folder).glob("????.json")}
-    absent = [year for year in years(span) if year not in found]
+    absent = [year for year in _years(span) if year not in found]
     # L'any que falta d'un indicador ancorat es llegiria com a zeros de l'àncora.
     if absent:
         where = f"{relative(folder)}/"
@@ -119,7 +120,7 @@ def files(folder, span):
             else f"falten {len(absent)} anys a {where}, el primer {absent[0]}"
         )
         raise Refusal(f'{said}; baixar amb "uv run epf download"')
-    return [found[year] for year in years(span)]
+    return [found[year] for year in _years(span)]
 
 
 def values(paths):
@@ -154,7 +155,7 @@ def published_instants(values):
     )
 
 
-def repair_dst(hours):
+def _repair_dst(hours):
     """Torna sempre 24 hores, corregint els dies de canvi d'hora amb mitjanes.
 
     El dia de 23 hores rep la mitjana de les dues veïnes a l'hora que falta, i el de 25
@@ -166,11 +167,11 @@ def repair_dst(hours):
     if len(hours) == HOURS_PER_DAY:
         return hours
     if len(hours) == HOURS_PER_DAY - 1:
-        inserted = statistics.mean(hours[DST_HOUR - 1 : DST_HOUR + 1])
-        return hours[:DST_HOUR] + [inserted] + hours[DST_HOUR:]
+        inserted = statistics.mean(hours[_DST_HOUR - 1 : _DST_HOUR + 1])
+        return hours[:_DST_HOUR] + [inserted] + hours[_DST_HOUR:]
     if len(hours) == HOURS_PER_DAY + 1:
-        merged = statistics.mean(hours[DST_HOUR : DST_HOUR + 2])
-        return hours[:DST_HOUR] + [merged] + hours[DST_HOUR + 2 :]
+        merged = statistics.mean(hours[_DST_HOUR : _DST_HOUR + 2])
+        return hours[:_DST_HOUR] + [merged] + hours[_DST_HOUR + 2 :]
     raise ValueError(f"un dia de {len(hours)} hores")
 
 
@@ -240,7 +241,7 @@ def hourly(values, anchor=None):
     frame = frame[frame["day"].dt.date.isin(published | zero_days)]
 
     rows = {
-        day: repair_dst(hours.tolist()) for day, hours in frame.groupby("day")["value"]
+        day: _repair_dst(hours.tolist()) for day, hours in frame.groupby("day")["value"]
     }
     index = pd.DatetimeIndex(list(rows), name="day")
     return pd.DataFrame(list(rows.values()), index=index, columns=HOUR_COLUMNS)

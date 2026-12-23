@@ -15,9 +15,9 @@ def test_each_series_is_the_sum_of_its_indicators():
     # Cada indicador val el seu número d'ESIOS a totes les hores.
     frames = {
         name: pd.DataFrame(float(indicator.id), index=DAYS, columns=HOUR_COLUMNS)
-        for name, indicator in build.INDICATORS.items()
+        for name, indicator in build._INDICATORS.items()
     }
-    found = build.series(frames)
+    found = build._series(frames)
     assert (found["nuclear_sched"] == 4.0).all().all()
     assert (found["gas_sched"] == 9.0 + 11.0 + 17.0).all().all()
     assert (found["coal_sched"] == 7.0 + 8.0).all().all()
@@ -38,7 +38,7 @@ def test_every_schedule_indicator_is_asked_for_the_hours_sum(monkeypatch):
         ),
     )
     build.download()
-    assert set(asked) == set(build.INDICATORS)
+    assert set(asked) == set(build._INDICATORS)
     assert {name for name, aggregation in asked.items() if aggregation == "sum"} == {
         name for name in asked if name.rsplit("_", 1)[0].endswith("_sched")
     }
@@ -50,14 +50,14 @@ def test_a_forecast_served_for_another_geography_too_is_refused():
         for value, name in ((25000.0, "Península"), (5000.0, "Portugal"))
     ]
     with pytest.raises(Refusal, match="geografies"):
-        esios.admissible(values, build.INDICATORS["demand_fcst_1775"])
+        esios.admissible(values, build._INDICATORS["demand_fcst_1775"])
 
 
 def test_an_indicator_with_no_value_is_refused_by_name(tmp_path, monkeypatch):
     """Sense cap valor, un indicador ancorat no rebia els zeros de l'àncora."""
     monkeypatch.setattr(
         build,
-        "INDICATORS",
+        "_INDICATORS",
         {
             "anchor": esios.Indicator(12, "sum", "Península", True, None),
             "anchored": esios.Indicator(4, "sum", "Península", True, "anchor"),
@@ -75,10 +75,10 @@ def test_an_indicator_with_no_value_is_refused_by_name(tmp_path, monkeypatch):
     }
     for name, values in held.items():
         (tmp_path / name).mkdir()
-        for year in esios.years(build.SPAN):
+        for year in esios._years(build._SPAN):
             (tmp_path / name / f"{year}.json").write_text(
                 json.dumps({"indicator": {"values": values if year == 2024 else []}}),
                 encoding="utf-8",
             )
     with pytest.raises(Refusal, match="^l'indicador anchored no té cap valor$"):
-        build.indicators(tmp_path)
+        build._indicators(tmp_path)

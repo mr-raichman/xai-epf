@@ -14,7 +14,7 @@ from epf import Refusal
 NORMAL_CONSISTENCY = 0.6744897501960817
 
 
-class Median:
+class _Median:
     """El valor centrat en la mediana de cada columna i dividit per la seva MAD.
 
     Una columna sense MAD es refusa, on el codi de l'article divideix per zero sense dir
@@ -47,8 +47,8 @@ class Median:
         return values * self.scale + self.median
 
 
-class Scaler(Median):
-    """La transformació que estabilitza la variància: l'asinh del valor de `Median`."""
+class Scaler(_Median):
+    """La transformació que estabilitza la variància: l'asinh del valor de `_Median`."""
 
     def forward(self, values):
         return np.arcsinh(super().forward(values))

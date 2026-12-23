@@ -14,7 +14,7 @@ import pandas as pd
 from epf.parameters import DAYS_PER_WEEK, SHARES, seeded
 
 # Els dies de cada part d'una partició, en l'ordre en què es reparteixen les setmanes.
-Split = collections.namedtuple("Split", "training validation test")
+_Split = collections.namedtuple("_Split", "training validation test")
 
 # Per què surt del període un dia al qual no falta res: la seva setmana en surt, o és
 # dels últims, que no fan cap setmana sencera.
@@ -47,8 +47,9 @@ def _deal(seed, period, deleted, shares):
 
     El període es talla en setmanes de set dies des del primer, i en surten els últims
     dies, que no en fan cap de sencera, i tota setmana amb algun dia de `deleted`. La
-    resta es barregen amb la seed i es reparteixen en l'ordre de `Split`: a la validació
-    i a la prova, la seva part de `shares` arrodonida, i a l'entrenament, la resta.
+    resta es barregen amb la seed i es reparteixen en l'ordre de `_Split`: a la
+    validació i a la prova, la seva part de `shares` arrodonida, i a l'entrenament, la
+    resta.
     """
     days = pd.date_range(*period, freq="D")
     weeks = len(days) // DAYS_PER_WEEK
@@ -84,6 +85,6 @@ def split(seed, period, deleted, gap, shares=SHARES):
     for offset in range(1, gap + 1):
         beside[offset:] |= held_out[:-offset]
         beside[:-offset] |= held_out[offset:]
-    return Split(
+    return _Split(
         days[training & ~beside], days[part_of_day == 1], days[part_of_day == 2]
     )

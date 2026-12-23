@@ -8,7 +8,7 @@ from epf.run import families, pool
 @pytest.fixture(autouse=True)
 def restored(monkeypatch):
     """Deixa l'entorn d'aquest procés com era: `done` hi posa el límit."""
-    for name in pool.environment(1):
+    for name in pool._environment(1):
         monkeypatch.setenv(name, "")
 
 
@@ -106,11 +106,11 @@ def test_what_a_worker_writes_goes_to_the_file_and_not_to_the_terminal(tmp_path,
 
 
 def test_the_thread_cap_is_in_each_worker_s_environment(tmp_path):
-    names = list(pool.environment(3))
+    names = list(pool._environment(3))
     tasks = [((name, 0, "fit", 0), os.getenv, (name,)) for name in names]
     results = pool.done(tasks, 2, 3, tmp_path / "workers.log", Shown())
     assert {name: value for (name, *_), value in results.items()} == (
-        pool.environment(3)
+        pool._environment(3)
     )
 
 

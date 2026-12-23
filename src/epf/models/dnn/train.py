@@ -10,16 +10,16 @@ from epf.models.dnn import attribution, network
 from epf.models.dnn.hyperparameters import FIXED
 
 # Nom del model i de la seva família.
-NAME = "dnn"
+_NAME = "dnn"
 
 # La família, com la planifica una passada: tots els números fixos que llegeixen els
 # seus trials i els seus ajustos, i les `BEST` millors diferents de cada seed de la seva
 # pròpia cerca.
 FAMILIES = {
-    NAME: {
+    _NAME: {
         "fixed": FIXED,
         "kept": "BEST",
-        "searched_as": NAME,
+        "searched_as": _NAME,
         "ljung_box_tested": True,
         "interpreted": True,
         "benchmark": False,

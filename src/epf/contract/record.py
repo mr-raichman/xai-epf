@@ -40,7 +40,7 @@ DIFFERENT = {
 }
 
 
-def code(package):
+def _code(package):
     """Torna l'empremta d'un paquet, la SHA-256 de tots els seus fitxers `.py`.
 
     Cada fitxer hi entra en l'ordre del seu camí dins del paquet, escrit amb `/`, i amb
@@ -61,7 +61,7 @@ def code(package):
     )
 
 
-def environment(lock):
+def _environment(lock):
     """Torna l'empremta de les biblioteques, la SHA-256 de `uv.lock`.
 
     Els finals de línia de Windows hi entren com els de Linux.
@@ -77,14 +77,14 @@ def fingerprints(built):
     """
     dataset = json.read(paths.DATASET_RECORD)["dataset"]
     return {
-        "code": code(paths.PACKAGE),
+        "code": _code(paths.PACKAGE),
         "dataset": dataset,
         "matrices": matrix.fingerprint(built),
-        "environment": environment(paths.LOCK),
+        "environment": _environment(paths.LOCK),
     }
 
 
-def refuse_changed(started, built):
+def _refuse_changed(started, built):
     """Refusa una tasca si el codi, les matrius o les biblioteques no són els d'abans.
 
     `started` són les empremtes amb què va començar la passada o la seva continuació, i
@@ -100,11 +100,11 @@ def refuse_changed(started, built):
 def built_for(set_name, started):
     """Torna les matrius de l'information set `set_name` que fa una tasca.
 
-    Les fa del dataset, i refusa la tasca com `refuse_changed` amb les empremtes
+    Les fa del dataset, i refusa la tasca com `_refuse_changed` amb les empremtes
     `started`.
     """
     built = matrix.matrices(matrix.series(), information.resolved(set_name))
-    refuse_changed(started, built)
+    _refuse_changed(started, built)
     return built
 
 

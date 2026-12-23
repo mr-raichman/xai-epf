@@ -5,8 +5,8 @@ import numpy as np
 from epf.contract import figure, measures
 
 # Panells de les interaccions per fila, i l'alçada de cada un entre la seva amplada.
-INTERACTIONS_PER_ROW = 2
-INTERACTIONS_ASPECT = 3 / 4
+_INTERACTIONS_PER_ROW = 2
+_INTERACTIONS_ASPECT = 3 / 4
 
 
 def _interactions(folder, seed, model, main, colour):
@@ -52,7 +52,7 @@ def _interactions(folder, seed, model, main, colour):
         ]
         x = inputs[:, j] / measures.PER_GW
         drawing = figure.panel_grid(
-            len(shown), INTERACTIONS_PER_ROW, INTERACTIONS_ASPECT, shared_x=True
+            len(shown), _INTERACTIONS_PER_ROW, _INTERACTIONS_ASPECT, shared_x=True
         )
         for panel, (y, partner, title) in zip(drawing.panels, shown, strict=False):
             if partner is None:

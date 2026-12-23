@@ -4,28 +4,28 @@ from epf.outside import os, sys
 from epf.terminal import ERASE_BELOW, UP, live
 
 # El final d'una línia tallada.
-MORE = "..."
+_MORE = "..."
 
 # Cada procés que fa una unitat d'una família, a la seva línia.
-WORKER = "·"
+_WORKER = "·"
 
 # Les unitats d'una seed, en l'ordre de les seves columnes: els trials de la seva cerca
 # i els seus ajustos.
-KINDS = ("trial", "fit")
+_KINDS = ("trial", "fit")
 
 
 def _cut(line, columns):
     """Torna la primera fila de `line` tallada a `columns` columnes.
 
-    Si en treu res, acaba amb `MORE`. Amb 0 columnes, que és com respon un terminal que
+    Si en treu res, acaba amb `_MORE`. Amb 0 columnes, que és com respon un terminal que
     no diu la seva amplada, no la talla pel llarg.
     """
     first, newline, _ = line.partition("\n")
     # Una columna de marge: hi ha terminals que parteixen la línia que hi arriba.
-    room = columns - 1 if columns else len(first) + len(MORE)
+    room = columns - 1 if columns else len(first) + len(_MORE)
     if len(first) <= room and not newline:
         return first
-    return first[: max(room - len(MORE), 0)] + MORE
+    return first[: max(room - len(_MORE), 0)] + _MORE
 
 
 def _word(word, total):
@@ -55,14 +55,14 @@ def aligned(columns):
     """Torna la línia de recomptes de cada família, alineada amb les altres, pel nom.
 
     `columns` dona de cada família, en ordre, el recompte de les seves seeds i el de
-    cada tipus de `KINDS`, `(acabades, total, paraula)`, o `None` el d'un tipus que no
+    cada tipus de `_KINDS`, `(acabades, total, paraula)`, o `None` el d'un tipus que no
     fa: `floor  2/2 seeds    2/2 fits`.
     """
     width = max(len(family) for family in columns)
     # Cada columna que alguna família té, amb les xifres del seu total més llarg i les
     # lletres de la seva paraula més llarga, que l'alineen.
     shown = []
-    for number in range(1 + len(KINDS)):
+    for number in range(1 + len(_KINDS)):
         present = [found[number] for found in columns.values() if found[number]]
         if present:
             digits = max(len(str(total)) for _, total, _ in present)
@@ -83,7 +83,7 @@ class Block:
 
     `title` va a la primera línia, i a sota, cada seed que falla, sencera; el bloc que
     es torna a escriure són les línies de les famílies. `planned` són les seeds de cada
-    família, cada una amb una parella `(unitats, acabades)` per tipus de `KINDS`, sense
+    família, cada una amb una parella `(unitats, acabades)` per tipus de `_KINDS`, sense
     el que la família no fa: els trials d'una família que es cerca, els ajustos d'una
     que s'ajusta. `failed` són les seeds fallades, `(família, seed)`, en l'ordre en què
     han fallat.
@@ -122,8 +122,8 @@ class Block:
     def advance(self, family, seed, kind):
         """Compta una unitat acabada d'una seed, i la seed quan és la seva última.
 
-        `kind` és el tipus de la unitat, de `KINDS`. Fora d'un terminal, només es veu la
-        seed acabada.
+        `kind` és el tipus de la unitat, de `_KINDS`. Fora d'un terminal, només es veu
+        la seed acabada.
         """
         self.working[family] -= 1
         self.done[family][seed][kind] += 1
@@ -186,7 +186,7 @@ class Block:
         return self.done[family][seed][last] >= self.units[family][seed][last]
 
     def _columns(self, family):
-        """Torna el recompte de les seeds d'una família i el de cada tipus de `KINDS`.
+        """Torna el recompte de les seeds d'una família i el de cada tipus de `_KINDS`.
 
         Cada un és `(acabades, total, paraula)`, i el d'un tipus que la família no fa,
         `None`.
@@ -195,7 +195,7 @@ class Block:
         found = [
             (sum(self._finished(family, seed) for seed in seeds), len(seeds), "seed")
         ]
-        for kind in KINDS:
+        for kind in _KINDS:
             if any(kind in units for units in seeds.values()):
                 done = sum(self.done[family][seed][kind] for seed in seeds)
                 total = sum(units[kind] for units in seeds.values())
@@ -218,7 +218,7 @@ class Block:
         lines = [""] if self.failed else []
         for family, line in counts.items():
             if self.working[family]:
-                line = f"{line:<{longest}}    {WORKER * self.working[family]}"
+                line = f"{line:<{longest}}    {_WORKER * self.working[family]}"
             count = sum(failed == family for failed, _ in self.failed)
             if count:
                 line += f", {count} {'ha' if count == 1 else 'han'} fallat"

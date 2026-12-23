@@ -11,8 +11,8 @@ def test_a_new_run_is_named_by_its_set_and_day_and_listed_with_its_kind_and_set_
     tmp_path, monkeypatch
 ):
     """Un nom equivocat no fallaria: faria continuar una altra passada."""
-    monkeypatch.setattr(paths, "OUTPUT", tmp_path / "output")
-    monkeypatch.setattr(paths, "SMOKE_OUTPUT", tmp_path / "assaig_output")
+    monkeypatch.setattr(paths, "_OUTPUT", tmp_path / "output")
+    monkeypatch.setattr(paths, "_SMOKE_OUTPUT", tmp_path / "assaig_output")
     minute = datetime.datetime(2026, 10, 22, 14, 30, 59)
     for smoke in (False, True):
         for set_name in ("WITH_PRICE", "WITHOUT_PRICE"):
@@ -23,7 +23,7 @@ def test_a_new_run_is_named_by_its_set_and_day_and_listed_with_its_kind_and_set_
         "with_price_22-10"
     ]
     assert [path.name for path in paths.named_runs(True, "WITHOUT_PRICE")] == [
-        f"{paths.SMOKE_PREFIX}without_price_22-10"
+        f"{paths._SMOKE_PREFIX}without_price_22-10"
     ]
     assert paths.runs(True, "WITHOUT_PRICE") == (
         tmp_path / "assaig_output" / "runs" / "without_price"

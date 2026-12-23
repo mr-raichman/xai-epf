@@ -11,50 +11,50 @@ from epf.contract.record import Fitted, save_model
 
 # Dies en què la predicció similar pren el dia anterior; la resta prenen la setmana
 # anterior. Dilluns és 0.
-WEEKDAYS_FROM_YESTERDAY = (1, 2, 3, 4)
+_WEEKDAYS_FROM_YESTERDAY = (1, 2, 3, 4)
 
-WEEK_LAG = 7
-DAY_LAG = 1
+_WEEK_LAG = 7
+_DAY_LAG = 1
 
 
 def _copied(price, days, lag):
     return price.shift(lag, freq="D").reindex(days).to_numpy(dtype=float)
 
 
-def similar_day(price, days):
+def _similar_day(price, days):
     """Torna el dia anterior de dimarts a divendres, i el de fa una setmana la resta."""
-    yesterday = days.dayofweek.isin(WEEKDAYS_FROM_YESTERDAY)
+    yesterday = days.dayofweek.isin(_WEEKDAYS_FROM_YESTERDAY)
     return np.where(
-        yesterday[:, None], previous_day(price, days), previous_week(price, days)
+        yesterday[:, None], _previous_day(price, days), _previous_week(price, days)
     )
 
 
-def previous_week(price, days):
+def _previous_week(price, days):
     """Torna el preu de la mateixa hora de fa una setmana, `(dies, hores)`."""
-    return _copied(price, days, WEEK_LAG)
+    return _copied(price, days, _WEEK_LAG)
 
 
-def previous_day(price, days):
+def _previous_day(price, days):
     """Torna el preu de la mateixa hora del dia anterior, `(dies, hores)`."""
-    return _copied(price, days, DAY_LAG)
+    return _copied(price, days, _DAY_LAG)
 
 
 # Cada predicció és una família, amb la funció que copia, els dies que copia, que és el
 # que en diu el registre, i l'rMAE que divideix: el de cada família és sobre la còpia de
 # la setmana anterior, com a Lago et al. (2021), i les altres dues en donen un de
 # secundari.
-FORECASTS = {
+_FORECASTS = {
     "naive_similar_day": (
-        similar_day,
+        _similar_day,
         {
-            "lag": DAY_LAG,
-            "weekdays_from_yesterday": WEEKDAYS_FROM_YESTERDAY,
-            "lag_otherwise": WEEK_LAG,
+            "lag": _DAY_LAG,
+            "weekdays_from_yesterday": _WEEKDAYS_FROM_YESTERDAY,
+            "lag_otherwise": _WEEK_LAG,
         },
         "secondary",
     ),
-    "naive_previous_week": (previous_week, {"lag": WEEK_LAG}, "main"),
-    "naive_previous_day": (previous_day, {"lag": DAY_LAG}, "secondary"),
+    "naive_previous_week": (_previous_week, {"lag": _WEEK_LAG}, "main"),
+    "naive_previous_day": (_previous_day, {"lag": _DAY_LAG}, "secondary"),
 }
 
 # Cada família, com la planifica una passada: els dies que copia, i cap cerca. No se'n
@@ -69,7 +69,7 @@ FAMILIES = {
         "benchmark": True,
         "denominator": denominator,
     }
-    for name, (_, numbers, denominator) in FORECASTS.items()
+    for name, (_, numbers, denominator) in _FORECASTS.items()
 }
 
 
@@ -80,7 +80,7 @@ def _fitted(family, price, y, parts):
     dies d'entrenament de la matriu, `training_mae` i `training_mse`, en EUR/MWh i en
     (EUR/MWh)².
     """
-    forecast, _, denominator = FORECASTS[family]
+    forecast, _, denominator = _FORECASTS[family]
     arrays = {}
     if denominator == "main":
         # L'escala del MASE de Hyndman i Koehler (2006) i de l'RMSSE, sobre

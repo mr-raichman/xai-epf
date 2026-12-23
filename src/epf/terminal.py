@@ -39,7 +39,7 @@ def asked(question):
             return answer == "y"
 
 
-def elapsed(seconds):
+def _elapsed(seconds):
     """Torna una durada com `h:mm:ss`."""
     hours, rest = divmod(int(seconds), 3600)
     return f"{hours}:{rest // 60:02d}:{rest % 60:02d}"
@@ -100,7 +100,7 @@ class Clock:
         """Torna el temps, separat per una línia en blanc del que hi ha a sobre."""
         newlines = len(self.tail) - len(self.tail.rstrip("\n"))
         seconds = time.monotonic() - self.started
-        return "\n" * (2 - newlines) + f"Temps transcorregut: {elapsed(seconds)}"
+        return "\n" * (2 - newlines) + f"Temps transcorregut: {_elapsed(seconds)}"
 
     def _show(self):
         """Escriu el temps a sota, en un terminal i a l'inici d'una línia."""

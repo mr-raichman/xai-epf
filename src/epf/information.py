@@ -16,24 +16,24 @@ from epf import Refusal
 # zero on l'àncora la publica, i les de l'apagada en són l'única llacuna declarada; amb
 # `at_the_hour`, si l'arbre i l'elastic net en llegeixen el valor de l'hora de la fila,
 # i si no les 24 hores; i la unitat dels seus valors.
-Kind = collections.namedtuple(
-    "Kind", "aggregation geography only anchored at_the_hour unit"
+_Kind = collections.namedtuple(
+    "_Kind", "aggregation geography only anchored at_the_hour unit"
 )
 KINDS = {
     # El preu del mercat diari, que es tria entre les sis geografies del seu fitxer.
-    "price": Kind("average", "España", False, False, False, "EUR/MWh"),
+    "price": _Kind("average", "España", False, False, False, "EUR/MWh"),
     # Les previsions D+1 de Red Eléctrica.
-    "forecast": Kind("average", "Península", True, False, True, "MW"),
+    "forecast": _Kind("average", "Península", True, False, True, "MW"),
     # El programa base de funcionament (PBF), en MWh per hora: des del 2025-10-01 ESIOS
     # el serveix com a energia per quart d'hora, i la mitjana en seria la quarta part.
-    "schedule": Kind("sum", "Península", True, True, True, "MWh"),
+    "schedule": _Kind("sum", "Península", True, True, True, "MWh"),
 }
 
 # El que es prediu: el número d'ESIOS del preu; el nom de la seva sèrie; com es diu a
 # les figures; i la sèrie que pesa cada hora a la referència.
-Target = collections.namedtuple("Target", "id name label weights")
-TARGET = Target(600, "price", "preu", "demand_fcst")
-PRICE = TARGET.name
+_Target = collections.namedtuple("_Target", "id name label weights")
+_TARGET = _Target(600, "price", "preu", "demand_fcst")
+PRICE = _TARGET.name
 
 # El dia que llegeix la referència, en dies abans del lliurament: la mitjana del preu
 # del dia abans, cada hora pesada per la previsió de demanda del mateix dia.
@@ -41,7 +41,7 @@ REFERENCE_LAG = 1
 
 # Una sèrie: els indicadors d'ESIOS que suma, en l'ordre en què se sumen; el seu tipus;
 # i com es diu a les figures, la del dataset amb la primera lletra en majúscula.
-Series = collections.namedtuple("Series", "ids kind label")
+_Series = collections.namedtuple("_Series", "ids kind label")
 
 # Cada sèrie, una sola vegada, en l'ordre de les columnes del dataset. La solar és
 # només la fotovoltaica. L'hidràulica és la de les unitats de gestió hidràulica (UGH) i
@@ -49,26 +49,26 @@ Series = collections.namedtuple("Series", "ids kind label")
 # en negatiu. El gas és el cicle combinat, les centrals de vapor i la cogeneració, i el
 # carbó, l'antracita i la subbituminosa.
 SERIES = {
-    PRICE: Series([TARGET.id], "price", TARGET.label),
-    "demand_fcst": Series([1775], "forecast", "demanda prevista"),
-    "solar_fcst": Series([1779], "forecast", "fotovoltaica prevista"),
-    "wind_fcst": Series([1777], "forecast", "eòlica prevista"),
-    "hydro_sched": Series([1, 2, 3, 25], "schedule", "hidràulica programada"),
-    "nuclear_sched": Series([4], "schedule", "nuclear programada"),
-    "gas_sched": Series([9, 11, 17], "schedule", "gas programat"),
-    "coal_sched": Series([7, 8], "schedule", "carbó programat"),
+    PRICE: _Series([_TARGET.id], "price", _TARGET.label),
+    "demand_fcst": _Series([1775], "forecast", "demanda prevista"),
+    "solar_fcst": _Series([1779], "forecast", "fotovoltaica prevista"),
+    "wind_fcst": _Series([1777], "forecast", "eòlica prevista"),
+    "hydro_sched": _Series([1, 2, 3, 25], "schedule", "hidràulica programada"),
+    "nuclear_sched": _Series([4], "schedule", "nuclear programada"),
+    "gas_sched": _Series([9, 11, 17], "schedule", "gas programat"),
+    "coal_sched": _Series([7, 8], "schedule", "carbó programat"),
 }
 
 # Un information set: les sèries de `SERIES` que llegeix, en l'ordre de les seves
 # columnes a les matrius, cada una amb els dies abans del lliurament en què hi entra; i
 # si les famílies explicades hi prediuen la distància de cada hora a la referència.
-InformationSet = collections.namedtuple("InformationSet", "series reference")
+_InformationSet = collections.namedtuple("_InformationSet", "series reference")
 
 # Cada information set, pel nom que pren `--set`. Les previsions D+1 hi entren el dia
 # que es lliura i el dia abans, perquè un model compari el que va fer el preu del dia
 # abans amb el que farà el del dia; el programa, el dia abans, tancat dos dies abans i
 # a l'abast de tothom abans del tancament de la subhasta.
-WITH_PRICE = InformationSet(
+_WITH_PRICE = _InformationSet(
     {
         PRICE: [1],
         "demand_fcst": [0, 1],
@@ -81,7 +81,7 @@ WITH_PRICE = InformationSet(
     },
     reference=False,
 )
-WITHOUT_PRICE = InformationSet(
+_WITHOUT_PRICE = _InformationSet(
     {
         "demand_fcst": [0, 1],
         "solar_fcst": [0, 1],
@@ -95,14 +95,14 @@ WITHOUT_PRICE = InformationSet(
 )
 
 # Each information set by the name `--set` takes, in the order they are listed.
-SETS = {"WITH_PRICE": WITH_PRICE, "WITHOUT_PRICE": WITHOUT_PRICE}
+_SETS = {"WITH_PRICE": _WITH_PRICE, "WITHOUT_PRICE": _WITHOUT_PRICE}
 
 # Un information set resolt: el seu nom; les seves sèries amb els retards, com les
 # declara; la sèrie que pesa la referència, o `None` si no en té; i els dies que surten
 # de l'entrenament a cada costat d'una setmana retinguda, el retard més llarg al qual
 # hi entra el preu, com a entrada o per la referència, perquè una setmana retinguda i
 # els dies que en llegeixen el preu es miren l'un a l'altre.
-Resolved = collections.namedtuple("Resolved", "name series reference gap")
+_Resolved = collections.namedtuple("_Resolved", "name series reference gap")
 
 
 def column(name, lag):
@@ -112,10 +112,10 @@ def column(name, lag):
 
 def _resolved(name, declared):
     """Torna l'information set `declared`, de nom `name`, resolt, sense comprovar-lo."""
-    reference = TARGET.weights if declared.reference else None
+    reference = _TARGET.weights if declared.reference else None
     lags = declared.series.get(PRICE, ())
     gap = max((*lags, *((REFERENCE_LAG,) if reference else ())), default=0)
-    return Resolved(name, declared.series, reference, gap)
+    return _Resolved(name, declared.series, reference, gap)
 
 
 def _refused(found):
@@ -155,16 +155,16 @@ def _refused(found):
                 if built in columns:
                     raise Refusal(f"la columna {built} es fa dues vegades a {one.name}")
                 columns.add(built)
-    if any(one.reference for one in found.values()) and TARGET.weights not in SERIES:
-        raise Refusal(f"la referència es pesa amb {TARGET.weights}, que SERIES no té")
+    if any(one.reference for one in found.values()) and _TARGET.weights not in SERIES:
+        raise Refusal(f"la referència es pesa amb {_TARGET.weights}, que SERIES no té")
 
 
 def every():
     """Torna cada information set resolt, pel seu nom, si tots es poden fer servir.
 
-    Els sets són els de `SETS`, en el seu ordre.
+    Els sets són els de `_SETS`, en el seu ordre.
     """
-    found = {name: _resolved(name, value) for name, value in SETS.items()}
+    found = {name: _resolved(name, value) for name, value in _SETS.items()}
     _refused(found)
     return found
 
@@ -220,6 +220,6 @@ def recorded(information_set):
             name: {"ids": SERIES[name].ids, "kind": SERIES[name].kind, "lags": lags}
             for name, lags in information_set.series.items()
         },
-        "target": {"id": TARGET.id, "name": TARGET.name},
+        "target": {"id": _TARGET.id, "name": _TARGET.name},
         "reference": information_set.reference,
     }

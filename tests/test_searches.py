@@ -181,7 +181,7 @@ def test_a_requeued_point_left_running_is_queued_again(tmp_path):
 
 def _studied(tmp_path, monkeypatch, X, y):
     """Torna el study d'una cerca de dos trials de `fake` a la seed 0, a l'assaig."""
-    monkeypatch.setattr(paths, "SMOKE_OUTPUT", tmp_path)
+    monkeypatch.setattr(paths, "_SMOKE_OUTPUT", tmp_path)
     where = folder(True, "WITH_PRICE", "fake")
     where.mkdir(parents=True)
     return _study(

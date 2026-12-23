@@ -11,24 +11,24 @@ from epf.contract import matrix
 from epf.contract.record import Fitted, save_model
 
 # Nom del model i de la seva família.
-NAME = "floor"
+_NAME = "floor"
 
 # Grau del polinomi, el cúbic de Trebbien et al. (2023).
-FLOOR_DEGREE = 3
+_FLOOR_DEGREE = 3
 
 # Les columnes que llegeix de la matriu per hora, sense les quals no s'ajusta.
-READS = ("demand_fcst", "wind_fcst", "solar_fcst")
+_READS = ("demand_fcst", "wind_fcst", "solar_fcst")
 
 # La família, com la planifica una passada: el grau, cap cerca, i el que llegeix.
 FAMILIES = {
-    NAME: {
-        "fixed": {"degree": FLOOR_DEGREE},
+    _NAME: {
+        "fixed": {"degree": _FLOOR_DEGREE},
         "kept": 0,
-        "searched_as": NAME,
+        "searched_as": _NAME,
         "ljung_box_tested": True,
         "interpreted": False,
         "benchmark": True,
-        "reads": READS,
+        "reads": _READS,
     }
 }
 
@@ -39,9 +39,9 @@ def _fitted(X, y, parts):
     Torna també els coeficients i les files d'entrenament, per dibuixar-ne el cúbic.
     """
     training, test = X.index.isin(parts.training), X.index.isin(parts.test)
-    demand, wind, solar = READS
+    demand, wind, solar = _READS
     load = (X[demand] - X[wind] - X[solar]).to_numpy()
-    coefficients = np.polyfit(load[training], y[training].to_numpy(), FLOOR_DEGREE)
+    coefficients = np.polyfit(load[training], y[training].to_numpy(), _FLOOR_DEGREE)
     return Fitted(
         np.polyval(coefficients, load[test]),
         y[test].to_numpy(),

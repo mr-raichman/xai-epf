@@ -23,13 +23,13 @@ from epf.models.lightgbm.train import fitted, said
 from epf.parameters import DEVELOPMENT
 
 # Nom de la família.
-NAME = "date_probe"
+_NAME = "date_probe"
 
 # La família, com la planifica una passada: els números de l'arbre, i la millor
 # configuració de cada seed de la cerca de l'arbre; la columna del seu comptador; i que,
 # a diferència de l'arbre, no s'interpreta.
 FAMILIES = {
-    NAME: TREE[hyperparameters.NAME]
+    _NAME: TREE[hyperparameters.NAME]
     | {
         "kept": 1,
         "searched_as": hyperparameters.NAME,

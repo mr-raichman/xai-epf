@@ -16,12 +16,12 @@ from epf.run import families, ljung_box, tables
 
 # Els panells per fila de l'rMAE per franges, i l'alçada de cada un entre la seva
 # amplada.
-BREAKDOWN_PER_ROW = 3
-BREAKDOWN_ASPECT = 0.8
+_BREAKDOWN_PER_ROW = 3
+_BREAKDOWN_ASPECT = 0.8
 
 # Cada franja de l'rMAE, pel nom de la seva figura: la mesura, la clau on va la franja i
 # el títol de l'eix.
-BREAKDOWNS = {
+_BREAKDOWNS = {
     "rmae_by_hour": ("rmae", "hour", "hora del dia"),
     "rmae_by_year": ("rmae_year", "subject", "any"),
     "rmae_by_decile": (
@@ -32,32 +32,32 @@ BREAKDOWNS = {
 }
 
 # Cada quantes hores s'escriu una hora a l'eix.
-HOUR_STEP = 3
+_HOUR_STEP = 3
 
 # Els caràcters que poden tenir en total les xifres d'un eix de franges per anar
 # planes; amb més, van dretes.
-LEVEL_CHARACTERS = 20
+_LEVEL_CHARACTERS = 20
 
 # Els panells per fila de la densitat del preu real contra la previsió, i les seves
 # caselles a cada eix.
-DENSITY_PER_ROW = 4
-DENSITY_BINS = 80
+_DENSITY_PER_ROW = 4
+_DENSITY_BINS = 80
 
 # L'alçada d'un panell d'una família, de l'amplada de la figura, entre la seva amplada:
 # la importància per grups i el vespre contra l'hora mateixa.
-FAMILY_ASPECT = 0.32
+_FAMILY_ASPECT = 0.32
 
 # El beeswarm per grups: l'alçada d'un panell entre la seva amplada, la dispersió dels
 # punts al voltant de la fila d'un grup, el diàmetre d'un punt en punts, a ull, entre
 # els de 0.55 i 2 que s'hi van provar, i els quantils del valor del grup entre els quals
 # va l'escala de colors.
-BEESWARM_ASPECT = 0.3
-BEESWARM_JITTER = 0.3
-BEESWARM_DOT = 1.4
-BEESWARM_RANGE = (0.05, 0.95)
+_BEESWARM_ASPECT = 0.3
+_BEESWARM_JITTER = 0.3
+_BEESWARM_DOT = 1.4
+_BEESWARM_RANGE = (0.05, 0.95)
 
 # L'alçada de la correlació de Spearman, en mm.
-SPEARMAN_HEIGHT = 70
+_SPEARMAN_HEIGHT = 70
 
 
 def _complete(where):
@@ -123,7 +123,7 @@ def _breakdowns(where, secondary, complete, colours):
     divideix. Les hores, d'1 a 24, i els decils, pel seu límit de dalt. Sense la còpia,
     no en dibuixa cap.
     """
-    for name, (measure, key, xlabel) in BREAKDOWNS.items():
+    for name, (measure, key, xlabel) in _BREAKDOWNS.items():
         found = {
             family: figure.rows(secondary, measure, family).dropna(subset=[key])
             for family in complete
@@ -132,7 +132,7 @@ def _breakdowns(where, secondary, complete, colours):
         if not shown:
             return
         drawing = figure.panel_grid(
-            len(shown) + 1, BREAKDOWN_PER_ROW, BREAKDOWN_ASPECT, shared_x=True
+            len(shown) + 1, _BREAKDOWN_PER_ROW, _BREAKDOWN_ASPECT, shared_x=True
         )
         total = drawing.panels[len(shown)]
         for panel, family in zip(drawing.panels, shown, strict=False):
@@ -158,7 +158,7 @@ def _breakdowns(where, secondary, complete, colours):
         total.title("totes les famílies")
         places = sorted(set(found[shown[0]][key].astype(int)))
         if key == "hour":
-            ticks = [place + 1 for place in places][::HOUR_STEP]
+            ticks = [place + 1 for place in places][::_HOUR_STEP]
             labels = [str(tick) for tick in ticks]
         elif measure == "rmae_decile":
             ticks = places
@@ -169,7 +169,7 @@ def _breakdowns(where, secondary, complete, colours):
             labels = [figure.catalan(f"{top:.0f}") for top in tops]
         else:
             ticks, labels = places, [str(place) for place in places]
-        turned = 90 if sum(map(len, labels)) > LEVEL_CHARACTERS else 0
+        turned = 90 if sum(map(len, labels)) > _LEVEL_CHARACTERS else 0
         for panel in drawing.panels[: len(shown) + 1]:
             panel.horizontal(1, **figure.REFERENCE_LINE)
             panel.xticks(ticks, labels, turned=turned)
@@ -194,10 +194,10 @@ def _density(where, complete):
         for family, fits in best.items()
     }
     every = np.concatenate([np.concatenate(found) for found in pairs.values()])
-    edges = np.linspace(every.min(), every.max(), DENSITY_BINS + 1)
+    edges = np.linspace(every.min(), every.max(), _DENSITY_BINS + 1)
     top = max(np.histogram2d(*found, bins=edges)[0].max() for found in pairs.values())
     drawing = figure.panel_grid(
-        len(complete), DENSITY_PER_ROW, 1, shared_x=True, shared_y=True
+        len(complete), _DENSITY_PER_ROW, 1, shared_x=True, shared_y=True
     )
     for panel, family in zip(drawing.panels, complete, strict=False):
         panel.density(*pairs[family], edges=edges, least=1, most=top)
@@ -219,7 +219,7 @@ def _groups(where, main, secondary, interpreted, colours):
     barra, del color de la família, i cada model ajustat en un punt.
     """
     drawing = figure.panel_grid(
-        len(interpreted), 1, FAMILY_ASPECT, shared_x=True, shared_y=True
+        len(interpreted), 1, _FAMILY_ASPECT, shared_x=True, shared_y=True
     )
     for panel, family in zip(drawing.panels, interpreted, strict=True):
         means = figure.rows(main, "share_mean", family, seed=None)
@@ -254,10 +254,10 @@ def _beeswarm(where, interpreted):
 
     Del primer model ajustat de cada família amb alguna contribució, la millor
     configuració de la primera seed: un punt per fila, pintat pel valor del grup a
-    l'hora de la fila entre els quantils de `BEESWARM_RANGE`, i el grup que més pesa, a
+    l'hora de la fila entre els quantils de `_BEESWARM_RANGE`, i el grup que més pesa, a
     dalt, com el resum per grups de Pesenti i O'Sullivan (2026).
     """
-    drawing = figure.panel_grid(len(interpreted), 1, BEESWARM_ASPECT)
+    drawing = figure.panel_grid(len(interpreted), 1, _BEESWARM_ASPECT)
     rng = np.random.default_rng(parameters.seeded("beeswarm"))
     for panel, family in zip(drawing.panels, interpreted, strict=True):
         _, path = figure.first_explained(where / family)
@@ -273,13 +273,13 @@ def _beeswarm(where, interpreted):
         order = np.argsort(np.abs(by_group).mean(axis=0), kind="stable")
         for place, number in enumerate(order):
             value = coloured[names[number]]
-            low, high = np.nanquantile(value, BEESWARM_RANGE)
+            low, high = np.nanquantile(value, _BEESWARM_RANGE)
             panel.points(
                 by_group[:, number],
-                place + rng.uniform(-BEESWARM_JITTER, BEESWARM_JITTER, len(value)),
+                place + rng.uniform(-_BEESWARM_JITTER, _BEESWARM_JITTER, len(value)),
                 by_value=np.clip((value - low) / ((high - low) or 1), 0, 1),
                 scale=figure.VALUE_SCALE,
-                size=BEESWARM_DOT,
+                size=_BEESWARM_DOT,
                 bordered=False,
                 as_image=True,
             )
@@ -307,7 +307,7 @@ def _spearman(where, secondary, interpreted, colours):
             names
         ]
         pairs[family] = measures.spearman_pairs(table.to_numpy(dtype=float))
-    drawing = figure.canvas(1, 1, SPEARMAN_HEIGHT)
+    drawing = figure.canvas(1, 1, _SPEARMAN_HEIGHT)
     (panel,) = drawing.panels
     positions = np.arange(len(interpreted))
     spread = [
@@ -348,7 +348,7 @@ def _late_against_own(where, secondary, interpreted):
     if not shown:
         return
     shades = {"own_hour": 0, "late_evening": 2}
-    drawing = figure.panel_grid(len(shown), 1, FAMILY_ASPECT, shared_x=True)
+    drawing = figure.panel_grid(len(shown), 1, _FAMILY_ASPECT, shared_x=True)
     for panel, family in zip(drawing.panels, shown, strict=True):
         model = families.MODEL_OF[family]
         for kind, number in shades.items():
@@ -360,7 +360,7 @@ def _late_against_own(where, secondary, interpreted):
             )
         unit = figure.rows(secondary, "own_hour", family, seed=None)["unit"].iloc[0]
         panel.title(f"{figure.FAMILY_LABELS[family]}, en {unit}")
-        panel.xticks(np.arange(1, HOURS_PER_DAY + 1)[::HOUR_STEP])
+        panel.xticks(np.arange(1, HOURS_PER_DAY + 1)[::_HOUR_STEP])
     figure.label_once(drawing, "hora prevista", "contribució absoluta mitjana")
     drawing.legend(
         [

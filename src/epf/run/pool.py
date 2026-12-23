@@ -10,10 +10,10 @@ from epf.outside import multiprocessing, os, signal, threading, traceback
 # Segons que el pare espera que torni alguna tasca abans de tornar-ho a mirar. On una
 # espera no es pot interrompre, com l'adquisició d'un lock fora de POSIX segons la
 # documentació de `threading`, és el que pot trigar un Ctrl+C a arribar-li.
-WAIT = 1
+_WAIT = 1
 
 
-class Failure(Exception):
+class _Failure(Exception):
     """La fallada d'una tasca que no és un refús, amb el traceback del seu procés.
 
     També la d'una tasca que un procés mort ha deixat sense fer, com un que el sistema
@@ -25,7 +25,7 @@ class Failure(Exception):
         self.line, self.trace = line, trace
 
 
-def environment(threads):
+def _environment(threads):
     """Torna les variables d'entorn que limiten els fils de cada procés a `threads`.
 
     Entre operacions de TensorFlow, un sol fil, el valor amb què es va mesurar el límit.
@@ -57,14 +57,14 @@ def _orphaned():
 
 
 def _task(function, *arguments):
-    """Fa una tasca, i una fallada que no és un refús en surt com a `Failure`."""
+    """Fa una tasca, i una fallada que no és un refús en surt com a `_Failure`."""
     try:
         return function(*arguments)
     except Refusal:
         raise
     except Exception as error:
         trace = traceback.told(error)
-        raise Failure(f"{type(error).__name__}: {error}", trace) from None
+        raise _Failure(f"{type(error).__name__}: {error}", trace) from None
 
 
 def _logged(log, label, message, trace):
@@ -131,12 +131,12 @@ def done(tasks, workers, threads, log, block, on_return=None, on_failure=None):
     tasks = iter(tasks)
     results, broken = {}, False
     with concurrent.make_pool(
-        workers, _started, str(log), environment(threads), Failure
+        workers, _started, str(log), _environment(threads), _Failure
     ) as pool:
         try:
             broken = _fed(pool, tasks, workers, block, log, on_failure)
             while len(pool):
-                for label, result, error in pool.settled(WAIT):
+                for label, result, error in pool.settled(_WAIT):
                     family, seed, kind, _ = label
                     trace = None
                     if error is None:
@@ -150,7 +150,7 @@ def done(tasks, workers, threads, log, block, on_return=None, on_failure=None):
                         continue
                     if isinstance(error, Refusal):
                         message = str(error)
-                    elif isinstance(error, Failure):
+                    elif isinstance(error, _Failure):
                         message, trace = error.line, error.trace
                     else:
                         # El pool mateix, no la tasca, com un resultat que no es pot

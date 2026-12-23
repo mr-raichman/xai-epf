@@ -7,13 +7,13 @@ from statsmodels.stats.diagnostic import acorr_ljungbox
 
 from epf import Refusal
 from epf.contract.metrics import (
-    LAGS,
+    _LAGS,
     _extremes,
-    corrected_t_test,
-    daily_errors,
-    diebold_mariano,
-    ljung_box,
-    one_seed,
+    _corrected_t_test,
+    _daily_errors,
+    _diebold_mariano,
+    _ljung_box,
+    _one_seed,
     part_i_main,
     part_i_secondary,
     part_i_tests,
@@ -99,8 +99,8 @@ def test_without_gaps_the_statistic_is_the_usual_ljung_box():
     series = np.zeros(500)
     for t in range(1, len(series)):
         series[t] = 0.3 * series[t - 1] + rng.normal()
-    statistic, value, _ = ljung_box(series)
-    expected = acorr_ljungbox(series, lags=[LAGS])
+    statistic, value, _ = _ljung_box(series)
+    expected = acorr_ljungbox(series, lags=[_LAGS])
     assert statistic == pytest.approx(expected["lb_stat"].iloc[0])
     assert value == pytest.approx(expected["lb_pvalue"].iloc[0])
 
@@ -109,7 +109,7 @@ def test_a_missing_day_is_left_out_of_its_pairs_as_r_does():
     # Feta a mà amb l'`acf0` de R: la mitjana dels presents és 3, la covariància a 0 és
     # 10/4, la del retard 1 són dos parells que sumen 4 dividits per 2 + 1, r = 8/15, i
     # amb n = 4, Q = 4 · 6 · r^2 / 3.
-    statistic, _, correlations = ljung_box(
+    statistic, _, correlations = _ljung_box(
         np.array([1.0, 2.0, np.nan, 4.0, 5.0]), lags=1
     )
     assert correlations[0] == pytest.approx(8 / 15)
@@ -120,7 +120,7 @@ def test_each_day_comes_from_the_first_seed_that_tests_it():
     """Un dia d'una altra seed donaria un valor p plausible sobre una altra sèrie."""
     first = (np.array(["2020-01-01", "2020-01-02"], dtype="datetime64[D]"), 1.0)
     second = (np.array(["2020-01-02", "2020-01-04"], dtype="datetime64[D]"), 2.0)
-    series = daily_errors(
+    series = _daily_errors(
         [(days, np.full((len(days), 24), error)) for days, error in (first, second)]
     )
     assert np.array_equal(series, [1.0, 1.0, np.nan, 2.0], equal_nan=True)
@@ -138,7 +138,7 @@ def test_the_errors_metrics_by_hand():
     days = np.arange("2019-01-01", "2019-01-15", dtype="datetime64[D]")
     actual = np.array([_day(10 if day < 7 else 20) for day in range(14)])
     predicted = actual - np.where(np.arange(14) < 7, 1.0, -4.0)[:, None]
-    found = one_seed(days, actual, predicted)
+    found = _one_seed(days, actual, predicted)
     assert found["wmae"] == pytest.approx(0.15)
     assert found["wape"] == pytest.approx(5 / 30)
     assert found["mean_error"] == pytest.approx(-1.5)
@@ -153,7 +153,7 @@ def test_the_correlations_and_cov_e_match_other_implementations():
     actual = np.round(rng.normal(50, 20, (30, 24)), -1)
     predicted = np.round(actual + rng.normal(0, 8, (30, 24)), -1)
     days = np.arange("2019-01-01", "2019-01-31", dtype="datetime64[D]")
-    found = one_seed(days, actual, predicted)
+    found = _one_seed(days, actual, predicted)
     error = actual - predicted
     assert found["corr"] == pytest.approx(
         stats.pearsonr(actual.ravel(), predicted.ravel()).statistic
@@ -256,10 +256,10 @@ def test_the_dm_tests_by_hand():
     # 3 / √(8 / 3 / 3) = 9 / (2√2), al dia i a cada hora.
     first = np.repeat([[2.0], [-4.0], [6.0]], 24, axis=1)
     second = np.ones((3, 24))
-    day, hours = diebold_mariano(first, second)
+    day, hours = _diebold_mariano(first, second)
     expected = 1 - stats.norm.cdf(9 / (2 * 2**0.5))
     assert day == pytest.approx(expected) and hours == pytest.approx([expected] * 24)
-    assert diebold_mariano(second, first)[0] == pytest.approx(1 - expected)
+    assert _diebold_mariano(second, first)[0] == pytest.approx(1 - expected)
 
 
 def test_the_corrected_t_test_by_hand():
@@ -267,7 +267,7 @@ def test_the_corrected_t_test_by_hand():
     # proporció de setmanes de la partició, 80 de prova sobre 193 + 129.
     ratio = 80 / 322
     scale = ((1 / 4 + ratio) * 14 / 3) ** 0.5
-    found = corrected_t_test(np.array([1.0, 2.0, 3.0, 6.0]), ratio, 0.5)
+    found = _corrected_t_test(np.array([1.0, 2.0, 3.0, 6.0]), ratio, 0.5)
     assert found["t_statistic"] == pytest.approx(3 / scale)
     assert found["t_test"] == pytest.approx(2 * stats.t.sf(3 / scale, 3))
     assert found["t_left"] == pytest.approx(stats.t.cdf(-0.5, 3, loc=3, scale=scale))
@@ -276,7 +276,7 @@ def test_the_corrected_t_test_by_hand():
         found[name] for name in ("t_left", "t_rope", "t_right")
     ) == pytest.approx(1)
     assert all(
-        np.isnan(value) for value in corrected_t_test(np.ones(4), ratio, 0.5).values()
+        np.isnan(value) for value in _corrected_t_test(np.ones(4), ratio, 0.5).values()
     )
 
 

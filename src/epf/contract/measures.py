@@ -22,7 +22,7 @@ PER_GW = 1000
 # Els grups que tenen panells de dependència: els de les sèries que l'arbre llegeix a
 # l'hora de la fila, un valor per fila, les previsions com a Trebbien et al. (2023) i
 # el programa igual, en MW o en MWh.
-DEPENDENCE = {
+_DEPENDENCE = {
     name
     for name, (series, _) in information.groups().items()
     if KINDS[SERIES[series].kind].at_the_hour
@@ -34,11 +34,11 @@ PARTNERS = 3
 
 # El grup del preu del dia abans, i les seves hores 22 a 24, 21 a 23 comptades des de
 # 0: el vespre que Uniejewski et al. (2016) troben més triat que l'hora mateixa.
-PRICE = information.column(information.PRICE, 1)
-LATE_HOURS = [21, 22, 23]
+_PRICE = information.column(information.PRICE, 1)
+_LATE_HOURS = [21, 22, 23]
 
 # Els grups primers que comparen dos acords de Krishna et al. (2024).
-TOP = 3
+_TOP = 3
 
 
 def contributions(model):
@@ -52,7 +52,7 @@ def contributions(model):
     return values.transpose(0, 2, 1).reshape(-1, values.shape[1])
 
 
-def importances(values, groups):
+def _importances(values, groups):
     """Torna la importància de cada columna i la de cada grup, la seva part del total.
 
     És la mitjana del valor absolut de les contribucions, en part del total com la
@@ -82,8 +82,8 @@ def ordered(names):
 
 
 def present(model):
-    """Torna els grups de `DEPENDENCE` que porta un model ajustat, en el seu ordre."""
-    return [str(name) for name in dict.fromkeys(model["groups"]) if name in DEPENDENCE]
+    """Torna els grups de `_DEPENDENCE` que porta un model ajustat, en el seu ordre."""
+    return [str(name) for name in dict.fromkeys(model["groups"]) if name in _DEPENDENCE]
 
 
 def members(model, name):
@@ -123,13 +123,13 @@ def line(model, values, name):
     return float(slope), float(intercept)
 
 
-def slope(model, values, name):
+def _slope(model, values, name):
     """Torna el pendent per GW de la contribució del grup `name` contra el seu valor."""
     return line(model, values, name)[0]
 
 
-def strengths(model):
-    """Torna la força de cada grup amb cada sèrie de `DEPENDENCE` a les interaccions.
+def _strengths(model):
+    """Torna la força de cada grup amb cada sèrie de `_DEPENDENCE` a les interaccions.
 
     De cada sèrie, la mitjana del valor absolut de la suma de les interaccions de les
     columnes de cada altre grup amb la seva, el doble, com la dibuixa la figura: SHAP
@@ -154,41 +154,41 @@ def summarised(model, selection=False):
     """Torna el que les mesures llegeixen d'un model ajustat obert.
 
     `None` si no té cap contribució. Si no, la part de cada grup en la importància,
-    `shares`, en l'ordre d'`ordered`; el pendent per GW de cada grup de `DEPENDENCE`,
+    `shares`, en l'ordre d'`ordered`; el pendent per GW de cada grup de `_DEPENDENCE`,
     `slopes`; i la unitat de les contribucions, `unit`. Amb `selection`, les columnes,
     `columns`, i si les contribucions de cada una a cada hora prevista no són totes
     zero, `selected`, `(24, columnes)`. D'un fitxer amb interaccions, `strengths`,
     `partners`. La contribució absoluta mitjana de cada grup, `magnitudes`, i la de cada
     fila, `rows`, `(files, grups)`. Amb les 24 hores del preu del dia abans, la seva
     contribució absoluta mitjana a cada hora prevista, a la mateixa hora, `own_hour`, i
-    de mitjana a les de `LATE_HOURS`, `late_evening`.
+    de mitjana a les de `_LATE_HOURS`, `late_evening`.
     """
     values = contributions(model)
     if not np.any(values):
         return None
     groups = model["groups"]
-    _, shares = importances(values, groups)
+    _, shares = _importances(values, groups)
     names = ordered(shares)
     every = np.asarray(values, dtype=np.float64)
     rows = np.stack([every[:, groups == name].sum(axis=1) for name in names], axis=1)
     found = {
         "shares": {name: float(shares[name]) for name in names},
-        "slopes": {name: slope(model, values, name) for name in present(model)},
+        "slopes": {name: _slope(model, values, name) for name in present(model)},
         "unit": str(model["unit"]),
         "magnitudes": dict(zip(names, np.abs(rows).mean(axis=0).tolist(), strict=True)),
         "rows": rows,
     }
-    if np.sum(groups == PRICE) == HOURS_PER_DAY:
+    if np.sum(groups == _PRICE) == HOURS_PER_DAY:
         hours = np.arange(len(every)) % HOURS_PER_DAY
         # A cada hora prevista, de cada hora del preu.
         heat = np.array(
             [
-                np.abs(every[hours == hour][:, members(model, PRICE)]).mean(axis=0)
+                np.abs(every[hours == hour][:, members(model, _PRICE)]).mean(axis=0)
                 for hour in range(HOURS_PER_DAY)
             ]
         )
         found["own_hour"] = np.diag(heat)
-        found["late_evening"] = heat[:, LATE_HOURS].mean(axis=1)
+        found["late_evening"] = heat[:, _LATE_HOURS].mean(axis=1)
     if selection:
         hours = np.tile(np.arange(HOURS_PER_DAY), len(values) // HOURS_PER_DAY)
         found["columns"] = [str(column) for column in model["columns"]]
@@ -199,7 +199,7 @@ def summarised(model, selection=False):
             ]
         )
     if "interactions" in model:
-        found["partners"] = strengths(model)
+        found["partners"] = _strengths(model)
     return found
 
 
@@ -375,7 +375,7 @@ def part_ii_main(models, roles):
 
 def counter_share(model, counter):
     """Torna la part de la columna `counter` en la importància de les d'un model."""
-    by_column, _ = importances(contributions(model), model["groups"])
+    by_column, _ = _importances(contributions(model), model["groups"])
     return float(by_column[list(model["columns"]).index(counter)])
 
 
@@ -446,7 +446,7 @@ def _agreements(first, second):
 
     Cada una és `(parts, pendents)`, les mitjanes de la seed en el mateix ordre de
     grups i de sèries: la correlació dels rànquings i l'acord dels parells sobre les
-    parts, el dels `TOP` primers i el dels seus llocs, i el del signe dels pendents.
+    parts, el dels `_TOP` primers i el dels seus llocs, i el del signe dels pendents.
     """
     (shares, slopes), (other_shares, other_slopes) = first, second
     order = np.argsort(-shares, kind="stable")
@@ -463,8 +463,8 @@ def _agreements(first, second):
                 ]
             )
         ),
-        "feature_agreement": len(set(order[:TOP]) & set(other_order[:TOP])) / TOP,
-        "rank_agreement": float(np.mean(order[:TOP] == other_order[:TOP])),
+        "feature_agreement": len(set(order[:_TOP]) & set(other_order[:_TOP])) / _TOP,
+        "rank_agreement": float(np.mean(order[:_TOP] == other_order[:_TOP])),
         "sign_agreement": float(np.mean(np.sign(slopes) == np.sign(other_slopes))),
     }
 
