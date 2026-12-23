@@ -4,10 +4,10 @@ import numpy as np
 
 
 def scored(predicted, actual):
-    """Torna l'R² i el MAE de totes les files juntes.
+    """Return the R² and the MAE of all the rows together.
 
-    Falla amb un preu real absent, i refusa una predicció que no és un número finit: un
-    sol NaN tornaria NaN totes dues puntuacions sense dir-ho.
+    It fails with an absent actual price, and refuses a prediction that is not a finite
+    number: a single NaN would turn both scores NaN without saying so.
     """
     from epf import Refusal
     from epf.run.shared.mae import mae
@@ -30,14 +30,14 @@ def scored(predicted, actual):
 
 
 def _fail_on_absent(actual):
-    """Falla si el preu real té cap valor absent, i diu quants.
+    """Fail if the actual price has any absent value, and say how many.
 
-    Un NaN faria tornar NaN la mesura sencera, o la faria saltar l'hora i informar-la
-    com si fos neta, segons com es mitjanés.
+    A NaN would turn the whole measure NaN, or would make it skip the hour and report it
+    as if it were clean, depending on how it was averaged.
     """
     absent = int(np.isnan(np.asarray(actual)).sum())
-    # Només un error del codi hi arriba, i n'hi ha prou amb el recompte: el dataset no
-    # té cap preu absent dins del seu tram, i cada sèrie es llegeix retallada al seu.
+    # Only an error of the code reaches here, and the count is enough: the dataset has
+    # no absent price within its stretch, and each series is read trimmed to its own.
     if absent:
         raise ValueError(
             "el preu real té 1 valor absent"

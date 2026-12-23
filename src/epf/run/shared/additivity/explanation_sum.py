@@ -2,10 +2,10 @@
 
 
 def summed(base, values, axis):
-    """Torna la base més les contribucions sumades sobre `axis`, en `float64`.
+    """Return the base plus the contributions summed over `axis`, in `float64`.
 
-    Torna també la suma dels seus valors absoluts, que fita el que l'arrodoniment a
-    `float32` hi pot haver mogut.
+    It also returns the sum of their absolute values, which bounds what the rounding to
+    `float32` can have moved there.
     """
     import numpy as np
 

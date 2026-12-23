@@ -2,9 +2,9 @@
 
 
 def partition(built, seed):
-    """Torna la partició d'una seed sobre unes matrius, `built`, com `split.split`.
+    """Return the partition of a seed over some matrices, `built`, as `split.split`.
 
-    Sense els seus dies suprimits, i amb el gap del seu information set.
+    Without its deleted days, and with the gap of its information set.
     """
     from epf.run.shared.partition import split
     from epf.parameters import DEVELOPMENT

@@ -1,20 +1,20 @@
-"""La cerca de l'arbre, sobre la graella del grup de Trebbien et al. (2023).
+"""The tree's search, on the grid of the group of Trebbien et al. (2023).
 
-L'article no publica la seva cerca, i el seu codi, que la porta, no és enlloc. La
-graella és la del codi de dos dels seus autors per a un altre problema, amb LightGBM.
+The article does not publish its search, and its code, which carries it, is nowhere. The
+grid is that of the code of two of its authors for another problem, with LightGBM.
 """
 
 from epf.run.lightgbm_name import NAME
 from epf.run.lightgbm_plan import FAMILIES
 from epf.run.searcher import Searcher
 
-# La matriu de la cerca, la per hora, com la de la passada.
+# The search's matrix, the hourly one, as the pass's.
 _MATRIX = "hourly"
 
-# La graella del codi de Kruse, Schäfer i Witthaut (2022) per a l'activació de la
-# reserva secundària, `scripts/6_model_fit.py` de `johkruse/XAI-for-aFRR-activation`; la
-# mostra de files 0.75 en lloc del seu 0.9, que deixa fora les files de quart en quart
-# fins a la meitat.
+# The grid of the code of Kruse, Schäfer and Witthaut (2022) for the activation of the
+# secondary reserve, `scripts/6_model_fit.py` of `johkruse/XAI-for-aFRR-activation`; the
+# sample of rows 0.75 instead of its 0.9, which leaves out the rows a quarter at a time
+# up to half.
 _GRID = {
     "num_leaves": (10, 30, 200, 900),
     "max_depth": (10, 5),
@@ -23,23 +23,23 @@ _GRID = {
     "min_child_samples": (50, 100, 500),
 }
 
-# Com es cerca, que el study desa i compara amb el d'ara: la graella, i els números
-# fixos de la família.
+# How it is searched, which the study saves and compares with the current one: the grid,
+# and the family's fixed numbers.
 _SPACE = _GRID
 _FIXED = FAMILIES[NAME]["fixed"]
 
 
 def _drawn(family, trial):
-    """Torna el punt de la graella que proposa un trial."""
+    """Return the point of the grid a trial proposes."""
     return {name: trial.categorical(name, values) for name, values in _GRID.items()}
 
 
 def _trial(family, drawn, train, validate, seed):
-    """Ajusta el punt d'un trial, `drawn`, i el puntua pel MAE de la validació.
+    """Fit the point of a trial, `drawn`, and score it by the validation MAE.
 
-    S'ajusta amb les files d'entrenament, `train`, i l'early stopping l'atura quan la
-    validació, `validate`, deixa de millorar, com a la passada. Torna el punt, la
-    puntuació i els arbres amb què es queda.
+    It is fitted with the training rows, `train`, and early stopping stops it when the
+    validation, `validate`, stops improving, as in the pass. It returns the point, the
+    score and the trees it keeps.
     """
     from epf.run.shared.mae import mae
     from epf.run.hyperparameters import MOST_TREES

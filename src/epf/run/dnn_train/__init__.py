@@ -1,14 +1,14 @@
-"""La passada de la xarxa neuronal."""
+"""The network's pass."""
 
 from epf.run.shared.dnn import network
 from epf.run.shared.additivity.explanation_sum import summed
 
 
 def _fitted(X, y, parts, explained, seed, numbers, information_set):
-    """Ajusta la xarxa d'una configuració i n'explica les files explicades.
+    """Fit the network of a configuration and explain its explained rows.
 
-    Explica la predicció de cada hora contra els dies d'entrenament, cada columna en el
-    seu grup de l'information set resolt `information_set`.
+    It explains the prediction of each hour against the training days, each column in
+    its group of the resolved information set `information_set`.
     """
     import numpy as np
 
@@ -31,9 +31,9 @@ def _fitted(X, y, parts, explained, seed, numbers, information_set):
     )
     explanation = attribution.explained(X[shown], fit.explanation)
     shown_predicted, training_predicted, test_predicted = fit.predictions
-    # La base més les contribucions torna la predicció de cada fila, i la base és la
-    # mitjana de la predicció sobre tots els dies d'entrenament. Tot en `float64`: en
-    # `float32`, la mitjana d'un miler de dies se'n va més que el marge.
+    # The base plus the contributions returns the prediction of each row, and the base
+    # is the mean of the prediction over all the training days. All in `float64`: in
+    # `float32`, the mean of a thousand days strays further than the margin.
     total, _ = summed(explanation.base, explanation.values, 1)
     gap = max(
         np.abs(total - shown_predicted).max(),
@@ -62,10 +62,10 @@ def _fitted(X, y, parts, explained, seed, numbers, information_set):
 
 
 def train(family, folder, seed, configuration, explained_days, built):
-    """Ajusta, comprova, puntua i desa una configuració del pla d'una seed.
+    """Fit, check, score and save a configuration of a seed's plan.
 
-    `explained_days` són els dies de prova que s'expliquen, tots amb `None`, i `built`
-    les matrius de la passada. Torna com s'ha aturat l'ajust, en una línia.
+    `explained_days` are the test days that are explained, all with `None`, and `built`
+    the pass's matrices. It returns how the fit stopped, in a line.
     """
     from epf.shared.family_folders import family_files
     from epf.run.shared import partition
@@ -92,11 +92,11 @@ def train(family, folder, seed, configuration, explained_days, built):
 
 
 def _sums(found):
-    """Torna la suma de la xarxa neuronal sobre el seu fitxer, `found`.
+    """Return the network's sum on its file, `found`.
 
-    La base més les contribucions, contra la predicció de prova dels dies explicats. La
-    de la base contra la mitjana dels dies d'entrenament només es fa a la passada: el
-    fitxer no en desa la predicció.
+    The base plus the contributions, against the test prediction of the explained days.
+    That of the base against the mean of the training days is only made in the pass: the
+    file does not save its prediction.
     """
     from epf.shared.calendar.hours_per_day import HOURS_PER_DAY
     from epf.run.shared.additivity.explained_prediction import explained_prediction

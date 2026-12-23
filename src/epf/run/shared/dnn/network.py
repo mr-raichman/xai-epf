@@ -1,16 +1,16 @@
-"""La xarxa neuronal, la xarxa de punt de Marcjasz et al. (2023).
+"""The network, the point network of Marcjasz et al. (2023).
 
-L'ajust, sobre la matriu diària; la xarxa es construeix com al codi de l'article.
+The fit, on the daily matrix; the network is built as in the article's code.
 """
 
 from epf.run.hyperparameters import EPOCHS
 
 
 def _patience_at(batch):
-    """Torna la paciència de l'early stopping en èpoques a un batch de `batch` dies.
+    """Return the patience of the early stopping in epochs at a batch of `batch` days.
 
-    Són les èpoques que fan tantes actualitzacions dels pesos com `PATIENCE_EPOCHS`
-    èpoques a `PATIENCE_BATCH`.
+    They are the epochs that make as many updates of the weights as `PATIENCE_EPOCHS`
+    epochs at `PATIENCE_BATCH`.
     """
     from epf.run.hyperparameters import PATIENCE_BATCH, PATIENCE_EPOCHS
 
@@ -18,10 +18,10 @@ def _patience_at(batch):
 
 
 def stopped(epochs, batch):
-    """Torna per què s'atura un ajust que es queda l'època `epochs`, i quantes en fa.
+    """Return why a fit that keeps the epoch `epochs` stops, and how many it makes.
 
-    Per `"ceiling"`, `EPOCHS`, si amb la paciència del seu batch, `batch`, el passaria,
-    i si no per `"patience"`.
+    By `"ceiling"`, `EPOCHS`, if with the patience of its batch, `batch`, it would pass
+    it, and if not by `"patience"`.
     """
     if epochs + _patience_at(batch) > EPOCHS:
         return "ceiling", EPOCHS
@@ -39,15 +39,15 @@ def fit_rows(
     explaining=None,
     scoring=False,
 ):
-    """Ajusta una xarxa amb `train`, amb early stopping sobre `validate`, i la fa dir.
+    """Fit a network with `train`, with early stopping on `validate`, and have it say.
 
-    Tots dos són parelles `(X, y)`. El batch és el de `tuned`, i `patience`, en èpoques,
-    la d'aquest batch si és `None`. Fixa totes les seeds globals amb la de l'ajust de la
-    partició `seed`. La xarxa és la de les èpoques de la millor, i no es desa: torna
-    la millor època, comptada des d'1, la predicció de cada `X` de `predicting`, `(files,
-    24)`, i, amb `explaining`, una parella `(background, X)`, l'atribució de la
-    predicció de `X` contra la mitjana de la de `background`, i, amb `scoring`, la
-    pèrdua de validació de Keras.
+    Both are pairs `(X, y)`. The batch is that of `tuned`, and `patience`, in epochs,
+    that of this batch if it is `None`. It fixes all the global seeds with that of the
+    fit of the partition `seed`. The network is that of the epochs of the best, and is
+    not saved: it returns the best epoch, counted from 1, the prediction of each `X` of
+    `predicting`, `(rows, 24)`, and, with `explaining`, a pair `(background, X)`, the
+    attribution of the prediction of `X` against the mean of that of `background`, and,
+    with `scoring`, Keras's validation loss.
     """
     from epf.run.shared.dnn.inputs import inputs
     from epf.outside import keras

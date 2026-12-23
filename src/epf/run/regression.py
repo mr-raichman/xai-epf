@@ -6,14 +6,14 @@ and under them the two robust scalings of Lago et al. (2021), the median's and t
 over it: each column's median and scale come from the fitting rows, never from the rows
 predicted.
 
-Cada hora té el seu model, ajustat només amb les files de la seva hora de la matriu per
-hora, que porten les previsions i el programa a aquella hora, com l'article hi porta la
-previsió de càrrega. Preus i entrades passen per la transformació de Lago et al. (2021):
-la logarítmica de l'article no admet preus a zero o per sota. Abans del càstig cada
-columna s'estandarditza sobre les files d'ajust, com fa `lasso.m` amb les de l'article,
-i el càstig és un per a les 24 hores, com a l'article.
+Each hour has its model, fitted only with the rows of its hour of the hourly matrix,
+which carry the forecasts and the schedule at that hour, as the article carries the load
+forecast there. Prices and inputs go through the transformation of Lago et al. (2021):
+the article's logarithmic one admits no prices at zero or below. Before the penalty each
+column is standardized over the fitting rows, as `lasso.m` does with the article's, and
+the penalty is one for the 24 hours, as in the article.
 
-Tot és sobre files donades, les d'entrenament d'una seed.
+All is over given rows, the training ones of a seed.
 """
 
 import collections
@@ -23,37 +23,38 @@ import pandas as pd
 
 from epf.shared.calendar.calendar_columns import HOUR
 
-# El model d'una hora i el que cal per llegir-lo. `model` són els coeficients, el terme
-# constant i les iteracions de la recta ajustada, `sklearn.Fit`, i `columns` les de la
-# matriu del model en el seu ordre, les escalades i després les dummies del dia de la setmana,
-# sense cap de les que no es mouen a les files de l'hora. `inputs` escala les entrades,
-# `standard` estandarditza la matriu, `target` escala l'objectiu i és qui torna a
-# EUR/MWh, i `background` és la mitjana de cada columna de la matriu, d'on surten les
-# contribucions.
+# The model of an hour and what it takes to read it. `model` are the coefficients, the
+# intercept and the iterations of the fitted line, `sklearn.Fit`, and `columns` those of
+# the model's matrix in their order, the scaled ones and then the dummies of the day of
+# the week, without any of those that do not move in the hour's rows. `inputs` scales
+# the inputs, `standard` standardizes the matrix, `target` scales the target and is what
+# returns to EUR/MWh, and `background` is the mean of each column of the matrix, from
+# which the contributions come.
 _Hour = collections.namedtuple(
     "_Hour", "model columns inputs standard target background"
 )
 
-# La mitjana i la desviació típica de cada columna de la matriu sobre les files d'ajust.
+# The mean and the standard deviation of each column of the matrix over the fitting
+# rows.
 _Standard = collections.namedtuple("_Standard", "mean scale")
 
-# L'atribució de cada fila, a l'espai transformat: les contribucions per columna, la
-# base de l'hora de la fila i la predicció de la fila al mateix espai, que és la que
-# base més contribucions ha de tornar.
+# The attribution of each row, in the transformed space: the contributions per column,
+# the base of the row's hour and the row's prediction in the same space, which is the
+# one base plus contributions must return.
 _Explanation = collections.namedtuple("_Explanation", "values base transformed")
 
 
 def _unstandardized(rows, fitted):
-    """Torna les files com la matriu d'una hora, `fitted`, abans d'estandarditzar."""
+    """Return the rows as the matrix of an hour, `fitted`, before standardizing."""
     scaled = len(fitted.inputs.median)
     values = rows[fitted.columns].to_numpy(dtype=float)
     return np.hstack([fitted.inputs.forward(values[:, :scaled]), values[:, scaled:]])
 
 
 def _design(rows, fitted):
-    """Torna les files com la matriu del model d'una hora, `fitted`.
+    """Return the rows as the matrix of an hour's model, `fitted`.
 
-    Les entrades, transformades, i les dummies del dia de la setmana, estandarditzades.
+    The inputs, transformed, and the dummies of the day of the week, standardized.
     """
     return (
         _unstandardized(rows, fitted) - fitted.standard.mean
@@ -61,13 +62,13 @@ def _design(rows, fitted):
 
 
 def _prepared(rows, target):
-    """Prepara les files d'una hora per al seu model.
+    """Prepare the rows of an hour for its model.
 
-    Torna el que cal per llegir el model, encara sense model, la matriu i l'objectiu
-    transformat. Una columna que no es mou a les files de l'hora no hi entra, que és la
-    previsió solar de nit. La que es mou sense MAD s'escala per la seva desviació
-    típica, que és la solar dels vespres d'estiu: la transformació de Lago et al. (2021)
-    la refusaria.
+    It returns what it takes to read the model, still without a model, the matrix and
+    the transformed target. A column that does not move in the hour's rows does not
+    enter, which is the solar forecast at night. One that moves without a MAD is scaled
+    by its standard deviation, which is the solar one of summer evenings: the
+    transformation of Lago et al. (2021) would refuse it.
     """
     from epf.shared.calendar.calendar_columns import DAY_OF_WEEK_COLUMNS
 
@@ -82,10 +83,10 @@ def _prepared(rows, target):
     output = _Scaler(target.to_numpy(dtype=float)[:, np.newaxis], [target.name])
     fitted = _Hour(None, scaled + dummies, inputs, None, output, None)
     unstandardized = _unstandardized(rows, fitted)
-    # Cada columna, les dummies també, a mitjana zero i variància u sobre les files
-    # d'ajust abans del càstig, com fa `lasso.m` amb les d'Uniejewski et al. (2016).
-    # La variància divideix per n, com NumPy: la documentació de `lasso.m` no diu per
-    # quant.
+    # Each column, the dummies too, at mean zero and variance one over the fitting rows
+    # before the penalty, as `lasso.m` does with those of Uniejewski et al. (2016). The
+    # variance divides by n, as NumPy does: the documentation of `lasso.m` does not say
+    # by how much.
     fitted = fitted._replace(
         standard=_Standard(unstandardized.mean(axis=0), unstandardized.std(axis=0))
     )
@@ -94,7 +95,7 @@ def _prepared(rows, target):
 
 
 def _fit_hour(rows, target, penalty, mixing):
-    """Ajusta el model d'una hora amb les seves files i prou."""
+    """Fit the model of an hour with its rows and no more."""
     from epf.run.hyperparameters import MAX_ITER
 
     fitted, matrix, scaled_target = _prepared(rows, target)
@@ -105,7 +106,7 @@ def _fit_hour(rows, target, penalty, mixing):
 
 
 def _by_hour(X):
-    """Torna les posicions de les files de cada hora."""
+    """Return the positions of the rows of each hour."""
     from epf.shared.calendar.hours_per_day import HOURS_PER_DAY
 
     hours = X[HOUR].to_numpy()
@@ -113,25 +114,25 @@ def _by_hour(X):
 
 
 def fit_rows(X, y, penalty, mixing):
-    """Ajusta els 24 models, cada un amb les files de la seva hora i cap més."""
+    """Fit the 24 models, each one with the rows of its hour and no other."""
     return tuple(
         _fit_hour(X.iloc[rows], y.iloc[rows], penalty, mixing) for rows in _by_hour(X)
     )
 
 
 def iterations(model):
-    """Torna les iteracions del descens de coordenades del model de cada hora."""
+    """Return the iterations of the coordinate descent of each hour's model."""
     return [fitted.model.iterations for fitted in model]
 
 
 def largest_penalty(X, y, mixing):
-    """Torna el càstig més petit que deixa a zero tots els coeficients de les 24 hores.
+    """Return the smallest penalty leaving all the coefficients of the 24 hours at zero.
 
-    És amb la barreja `mixing`. El de cada hora és el de scikit-learn, el màxim sobre
-    les columnes de `|X'y|` dividit per les files i per la barreja, sobre la matriu i
-    l'objectiu del model de l'hora centrats, perquè el model ajusta un terme constant.
-    Un sol càstig serveix les 24 hores, i per deixar-les totes a zero ha de ser el més
-    gran dels 24.
+    It is with the mixing `mixing`. That of each hour is scikit-learn's, the maximum
+    over the columns of `|X'y|` divided by the rows and by the mixing, on the matrix and
+    the target of the hour's model centred, because the model fits an intercept. A
+    single penalty serves the 24 hours, and to leave them all at zero it must be the
+    largest of the 24.
     """
     found = []
     for rows in _by_hour(X):
@@ -142,16 +143,16 @@ def largest_penalty(X, y, mixing):
 
 
 def _linear(model, matrix):
-    """Torna la predicció del model d'una hora, `model`, de cada fila de `matrix`.
+    """Return the prediction of an hour's model, `model`, of each row of `matrix`.
 
-    El producte de la fila pels coeficients, més el terme constant, a l'espai
-    transformat.
+    The product of the row by the coefficients, plus the intercept, in the transformed
+    space.
     """
     return matrix @ model.coefficients + model.intercept
 
 
 def predict_rows(model, X):
-    """Torna la predicció de cada fila en EUR/MWh, del model de la seva hora."""
+    """Return the prediction of each row in EUR/MWh, by the model of its hour."""
     from epf.run.elastic_net_name import NAME
 
     predicted = np.empty(len(X))
@@ -163,14 +164,14 @@ def predict_rows(model, X):
 
 
 class _Median:
-    """El valor centrat en la mediana de cada columna i dividit per la seva MAD.
+    """The value centred on the median of each column and divided by its MAD.
 
-    Una columna sense MAD es refusa, on el codi de l'article divideix per zero sense dir
-    res. Qui declara `std_where_flat` hi posa en canvi la desviació típica: és el cas
-    d'una previsió solar que val zero més de la meitat dels dies a una hora del vespre i
-    que l'altra meitat arriba a milers de MW. Una columna que no es mou gens no té
-    escala de cap mena, i qui la vulgui ajustar l'ha de treure abans. `names` són els
-    noms de les columnes, que diuen quina es refusa.
+    A column without a MAD is refused, where the article's code divides by zero without
+    saying anything. Whoever declares `std_where_flat` puts the standard deviation there
+    instead: it is the case of a solar forecast that is zero more than half of the days
+    at an evening hour and that the other half reaches thousands of MW. A column that
+    does not move at all has no scale of any kind, and whoever wants to fit it must take
+    it out before. `names` are the names of the columns, which say which one is refused.
     """
 
     def __init__(self, values, names, std_where_flat=False):
@@ -199,7 +200,7 @@ class _Median:
 
 
 class _Scaler(_Median):
-    """La transformació que estabilitza la variància: l'asinh del valor de `_Median`."""
+    """The variance-stabilizing transformation: the asinh of the value of `_Median`."""
 
     def forward(self, values):
         return np.arcsinh(super().forward(values))
@@ -209,12 +210,12 @@ class _Scaler(_Median):
 
 
 def attribute_rows(model, X):
-    """Torna l'atribució de cada fila: les contribucions, la base i la predicció.
+    """Return each row's attribution: the contributions, the base and the prediction.
 
-    La contribució d'una columna és el seu coeficient per la distància a la mitjana de
-    les files d'ajust de la seva hora. Són a l'espai transformat de Lago et al. (2021) i
-    no en EUR/MWh: `sinh` no és lineal i no en surt cap versió exacta. Una columna que
-    el model d'una hora no porta hi té zero.
+    The contribution of a column is its coefficient times the distance to the mean of
+    the fitting rows of its hour. They are in the transformed space of Lago et al.
+    (2021) and not in EUR/MWh: `sinh` is not linear and no exact version comes out of
+    it. A column the model of an hour does not carry has zero there.
     """
     columns = [column for column in X.columns if column != HOUR]
     values = np.zeros((len(X), len(columns)))

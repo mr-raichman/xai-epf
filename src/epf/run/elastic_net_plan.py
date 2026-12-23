@@ -5,9 +5,8 @@ from epf.run.normal_consistency import NORMAL_CONSISTENCY
 from epf.run.hyperparameters import MAX_ITER
 from epf.parameters import THREADS
 
-# La família, com la planifica una passada: tots els números fixos que llegeixen els
-# seus trials i els seus ajustos, i les `BEST` millors diferents de cada seed de la seva
-# pròpia cerca.
+# The family, as a pass plans it: all the fixed numbers its trials and its fits read,
+# and the `BEST` best different ones of each seed of its own search.
 FAMILIES = {
     NAME: {
         "fixed": {

@@ -2,10 +2,10 @@
 
 
 def copied(store, path):
-    """Copia sencer el study de `store` a `path`, si encara no hi és.
+    """Copy the study of `store` whole to `path`, if it is not there yet.
 
-    La còpia la fa SQLite, que llegeix el study com qualsevol connexió seva, sencer o
-    gens; i s'escriu a `<nom>.part` abans de portar el seu nom.
+    The copy is made by SQLite, which reads the study as any connection of its own does,
+    whole or not at all; and it is written to `<name>.part` before bearing its name.
     """
     from epf.shared.whole_files import partial_file
 
@@ -14,8 +14,8 @@ def copied(store, path):
     path.parent.mkdir(parents=True, exist_ok=True)
     partial = partial_file.partial(path)
     partial.unlink(missing_ok=True)
-    # No els bytes del fitxer, que copiats a mig escriure o amb el diari que els desfà
-    # al costat s'obririen sense cap error amb trials a mitges.
+    # Not the bytes of the file, which copied half written or with the journal that
+    # undoes them beside them would open without any error with half-done trials.
     _copy(store, partial)
     partial.replace(path)
 

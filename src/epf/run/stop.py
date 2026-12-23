@@ -2,10 +2,10 @@
 
 
 def _stopped(trees):
-    """Torna per què s'atura un ajust que es queda `trees` arbres, i quants en fa.
+    """Return why a fit that keeps `trees` trees stops, and how many it makes.
 
-    Per `"ceiling"`, `MOST_TREES`, si amb `PATIENCE_TREES` arbres més el passaria, i si
-    no per `"patience"`.
+    By `"ceiling"`, `MOST_TREES`, if with `PATIENCE_TREES` more trees it would pass it,
+    and if not by `"patience"`.
     """
     from epf.run.hyperparameters import MOST_TREES, PATIENCE_TREES
 
@@ -15,7 +15,7 @@ def _stopped(trees):
 
 
 def said(trees):
-    """Torna com s'ha aturat un ajust que es queda `trees` arbres, en una línia."""
+    """Return how a fit that keeps `trees` trees stopped, in a line."""
     from epf.run.shared.stop_reasons import STOPPED
 
     why, grown = _stopped(trees)

@@ -2,13 +2,13 @@
 
 
 def inputs(X):
-    """Torna les entrades de la xarxa, `X` amb `DAY_OF_WEEK` per les set dummies."""
+    """Return the network's inputs, `X` with `DAY_OF_WEEK` for the seven dummies."""
     from epf.shared.calendar.calendar_columns import DAY_OF_WEEK, DAY_OF_WEEK_COLUMNS
 
     found = X.drop(columns=DAY_OF_WEEK_COLUMNS).astype(float)
-    # El dia de la setmana del dia que es prediu, de dilluns 0 a diumenge 6, en una sola
-    # columna com al codi de l'article, que per error hi posa una funció del número de
-    # fila.
+    # The day of the week of the day predicted, from Monday 0 to Sunday 6, in a single
+    # column as in the article's code, which by mistake puts a function of the row
+    # number there.
     found.insert(
         0, DAY_OF_WEEK, X[DAY_OF_WEEK_COLUMNS].to_numpy().argmax(axis=1).astype(float)
     )

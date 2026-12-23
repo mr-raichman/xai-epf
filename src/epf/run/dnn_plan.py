@@ -2,12 +2,11 @@
 
 from epf.run.fixed import FIXED
 
-# Nom del model i de la seva família.
+# Name of the model and of its family.
 _NAME = "dnn"
 
-# La família, com la planifica una passada: tots els números fixos que llegeixen els
-# seus trials i els seus ajustos, i les `BEST` millors diferents de cada seed de la seva
-# pròpia cerca.
+# The family, as a pass plans it: all the fixed numbers its trials and its fits read,
+# and the `BEST` best different ones of each seed of its own search.
 FAMILIES = {
     _NAME: {
         "fixed": FIXED,

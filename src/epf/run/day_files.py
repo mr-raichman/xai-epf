@@ -4,17 +4,17 @@ from epf.shared import paths
 
 _DAY = "day"
 
-# Cada matriu que van llegir els models d'una passada, la diària i la per hora, a dalt
-# de la passada.
+# Each matrix the models of a pass read, the daily one and the hourly one, at the top of
+# the pass.
 _MATRIX = "matrix_{name}.csv"
 
 
 def _refuse_stale():
-    """Refusa un dataset que no hi és o que no és el dels fitxers d'ara.
+    """Refuse a dataset that is not there or that is not that of the current files.
 
-    Els fitxers que va llegir han de ser com eren, i `dataset.csv` com es va escriure.
-    Una baixada torna a escriure el fitxer de cada any que encara no és complet, de
-    manera que una baixada que no s'ha seguit d'`epf dataset` també es refusa.
+    The files it read must be as they were, and `dataset.csv` as it was written. A
+    download writes again the file of each year that is not complete yet, so that a
+    download not followed by `epf dataset` is refused too.
     """
     from epf import Refusal
     from epf.shared import file_digest
@@ -49,11 +49,11 @@ def _refuse_stale():
 
 
 def series():
-    """Llegeix cada sèrie del dataset, pel seu nom, en dies per hores.
+    """Read each series of the dataset, by its name, in days by hours.
 
-    Cada una va del primer al darrer dia amb algun valor: un dia buit fora del tram
-    d'una sèrie faria una fila amb el preu que s'ha de predir absent. Refusa un conjunt
-    de dades que no hi és o que és desfasat.
+    Each one goes from the first to the last day with any value: an empty day outside
+    the stretch of a series would make a row with the price to predict absent. It
+    refuses a dataset that is not there or that is stale.
     """
     import pandas as pd
 
@@ -61,8 +61,8 @@ def series():
     from epf.shared.calendar.hour_columns import HOUR_COLUMNS
 
     _refuse_stale()
-    # `round_trip`, l'únic lector de pandas que torna exactament el que es va escriure:
-    # el de per defecte canvia `0.1 + 0.2`.
+    # `round_trip`, the only pandas reader that returns exactly what was written: the
+    # default one changes `0.1 + 0.2`.
     table = pd.read_csv(paths.DATASET, float_precision="round_trip", encoding="utf-8")
     wide = table.pivot(index=_DAY, columns=HOUR)
     days = pd.DatetimeIndex(pd.to_datetime(wide.index, format="%Y-%m-%d"), name=_DAY)
@@ -75,12 +75,13 @@ def series():
 
 
 def write(found, folder):
-    """Desa a `folder` les dues matrius, `found`, amb el preu que se'n prediu.
+    """Save in `folder` the two matrices, `found`, with the price predicted from them.
 
-    A la diària, el del dia, de `price_h00` a `price_h23`, i a la per hora, el de
-    l'hora, `price`; i, amb una referència, la del dia de cada fila, `reference`, de la
-    qual la família prediu la distància. Una que ja hi és no es torna a escriure: una
-    passada que es continua és de les mateixes matrius que la va començar.
+    In the daily one, that of the day, from `price_h00` to `price_h23`, and in the
+    hourly one, that of the hour, `price`; and, with a reference, that of the day of
+    each row, `reference`, from which the family predicts the distance. One that is
+    already there is not written again: a pass that is continued is of the same matrices
+    that began it.
     """
     import numpy as np
 

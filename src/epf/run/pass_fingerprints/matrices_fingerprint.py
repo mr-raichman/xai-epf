@@ -2,11 +2,11 @@
 
 
 def fingerprint(built):
-    """Torna l'empremta d'unes matrius, `built`, la SHA-256 de tot el que en llegeixen.
+    """Return some matrices' fingerprint, `built`, the SHA-256 of all read of them.
 
-    De cada taula, les columnes, els dies i els valors en `float64`: les dues matrius,
-    el preu de les seves files, la sèrie del preu i la referència; i els dies suprimits
-    amb el seu motiu.
+    Of each table, the columns, the days and the values in `float64`: the two matrices,
+    the price of their rows, the price series and the reference; and the deleted days
+    with their reason.
     """
     from epf.outside import hashlib
 
@@ -14,7 +14,7 @@ def fingerprint(built):
 
 
 def _fingerprinted(built):
-    """Torna, un a un, els bytes de les matrius `built` que n'entren a l'empremta."""
+    """Return one by one the bytes of the matrices `built` entering the fingerprint."""
     import numpy as np
     import pandas as pd
 

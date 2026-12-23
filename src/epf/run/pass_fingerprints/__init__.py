@@ -5,9 +5,9 @@ And which of them a pass is compared by, with the words that tell each one that 
 
 from epf.outside import hashlib
 
-# Com es diu cada empremta que no és la d'ara, la que va començar la passada o la
-# seva continuació. La del dataset es desa i no s'hi compara: un dataset nou amb una
-# sèrie d'un altre information set no canvia les matrius d'aquest.
+# How each fingerprint that is not the current one is called, that which began the pass
+# or its continuation. The dataset's is saved and not compared: a new dataset with a
+# series of another information set does not change the matrices of this one.
 DIFFERENT = {
     "code": "un altre codi",
     "matrices": "unes altres matrius",
@@ -16,12 +16,12 @@ DIFFERENT = {
 
 
 def _code(package):
-    """Torna l'empremta d'un paquet, la SHA-256 de tots els seus fitxers `.py`.
+    """Return the fingerprint of a package, the SHA-256 of all its `.py` files.
 
-    Cada fitxer hi entra en l'ordre del seu camí dins del paquet, escrit amb `/`, i amb
-    aquest camí al davant. Els finals de línia de Windows hi entren com els de Linux,
-    perquè una mateixa còpia doni la mateixa empremta als dos sistemes; qualsevol altre
-    canvi, en un comentari també, la canvia.
+    Each file enters it in the order of its path inside the package, written with `/`,
+    and with this path before it. Windows line endings enter it as Linux ones, so that
+    the same copy gives the same fingerprint on both systems; any other change, in a
+    comment too, changes it.
     """
     found = {
         path.relative_to(package).as_posix(): path for path in package.rglob("*.py")
@@ -37,18 +37,18 @@ def _code(package):
 
 
 def _environment(lock):
-    """Torna l'empremta de les biblioteques, la SHA-256 de `uv.lock`.
+    """Return the fingerprint of the libraries, the SHA-256 of `uv.lock`.
 
-    Els finals de línia de Windows hi entren com els de Linux.
+    Windows line endings enter it as Linux ones.
     """
     return hashlib.hexdigest([lock.read_bytes().replace(b"\r\n", b"\n")])
 
 
 def fingerprints(built):
-    """Torna les empremtes del codi, del dataset, de les matrius i de les biblioteques.
+    """Return the fingerprints of the code, the dataset, the matrices and the libraries.
 
-    La del dataset és la que desa `output/data/dataset.json`, i la de les matrius, la
-    de `built`.
+    The dataset's is the one `output/data/dataset.json` saves, and the matrices', that
+    of `built`.
     """
     from epf.shared import paths
     from epf.outside import json

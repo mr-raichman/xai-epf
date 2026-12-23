@@ -14,10 +14,10 @@ from epf.parameters import PROJECT_SEED
 
 
 def _dealt(seed, built):
-    """Torna la SHA-256 dels dies que una seed reparteix a cada part, en ISO.
+    """Return the SHA-256 of the days a seed splits into each part, in ISO.
 
-    Les parts són l'entrenament, la validació i la prova de la partició de les matrius
-    `built`.
+    The parts are the training, the validation and the test of the partition of the
+    matrices `built`.
     """
     from epf.run.shared import partition
     from epf.outside import hashlib, json
@@ -29,10 +29,11 @@ def _dealt(seed, built):
 
 
 def _made_on(columns, built, seed):
-    """Torna les files de la cerca d'una seed.
+    """Return the rows of a seed's search.
 
-    Són l'information set de les matrius `built`, les columnes de la matriu, `columns`,
-    la partició, sense els seus dies suprimits, i els dies que la seed hi reparteix.
+    They are the information set of the matrices `built`, the columns of the matrix,
+    `columns`, the partition, without its deleted days, and the days the seed splits in
+    it.
     """
     from epf.shared.information_sets.information import recorded
     from epf.parameters import DEVELOPMENT, SHARES
@@ -45,23 +46,23 @@ def _made_on(columns, built, seed):
             "deleted": list(built.deleted),
             "shares": SHARES,
             "gap": built.information.gap,
-            # Els dies mateixos: una altra derivació, o una altra versió de NumPy, en
-            # repartiria uns altres amb la mateixa seed.
+            # The days themselves: another derivation, or another version of NumPy,
+            # would split others with the same seed.
             "split": _dealt(seed, built),
         }
     )
 
 
 def made_otherwise(study, columns, built, seed, searcher, matrices):
-    """Torna en què es va fer diferent el study d'una seed, o `None` si no ho va fer.
+    """Return in what the study of a seed was made differently, or `None` if it was not.
 
-    `columns` són les columnes de la matriu sobre la qual es cerca, `built` les matrius
-    d'ara, `searcher` el `Searcher` d'ara, amb l'espai i els números fixos, i `matrices`
-    l'empremta de les matrius d'ara. Diferent vol dir sobre unes altres
-    files, un altre espai o uns altres números fixos, amb una altra `PROJECT_SEED` o amb
-    algun trial d'unes altres matrius: els seus trials no es podrien comparar amb els
-    d'ara. Un study que no diu la seva `PROJECT_SEED`, el seu espai o els seus números
-    fixos es va fer amb uns altres.
+    `columns` are the columns of the matrix searched on, `built` the current matrices,
+    `searcher` the current `Searcher`, with the space and the fixed numbers, and
+    `matrices` the fingerprint of the current matrices. Different means on other rows,
+    another space or other fixed numbers, with another `PROJECT_SEED` or with some trial
+    of other matrices: its trials could not be compared with the current ones. A study
+    that does not say its `PROJECT_SEED`, its space or its fixed numbers was made with
+    others.
     """
     made = study.attributes()
     if made.get("made_on") != _made_on(columns, built, seed):
@@ -81,12 +82,12 @@ def made_otherwise(study, columns, built, seed, searcher, matrices):
 
 
 def opened(store, family, searcher, seed, columns, built, matrices):
-    """Torna el study d'una família en una seed, i el crea si encara no hi és.
+    """Return the study of a family in a seed, and create it if it is not there yet.
 
-    `searcher` és el `Searcher` del model de la família, `columns` les columnes de la
-    matriu sobre la qual es cerca, `built` les matrius d'ara i `matrices` la seva
-    empremta. Refusa un study fet d'una altra manera, com diu `made_otherwise`. D'una
-    graella, torna a posar a la cua el punt de cada trial fallat sense divergir.
+    `searcher` is the `Searcher` of the family's model, `columns` the columns of the
+    matrix searched on, `built` the current matrices and `matrices` their fingerprint.
+    It refuses a study made otherwise, as `made_otherwise` says. Of a grid, it puts back
+    in the queue the point of each trial failed without diverging.
     """
     from epf import Refusal
     from epf.shared import paths
@@ -107,12 +108,12 @@ def opened(store, family, searcher, seed, columns, built, matrices):
 
 
 def told(trial, numbers, score, stop, fingerprints):
-    """Desa al seu study el resultat d'un trial i el dona per acabat.
+    """Save in its study the result of a trial and mark it as finished.
 
-    Hi desa els números, on s'ha aturat l'ajust, `stop`, cada valor pel seu nom, la
-    càrrega de la màquina i les empremtes, `fingerprints`, del codi, del dataset, de les
-    matrius i de les biblioteques que el fan. Un trial sense una puntuació finita ha
-    divergit: el dona per fallat, marcat, i diu si ho ha fet.
+    It saves there the numbers, where the fit stopped, `stop`, each value by its name,
+    the machine's load and the fingerprints, `fingerprints`, of the code, of the
+    dataset, of the matrices and of the libraries that make it. A trial without a finite
+    score has diverged: it marks it as failed, flagged, and says whether it has done so.
     """
     import math
 
@@ -121,23 +122,23 @@ def told(trial, numbers, score, stop, fingerprints):
     attributes = {
         "numbers": writable.plain(numbers),
         **{name: writable.plain(value) for name, value in stop.items()},
-        # La càrrega quan el trial torna.
+        # The load when the trial returns.
         "load": os.machine_load(),
         **fingerprints,
     }
     if math.isfinite(score):
         trial.tell(attributes, score)
         return False
-    # Optuna també falla un trial que rep un NaN, però n'avisa a sobre del bloc i el
-    # deixa igual que un d'abandonat.
+    # Optuna also fails a trial that receives a NaN, but warns of it above the block and
+    # leaves it the same as an abandoned one.
     trial.fail(attributes, diverged=True)
     return True
 
 
 def record(study, family, seed, smoke):
-    """Torna el registre d'una cerca acabada, amb tots els seus trials, del millor.
+    """Return the record of a finished search, with all its trials, from the best.
 
-    Els seus `trials` compten també els que han divergit, com la cerca.
+    Its `trials` also count those that have diverged, as the search does.
     """
     done = sorted(study.completed(), key=lambda one: one.score)
     kept = study.attributes()

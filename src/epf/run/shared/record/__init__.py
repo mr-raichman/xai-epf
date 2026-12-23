@@ -4,19 +4,20 @@ from epf import Refusal
 
 
 def _days(index):
-    """Torna els dies d'un índex com a `datetime64[D]`."""
+    """Return the days of an index as `datetime64[D]`."""
     return index.to_numpy().astype("datetime64[D]")
 
 
 def save_model(path, parts, explained, fitted, rank):
-    """Comprova, puntua i desa un model ajustat, `fitted`, amb la seva partició.
+    """Check, score and save a fitted model, `fitted`, with its partition.
 
-    Un fitxer amb nom és sempre un model ajustat sencer i, d'una família explicada, un
-    que torna el que explica: l'explicació ha de tornar la predicció abans d'escriure'l,
-    i les sumes es tornen a fer sobre el que s'ha escrit; un que no ho fa es refusa.
-    `explained` són els dies explicats, i `None` en una família que no explica res, que
-    no en desa cap ni es comprova. Les puntuacions són l'R² i el MAE. Les taules de més
-    d'una dimensió es desen en `float32`. `rank` és el lloc de la configuració.
+    A file with a name is always a whole fitted model and, of an explained family, one
+    that returns what it explains: the explanation must return the prediction before it
+    is written, and the sums are made again on what was written; one that does not is
+    refused. `explained` are the explained days, and `None` in a family that explains
+    nothing, which saves none and is not checked. The scores are the R² and the MAE. The
+    tables of more than one dimension are saved in `float32`. `rank` is the rank of the
+    configuration.
     """
     import numpy as np
 
@@ -32,7 +33,7 @@ def save_model(path, parts, explained, fitted, rank):
         arrays["days_explained"] = _days(explained)
     arrays |= {
         "rank": rank,
-        # La xarxa neuronal la dona en `float32`: un sol tipus a totes les famílies.
+        # The network gives it in `float32`: a single type in all the families.
         "predicted": np.asarray(fitted.predicted, dtype=np.float64),
         "actual": fitted.actual,
         "gap": fitted.gap,
@@ -51,7 +52,7 @@ def save_model(path, parts, explained, fitted, rank):
         np.savez(handle, **arrays)
     if fitted.stored is not None:
         distance, margin = read_back(partial, fitted.stored, fitted.tolerance)
-        # `not ... <=` i no `>`, perquè un NaN també es refusi.
+        # `not ... <=` and not `>`, so that a NaN is refused too.
         if not distance <= margin:
             raise Refusal(
                 f"l'explicació desada de la configuració {rank} no torna la predicció: "
@@ -61,10 +62,11 @@ def save_model(path, parts, explained, fitted, rank):
 
 
 def _check(fitted, rank):
-    """Refusa un model ajustat si la seva explicació no torna la predicció.
+    """Refuse a fitted model if its explanation does not return the prediction.
 
-    La base més les contribucions no se'n pot allunyar més que el marge del seu espai,
-    `fitted.tolerance`. `rank` és el lloc de la configuració, que diu el missatge.
+    The base plus the contributions cannot stray from it further than the margin of its
+    space, `fitted.tolerance`. `rank` is the rank of the configuration, which the
+    message says.
     """
     if fitted.gap > fitted.tolerance:
         raise Refusal(

@@ -1,9 +1,9 @@
-"""La partició de Trebbien et al. (2023), per setmanes barrejades amb la seed.
+"""The partition of Trebbien et al. (2023), by weeks shuffled with the seed.
 
-Les setmanes del període es reparteixen en entrenament, validació i prova. A diferència
-del seu article, el preu del dia abans és una entrada, i per això l'entrenament perd el
-dia de cada costat d'una setmana retinguda; i una setmana amb un dia que alguna entrada
-no pot omplir no es reparteix.
+The weeks of the period are split into training, validation and test. Unlike in their
+article, the price of the day before is an input, and that is why the training loses the
+day on each side of a held-out week; and a week with a day some input cannot fill is not
+split.
 """
 
 import collections
@@ -13,18 +13,17 @@ import numpy as np
 from epf.shared.calendar.days_per_week import DAYS_PER_WEEK
 from epf.parameters import SHARES
 
-# Els dies de cada part d'una partició, en l'ordre en què es reparteixen les setmanes.
+# The days of each part of a partition, in the order in which the weeks are split.
 _Split = collections.namedtuple("_Split", "training validation test")
 
 
 def _deal(seed, period, deleted, shares):
-    """Torna els dies que es reparteixen i les setmanes de cada part, en ordre de seed.
+    """Return the days that are split and the weeks of each part, in seed order.
 
-    El període es talla en setmanes de set dies des del primer, i en surten els últims
-    dies, que no en fan cap de sencera, i tota setmana amb algun dia de `deleted`. La
-    resta es barregen amb la seed i es reparteixen en l'ordre de `_Split`: a la
-    validació i a la prova, la seva part de `shares` arrodonida, i a l'entrenament, la
-    resta.
+    The period is cut into weeks of seven days from the first, and the last days, which
+    make no whole one, leave it, and every week with some day of `deleted`. The rest are
+    shuffled with the seed and split in the order of `_Split`: to the validation and to
+    the test, their share of `shares` rounded, and to the training, the rest.
     """
     import pandas as pd
 
@@ -46,11 +45,11 @@ def _deal(seed, period, deleted, shares):
 
 
 def split(seed, period, deleted, gap, shares=SHARES):
-    """Torna els dies d'entrenament, de validació i de prova d'una seed.
+    """Return the training, validation and test days of a seed.
 
-    Surt de l'entrenament tot dia que tingui un dia retingut a `gap` dies o menys, a
-    qualsevol costat, i no és de cap part. Una setmana amb algun dia de `deleted` no és
-    retinguda: els dies del seu costat es reparteixen com qualsevol altre.
+    Every day that has a held-out day `gap` days away or fewer, on either side, leaves
+    the training, and is of no part. A week with some day of `deleted` is not held out:
+    the days beside it are split as any other.
     """
     days, dealt = _deal(seed, period, deleted, shares)
     part_of_week = np.full(len(days) // DAYS_PER_WEEK, -1)

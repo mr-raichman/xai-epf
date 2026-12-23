@@ -1,26 +1,26 @@
-"""La sonda de datació, l'arbre amb un comptador de dies.
+"""The date probe, the tree with a day counter.
 
-És una família pròpia, ajustada sobre la matriu per hora amb el comptador de més. Amb
-una partició barrejada, una setmana retinguda queda entre setmanes d'entrenament, i un
-model que sap situar una fila en el temps pot interpolar el nivell del període en lloc
-de llegir-lo de l'entrada, la raó per la qual Trebbien et al. (2023) en treuen el CO2:
-la part de l'atribució que pren el comptador, i el que treu de l'error, diuen quant ho
-fa. S'ajusta amb la millor configuració de cada seed de la cerca de l'arbre, de manera
-que només el comptador la separa de l'arbre amb què es compara.
+It is a family of its own, fitted on the hourly matrix with the counter added. With a
+shuffled partition, a held-out week lies between training weeks, and a model that knows
+how to place a row in time can interpolate the period's level instead of reading it from
+the input, the reason why Trebbien et al. (2023) take the CO2 out of it: the share of
+the attribution the counter takes, and what it takes off the error, say how much it does
+so. It is fitted with the best configuration of each seed of the tree's search, so that
+only the counter sets it apart from the tree it is compared with.
 """
 
 from epf.run import lightgbm_name
 from epf.run.lightgbm_plan import FAMILIES as TREE
 
-# Nom de la família.
+# Name of the family.
 _NAME = "date_probe"
 
-# La columna del comptador de la sonda de datació, els dies des del primer del període.
+# The column of the date probe's counter, the days since the first of the period.
 _DAY_COUNTER = "day_counter"
 
-# La família, com la planifica una passada: els números de l'arbre, i la millor
-# configuració de cada seed de la cerca de l'arbre; la columna del seu comptador; i que,
-# a diferència de l'arbre, no s'interpreta.
+# The family, as a pass plans it: the tree's numbers, and the best configuration of each
+# seed of the tree's search; the column of its counter; and that, unlike the tree, it is
+# not interpreted.
 FAMILIES = {
     _NAME: TREE[lightgbm_name.NAME]
     | {
@@ -33,10 +33,10 @@ FAMILIES = {
 
 
 def train(family, folder, seed, configuration, explained_days, built):
-    """Ajusta, comprova, puntua i desa una configuració del pla d'una seed.
+    """Fit, check, score and save a configuration of a seed's plan.
 
-    `explained_days` són els dies de prova que s'expliquen, tots amb `None`, i `built`
-    les matrius de la passada. Torna com s'ha aturat l'ajust, com el de l'arbre.
+    `explained_days` are the test days that are explained, all with `None`, and `built`
+    the pass's matrices. It returns how the fit stopped, as the tree's does.
     """
     import numpy as np
     import pandas as pd

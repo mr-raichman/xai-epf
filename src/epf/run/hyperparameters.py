@@ -3,31 +3,31 @@
 Each one's ceiling and its patience, and what the code the tree's grid comes from fixes.
 """
 
-# Arbres com a molt d'un ajust amb early stopping, tants que només la paciència l'atura:
-# amb els 1000 del codi de Kruse et al. (2022), s'hi aturaven ajustos que encara
-# milloraven.
+# Trees at most of a fit with early stopping, so many that only the patience stops it:
+# with the 1000 of the code of Kruse et al. (2022), fits that were still improving
+# stopped there.
 MOST_TREES = 50000
 
-# Rondes sense millorar abans d'aturar un ajust: les d'aquell codi, que la graella de la
-# cerca acompanya.
+# Rounds without improving before stopping a fit: those of that code, which the search's
+# grid goes with.
 PATIENCE_TREES = 20
 
-# El que aquell codi fixa a cada punt de la graella: la mostra de files es pren a cada
-# arbre, i cap fulla no demana un pes mínim, de manera que la mida de les fulles la
-# decideix només `min_child_samples`.
+# What that code fixes at each point of the grid: the sample of rows is taken at each
+# tree, and no leaf requires a minimum weight, so that the size of the leaves is decided
+# by `min_child_samples` alone.
 SUBSAMPLE_FREQ = 1
 MIN_CHILD_WEIGHT = 0
 
-# Sostre d'iteracions del descens de coordenades: el `MaxIter` per defecte de `lasso.m`,
-# l'eina amb què Uniejewski et al. (2016) ajusten el seu lasso i cada elastic net.
+# Ceiling of iterations of the coordinate descent: the default `MaxIter` of `lasso.m`,
+# the tool with which Uniejewski et al. (2016) fit their lasso and each elastic net.
 MAX_ITER = 100000
 
-# Sostre d'èpoques, tantes que només la paciència atura un ajust: amb les 1500 del codi
-# de Marcjasz et al. (2023), s'hi aturava un ajust a 1e-5 que encara millorava, i un a
-# batch 256 en va fer 41604.
+# Ceiling of epochs, so many that only the patience stops a fit: with the 1500 of the
+# code of Marcjasz et al. (2023), a fit at 1e-5 that was still improving stopped there,
+# and one at batch 256 made 41604.
 EPOCHS = 100000
 
-# Paciència de l'early stopping, la d'aquell codi, comptada al seu batch: a qualsevol
-# batch, la xarxa espera les mateixes actualitzacions dels pesos.
+# Patience of the early stopping, that of that code, counted at its batch: at any batch,
+# the network waits for the same updates of the weights.
 PATIENCE_EPOCHS = 50
 PATIENCE_BATCH = 32

@@ -2,12 +2,12 @@
 
 
 def priced(fitted, built, days):
-    """Torna un model ajustat amb la predicció en preu, si les matrius tenen referència.
+    """Return a fitted model predicting in price, if the matrices have a reference.
 
-    `days` són els dies de prova, cada un amb les seves 24 hores en ordre a la predicció
-    de `fitted`, la distància a la referència del seu dia. La predicció en preu és la
-    suma, el preu real el de les matrius, `built`, i el model ajustat desa la referència
-    de cada fila. Sense referència, torna `fitted` tal qual.
+    `days` are the test days, each one with its 24 hours in order in the prediction of
+    `fitted`, the distance to the reference of its day. The prediction in price is the
+    sum, the actual price that of the matrices, `built`, and the fitted model saves the
+    reference of each row. Without a reference, it returns `fitted` as it is.
     """
     import numpy as np
 

@@ -2,10 +2,10 @@
 
 
 def explained_prediction(found, per_day):
-    """Torna la predicció que explica un fitxer, `found`, a les seves files explicades.
+    """Return the prediction a file, `found`, explains, at its explained rows.
 
-    És la de la família: la desada, en preu, menys la referència de cada fila si el
-    fitxer en porta. `per_day` són les files de cada dia, com a `_explained_rows`.
+    It is the family's: the saved one, in price, minus the reference of each row if the
+    file carries one. `per_day` are the rows of each day, as in `_explained_rows`.
     """
     rows = _explained_rows(found, per_day)
     if "reference" not in found:
@@ -14,11 +14,11 @@ def explained_prediction(found, per_day):
 
 
 def _explained_rows(found, per_day):
-    """Torna les files de prova d'un fitxer, `found`, que són dels dies explicats.
+    """Return the test rows of a file, `found`, that are of the explained days.
 
-    Són les primeres, `per_day` per dia, perquè la partició dona els dies de cada part
-    en ordre de data i s'expliquen els primers dies de prova. Falla si els dies
-    explicats del fitxer no són els primers dels seus dies de prova.
+    They are the first ones, `per_day` per day, because the partition gives the days of
+    each part in date order and the first test days are explained. It fails if the
+    explained days of the file are not the first of its test days.
     """
     import numpy as np
 

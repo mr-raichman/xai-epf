@@ -4,11 +4,11 @@ The margin of each space the contributions are told in, the transformed one's ch
 to be of the order of the price's.
 """
 
-# Marge de la comprovació d'additivitat, en EUR/MWh: l'absolut de les comprovacions de
-# shap 0.52, a `TreeExplainer` i a `DeepExplainer`.
+# Margin of the additivity check, in EUR/MWh: the absolute one of the checks of shap
+# 0.52, in `TreeExplainer` and in `DeepExplainer`.
 TOLERANCE = 1e-2
 
-# Marge de l'additivitat a l'espai transformat, en les seves unitats. En EUR/MWh val
-# aquest marge per l'escala del preu de l'hora, desenes d'euros, i per la derivada de
-# `sinh`, d'1 a 1.5 a prop de zero: l'ordre del de dalt.
+# Margin of the additivity in the transformed space, in its units. In EUR/MWh this
+# margin is worth its value times the scale of the hour's price, tens of euros, and
+# times the derivative of `sinh`, from 1 to 1.5 near zero: the order of the one above.
 TRANSFORMED_TOLERANCE = 1e-4

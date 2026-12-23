@@ -1,11 +1,11 @@
-"""La passada de l'elastic net d'Uniejewski et al. (2016)."""
+"""The pass of the elastic net of Uniejewski et al. (2016)."""
 
 
 def _fitted(X, y, parts, explained, numbers, information_set):
-    """Ajusta els 24 models d'una configuració i n'explica les files explicades.
+    """Fit the 24 models of a configuration and explain its explained rows.
 
-    El càstig i la barreja són els de `numbers`, i els grups de les columnes, els de
-    l'information set resolt `information_set`.
+    The penalty and the mixing are those of `numbers`, and the groups of the columns,
+    those of the resolved information set `information_set`.
     """
     import numpy as np
 
@@ -50,10 +50,10 @@ def _fitted(X, y, parts, explained, numbers, information_set):
 
 
 def train(family, folder, seed, configuration, explained_days, built):
-    """Ajusta, comprova, puntua i desa una configuració del pla d'una seed.
+    """Fit, check, score and save a configuration of a seed's plan.
 
-    `explained_days` són els dies de prova que s'expliquen, tots amb `None`, i `built`
-    les matrius de la passada. Torna com s'ha aturat l'ajust, en una línia.
+    `explained_days` are the test days that are explained, all with `None`, and `built`
+    the pass's matrices. It returns how the fit stopped, in a line.
     """
     from epf.shared.family_folders import family_files
     from epf.run.shared import partition
@@ -78,17 +78,17 @@ def train(family, folder, seed, configuration, explained_days, built):
 
 
 def _sums(found):
-    """Torna la suma de l'elastic net sobre el seu fitxer, a l'espai transformat."""
+    """Return the elastic net's sum on its file, in the transformed space."""
     from epf.run.shared.additivity.explanation_sum import summed
 
     return [(*summed(found["base"], found["values"], 1), found["transformed"])]
 
 
 def _stopped(iterations):
-    """Torna per què s'aturen els models de les hores, i les iteracions del més llarg.
+    """Return why the models of the hours stop, and the iterations of the longest.
 
-    `iterations` són les de cada hora. Per `"ceiling"`, `MAX_ITER`, si alguna hi arriba,
-    i si no per `"tolerance"`, la del descens de coordenades.
+    `iterations` are those of each hour. By `"ceiling"`, `MAX_ITER`, if some hour
+    reaches it, and if not by `"tolerance"`, that of the coordinate descent.
     """
     from epf.run.hyperparameters import MAX_ITER
 

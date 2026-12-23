@@ -1,7 +1,7 @@
-"""La comanda `epf run`, la passada del protocol de Trebbien et al. (2023).
+"""The command `epf run`, the pass of the protocol of Trebbien et al. (2023).
 
-Cerca i ajusta amb un sol pool: una seed d'una família s'ajusta tan bon punt la seva
-cerca té tots els trials, mentre les altres seeds encara es cerquen.
+Searches and fits with a single pool: a seed of a family is fitted as soon as its search
+has all the trials, while the other seeds are still being searched.
 """
 
 import datetime
@@ -12,15 +12,16 @@ from epf.shared import families, pass_names, paths
 from epf.run import day_files, pass_fingerprints, searches, task_matrices
 from epf.outside import json, optuna, os, sys
 
-# Els valors que una passada llegeix de `parameters.chosen`, els únics que una variant
-# d'assaig pot canviar; la resta s'importen on es fan servir.
+# The values a pass reads from `parameters.chosen`, the only ones a smoke variant can
+# change; the rest are imported where they are used.
 _READ = ("SEEDS", "TRIALS", "BEST", "EXPLAINED_DAYS")
 
-# El que les taules i les figures de la passada llegeixen d'una família, que el seu
-# registre copia de `FAMILIES`: si se'n fa el test de Ljung-Box dels errors; si
-# s'interpreta a la Part II; si és un banc de comparació; si divideix l'rMAE,
-# `"main"`, o un rMAE secundari, `"secondary"`; si se'n compta la selecció d'Uniejewski
-# et al. (2016); i, de la que en té, la columna del comptador de dies.
+# What the pass's tables and figures read of a family, which its record copies from
+# `FAMILIES`: whether the Ljung-Box test of its errors is made; whether it is
+# interpreted in Part II; whether it is a comparison benchmark; whether it divides the
+# rMAE, `"main"`, or a secondary rMAE, `"secondary"`; whether its selection of
+# Uniejewski et al. (2016) is counted; and, of the one that has one, the column of the
+# day counter.
 _COPIED = (
     "ljung_box_tested",
     "interpreted",
@@ -30,23 +31,23 @@ _COPIED = (
     "counter",
 )
 
-# El final d'una línia tallada.
+# The end of a cut line.
 _MORE = "..."
 
-# Cada procés que fa una unitat d'una família, a la seva línia.
+# Each process that does a unit of a family, on its line.
 _WORKER = "·"
 
-# Les unitats d'una seed, en l'ordre de les seves columnes: els trials de la seva cerca
-# i els seus ajustos.
+# The units of a seed, in the order of their columns: the trials of its search and its
+# fits.
 _KINDS = ("trial", "fit")
 
-# Els fitxers d'una cerca, per seed: el study d'Optuna i el registre del que ha triat.
+# The files of a search, per seed: Optuna's study and the record of what it chose.
 _STUDY = "seed_{seed}.db"
 _RECORD = "seed_{seed}.json"
 
-# El fitxer on cada procés d'una passada escriu la seva sortida, i on van les traces de
-# les seves fallades i el que en diu el pare: cada trial que divergeix, cada ajust que
-# s'atura i cada cerca acabada.
+# The file where each process of a pass writes its output, and where the traces of their
+# failures go and what the parent says of them: each trial that diverges, each fit that
+# stops and each search finished.
 _WORKERS_LOG = "workers.log"
 
 
@@ -78,10 +79,10 @@ def _trainer(family):
 
 
 def _train_tree(family, folder, seed, configuration, explained_days, built):
-    """Ajusta, comprova, puntua i desa una configuració de l'arbre del pla d'una seed.
+    """Fit, check, score and save a configuration of the tree of a seed's plan.
 
-    `explained_days` són els dies de prova que s'expliquen, tots amb `None`, i `built`
-    les matrius de la passada. Torna com s'ha aturat l'ajust, com `said`.
+    `explained_days` are the test days that are explained, all with `None`, and `built`
+    the pass's matrices. It returns how the fit stopped, as `said`.
     """
     import numpy as np
 
@@ -114,12 +115,12 @@ def _train_tree(family, folder, seed, configuration, explained_days, built):
 
 
 def _plans(chosen, values):
-    """Torna com es planifica cada família triada, i les famílies que es cerquen.
+    """Return how each chosen family is planned, and the families that are searched.
 
-    De cada família, la seva entrada de `FAMILIES` i quantes configuracions en guarda
-    de cada seed, amb `values`, els valors de `parameters.chosen`. Les que es cerquen
-    són les cerques que llegeix cada família que en guarda alguna, en l'ordre de les
-    cerques: la sonda de datació fa cercar l'arbre.
+    Of each family, its entry of `FAMILIES` and how many configurations it keeps of each
+    seed, with `values`, the values of `parameters.chosen`. Those that are searched are
+    the searches each family that keeps any reads, in the order of the searches: the
+    date probe has the tree searched.
     """
     plans = {family: _trainer(family)[0] for family in chosen}
     kept = {
@@ -137,13 +138,13 @@ def _plans(chosen, values):
 
 
 def _otherwise(where, smoke, fingerprints):
-    """Torna com es va començar una passada que no es pot continuar, o `None`.
+    """Return how a pass that cannot be continued was begun, or `None`.
 
-    No es pot continuar si la van començar unes altres matrius o unes altres
-    biblioteques, perquè les seves famílies no es podrien comparar, ni una d'assaig
-    començada amb una altra variant que la d'ara, `smoke`, que hi barrejaria els valors
-    de dues. Un altre codi no ho impedeix: si el canvi és de mètode, i no un comentari,
-    una figura o un flux ja fet, ho ha de saber qui la continua.
+    It cannot be continued if other matrices or other libraries began it, because its
+    families could not be compared, nor a smoke one begun with a variant other than the
+    current one, `smoke`, which would mix the values of two in it. Different code does
+    not prevent it: if the change is one of method, and not a comment, a figure or a
+    flow already made, whoever continues it must know it.
     """
     differ, begun = set(), set()
     for path in sorted(where.glob(f"*/{family_files.FAMILY_RECORD}")):
@@ -168,7 +169,7 @@ def _otherwise(where, smoke, fingerprints):
 
 
 def _other_code(where, fingerprints):
-    """Diu si alguna família d'una passada es va començar amb un altre codi."""
+    """Say whether some family of a pass was begun with different code."""
     return any(
         json.read(path).get("code") != fingerprints["code"]
         for path in where.glob(f"*/{family_files.FAMILY_RECORD}")
@@ -176,24 +177,24 @@ def _other_code(where, fingerprints):
 
 
 def _counted(count, one, many):
-    """Torna `1 trial` o `3 trials`, de `one` i `many`, el singular i el plural."""
+    """Return `1 trial` or `3 trials`, from `one` and `many`, singular and plural."""
     return f"{count} {one if count == 1 else many}"
 
 
 def _progress(where, values, readable):
-    """Torna fins on ha arribat cada família d'una passada, com el bloc de la passada.
+    """Return how far each family of a pass has got, as the pass's block does.
 
-    De cada família de `readable`, les que les matrius de la passada deixen ajustar, les
-    seeds acabades i els ajustos que té de tots els del seu pla, amb `values`, els
-    valors de `parameters.chosen` amb què es va començar: una seed sense pla en té
-    tants com en guardarà, i una família que encara no té registre, tots per fer.
+    Of each family of `readable`, those the pass's matrices let be fitted, the finished
+    seeds and the fits it has of all those of its plan, with `values`, the values of
+    `parameters.chosen` it was begun with: a seed without a plan has as many as it will
+    keep, and a family that has no record yet, all to do.
     """
     plans, kept, _ = _plans(families.EVERY, values)
     columns = {}
     for family in readable:
         recorded = completion.recorded(where / family) or {}
         absent = completion.missing(where / family) if recorded else {}
-        # Una família que no es cerca n'ajusta una sola, sense números.
+        # A family that is not searched fits a single one, without numbers.
         planned = 1
         if kept[family]:
             searcher = _searcher_of(plans[family]["searched_as"])
@@ -216,15 +217,15 @@ def _progress(where, values, readable):
 
 
 def _on_disk(smoke, values, searched, matrices, fingerprints):
-    """Torna el que una passada nova substituiria: de cada cosa, els camins i una línia.
+    """Return what a new pass would replace: of each thing, the paths and a line.
 
-    És tot el que hi ha a la carpeta de les passades del tipus, i cada study que la
-    passada obriria, de les famílies de `searched` a les seeds de `values`, els valors
-    de `parameters.chosen`, que es va fer d'una altra manera, amb el seu registre. Una
-    passada que es podria continuar diu fins on ha arribat cada família, i si es va
-    començar amb un altre codi, i una que no, per què. Llegeix els studies que hi són i
-    no en crea cap. `matrices` i `fingerprints` són les de la passada, i les passades i
-    els studies, els del seu information set.
+    It is everything in the folder of the passes of the kind, and each study the pass
+    would open, from the families of `searched` to the seeds of `values`, the values of
+    `parameters.chosen`, that was made otherwise, with its record. A pass that could be
+    continued says how far each family has got, and whether it was begun with different
+    code, and one that could not, why. It reads the studies that are there and creates
+    none. `matrices` and `fingerprints` are the pass's, and the passes and the studies,
+    those of its information set.
     """
     found = []
     set_name = matrices.information.name
@@ -279,11 +280,11 @@ def _on_disk(smoke, values, searched, matrices, fingerprints):
 
 
 def _replaced(found, smoke, set_name):
-    """Esborra cada camí de `found`, un cop vist que tots són del tipus i del set.
+    """Delete each path of `found`, once seen to be all of the kind and of the set.
 
-    El tipus és `smoke`, i el set, l'information set `set_name`. Abans d'esborrar-ne
-    cap, falla si algun no hi és o no és a la carpeta de les passades o de les cerques
-    del tipus i del set: no esborra mai res de fora.
+    The kind is `smoke`, and the set, the information set `set_name`. Before deleting
+    any, it fails if one is not there or is not in the folder of the passes or of the
+    searches of the kind and of the set: it never deletes anything from outside.
     """
     import shutil
 
@@ -303,17 +304,18 @@ def _replaced(found, smoke, set_name):
 
 
 def _where(smoke, values, chosen, searched, matrices, fingerprints, answer):
-    """Torna on es fa la passada: una de nova d'avui, o la del tipus continuada.
+    """Return where the pass is made: a new one of today, or the kind's one continued.
 
-    Les passades i els studies són els de l'information set de `matrices`. Sense res a
-    la carpeta de les passades del tipus ni cap study fet d'una altra manera, és una
-    de nova. Si no, en mostra cada cosa i pregunta si se substitueix: amb `y`, ho
-    esborra i en fa una de nova; amb `n`, si la passada més nova de la forma del
-    tipus es pot continuar i alguna família de `chosen`, les triades, no hi és
-    completa, pregunta si es continua, dient-ne l'altre codi si es va començar amb
-    un altre. Qualsevol altre `n` atura la comanda. `answer`, `replace` o
-    `continue`, respon les preguntes sense terminal com les opcions del seu nom, i
-    `None` les fa. Refusa sense terminal o sense resposta, i llavors no esborra res.
+    The passes and the studies are those of the information set of `matrices`. With
+    nothing in the folder of the passes of the kind and no study made otherwise, it is a
+    new one. If not, it shows each thing of it and asks whether it is replaced: with
+    `y`, it deletes it and makes a new one; with `n`, if the newest pass of the form of
+    the kind can be continued and some family of `chosen`, the chosen ones, is not
+    complete in it, it asks whether it is continued, saying its different code if it was
+    begun with one. Any other `n` stops the command. `answer`, `replace` or `continue`,
+    answers the questions without a terminal as the options of its name do, and `None`
+    asks them. It refuses without a terminal or without an answer, and then deletes
+    nothing.
     """
     from epf import Declined
 
@@ -343,11 +345,11 @@ def _where(smoke, values, chosen, searched, matrices, fingerprints, answer):
 
 
 def _answered(question, flag, given):
-    """Torna la resposta a una pregunta de sí o no, i deixa una línia en blanc.
+    """Return the answer to a yes-or-no question, and leave a blank line.
 
-    Amb l'opció `flag`, la resposta és `given`, que s'escriu darrere de la pregunta en
-    lloc de preguntar-la; sense, `None`, es pregunta. Refusa que l'entrada s'acabi
-    sense cap resposta.
+    With the option `flag`, the answer is `given`, which is written after the question
+    instead of asking it; without it, `None`, it is asked. It refuses the input ending
+    without any answer.
     """
     if flag is not None:
         sys.tell(f"{question}{'y' if given else 'n'} ({flag})")
@@ -361,11 +363,11 @@ def _answered(question, flag, given):
 
 
 def _continuable(smoke, set_name, chosen, fingerprints):
-    """Torna l'última passada del tipus i de l'information set si es pot continuar.
+    """Return the kind's and the information set's last pass if it can be continued.
 
-    Si no, `None`. No es pot continuar si no n'hi ha cap, si totes les famílies de
-    `chosen`, les triades, hi són completes, o si es va començar d'una altra manera, com
-    diu `_otherwise`.
+    If not, `None`. It cannot be continued if there is none, if all the families of
+    `chosen`, the chosen ones, are complete in it, or if it was begun otherwise, as
+    `_otherwise` says.
     """
     named = pass_names.named_runs(smoke, set_name)
     if not named:
@@ -379,11 +381,11 @@ def _continuable(smoke, set_name, chosen, fingerprints):
 
 
 def _readable(chosen, matrices):
-    """Torna les famílies de `chosen` que es poden ajustar amb unes matrius.
+    """Return the families of `chosen` that can be fitted with some matrices.
 
-    Una família que declara les columnes que llegeix, `reads`, no s'ajusta si a la
-    matriu per hora de `matrices` li'n falta alguna. Torna també una línia per cada una
-    que no, que ho diu.
+    A family that declares the columns it reads, `reads`, is not fitted if the hourly
+    matrix of `matrices` lacks any of them. It also returns a line for each one that
+    cannot, which says so.
     """
     columns = set(matrices.hourly[0].columns)
     kept, said = [], []
@@ -398,10 +400,10 @@ def _readable(chosen, matrices):
 
 
 def _said(deleted):
-    """Torna les línies que diuen els dies suprimits del període, `deleted`.
+    """Return the lines that say the deleted days of the period, `deleted`.
 
-    Primer quants són, i quantes setmanes de quantes; després, una línia per tram de
-    dies seguits amb el mateix motiu.
+    First how many they are, and how many weeks of how many; then, a line per stretch of
+    consecutive days with the same reason.
     """
     from epf.run.deletion_reasons import NO_WHOLE_WEEK, WEEK
     from epf.shared.calendar.days_per_week import DAYS_PER_WEEK
@@ -432,36 +434,36 @@ def _said(deleted):
 
 
 def _train(family, folder, seed, configuration, explained_days, fingerprints, set_name):
-    """Ajusta una configuració d'una família en una seed, una tasca de `pool`.
+    """Fit a configuration of a family in a seed, a task of `pool`.
 
-    Crida el `train` del model de la família amb les matrius de l'information set
-    `set_name`. Torna quants segons ha trigat, sense importar-lo, com s'ha aturat
-    l'ajust, el que torna `train`, `None` d'un que no s'atura, i quan ha començat, en
-    hora local amb la seva diferència d'UTC. Refusa un codi,
-    unes matrius o unes biblioteques que no són els de `fingerprints`, les empremtes amb
-    què es va començar o continuar la passada.
+    It calls the `train` of the family's model with the matrices of the information set
+    `set_name`. It returns how many seconds it took, without importing it, how the fit
+    stopped, what `train` returns, `None` of one that does not stop, and when it began,
+    in local time with its difference from UTC. It refuses code, matrices or libraries
+    that are not those of `fingerprints`, the fingerprints the pass was begun or
+    continued with.
     """
     import time
 
     built = task_matrices.built_for(set_name, fingerprints)
     train = _trainer(family)[1]
-    # Amb la diferència d'UTC, perquè l'hora local sola es repeteix quan s'endarrereix
-    # el rellotge a l'octubre.
+    # With the difference from UTC, because local time alone repeats when the clock goes
+    # back in October.
     started = datetime.datetime.now().astimezone().isoformat(timespec="seconds")
-    # Cada tasca té un procés nou, que l'importa abans: els segons són els de l'ajust
-    # sol.
+    # Each task has a new process, which imports it before: the seconds are those of the
+    # fit alone.
     clock = time.time()
     said = train(family, folder, seed, configuration, explained_days, built)
     return time.time() - clock, said, started
 
 
 def _ordered(by_seed):
-    """Torna un diccionari de seeds, escrites com a text, en ordre de seed."""
+    """Return a dictionary of seeds, written as text, in seed order."""
     return dict(sorted(by_seed.items(), key=lambda item: int(item[0])))
 
 
 def _planned(folder, seed, configurations):
-    """Desa al registre d'una família el pla d'una seed, que ja no canvia."""
+    """Save in a family's record the plan of a seed, which no longer changes."""
     path = folder / family_files.FAMILY_RECORD
     found = json.read(path)
     found["configurations"][str(seed)] = configurations
@@ -470,15 +472,14 @@ def _planned(folder, seed, configurations):
 
 
 def _timed(folder, seed, rank, seconds, code, started, load):
-    """Desa al registre d'una família el temps, el codi i la càrrega d'un ajust.
+    """Save in a family's record the time, the code and the load of a fit.
 
-    Els segons, el codi, `code`, quan ha començat, `started`, i la càrrega de la
-    màquina quan ha tornat, `load`, cada un al costat dels dels altres ajustos, per
-    seed i lloc.
+    The seconds, the code, `code`, when it began, `started`, and the machine's load when
+    it returned, `load`, each beside those of the other fits, by seed and rank.
     """
     path = folder / family_files.FAMILY_RECORD
     found = json.read(path)
-    # El registre d'una passada començada abans que es desessin.
+    # The record of a pass begun before they were saved.
     for field in ("codes", "started", "load"):
         found.setdefault(field, {})
     for field, value in (
@@ -495,19 +496,19 @@ def _timed(folder, seed, rank, seconds, code, started, load):
 
 
 class _Run:
-    """Una passada: els plans de les famílies triades, la seva cerca i la cua d'ajustos.
+    """A pass: the plans of the chosen families, their search and the queue of fits.
 
-    Dona al pool les tasques família per família, i el pla d'una seed d'una família que
-    es cerca quan la seva cerca té tots els trials.
+    It gives the pool the tasks family by family, and the plan of a seed of a searched
+    family when its search has all the trials.
     """
 
     def __init__(self, where, smoke, values, chosen, fingerprints, matrices):
-        """Obre la cerca, escriu la passada a `where` i fa cada pla que ja pot.
+        """Open the search, write the pass to `where` and make each plan it already can.
 
-        `smoke` és la variant d'assaig, `values` els valors de `parameters.chosen`,
-        `chosen` les famílies triades, i `fingerprints` i `matrices` les de la passada.
-        La cerca refusa abans que s'escrigui res de la passada. Escriu el registre de
-        cada família que encara no en té, i el bloc es mostra des d'aquí.
+        `smoke` is the smoke variant, `values` the values of `parameters.chosen`,
+        `chosen` the chosen families, and `fingerprints` and `matrices` the pass's. The
+        search refuses before anything of the pass is written. It writes the record of
+        each family that has none yet, and the block is shown from here.
         """
         from epf.shared.information_sets import information
 
@@ -527,7 +528,7 @@ class _Run:
         )
         where.mkdir(parents=True, exist_ok=True)
         day_files.write(matrices, where)
-        # Els trials són els de la cerca, que porta cada configuració.
+        # The trials are those of the search, which carries each configuration.
         written = {name: value for name, value in values.items() if name != "TRIALS"}
         for family in chosen:
             if completion.recorded(where / family) is None:
@@ -577,8 +578,8 @@ class _Run:
                 why = self.searching.unscored(name, seed)
                 if why is not None:
                     self.block.stop(name, seed, why)
-        # Cada ajust planificat que falta, en l'ordre de les famílies, de les seeds i
-        # dels llocs; la d'una seed acabada de cercar s'hi afegeix al final.
+        # Each planned fit missing, in the order of the families, of the seeds and of
+        # the ranks; that of a seed just searched is added to it at the end.
         self.queue = [
             (family, seed, configuration)
             for family in chosen
@@ -587,12 +588,12 @@ class _Run:
         ]
 
     def planned(self, family, seed):
-        """Fa, desa i torna el pla d'una seed d'una família, o `None` si no pot.
+        """Make, save and return the plan of a seed of a family, or `None` if it cannot.
 
-        No pot mentre la cerca de la seed que la família llegeix no és acabada, ni si en
-        acabar no té cap trial que puntuï. D'una família que es cerca, abans copia el
-        study de la seed a la passada, a la carpeta de la família que el va fer, si
-        encara no hi és.
+        It cannot while the search of the seed the family reads is not finished, nor if,
+        once finished, it has no trial that scores. Of a searched family, it first
+        copies the seed's study to the pass, into the folder of the family that made it,
+        if it is not there yet.
         """
         from epf.run import study_copy
 
@@ -602,8 +603,8 @@ class _Run:
             made = self.searching.found(searched_as, seed)
             if made is None or not made["ranked"]:
                 return None
-            # Abans del pla: una passada continuada no torna a fer el d'una seed, i
-            # una aturada entre tots dos la deixaria sense còpia.
+            # Before the plan: a continued pass does not make a seed's again, and a stop
+            # between the two would leave it without a copy.
             study_copy.copied(
                 self.searching.store(searched_as, seed),
                 self.where / searched_as / _STUDY.format(seed=seed),
@@ -613,10 +614,10 @@ class _Run:
         return configured
 
     def _units(self, family, seed, recorded, missing):
-        """Torna les unitats de cada tipus d'una seed d'una família, i les que ja té.
+        """Return the units of each kind of a family's seed, and those it already has.
 
-        `recorded` i `missing` són el pla de cada família i els seus ajustos que falten,
-        com diu `completion.missing`.
+        `recorded` and `missing` are the plan of each family and its missing fits, as
+        `completion.missing` says.
         """
         found = {}
         if family in self.searched:
@@ -624,8 +625,8 @@ class _Run:
         if family in self.chosen:
             configured = recorded[family].get(seed)
             if configured is None:
-                # Abans del pla, les que en guardarà com a molt; una família que llegeix
-                # una cerca que no es fa no en sap els trials.
+                # Before the plan, those it will keep at most; a family that reads a
+                # search that is not made does not know its trials.
                 trials = self.searching.trials.get(
                     self.plans[family]["searched_as"], self.kept[family]
                 )
@@ -636,13 +637,13 @@ class _Run:
         return found
 
     def tasks(self):
-        """Dona les tasques de la passada, un generador que el pool llegeix.
+        """Yield the pass's tasks, a generator the pool reads.
 
-        Cada una és la primera a punt de la primera família, en l'ordre de les
-        famílies, que en té alguna: de les seves seeds en ordre, els trials d'una seed i
-        després els seus ajustos. Una família que només en té de pendents se salta, i
-        `None` vol dir que cap no en té cap a punt mentre els trials que falten esperen
-        els que encara no han tornat.
+        Each one is the first ready one of the first family, in the order of the
+        families, that has any: of its seeds in order, the trials of a seed and then its
+        fits. A family that only has pending ones is skipped, and `None` means that none
+        has any ready while the missing trials wait for those that have not returned
+        yet.
         """
         while True:
             task = self._next()
@@ -651,7 +652,7 @@ class _Run:
             yield task
 
     def _next(self):
-        """Torna la tasca següent de `tasks`, o `None` si cap no és a punt."""
+        """Return the next task of `tasks`, or `None` if none is ready."""
         for family in families.EVERY:
             if family not in self.chosen and family not in self.searched:
                 continue
@@ -681,12 +682,12 @@ class _Run:
         return None
 
     def returned(self, label, result):
-        """Desa el que torna una tasca, un ajust o un trial.
+        """Save what a task returns, a fit or a trial.
 
-        D'un ajust, els segons, el codi que l'ha fet, quan ha començat i la càrrega de
-        la màquina quan torna, i com s'ha aturat, al fitxer dels processos. Quan amb el
-        trial la cerca de la seed ja és acabada, planifica cada família triada que la
-        llegeix, i en posa els ajustos a la cua.
+        Of a fit, the seconds, the code that made it, when it began and the machine's
+        load when it returns, and how it stopped, to the file of the processes. When
+        with the trial the seed's search is finished, it plans each chosen family that
+        reads it, and puts its fits in the queue.
         """
         family, seed, kind, rank = label
         if kind == "fit":
@@ -721,12 +722,12 @@ class _Run:
                 self.queue.extend((other, seed, one) for one in configured)
 
     def failed(self, label):
-        """Dona per fallat a la cerca un trial que no ha tornat cap resultat."""
+        """Mark a trial that returned no result as failed in the search."""
         if label[2] == "trial":
             self.searching.failed(label)
 
     def undone(self):
-        """Torna les famílies triades que no són completes, en ordre."""
+        """Return the chosen families that are not complete, in order."""
         return [
             family
             for family in self.chosen
@@ -735,22 +736,22 @@ class _Run:
 
 
 def main(arguments):
-    """Fa una passada, la comanda `epf run`.
+    """Make a pass, the command `epf run`.
 
-    Abans d'escriure res, pregunta si se substitueix o es continua el que hi ha en disc,
-    com diu `_where`, també una passada començada amb un altre codi, i diu els dies
-    suprimits del període i les famílies triades que les matrius de l'information set no
-    deixen ajustar, que en surten. Cerca el que falta i, amb els mateixos processos,
-    ajusta cada configuració planificada que falta, com diu `completion.missing`, i en
-    desa al registre de la família el codi que l'ha fet. Una seed d'una família que no
-    es cerca rep el pla de seguida, i una d'una que es cerca, les millors configuracions
-    de la seva cerca quan la té acabada; el pla queda al registre de la família i ja no
-    canvia. Dibuixa les figures si cap seed no ha fallat, i si no, n'escriu les
-    mètriques principals de la Part I. Refusa abans d'escriure la passada el que no pot
-    fer; un study refusat deixa a la carpeta de les cerques els que s'han obert abans,
-    nous i sense cap trial, que la passada següent reinicia en obrir-los. Acaba amb un
-    refús si alguna seed ha fallat, i amb un `RuntimeError` si, sense cap fallada, a
-    alguna família li falta el pla d'una seed o un ajust.
+    Before writing anything, it asks whether what is on disk is replaced or continued,
+    as `_where` says, a pass begun with different code too, and says the deleted days of
+    the period and the chosen families the information set's matrices do not let be
+    fitted, which leave it. It searches what is missing and, with the same processes,
+    fits each planned configuration missing, as `completion.missing` says, and saves in
+    the family's record the code that made it. A seed of a family that is not searched
+    gets the plan at once, and one of a searched one, the best configurations of its
+    search once it has it finished; the plan stays in the family's record and no longer
+    changes. It draws the figures if no seed failed, and if not, writes its main metrics
+    of Part I. It refuses before writing the pass what it cannot do; a refused study
+    leaves in the folder of the searches those opened before, new and without any trial,
+    which the next pass restarts on opening them. It ends with a refusal if some seed
+    failed, and with a `RuntimeError` if, without any failure, some family lacks the
+    plan of a seed or a fit.
     """
     from epf.shared import figures, tables
     from epf.shared.information_sets import resolved_set
@@ -795,8 +796,8 @@ def main(arguments):
     undone = run.undone()
     if undone:
         tables.write(where, main_only=True)
-        # Sense cap seed fallada, només un error del codi hi deixa res per fer, i en
-        # mostra el traceback.
+        # With no failed seed, only an error of the code leaves anything to do there,
+        # and it shows its traceback.
         raise RuntimeError(
             f"the pass {where.name} is not finished and no seed failed: "
             + (
@@ -809,12 +810,12 @@ def main(arguments):
 
 
 def _named(names):
-    """Torna les famílies que diu `names`, en ordre.
+    """Return the families `names` says, in order.
 
-    Totes si `names` és `None`, i cap si cap no hi és. Un model diu totes les seves
-    famílies, i on un model i una família es diuen igual, el nom és el del model:
-    `lightgbm` vol dir l'arbre i la seva sonda de datació. Refusa un nom que no és cap
-    família ni cap model.
+    All if `names` is `None`, and none if none is there. A model says all its families,
+    and where a model and a family are named the same, the name is the model's:
+    `lightgbm` means the tree and its date probe. It refuses a name that is no family
+    and no model.
     """
     from epf.shared.families import EVERY, MODELS
 
@@ -833,13 +834,13 @@ def _named(names):
 
 
 def _cut(line, columns):
-    """Torna la primera fila de `line` tallada a `columns` columnes.
+    """Return the first row of `line` cut at `columns` columns.
 
-    Si en treu res, acaba amb `_MORE`. Amb 0 columnes, que és com respon un terminal que
-    no diu la seva amplada, no la talla pel llarg.
+    If it takes anything out, it ends with `_MORE`. With 0 columns, which is how a
+    terminal that does not say its width answers, it does not cut it for length.
     """
     first, newline, _ = line.partition("\n")
-    # Una columna de marge: hi ha terminals que parteixen la línia que hi arriba.
+    # A column of margin: some terminals break the line that reaches it.
     room = columns - 1 if columns else len(first) + len(_MORE)
     if len(first) <= room and not newline:
         return first
@@ -847,20 +848,20 @@ def _cut(line, columns):
 
 
 def _word(word, total):
-    """Torna `word` en singular per a una sola unitat, i en plural per a la resta."""
+    """Return `word` in singular for a single unit, and in plural for the rest."""
     return word if total == 1 else f"{word}s"
 
 
 def _tally(done, total, word, digits=0):
-    """Torna `3/10 seeds`, amb les xifres de cada nombre a `digits`."""
+    """Return `3/10 seeds`, with the digits of each number at `digits`."""
     return f"{done:>{digits}}/{total:<{digits}} {_word(word, total)}"
 
 
 def _counted_failed(failed, order):
-    """Torna `2 seeds failed, the first lightgbm seed 3`.
+    """Return `2 seeds failed, the first lightgbm seed 3`.
 
-    `failed` són les seeds fallades, `(família, seed)`, i la primera és en l'ordre de
-    les famílies, `order`.
+    `failed` are the failed seeds, `(family, seed)`, and the first is in the order of
+    the families, `order`.
     """
     family, seed = min(failed, key=lambda one: (order.index(one[0]), one[1]))
     first = f"{family} seed {seed}"
@@ -870,15 +871,15 @@ def _counted_failed(failed, order):
 
 
 def _aligned(columns):
-    """Torna la línia de recomptes de cada família, alineada amb les altres, pel nom.
+    """Return the line of counts of each family, aligned with the others, by the name.
 
-    `columns` dona de cada família, en ordre, el recompte de les seves seeds i el de
-    cada tipus de `_KINDS`, `(acabades, total, paraula)`, o `None` el d'un tipus que no
-    fa: `floor  2/2 seeds    2/2 fits`.
+    `columns` gives of each family, in order, the count of its seeds and that of each
+    kind of `_KINDS`, `(done, total, word)`, or `None` that of a kind it does not do:
+    `floor  2/2 seeds    2/2 fits`.
     """
     width = max(len(family) for family in columns)
-    # Cada columna que alguna família té, amb les xifres del seu total més llarg i les
-    # lletres de la seva paraula més llarga, que l'alineen.
+    # Each column some family has, with the digits of its longest total and the letters
+    # of its longest word, which align it.
     shown = []
     for number in range(1 + len(_KINDS)):
         present = [found[number] for found in columns.values() if found[number]]
@@ -897,14 +898,14 @@ def _aligned(columns):
 
 
 class _Block:
-    """El bloc d'una passada, que escriu a stderr.
+    """The block of a pass, which it writes to stderr.
 
-    `title` va a la primera línia, i a sota, cada seed que falla, sencera; el bloc que
-    es torna a escriure són les línies de les famílies. `planned` són les seeds de cada
-    família, cada una amb una parella `(unitats, acabades)` per tipus de `_KINDS`, sense
-    el que la família no fa: els trials d'una família que es cerca, els ajustos d'una
-    que s'ajusta. `failed` són les seeds fallades, `(família, seed)`, en l'ordre en què
-    han fallat.
+    `title` goes on the first line, and below it, each seed that fails, whole; the block
+    that is written again is the families' lines. `planned` are the seeds of each
+    family, each with a pair `(units, done)` per kind of `_KINDS`, without what the
+    family does not do: the trials of a family that is searched, the fits of one that is
+    fitted. `failed` are the failed seeds, `(family, seed)`, in the order in which they
+    failed.
     """
 
     def __init__(self, title, planned):
@@ -934,16 +935,16 @@ class _Block:
             self._draw()
 
     def start(self, family):
-        """Compta un procés que comença una unitat d'una família."""
+        """Count a process that begins a unit of a family."""
         self.working[family] += 1
         if self.live:
             self._draw()
 
     def advance(self, family, seed, kind):
-        """Compta una unitat acabada d'una seed, i la seed quan és la seva última.
+        """Count a finished unit of a seed, and the seed when it is its last.
 
-        `kind` és el tipus de la unitat, de `_KINDS`. Fora d'un terminal, només es veu
-        la seed acabada.
+        `kind` is the unit's kind, from `_KINDS`. Outside a terminal, only the finished
+        seed is seen.
         """
         self.working[family] -= 1
         self.done[family][seed][kind] += 1
@@ -953,27 +954,27 @@ class _Block:
             sys.write(f"{family}: {self._count(family)}\n")
 
     def plan(self, family, seed, units):
-        """Posa els ajustos d'una seed quan se'n fa el pla, `units`."""
+        """Put a seed's fits when its plan is made, `units`."""
         self.units[family][seed]["fit"] = units
         if self.live:
             self._draw()
 
     def fail(self, family, seed, message):
-        """Compta una unitat fallada i, la primera vegada, la seed i el seu missatge.
+        """Count a failed unit and, the first time, the seed and its message.
 
-        Les unitats de la seed que ja es feien poden fallar també.
+        The units of the seed that were already being done can fail too.
         """
         self.working[family] -= 1
         self.stop(family, seed, message)
 
     def stop(self, family, seed, message):
-        """Compta una seed fallada, la primera vegada, amb el seu missatge."""
+        """Count a failed seed, the first time, with its message."""
         if not self.stopped(family, seed):
             self.failed.append((family, seed))
             line = f"error: {family} seed {seed} failed: {message}"
             if self.live:
-                # A sobre de les famílies, i ja no es torna a escriure: hi pot ocupar
-                # tantes files com li calguin.
+                # Above the families, and no longer written again: it can take as many
+                # rows there as it needs.
                 sys.write(self._erased() + line + "\n")
                 self.shown = 0
             else:
@@ -982,22 +983,23 @@ class _Block:
             self._draw()
 
     def stopped(self, family, seed):
-        """Diu si una seed ha fallat, i ja no se n'ha de fer cap altra unitat."""
+        """Say whether a seed has failed, and no other unit of it is to be done."""
         return (family, seed) in self.failed
 
     def close(self):
-        """Deixa l'estat final, amb les línies senceres en un terminal.
+        """Leave the final state, with the lines whole in a terminal.
 
-        Cap procés no hi fa res: o han acabat, o un Ctrl+C els ha aturat.
+        No process does anything in it any more: either they have finished, or a Ctrl+C
+        has stopped them.
         """
         self.working = dict.fromkeys(self.working, 0)
         if self.live:
             self._draw(whole=True)
 
     def _last(self, family, seed):
-        """Torna el tipus de la unitat amb què acaba una seed.
+        """Return the kind of the unit a seed ends with.
 
-        Són els ajustos, i els trials d'una família que es cerca només per a una altra.
+        They are the fits, and the trials of a family that is searched only for another.
         """
         return "fit" if "fit" in self.units[family][seed] else "trial"
 
@@ -1006,9 +1008,9 @@ class _Block:
         return self.done[family][seed][last] >= self.units[family][seed][last]
 
     def _columns(self, family):
-        """Torna el recompte de les seeds d'una família i el de cada tipus de `_KINDS`.
+        """Return the count of a family's seeds and that of each kind of `_KINDS`.
 
-        Cada un és `(acabades, total, paraula)`, i el d'un tipus que la família no fa,
+        Each one is `(done, total, word)`, and that of a kind the family does not do,
         `None`.
         """
         seeds = self.units[family]
@@ -1025,16 +1027,16 @@ class _Block:
         return found
 
     def _count(self, family):
-        """Torna `3/10 seeds    212/500 trials    3/10 fits` d'una família."""
+        """Return `3/10 seeds    212/500 trials    3/10 fits` of a family."""
         return "    ".join(
             _tally(*column) for column in self._columns(family) if column
         )
 
     def _lines(self):
         counts = _aligned({family: self._columns(family) for family in self.units})
-        # Les línies no fan la mateixa amplada.
+        # The lines are not the same width.
         longest = max(len(count) for count in counts.values())
-        # Separades de les fallades de sobre.
+        # Apart from the failures above.
         lines = [""] if self.failed else []
         for family, line in counts.items():
             if self.working[family]:
@@ -1046,21 +1048,21 @@ class _Block:
         return lines
 
     def _draw(self, whole=False):
-        """Torna a escriure el bloc al seu lloc, cada línia tallada a una fila.
+        """Write the block again in its place, each line cut at one row.
 
-        Amb `whole`, quan ja no s'ha de tornar a escriure, les línies van senceres.
+        With `whole`, when it no longer has to be written again, the lines go whole.
         """
         lines = self._lines()
         if not whole:
-            # Una línia que es partís en dues files faria pujar el cursor massa poc, i
-            # un bloc més alt que la pantalla no es pot tornar a escriure.
+            # A line that broke into two rows would make the cursor go up too little,
+            # and a block taller than the screen cannot be written again.
             columns = sys.stderr_measured(os.terminal_columns)
             lines = [_cut(line, columns) for line in lines]
         sys.write(self._erased() + "\n".join(lines) + "\n")
         self.shown = len(lines)
 
     def _erased(self):
-        """Torna el que puja el cursor a l'inici del bloc escrit i l'esborra."""
+        """Return what raises the cursor to the written block's start and erases it."""
         from epf.shared.terminal import ERASE_BELOW, UP
 
         return UP.format(self.shown) + "\r" + ERASE_BELOW if self.shown else ""
@@ -1080,11 +1082,11 @@ def _searcher_of(family):
 
 
 def _trial(family, seed, drawn, fingerprints, set_name):
-    """Ajusta els valors d'un trial d'una família en una seed, una tasca de `pool`.
+    """Fit the values of a trial of a family in a seed, a task of `pool`.
 
-    Torna els números, la puntuació i on s'ha aturat l'ajust. Refusa un codi, unes
-    matrius o unes biblioteques que no són els de `fingerprints`, les empremtes amb què
-    es va començar o continuar la passada, les matrius les de l'information set
+    It returns the numbers, the score and where the fit stopped. It refuses code,
+    matrices or libraries that are not those of `fingerprints`, the fingerprints the
+    pass was begun or continued with, the matrices those of the information set
     `set_name`.
     """
     from epf.run.shared import partition
@@ -1097,23 +1099,24 @@ def _trial(family, seed, drawn, fingerprints, set_name):
 
 
 class _Search:
-    """La cerca d'una passada: el study de cada família que es cerca, a cada seed.
+    """The search of a pass: the study of each family that is searched, at each seed.
 
-    Porta els trials demanats que encara no han tornat i el registre de cada seed que ja
-    té tots els seus trials.
+    It carries the requested trials that have not returned yet and the record of each
+    seed that already has all its trials.
     """
 
     def __init__(self, smoke, searched, seeds, trials, built, fingerprints, log):
-        """Obre el study de cada família de `searched` a cada seed de `seeds`.
+        """Open the study of each family of `searched` at each seed of `seeds`.
 
-        Els trials de cada seed són els de la família, i com a molt `trials`, si no és
-        `None`. `built` i `fingerprints` són les matrius i les empremtes de la passada,
-        i `log`, el fitxer dels seus processos, on va cada trial que divergeix i cada
-        cerca acabada. Els studies són els de l'information set de les matrius. Refusa
-        un study fet d'una altra manera abans de desar cap registre, i desa el de cada
-        seed que ja té tots els seus trials.
+        The trials of each seed are the family's, and at most `trials`, if it is not
+        `None`. `built` and `fingerprints` are the pass's matrices and fingerprints, and
+        `log`, the file of its processes, where each trial that diverges and each search
+        finished go. The studies are those of the matrices' information set. It refuses
+        a study made otherwise before saving any record, and saves that of each seed
+        that already has all its trials.
         """
-        # Al pare, cada study que crea seria una línia d'Optuna a sobre del bloc.
+        # In the parent, each study it creates would be a line of Optuna's above the
+        # block.
         optuna.quiet()
         self.smoke, self.fingerprints = smoke, fingerprints
         self.set_name = built.information.name
@@ -1134,18 +1137,18 @@ class _Search:
                     built,
                     fingerprints["matrices"],
                 )
-        # Els trials que té cada seed, i el trial demanat per cada tasca que encara no
-        # ha tornat. Un trial que divergeix hi compta, com a la cerca de Marcjasz et al.
-        # (2023), on l'`optimize` d'Optuna el compta entre els seus, i no se'n demana
-        # cap altre en lloc seu.
+        # The trials each seed has, and the trial requested by each task that has not
+        # returned yet. A trial that diverges counts there, as in the search of Marcjasz
+        # et al. (2023), where Optuna's `optimize` counts it among its own, and no other
+        # is requested in its place.
         self.done = {
             key: len(study.completed()) + len(study.diverged())
             for key, study in self.studies.items()
         }
         self.pending = {}
-        # Els trials d'una onada demanats a Optuna que encara no s'han donat. No compten
-        # com a pendents: els d'una seed fallada no es donen mai, i la passada no
-        # s'acabaria.
+        # The trials of a wave requested from Optuna that have not been given yet. They
+        # do not count as pending: those of a failed seed are never given, and the pass
+        # would not end.
         self.queued = {key: [] for key in self.studies}
         self.records = {}
         for family, seed in self.studies:
@@ -1153,12 +1156,12 @@ class _Search:
                 self._saved(family, seed)
 
     def ask(self, family, seed):
-        """Torna la tasca del trial següent d'una família en una seed, o `None`.
+        """Return the task of the next trial of a family in a seed, or `None`.
 
-        Una família que es cerca en onades, amb `TRIALS_PER_WAVE`, en demana cada una
-        sencera quan l'anterior ha tornat sencera, i en dona els trials d'un en un.
-        `None` si la seed ja té demanats tots els seus trials, o si la seva onada encara
-        en té de pendents.
+        A family that is searched in waves, with `TRIALS_PER_WAVE`, requests each one
+        whole when the previous one has returned whole, and gives its trials one by one.
+        `None` if the seed has already requested all its trials, or if its wave still
+        has pending ones.
         """
         searcher, queued = _searcher_of(family), self.queued[family, seed]
         if not queued:
@@ -1175,20 +1178,20 @@ class _Search:
         return label, _trial, (family, seed, drawn, self.fingerprints, self.set_name)
 
     def store(self, family, seed):
-        """Torna el fitxer del study d'una família en una seed."""
+        """Return the file of a family's study in a seed."""
         folder = _folder(self.smoke, self.set_name, family)
         return folder / _STUDY.format(seed=seed)
 
     def in_flight(self):
-        """Diu si algun trial demanat encara no ha tornat."""
+        """Say whether some requested trial has not returned yet."""
         return bool(self.pending)
 
     def returned(self, label, result):
-        """Desa al seu study el que torna un trial.
+        """Save in its study what a trial returns.
 
-        `result` és el que torna, els números, la puntuació i on s'ha aturat l'ajust.
-        Torna el registre de la seed si amb aquest trial ja els té tots, i ho diu al
-        fitxer dels processos, i si no, `None`.
+        `result` is what it returns, the numbers, the score and where the fit stopped.
+        It returns the seed's record if with this trial it has them all, and says so in
+        the file of the processes, and if not, `None`.
         """
         family, seed, _, number = label
         numbers, score, stop = result
@@ -1211,17 +1214,17 @@ class _Search:
         return self._saved(family, seed)
 
     def failed(self, label):
-        """Dona per fallat al seu study un trial que no ha tornat cap resultat."""
+        """Mark a trial that returned no result as failed in its study."""
         _abandoned(self.pending.pop(label))
 
     def found(self, family, seed):
-        """Torna el registre d'una seed que ja té tots els seus trials, o `None`."""
+        """Return the record of a seed that already has all its trials, or `None`."""
         return self.records.get((family, seed))
 
     def unscored(self, family, seed):
-        """Torna per què una seed amb tots els seus trials no en té cap que puntuï.
+        """Return why a seed with all its trials has none that scores.
 
-        Torna `None` si en té algun, o si encara no els té tots.
+        It returns `None` if it has some, or if it does not have them all yet.
         """
         found = self.records.get((family, seed))
         if found is None or found["ranked"]:
@@ -1232,16 +1235,16 @@ class _Search:
         return f"its {count} trials diverged"
 
     def counts(self, family, seed):
-        """Torna els trials d'una seed i els que ja té, `(trials, fets)`."""
+        """Return the trials of a seed and those it already has, `(trials, done)`."""
         return self.trials[family], min(self.done[family, seed], self.trials[family])
 
     def _logged(self, line):
-        """Afegeix una línia al fitxer dels processos de la passada."""
+        """Add a line to the file of the pass's processes."""
         with open(self.log, "a", encoding="utf-8") as handle:
             handle.write(line + "\n")
 
     def _saved(self, family, seed):
-        """Desa el registre d'una seed que ja té tots els seus trials, i el torna."""
+        """Save the record of a seed that already has all its trials, and return it."""
         found = searches.record(self.studies[family, seed], family, seed, self.smoke)
         _save(found, self.smoke, self.set_name)
         self.records[family, seed] = found
@@ -1249,18 +1252,18 @@ class _Search:
 
 
 def _folder(smoke, set_name, family):
-    """Torna la carpeta de la cerca d'una família en un information set.
+    """Return the folder of a family's search in an information set.
 
-    La d'assaig si `smoke`.
+    The smoke one if `smoke`.
     """
     return paths.searches(smoke, set_name) / family
 
 
 def _trials(searcher, cap):
-    """Torna els trials de la cerca d'un cercador a cada seed.
+    """Return the trials of a searcher's search at each seed.
 
-    Són tots els punts de la seva graella, `grid`, o, sense, els seus `trials`; i com
-    a molt `cap`, si no és `None`.
+    They are all the points of its grid, `grid`, or, without one, its `trials`; and at
+    most `cap`, if it is not `None`.
     """
     import math
 
@@ -1272,9 +1275,9 @@ def _trials(searcher, cap):
 
 
 def _stored(store, family, seed):
-    """Torna el study d'una família en una seed que hi ha a `store`, o `None`.
+    """Return the study of a family in a seed that is in `store`, or `None`.
 
-    No el crea mai: sense el fitxer, torna `None`.
+    It never creates it: without the file, it returns `None`.
     """
     if not store.exists():
         return None
@@ -1282,17 +1285,18 @@ def _stored(store, family, seed):
 
 
 def _asked(study, searcher, family):
-    """Demana un trial al study i el torna amb els valors que el cercador en treu."""
+    """Return a trial asked of the study, with the values the searcher draws from it."""
     trial = study.ask()
     return trial, searcher.drawn(family, trial)
 
 
 def _tried(searcher, family, drawn, X, y, parts, seed):
-    """Ajusta els valors d'un trial, `drawn`, i en torna els números i la puntuació.
+    """Fit the values of a trial, `drawn`, and return its numbers and the score.
 
-    S'ajusta amb les files d'entrenament de `parts` i es puntua sobre les de validació,
-    i la matriu no n'hi dona cap altra. Els números són els valors en la forma en què
-    els pren l'ajust. Torna també on s'ha aturat l'ajust, el que en desa el cercador.
+    It is fitted with the training rows of `parts` and scored on the validation ones,
+    and the matrix gives it no other. The numbers are the values in the form in which
+    the fit takes them. It also returns where the fit stopped, what the searcher saves
+    of it.
     """
     train, validate = X.index.isin(parts.training), X.index.isin(parts.validation)
     return searcher.trial(
@@ -1301,12 +1305,12 @@ def _tried(searcher, family, drawn, X, y, parts, seed):
 
 
 def _abandoned(trial):
-    """Dona per fallat al seu study un trial que no ha tornat cap resultat."""
+    """Mark a trial that returned no result as failed in its study."""
     trial.fail()
 
 
 def _save(found, smoke, set_name):
-    """Desa el registre d'una cerca acabada, `found`, sencer o gens."""
+    """Save the record of a finished search, `found`, whole or not at all."""
     json.write(
         _folder(smoke, set_name, found["family"]) / _RECORD.format(seed=found["seed"]),
         found,
@@ -1314,18 +1318,18 @@ def _save(found, smoke, set_name):
 
 
 def _configurations(found, kept):
-    """Torna les configuracions que s'ajusten a una seed, de la millor a la pitjor.
+    """Return the configurations fitted at a seed, from the best to the worst.
 
-    Cada una porta el seu lloc entre les que s'ajusten. Són les `kept` millors
-    diferents del registre de la cerca de la seed, `found`, o, amb `kept` zero, una
-    sola sense números, la d'una família que no es cerca.
+    Each one carries its rank among those fitted. They are the `kept` best different
+    ones of the record of the seed's search, `found`, or, with `kept` zero, a single one
+    without numbers, that of a family that is not searched.
     """
     if not kept:
         return [{"rank": 0}]
     chosen = []
     for one in found["ranked"]:
-        # Un altre punt que puntua fins a l'últim dígit com un de guardat n'és el mateix
-        # model, com 900 fulles que les files per fulla deixen en 200.
+        # Another point that scores to the last digit like a kept one is the same model,
+        # as 900 leaves that the rows per leaf leave at 200.
         if len(chosen) < kept and all(
             one["score"] != other["score"] for other in chosen
         ):
@@ -1343,10 +1347,10 @@ def _configurations(found, kept):
 
 
 def _yes_or_no(question):
-    """Fa a stderr una pregunta de sí o no, i torna cert per `y` i fals per `n`.
+    """Ask a yes-or-no question on stderr, and return true for `y` and false for `n`.
 
-    Llegeix la resposta d'stdin, en majúscula o en minúscula, i torna a fer la pregunta
-    a qualsevol altra. Torna `None` si l'entrada s'acaba sense cap resposta.
+    It reads the answer from stdin, in upper or lower case, and asks the question again
+    at any other. It returns `None` if the input ends without any answer.
     """
     while True:
         line = sys.asked(question)

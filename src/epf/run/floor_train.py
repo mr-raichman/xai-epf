@@ -1,18 +1,19 @@
-"""El sòl de l'ordre de mèrit de Trebbien et al. (2023), i la seva passada.
+"""The floor of the merit order of Trebbien et al. (2023), and its pass.
 
-Un polinomi cúbic de la càrrega residual prevista a l'hora. Es puntua i no s'explica.
+A cubic polynomial of the forecast residual load at the hour. It is scored and not
+explained.
 """
 
-# Nom del model i de la seva família.
+# Name of the model and of its family.
 _NAME = "floor"
 
-# Grau del polinomi, el cúbic de Trebbien et al. (2023).
+# Degree of the polynomial, the cubic of Trebbien et al. (2023).
 _FLOOR_DEGREE = 3
 
-# Les columnes que llegeix de la matriu per hora, sense les quals no s'ajusta.
+# The columns it reads from the hourly matrix, without which it is not fitted.
 _READS = ("demand_fcst", "wind_fcst", "solar_fcst")
 
-# La família, com la planifica una passada: el grau, cap cerca, i el que llegeix.
+# The family, as a pass plans it: the degree, no search, and what it reads.
 FAMILIES = {
     _NAME: {
         "fixed": {"degree": _FLOOR_DEGREE},
@@ -27,9 +28,9 @@ FAMILIES = {
 
 
 def _fitted(X, y, parts):
-    """Ajusta el cúbic amb les files d'entrenament i en prediu les de prova.
+    """Fit the cubic with the training rows and predict the test ones from it.
 
-    Torna també els coeficients i les files d'entrenament, per dibuixar-ne el cúbic.
+    It also returns the coefficients and the training rows, to draw the cubic from them.
     """
     import numpy as np
 
@@ -51,10 +52,10 @@ def _fitted(X, y, parts):
 
 
 def train(family, folder, seed, configuration, explained_days, built):
-    """Ajusta, puntua i desa una configuració del pla d'una seed.
+    """Fit, score and save a configuration of a seed's plan.
 
-    `explained_days` no hi fa res, perquè la família no explica res, i `built` són les
-    matrius de la passada.
+    `explained_days` does nothing there, because the family explains nothing, and
+    `built` are the pass's matrices.
     """
     import pandas as pd
 
@@ -63,8 +64,8 @@ def train(family, folder, seed, configuration, explained_days, built):
     from epf.run.shared.record import save_model
 
     X, _ = built.hourly
-    # El preu de cada fila, que el sòl prediu també on les altres famílies prediuen la
-    # distància a la referència.
+    # The price of each row, which the floor predicts also where the other families
+    # predict the distance to the reference.
     y = pd.Series(built.actual.to_numpy().ravel(), index=X.index)
     parts = partition.partition(built, seed)
     rank = configuration["rank"]

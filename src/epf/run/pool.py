@@ -1,23 +1,23 @@
-"""Els processos que fan les tasques d'una passada, uns quants alhora.
+"""The processes that do the tasks of a pass, several at once.
 
-Només el pare escriu al terminal, on el bloc no es podria tornar a escriure si hi
-caigués una línia d'un procés.
+Only the parent writes to the terminal, where the block could not be written again if a
+line of a process fell into it.
 """
 
 from epf import Refusal
 from epf.outside import multiprocessing, os, traceback
 
-# Segons que el pare espera que torni alguna tasca abans de tornar-ho a mirar. On una
-# espera no es pot interrompre, com l'adquisició d'un lock fora de POSIX segons la
-# documentació de `threading`, és el que pot trigar un Ctrl+C a arribar-li.
+# Seconds the parent waits for some task to return before looking again. Where a wait
+# cannot be interrupted, as the acquiring of a lock outside POSIX according to the
+# documentation of `threading`, it is what a Ctrl+C can take to reach it.
 _WAIT = 1
 
 
 class _Failure(Exception):
-    """La fallada d'una tasca que no és un refús, amb el traceback del seu procés.
+    """The failure of a task that is not a refusal, with the traceback of its process.
 
-    També la d'una tasca que un procés mort ha deixat sense fer, com un que el sistema
-    mata. `line` és la classe i el missatge de l'error.
+    Also that of a task that a dead process left undone, as one the system kills. `line`
+    is the error's class and message.
     """
 
     def __init__(self, line, trace):
@@ -26,9 +26,10 @@ class _Failure(Exception):
 
 
 def _environment(threads):
-    """Torna les variables d'entorn que limiten els fils de cada procés a `threads`.
+    """Return the environment variables limiting each process's threads to `threads`.
 
-    Entre operacions de TensorFlow, un sol fil, el valor amb què es va mesurar el límit.
+    Between TensorFlow operations, a single thread, the value with which the limit was
+    measured.
     """
     return {
         "OMP_NUM_THREADS": str(threads),
@@ -38,28 +39,28 @@ def _environment(threads):
 
 
 def _started(log):
-    """Prepara un procés del pool, amb la seva sortida a `log`.
+    """Prepare a process of the pool, with its output to `log`.
 
-    El procés no fa cas d'un Ctrl+C, que l'atura el pare, i acaba quan el pare ja no hi
-    és.
+    The process takes no notice of a Ctrl+C, since the parent stops it, and ends when
+    the parent is no longer there.
     """
     from epf.outside import signal, threading
 
-    # Amb el Ctrl+C, que arriba a tots els processos, la tasca fallaria i el procés
-    # passaria a la següent.
+    # With the Ctrl+C, which reaches all the processes, the task would fail and the
+    # process would go on to the next one.
     signal.ignore_interrupt()
     threading.background(_orphaned)
     os.append_output_to(log)
 
 
 def _orphaned():
-    """Acaba aquest procés quan el pare ja no hi és, i ningú no en recolliria res."""
+    """End this process when its parent is gone: none would collect anything from it."""
     multiprocessing.wait_for_parent()
     os.exit_now(1)
 
 
 def _task(function, *arguments):
-    """Fa una tasca, i una fallada que no és un refús en surt com a `_Failure`."""
+    """Run a task; a failure that is not a refusal comes out of it as a `_Failure`."""
     try:
         return function(*arguments)
     except Refusal:
@@ -70,10 +71,10 @@ def _task(function, *arguments):
 
 
 def _logged(log, label, message, trace):
-    """Afegeix a `log` la fallada d'una tasca, `label`.
+    """Add to `log` the failure of a task, `label`.
 
-    Un refús, sense `trace`, pel seu missatge, que el bloc talla a l'amplada del
-    terminal; qualsevol altra fallada, pel seu traceback.
+    A refusal, without `trace`, by its message, which the block cuts at the terminal's
+    width; any other failure, by its traceback.
     """
     family, seed, kind, number = label
     with open(log, "a", encoding="utf-8") as handle:
@@ -84,12 +85,13 @@ def _logged(log, label, message, trace):
 
 
 def _fed(pool, tasks, workers, block, log, on_failure):
-    """Dona al pool tasques de `tasks` fins que n'hi ha `workers` en marxa.
+    """Give the pool tasks from `tasks` until `workers` of them are running.
 
-    S'atura abans si `tasks` s'acaba o dona `None`. Compta cada tasca a `block` com a
-    començada. Una tasca que el pool ja no accepta, perquè un procés seu ha mort, falla
-    sense haver pres cap procés: es desa a `log`, crida `on_failure(etiqueta)` i atura
-    la seva seed a `block`. Torna llavors cert, i el pool ja no ha de rebre'n cap més.
+    It stops before if `tasks` runs out or gives `None`. It counts each task in `block`
+    as begun. A task the pool no longer accepts, because a process of its own has died,
+    fails without having taken any process: it is saved to `log`, calls
+    `on_failure(label)` and stops its seed in `block`. It then returns true, and the
+    pool is to receive no more.
     """
     while len(pool) < workers:
         task = next(tasks, None)
@@ -108,24 +110,24 @@ def _fed(pool, tasks, workers, block, log, on_failure):
 
 
 def done(tasks, workers, threads, log, block, on_return=None, on_failure=None):
-    """Fa les tasques en `workers` processos de `threads` fils cada un.
+    """Run the tasks in `workers` processes of `threads` threads each.
 
-    Cada tasca és `((família, seed, tipus, número), funció, arguments)`: el tipus,
-    `trial` o `fit`, i el número del trial o el lloc de la configuració. La funció ha
-    de viure en un mòdul, perquè un procés nou la importa pel seu nom. De `tasks` se'n
-    llegeixen fins que n'hi ha `workers` en marxa, al començament i cada vegada que en
-    torna una, i mai no n'hi ha més alhora. Una tasca `None` vol dir que encara no n'hi
-    ha cap a punt, i se'n torna a llegir quan en torna una altra; si no n'hi ha cap en
-    marxa, s'acaba. Torna el resultat de cada etiqueta que ha tornat. Una tasca que
-    falla no atura les altres, i un Ctrl+C les acaba totes alhora, com una excepció de
-    `on_return` o de `on_failure`. Cada tasca es compta a `block` quan comença; cada una
-    tornada crida `on_return(etiqueta, resultat)` i s'hi compta, i cada una fallada
-    crida `on_failure(etiqueta)` i hi compta la seed com a fallada; el bloc es tanca en
-    acabar. Un procés mort, com un que el sistema mata, trenca el pool: les tasques en
-    marxa fallen, la que el pool ja no accepta també, i no se'n llegeix cap més. La
-    sortida dels processos s'afegeix a `log`, i cada fallada també, un refús pel seu
-    missatge i qualsevol altra pel seu traceback. Deixa el límit de fils a l'entorn
-    d'aquest procés. Cada tasca té un procés nou.
+    Each task is `((family, seed, kind, number), function, arguments)`: the kind,
+    `trial` or `fit`, and the number of the trial or the rank of the configuration. The
+    function must live in a module, because a new process imports it by its name. From
+    `tasks` they are read until `workers` are running, at the start and each time one
+    returns, and there are never more at once. A task `None` means that none is ready
+    yet, and another is read when another one returns; if none is running, it ends. It
+    returns the result of each label that returned. A task that fails does not stop the
+    others, and a Ctrl+C ends them all at once, as an exception of `on_return` or of
+    `on_failure` does. Each task is counted in `block` when it begins; each one returned
+    calls `on_return(label, result)` and is counted there, and each one failed calls
+    `on_failure(label)` and counts its seed there as failed; the block is closed on
+    ending. A dead process, as one the system kills, breaks the pool: the running tasks
+    fail, the one the pool no longer accepts too, and no more are read. The output of
+    the processes is added to `log`, and each failure too, a refusal by its message and
+    any other by its traceback. It leaves the threads' limit in the environment of this
+    process. Each task has a new process.
     """
     from epf.outside import concurrent
 
@@ -155,20 +157,21 @@ def done(tasks, workers, threads, log, block, on_return=None, on_failure=None):
                     elif isinstance(error, _Failure):
                         message, trace = error.line, error.trace
                     else:
-                        # El pool mateix, no la tasca, com un resultat que no es pot
-                        # transmetre.
+                        # The pool itself, not the task, as a result that cannot be
+                        # sent.
                         message = f"{type(error).__name__}: {error}"
                         trace = traceback.told(error)
                     _logged(log, label, message, trace)
                     if on_failure is not None:
                         on_failure(label)
                     block.fail(family, seed, message)
-                    # Després de comptar la fallada, que la seed ja no en doni cap més.
+                    # After counting the failure, so that the seed gives no more.
                     broken = broken or _fed(
                         pool, tasks, workers, block, log, on_failure
                     )
         except BaseException:
-            # Sense, sortir del `with` esperaria que cada procés acabés la seva tasca.
+            # Without it, leaving the `with` would wait for each process to finish its
+            # task.
             multiprocessing.terminate_children()
             block.close()
             raise

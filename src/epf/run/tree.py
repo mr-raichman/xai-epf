@@ -15,16 +15,16 @@ def fit_rows(
     explaining=None,
     interacting=None,
 ):
-    """Ajusta un model d'un punt de la graella amb les files donades, i el fa dir.
+    """Fit a model of a point of the grid with the given rows, and have it say.
 
-    `seed` és la de la partició, d'on surt la de l'ajust. Sense `validation` fa
-    `trees` arbres, ni un més ni un menys. Amb `validation`, una parella `(X, y)`,
-    `trees` és el sostre, i l'early stopping atura l'entrenament quan porta
-    `PATIENCE_TREES` arbres sense millorar, i el model es queda amb el millor. Cada
-    crida fa un regressor nou, de manera que cap ajust no hereta res de l'anterior. El
-    model no es desa: torna els arbres amb què es queda, la predicció de cada `X` de
-    `predicting`, i, amb `explaining`, l'atribució de la predicció de les seves files
-    i, amb `interacting`, les interaccions de les d'aquestes.
+    `seed` is that of the partition, from which that of the fit comes. Without
+    `validation` it makes `trees` trees, not one more nor one less. With `validation`, a
+    pair `(X, y)`, `trees` is the ceiling, and early stopping stops the training when it
+    has gone `PATIENCE_TREES` trees without improving, and the model keeps the best.
+    Each call makes a new regressor, so that no fit inherits anything from the one
+    before. The model is not saved: it returns the trees it keeps, the prediction of
+    each `X` of `predicting`, and, with `explaining`, the attribution of the prediction
+    of its rows and, with `interacting`, the interactions of those of these.
     """
     from epf.run.hyperparameters import MIN_CHILD_WEIGHT, PATIENCE_TREES, SUBSAMPLE_FREQ
     from epf.outside import lightgbm

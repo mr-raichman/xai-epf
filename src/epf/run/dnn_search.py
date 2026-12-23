@@ -1,41 +1,41 @@
-"""La cerca de la xarxa neuronal, sobre l'espai del codi de Marcjasz et al. (2023)."""
+"""The network's search, on the space of the code of Marcjasz et al. (2023)."""
 
 from epf.run import fixed
 from epf.run.searcher import Searcher
 
-# La matriu de la cerca, la diària, com la de la passada.
+# The search's matrix, the daily one, as the pass's.
 _MATRIX = "daily"
 
-# Sense graella: l'espai el mostreja TPE.
+# No grid: TPE samples the space.
 _GRID = None
 
-# Trials de la cerca a cada seed, 100 pel còmput, on Marcjasz et al. (2023) en fan 2048,
-# demanats en onades de 5, la meitat dels 10 que TPE tria a l'atzar abans de fer servir
-# el seu model, perquè aquest s'actualitzi sovint. Una onada es demana sencera quan
-# l'anterior ha tornat sencera, i TPE tria a partir dels trials tornats, de manera que
-# una cerca fa els mateixos trials siguin quants siguin els processos.
+# Trials of the search at each seed, 100 for the computation, where Marcjasz et al.
+# (2023) make 2048, requested in waves of 5, half of the 10 TPE chooses at random before
+# using its model, so that the model is updated often. A wave is requested whole when
+# the previous one has returned whole, and TPE chooses from the returned trials, so that
+# a search makes the same trials however many processes there are.
 _TRIALS = 100
 _TRIALS_PER_WAVE = 5
 
-# L'espai de `Python/nn.py`, el fitxer de la cerca del codi de Marcjasz et al. (2023),
-# sense els seus selectors de blocs d'entrada, perquè la xarxa llegeix totes les
-# columnes, ni el dropout ni les quatre L1, apagats al millor trial de cada un dels seus
-# estudis de punt, i les L1 a més dins de la pèrdua que atura i puntua un ajust.
+# The space of `Python/nn.py`, the file of the search of the code of Marcjasz et al.
+# (2023), without its selectors of input blocks, because the network reads all the
+# columns, nor the dropout nor the four L1, switched off in the best trial of each of
+# its point studies, and the L1 moreover inside the loss that stops and scores a fit.
 _LAYERS = 2
-# Des de 64 neurones: no en té menys cap capa del 5% millor dels trials d'aquells
-# estudis, i Lago et al. (2021) treuen una capa de menys de 50.
+# From 64 neurons: no layer of the best 5% of the trials of those studies has fewer, and
+# Lago et al. (2021) take out a layer of fewer than 50.
 _NEURONS = (64, 1024)
-# Sense sigmoid ni tanh, mai en aquell 5% millor, ni softmax, a través de la qual
-# l'explicació de DeepExplainer no torna la predicció.
+# Without sigmoid or tanh, never in that best 5%, nor softmax, through which
+# DeepExplainer's explanation does not return the prediction.
 _ACTIVATIONS = ("relu", "elu", "softplus")
-# Fins a 1e-2, una dècada per sobre d'aquell 5% millor, com 1e-5 n'és per sota.
+# Up to 1e-2, a decade above that best 5%, as 1e-5 is one below it.
 _LEARNING_RATE = (1e-5, 1e-2)
-# El batch en dies, que aquell codi fixa a 32, cercat: cada seed tria el seu.
+# The batch in days, which that code fixes at 32, searched: each seed chooses its own.
 _BATCHES = (32, 64, 128, 256)
 
-# Com es cerca, que el study desa i compara amb el d'ara: l'espai, el sampler i les
-# onades, que decideixen quines configuracions té un study, i els números fixos de la
-# xarxa.
+# How it is searched, which the study saves and compares with the current one: the
+# space, the sampler and the waves, which decide which configurations a study has, and
+# the network's fixed numbers.
 _FIXED = fixed.FIXED
 _SPACE = {
     "layers": _LAYERS,
@@ -49,9 +49,10 @@ _SPACE = {
 
 
 def _drawn(family, trial):
-    """Torna els números d'un trial, com els llegeix `network.fit_rows`."""
+    """Return the numbers of a trial, as `network.fit_rows` reads them."""
     layers = range(1, _LAYERS + 1)
-    # El sampler els treu tots d'un sol flux, i en un altre ordre en treuria uns altres.
+    # The sampler draws them all from a single stream, and in another order it would
+    # draw others.
     return {
         "hidden": [trial.integer(f"neurons_{layer}", *_NEURONS) for layer in layers],
         "activation": [
@@ -63,12 +64,12 @@ def _drawn(family, trial):
 
 
 def _trial(family, drawn, train, validate, seed):
-    """Ajusta els números d'un trial, `drawn`, i els puntua per la pèrdua de validació.
+    """Fit the numbers of a trial, `drawn`, and score them by the validation loss.
 
-    S'ajusta amb les files d'entrenament, `train`, amb early stopping sobre tota la
-    validació, `validate`. La pèrdua és la de validació de Keras, com la que puntua el
-    codi de l'article, i sense cap càstig és el MAE. Torna els números, la puntuació i
-    l'època amb què es queda.
+    It is fitted with the training rows, `train`, with early stopping on the whole
+    validation, `validate`. The loss is Keras's validation loss, as the one the
+    article's code scores by, and without any penalty it is the MAE. It returns the
+    numbers, the score and the epoch it keeps.
     """
     from epf.run.shared.dnn import network
 

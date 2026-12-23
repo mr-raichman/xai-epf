@@ -1,12 +1,13 @@
-"""Les tres prediccions ingènues de Lago et al. (2021), i la seva passada.
+"""The three naive forecasts of Lago et al. (2021), and their pass.
 
-No s'ajusta res: cada una copia un dia que ja es coneixia. Es puntuen i no s'expliquen.
+Nothing is fitted: each one copies a day that was already known. They are scored and not
+explained.
 """
 
 import numpy as np
 
-# Dies en què la predicció similar pren el dia anterior; la resta prenen la setmana
-# anterior. Dilluns és 0.
+# Days on which the similar forecast takes the day before; the rest take the week
+# before. Monday is 0.
 _WEEKDAYS_FROM_YESTERDAY = (1, 2, 3, 4)
 
 _WEEK_LAG = 7
@@ -18,7 +19,7 @@ def _copied(price, days, lag):
 
 
 def _similar_day(price, days):
-    """Torna el dia anterior de dimarts a divendres, i el de fa una setmana la resta."""
+    """Return the day before from Tuesday to Friday, and a week before for the rest."""
     yesterday = days.dayofweek.isin(_WEEKDAYS_FROM_YESTERDAY)
     return np.where(
         yesterday[:, None], _previous_day(price, days), _previous_week(price, days)
@@ -26,19 +27,19 @@ def _similar_day(price, days):
 
 
 def _previous_week(price, days):
-    """Torna el preu de la mateixa hora de fa una setmana, `(dies, hores)`."""
+    """Return the price of the same hour a week before, `(days, hours)`."""
     return _copied(price, days, _WEEK_LAG)
 
 
 def _previous_day(price, days):
-    """Torna el preu de la mateixa hora del dia anterior, `(dies, hores)`."""
+    """Return the price of the same hour of the day before, `(days, hours)`."""
     return _copied(price, days, _DAY_LAG)
 
 
-# Cada predicció és una família, amb la funció que copia, els dies que copia, que és el
-# que en diu el registre, i l'rMAE que divideix: el de cada família és sobre la còpia de
-# la setmana anterior, com a Lago et al. (2021), i les altres dues en donen un de
-# secundari.
+# Each forecast is a family, with the function that copies, the days it copies, which is
+# what its record says of it, and the rMAE it divides: that of each family is over the
+# copy of the week before, as in Lago et al. (2021), and the other two give a secondary
+# one.
 _FORECASTS = {
     "naive_similar_day": (
         _similar_day,
@@ -53,8 +54,8 @@ _FORECASTS = {
     "naive_previous_day": (_previous_day, {"lag": _DAY_LAG}, "secondary"),
 }
 
-# Cada família, com la planifica una passada: els dies que copia, i cap cerca. No se'n
-# fa el test de Ljung-Box dels errors, perquè no ajusten res.
+# Each family, as a pass plans it: the days it copies, and no search. The Ljung-Box test
+# of their errors is not made, because they fit nothing.
 FAMILIES = {
     name: {
         "fixed": numbers,
@@ -70,42 +71,42 @@ FAMILIES = {
 
 
 def _fitted(family, price, y, parts):
-    """Copia la predicció de la família als dies de prova de la matriu.
+    """Copy the family's forecast to the test days of the matrix.
 
-    La que divideix l'rMAE, `"main"`, desa també el MAE i el MSE de la seva còpia als
-    dies d'entrenament de la matriu, `training_mae` i `training_mse`, en EUR/MWh i en
-    (EUR/MWh)².
+    The one that divides the rMAE, `"main"`, also saves the MAE and the MSE of its copy
+    on the training days of the matrix, `training_mae` and `training_mse`, in EUR/MWh
+    and in (EUR/MWh)².
     """
     from epf.run.shared.fitted_model import Fitted
 
     forecast, _, denominator = _FORECASTS[family]
     arrays = {}
     if denominator == "main":
-        # L'escala del MASE de Hyndman i Koehler (2006) i de l'RMSSE, sobre
-        # l'entrenament.
+        # The scale of the MASE of Hyndman and Koehler (2006) and of the RMSSE, over the
+        # training.
         days = y.index[y.index.isin(parts.training)]
         error = y.loc[days].to_numpy() - forecast(price, days)
         arrays = {
             "training_mae": np.mean(np.abs(error)),
             "training_mse": np.mean(error**2),
         }
-    # Els dies de prova de la matriu, sobre els quals es puntuen totes les famílies.
+    # The test days of the matrix, on which all the families are scored.
     days = y.index[y.index.isin(parts.test)]
     return Fitted(forecast(price, days).ravel(), y.loc[days].to_numpy().ravel(), arrays)
 
 
 def train(family, folder, seed, configuration, explained_days, built):
-    """Copia, puntua i desa una configuració del pla d'una seed.
+    """Copy, score and save a configuration of a seed's plan.
 
-    `explained_days` no hi fa res, perquè la família no explica res, i `built` són les
-    matrius de la passada.
+    `explained_days` does nothing there, because the family explains nothing, and
+    `built` are the pass's matrices.
     """
     from epf.shared.family_folders import family_files
     from epf.run.shared import partition
     from epf.run.shared.record import save_model
 
-    # El preu es copia de la sèrie, i no de la matriu, on la setmana anterior no és cap
-    # entrada.
+    # The price is copied from the series, and not from the matrix, where the week
+    # before is no input.
     price, y = built.price, built.actual
     parts = partition.partition(built, seed)
     rank = configuration["rank"]

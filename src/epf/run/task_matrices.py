@@ -5,11 +5,11 @@ A task whose code, matrices or libraries are no longer those of the pass is refu
 
 
 def _refuse_changed(started, built):
-    """Refusa una tasca si el codi, les matrius o les biblioteques no són els d'abans.
+    """Refuse a task if the code, the matrices or the libraries are not those of before.
 
-    `started` són les empremtes amb què va començar la passada o la seva continuació, i
-    `built` les matrius que la tasca ha fet. Una edició o unes altres matrius a mitja
-    passada hi entrarien mentre els registres diuen les d'abans.
+    `started` are the fingerprints the pass or its continuation began with, and `built`
+    the matrices the task has made. An edit or other matrices halfway through a pass
+    would enter it while the records say those of before.
     """
     from epf import Refusal
     from epf.run.pass_fingerprints import DIFFERENT, fingerprints
@@ -21,10 +21,10 @@ def _refuse_changed(started, built):
 
 
 def built_for(set_name, started):
-    """Torna les matrius de l'information set `set_name` que fa una tasca.
+    """Return the matrices of the information set `set_name` a task makes.
 
-    Les fa del dataset, i refusa la tasca com `_refuse_changed` amb les empremtes
-    `started`.
+    It makes them from the dataset, and refuses the task as `_refuse_changed` does with
+    the fingerprints `started`.
     """
     from epf.shared.information_sets import resolved_set
     from epf.run import day_files, matrix

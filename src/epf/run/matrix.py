@@ -1,8 +1,8 @@
-"""Les dues matrius que llegeixen els models, alineades per dia de lliurament.
+"""The two matrices the models read, aligned by delivery day.
 
-Cap columna d'entrada no porta el preu que explica ni res del que passa el dia del
-lliurament: porta el que es podia esperar a la subhasta del dia anterior, a les 12:00,
-encara que es publiqui més tard.
+No input column carries the price it explains or anything of what happens on the
+delivery day: it carries what could be expected at the auction of the day before, at
+12:00, even if it is published later.
 """
 
 import collections
@@ -15,25 +15,25 @@ from epf.shared.calendar.hour_columns import HOUR_COLUMNS
 from epf.shared.information_sets.information import PRICE, REFERENCE_LAG
 from epf.shared.information_sets.series_column import column
 
-# Les dues matrius d'un information set i el que en llegeixen les famílies a més de
-# les entrades. `daily` i `hourly` són les parelles `(X, y)` que una família pren, el
-# `y` el preu o, amb una referència, la distància de cada hora a la del seu dia;
-# `actual`, el preu de les files de la diària; `price`, la sèrie del preu sencera, de
-# la qual copien les còpies; `reference`, la referència de cada fila de la diària, o
-# `None`; `deleted`, els dies suprimits amb el seu motiu, com els torna
-# `_deleted`; i `information`, l'information set resolt.
+# The two matrices of an information set and what the families read of them besides the
+# inputs. `daily` and `hourly` are the pairs `(X, y)` a family takes, the `y` the price
+# or, with a reference, the distance of each hour to that of its day; `actual`, the
+# price of the daily one's rows; `price`, the whole price series, from which the copies
+# copy; `reference`, the reference of each row of the daily one, or `None`; `deleted`,
+# the deleted days with their reason, as `_deleted` returns them; and `information`, the
+# resolved information set.
 _Matrices = collections.namedtuple(
     "_Matrices", "daily hourly actual price reference deleted information"
 )
 
 
 def _build(series, information):
-    """Torna la matriu diària, `(X, y)` amb el preu com a `y`, sense files incompletes.
+    """Return the daily matrix, `(X, y)` with the price as `y`, without incomplete rows.
 
-    Un dia absent elimina les files que el necessiten en lloc de desplaçar-les. `series`
-    són les sèries per nom, cada una amb les 24 hores de cada dia, i `information` diu
-    quines entren i a quins retards, els de cada sèrie pel seu nom. Falla si el preu no
-    té les columnes `HOUR_COLUMNS`.
+    An absent day removes the rows that need it instead of shifting them. `series` are
+    the series by name, each with the 24 hours of each day, and `information` says which
+    enter and at which lags, those of each series by its name. It fails if the price
+    does not have the columns `HOUR_COLUMNS`.
     """
     from epf.shared.calendar.calendar_columns import DAY_OF_WEEK_COLUMNS
 
@@ -66,13 +66,13 @@ def _build(series, information):
 
 
 def _per_hour(X, y, at_the_hour=()):
-    """Reparteix cada fila en una per hora del dia, amb l'hora com a columna.
+    """Spread each row into one per hour of the day, with the hour as a column.
 
-    L'índex continua sent el dia de lliurament, repetit 24 vegades, perquè la partició
-    hi segueixi triant per dia.
+    The index is still the delivery day, repeated 24 times, so that the partition still
+    chooses by day there.
 
-    Una sèrie d'`at_the_hour` hi deixa les seves 24 columnes per una de sola, el valor
-    de l'hora de la fila, com Trebbien et al. (2023) prenen les previsions.
+    A series of `at_the_hour` leaves there its 24 columns for a single one, the value of
+    the row's hour, as Trebbien et al. (2023) take the forecasts.
     """
     from epf.shared.calendar.calendar_columns import HOUR
     from epf.shared.calendar.hours_per_day import HOURS_PER_DAY
@@ -87,10 +87,10 @@ def _per_hour(X, y, at_the_hour=()):
 
 
 def _lacking(series, needed, days):
-    """Torna, de cada dia de `days` al qual falta alguna columna, les que li falten.
+    """Return, of each day of `days` that lacks some column, those it lacks.
 
-    `needed` són les parelles `(sèrie, retard)` que llegeix cada dia, i una columna es
-    diu com la diu `column`. `series` són les sèries per nom, com a `_build`.
+    `needed` are the pairs `(series, lag)` each day reads, and a column is named as
+    `column` names it. `series` are the series by name, as in `_build`.
     """
     found = {}
     for name, lag in needed:
@@ -101,10 +101,10 @@ def _lacking(series, needed, days):
 
 
 def _references(price, weights):
-    """Torna la referència de cada dia: la mitjana del preu del dia abans.
+    """Return the reference of each day: the mean of the price of the day before.
 
-    Cada hora hi pesa per la previsió de `weights` de la mateixa hora i el mateix dia.
-    Un dia al qual falta alguna hora de qualsevol de les dues no en té.
+    Each hour weighs in it by the forecast of `weights` of the same hour and the same
+    day. A day that lacks some hour of either of the two has none.
     """
     before = price.shift(REFERENCE_LAG, freq="D")
     weighing = weights.shift(REFERENCE_LAG, freq="D").reindex(before.index).to_numpy()
@@ -113,14 +113,14 @@ def _references(price, weights):
 
 
 def matrices(series, information_set):
-    """Torna les matrius d'un information set resolt, `information_set`, com `_Matrices`.
+    """Return a resolved information set's matrices, `information_set`, as `_Matrices`.
 
-    Cada família pren les previsions i el programa com la seva font pren una previsió:
-    la diària, la de la xarxa neuronal, amb les 24 hores de cada sèrie, i la per hora,
-    la de l'arbre i la dels models d'una hora, amb la de l'hora de la fila. El preu, si
-    hi entra, hi és amb les seves 24 hores a totes dues. Una fila sense referència, en
-    un information set que en té, no hi és. Els dies suprimits són els de `DEVELOPMENT`
-    que no es reparteixen, com diu `_deleted`.
+    Each family takes the forecasts and the schedule as its source takes a forecast: the
+    daily one, the network's, with the 24 hours of each series, and the hourly one, the
+    tree's and that of the models of one hour, with that of the row's hour. The price,
+    if it enters, is there with its 24 hours in both. A row without a reference, in an
+    information set that has one, is not there. The deleted days are those of
+    `DEVELOPMENT` that are not split, as `_deleted` says.
     """
     from epf.shared.information_sets.information import KINDS, SERIES
     from epf.parameters import DEVELOPMENT
@@ -139,7 +139,7 @@ def matrices(series, information_set):
         if KINDS[SERIES[name].kind].at_the_hour
         for lag in read
     )
-    # El preu del mateix dia, el que es prediu, també.
+    # The price of the same day, the one predicted, too.
     needed = [(PRICE, 0)] + [(name, lag) for name, read in lags.items() for lag in read]
     if weights:
         needed += [(PRICE, REFERENCE_LAG), (weights, REFERENCE_LAG)]
@@ -156,13 +156,12 @@ def matrices(series, information_set):
 
 
 def _deleted(period, lacking):
-    """Torna els dies del període que no es reparteixen, cada un amb el seu motiu.
+    """Return the days of the period that are not split, each with its reason.
 
-    Les setmanes es compten des del primer dia del període, i en surt tota la que té
-    algun dia de `lacking`, les columnes que li falten per dia; i també els últims dies,
-    que no fan cap setmana sencera. El motiu d'un dia de `lacking` són les seves
-    columnes, i el de cada altre, `WEEK` o `NO_WHOLE_WEEK`. Els dies són
-    `datetime.date`, en ordre.
+    The weeks are counted from the first day of the period, and every one that has some
+    day of `lacking`, the columns it lacks by day, leaves; and also the last days, which
+    make no whole week. The reason of a day of `lacking` is its columns, and that of
+    each other, `WEEK` or `NO_WHOLE_WEEK`. The days are `datetime.date`, in order.
     """
     from epf.run.deletion_reasons import NO_WHOLE_WEEK, WEEK
 

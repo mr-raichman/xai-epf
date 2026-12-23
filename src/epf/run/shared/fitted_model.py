@@ -2,11 +2,11 @@
 
 import collections
 
-# La predicció i el preu de les files de prova en el mateix ordre, el que es desa de
-# l'explicació, el pitjor residu de l'explicació contra la predicció que explica, amb
-# el marge que li toca, i, de les explicades, les sumes que es tornen a fer sobre el
-# fitxer desat. Un banc de comparació no explica res i deixa el residu a zero, que el
-# seu fitxer també desa.
+# The prediction and the price of the test rows in the same order, what is saved of the
+# explanation, the worst residual of the explanation against the prediction it explains,
+# with the margin that falls to it, and, of the explained ones, the sums that are made
+# again on the saved file. A comparison benchmark explains nothing and leaves the
+# residual at zero, which its file saves too.
 Fitted = collections.namedtuple(
     "Fitted",
     "predicted actual arrays gap tolerance stored",
