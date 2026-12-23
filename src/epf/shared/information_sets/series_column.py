@@ -2,5 +2,5 @@
 
 
 def column(name, lag):
-    """Torna el nom d'una sèrie a un retard, `price_lag1`, o tal qual al retard 0."""
+    """Return the name of a series at a lag, `price_lag1`, or as it is at lag 0."""
     return f"{name}_lag{lag}" if lag else name

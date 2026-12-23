@@ -8,19 +8,19 @@ from epf.shared.shared.dependence_groups import present
 from epf.shared.shared.saved_explanations.group_members import members
 from epf.shared.groups.group_order import ordered
 
-# El grup del preu del dia abans, i les seves hores 22 a 24, 21 a 23 comptades des de
-# 0: el vespre que Uniejewski et al. (2016) troben més triat que l'hora mateixa.
+# The group of the day before's price, and its hours 22 to 24, 21 to 23 counted from
+# 0: the evening that Uniejewski et al. (2016) find chosen more than the hour itself.
 _PRICE = series_column.column(information.PRICE, 1)
 _LATE_HOURS = [21, 22, 23]
 
 
 def _importances(values, groups):
-    """Torna la importància de cada columna i la de cada grup, la seva part del total.
+    """Return each column's importance and each group's, its share of the total.
 
-    És la mitjana del valor absolut de les contribucions, en part del total com la
-    donen Pesenti i O'Sullivan (2026), de manera que la d'una columna i la d'un grup es
-    llegeixen igual. La d'un grup suma les contribucions de les seves columnes abans de
-    prendre-la, com Pesenti i O'Sullivan (2025). Es calcula en `float64`.
+    It is the mean of the absolute value of the contributions, as a share of the total
+    as Pesenti and O'Sullivan (2026) give it, so that that of a column and that of a
+    group read alike. That of a group sums the contributions of its columns before
+    taking it, as Pesenti and O'Sullivan (2025). It is computed in `float64`.
     """
     values = np.asarray(values, dtype=np.float64)
     by_column = np.abs(values).mean(axis=0)
@@ -34,18 +34,18 @@ def _importances(values, groups):
 
 
 def _slope(model, values, name):
-    """Torna el pendent per GW de la contribució del grup `name` contra el seu valor."""
+    """Return the slope per GW of the contribution of group `name` against its value."""
     from epf.shared.shared.saved_explanations.contribution_line import line
 
     return line(model, values, name)[0]
 
 
 def _strengths(model):
-    """Torna la força de cada grup amb cada sèrie amb panell a les interaccions.
+    """Return the strength of each group with each series with a panel in the interactions.
 
-    De cada sèrie, la mitjana del valor absolut de la suma de les interaccions de les
-    columnes de cada altre grup amb la seva, el doble, com la dibuixa la figura: SHAP
-    reparteix la d'un parell a parts iguals entre les seves dues columnes.
+    Of each series, the mean of the absolute value of the sum of the interactions of the
+    columns of each other group with its own, doubled, as the figure draws it: SHAP
+    splits that of a pair in equal parts between its two columns.
     """
     groups = model["groups"]
     interactions = np.asarray(model["interactions"], dtype=np.float64)
@@ -63,17 +63,17 @@ def _strengths(model):
 
 
 def summarised(model, selection=False):
-    """Torna el que les mesures llegeixen d'un model ajustat obert.
+    """Return what the measures read of an open fitted model.
 
-    `None` si no té cap contribució. Si no, la part de cada grup en la importància,
-    `shares`, en l'ordre d'`ordered`; el pendent per GW de cada grup amb panell,
-    `slopes`; i la unitat de les contribucions, `unit`. Amb `selection`, les columnes,
-    `columns`, i si les contribucions de cada una a cada hora prevista no són totes
-    zero, `selected`, `(24, columnes)`. D'un fitxer amb interaccions, `strengths`,
-    `partners`. La contribució absoluta mitjana de cada grup, `magnitudes`, i la de cada
-    fila, `rows`, `(files, grups)`. Amb les 24 hores del preu del dia abans, la seva
-    contribució absoluta mitjana a cada hora prevista, a la mateixa hora, `own_hour`, i
-    de mitjana a les de `_LATE_HOURS`, `late_evening`.
+    `None` if it has no contribution. Otherwise, the share of each group in the
+    importance, `shares`, in the order of `ordered`; the slope per GW of each group with
+    a panel, `slopes`; and the unit of the contributions, `unit`. With `selection`, the
+    columns, `columns`, and whether the contributions of each one at each predicted hour
+    are not all zero, `selected`, `(24, columns)`. Of a file with interactions,
+    `strengths`, `partners`. The mean absolute contribution of each group, `magnitudes`,
+    and that of each row, `rows`, `(rows, groups)`. With the 24 hours of the day
+    before's price, its mean absolute contribution at each predicted hour, at the same
+    hour, `own_hour`, and on average at those of `_LATE_HOURS`, `late_evening`.
     """
     from epf.shared.calendar.hours_per_day import HOURS_PER_DAY
 
@@ -94,7 +94,7 @@ def summarised(model, selection=False):
     }
     if np.sum(groups == _PRICE) == HOURS_PER_DAY:
         hours = np.arange(len(every)) % HOURS_PER_DAY
-        # A cada hora prevista, de cada hora del preu.
+        # At each predicted hour, of each hour of the price.
         heat = np.array(
             [
                 np.abs(every[hours == hour][:, members(model, _PRICE)]).mean(axis=0)
@@ -118,6 +118,6 @@ def summarised(model, selection=False):
 
 
 def counter_share(model, counter):
-    """Torna la part de la columna `counter` en la importància de les d'un model."""
+    """Return the share of column `counter` in the importance of a model's columns."""
     by_column, _ = _importances(contributions(model), model["groups"])
     return float(by_column[list(model["columns"]).index(counter)])

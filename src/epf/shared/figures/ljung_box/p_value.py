@@ -1,11 +1,11 @@
 """How a figure writes a p-value."""
 
-# El valor p més petit que una figura escriu; un de menor s'hi escriu `p < 0,001`.
+# The smallest p-value a figure writes; a smaller one is written there `p < 0,001`.
 _SMALLEST_P = 0.001
 
 
 def p_value(value):
-    """Torna `p = 0,03`, o `p < 0,001` per sota de `_SMALLEST_P`."""
+    """Return `p = 0,03`, or `p < 0,001` below `_SMALLEST_P`."""
     from epf.shared.look.figure import catalan
 
     if value < _SMALLEST_P:

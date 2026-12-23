@@ -3,20 +3,20 @@
 Drawn from a fitted model the pass saved.
 """
 
-# Panells per fila de la dependència, i l'alçada de cada un entre la seva amplada.
+# Panels per row of the dependence, and the height of each one over its width.
 _DEPENDENCE_PER_ROW = 2
 _DEPENDENCE_ASPECT = 3.5 / 4.5
 
 
 def dependence(folder, seed, model, main, secondary, colour):
-    """Dibuixa la contribució de cada sèrie amb panell contra el seu valor.
+    """Draw the contribution of each series with a panel against its value.
 
-    Els punts, de `colour`, el color de la família, i la recta ajustada són del model
-    ajustat `model`, el primer de la família amb alguna contribució, de la seed
-    `seed`, i el títol en dona el pendent i la mitjana i la desviació mostral dels de
-    les seeds, dels números de la Part II, `main` i `secondary`, que són el que
-    llegeixen Trebbien et al. (2023). Un panell per sèrie, `_DEPENDENCE_PER_ROW` per
-    fila, a `dependence.svg`.
+    The points, of `colour`, the family's colour, and the fitted line are of the fitted
+    model `model`, the first of the family with some contribution, of the seed `seed`,
+    and the title gives its slope and the mean and the sample deviation of those of the
+    seeds, from the numbers of Part II, `main` and `secondary`, which are what Trebbien
+    et al. (2023) read. A panel per series, `_DEPENDENCE_PER_ROW` per row, in
+    `dependence.svg`.
     """
     import numpy as np
 

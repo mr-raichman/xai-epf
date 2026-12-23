@@ -9,10 +9,10 @@ from epf.shared.calendar.days_per_week import DAYS_PER_WEEK
 from epf.outside import scipy
 from epf.parameters import DEVELOPMENT
 
-# Les mètriques principals de la Part I.
+# The main metrics of Part I.
 _MAIN = ("r2", "mae", "rmae")
 
-# Les unitats de cada mètrica, i de cada número que se'n fa.
+# The units of each metric, and of each number made of it.
 _UNITS = {
     "r2": UNITLESS,
     "mae": PRICE_UNITS,
@@ -28,7 +28,7 @@ _UNITS = {
     "wmae": UNITLESS,
     "deviation_from_best": UNITLESS,
     "deviation_from_best_mean": UNITLESS,
-    # El logaritme del determinant d'una matriu de 24 per 24 en (EUR/MWh)².
+    # The logarithm of the determinant of a 24 by 24 matrix in (EUR/MWh)².
     "cov_e": "log (EUR/MWh)⁴⁸",
     "corr_f": UNITLESS,
     "mhd": "hores",
@@ -50,29 +50,29 @@ _UNITS = {
     "t_right": UNITLESS,
 }
 
-# Retards del test de Ljung-Box, dues vegades el període setmanal, com aconsellen
-# Hyndman i Athanasopoulos (2021) per a una sèrie estacional.
+# Lags of the Ljung-Box test, twice the weekly period, as Hyndman and Athanasopoulos
+# (2021) advise for a seasonal series.
 _LAGS = 2 * DAYS_PER_WEEK
 
-# Els límits de les deu parts del preu.
+# The limits of the ten parts of the price.
 _DECILES = np.linspace(0, 1, 11)
 
-# La meitat de la regió d'equivalència de la t bayesiana, en part del MAE mitjà del
-# parell sobre les seeds: l'1 % que Benavoli et al. (2017) prenen en l'exactitud.
+# Half the region of equivalence of the Bayesian t, as a share of the mean MAE of the
+# pair over the seeds: the 1 % that Benavoli et al. (2017) take for accuracy.
 _ROPE = 0.01
 
 
 def part_i_main(scores, denominator, complete):
-    """Torna les files de les mètriques principals de la Part I, en l'ordre del fitxer.
+    """Return the rows of the main metrics of Part I, in the file's order.
 
-    `scores` dona l'R² i el MAE de cada model ajustat, `{"r2": ..., "mae": ...}`, per
-    família, en l'ordre de les famílies, i per `(seed, configuració)`; `denominator`,
-    la família que divideix l'rMAE, o `None` si la passada no en té; i `complete`, les
-    famílies completes. L'rMAE d'un model és el seu MAE sobre el de la millor
-    configuració de `denominator` a la mateixa seed, i sense aquest no en té. Cada
-    família completa es resumeix per la mitjana i la desviació mostral de cada mètrica
-    sobre la millor configuració de cada seed, i una mètrica a la qual falta alguna
-    seed no es resumeix. Cada fila és un diccionari amb les claus que s'hi apliquen.
+    `scores` gives the R² and the MAE of each fitted model, `{"r2": ..., "mae": ...}`,
+    by family, in the families' order, and by `(seed, configuration)`; `denominator`,
+    the family that divides the rMAE, or `None` if the pass has none; and `complete`,
+    the complete families. The rMAE of a model is its MAE over that of the best
+    configuration of `denominator` at the same seed, and without it, it has none. Each
+    complete family is summarised by the mean and the sample deviation of each metric
+    over the best configuration of each seed, and a metric some seed lacks is not
+    summarised. Each row is a dictionary with the keys that apply to it.
     """
     from epf.shared.tables.sample_spread import sample_spread
 
@@ -127,11 +127,11 @@ def part_i_main(scores, denominator, complete):
 
 
 def _daily_errors(seeds):
-    """Torna l'error mitjà de cada dia, del primer al darrer dia de prova.
+    """Return the mean error of each day, from the first to the last test day.
 
-    `seeds` dona, en ordre de seed, els dies de prova i els errors `(dies, 24)` de la
-    millor configuració d'una família. Cada dia pren l'error de la primera seed que el
-    prova, i un dia que cap no prova val `NaN`.
+    `seeds` gives, in order of seed, the test days and the errors `(days, 24)` of the
+    best configuration of a family. Each day takes the error of the first seed that
+    tests it, and a day that none tests is `NaN`.
     """
     found = {}
     for days, errors in seeds:
@@ -142,11 +142,11 @@ def _daily_errors(seeds):
 
 
 def _ljung_box(series, lags=_LAGS):
-    """Torna la Q de Ljung-Box, el seu valor p i les autocorrelacions d'una sèrie.
+    """Return the Ljung-Box Q, its p-value and the autocorrelations of a series.
 
-    Com `Box.test` de R, amb els dies buits passats a `acf`; sense cap dia buit és
-    l'estimador de sempre. El valor p és el d'una khi quadrat de `lags` graus, sense
-    restar-ne cap, perquè els errors són de fora de la mostra.
+    As R's `Box.test`, with the empty days passed to `acf`; with no empty day it is the
+    usual estimator. The p-value is that of a chi-square of `lags` degrees, subtracting
+    none, because the errors are out of sample.
     """
     x = np.asarray(series, dtype=float) - np.nanmean(series)
     present = int((~np.isnan(x)).sum())
@@ -154,8 +154,8 @@ def _ljung_box(series, lags=_LAGS):
     for lag in range(lags + 1):
         products = x[lag:] * x[: len(x) - lag]
         pairs = ~np.isnan(products)
-        # Entre els parells més el retard, com `acf` de R, que sense cap dia buit és la
-        # llargada de la sèrie.
+        # Among the pairs plus the lag, as R's `acf`, which with no empty day is the
+        # length of the series.
         covariances.append(products[pairs].sum() / (pairs.sum() + lag))
     correlations = np.clip(np.array(covariances[1:]) / covariances[0], -1, 1)
     statistic = (
@@ -167,9 +167,9 @@ def _ljung_box(series, lags=_LAGS):
 
 
 def _spearman_by_day(actual, predicted):
-    """Torna la correlació de Spearman de cada dia entre el preu i la predicció.
+    """Return the Spearman correlation of each day between the price and the prediction.
 
-    Amb els rangs mitjans dels empats, com `scipy.stats.spearmanr`.
+    With the mean ranks of ties, as `scipy.stats.spearmanr`.
     """
     ranks = [scipy.ranks(values) for values in (actual, predicted)]
     ranks = [one - one.mean(axis=1, keepdims=True) for one in ranks]
@@ -179,11 +179,12 @@ def _spearman_by_day(actual, predicted):
 
 
 def _extremes(actual, predicted):
-    """Torna, per dia, la distància en hores i en preu dels extrems previstos als reals.
+    """Return, per day, the distance in hours and in price of the predicted extremes to the actual.
 
-    Per al mínim i el màxim, sumats: les hores, de la del previst a la més propera de
-    les del real, que pot ser a més d'una hora; i el preu, el real a l'hora del previst
-    menys el real a la seva, en valor absolut. Un previst empatat pren la primera hora.
+    For the minimum and the maximum, summed: the hours, from that of the predicted one
+    to the nearest of those of the actual one, which can be at more than one hour; and
+    the price, the actual at the hour of the predicted one minus the actual at its own,
+    in absolute value. A tied predicted one takes the first hour.
     """
     hours = np.arange(actual.shape[1])
     rows = np.arange(len(actual))
@@ -201,12 +202,12 @@ def _extremes(actual, predicted):
 
 
 def _one_seed(days, actual, predicted):
-    """Torna les mètriques secundàries d'una família en una seed, fetes d'ella sola.
+    """Return the secondary metrics of a family at a seed, made of it alone.
 
-    `days` són els dies de prova, i `actual` i `predicted` el preu i la predicció de
-    cada un, `(dies, 24)`. L'error és el preu menys la predicció. El WMAE fa la mitjana
-    de les setmanes de dimarts a dilluns des de `DEVELOPMENT[0]`. El Cov-e val NaN si la
-    matriu dels errors no té determinant positiu.
+    `days` are the test days, and `actual` and `predicted` the price and the prediction
+    of each one, `(days, 24)`. The error is the price minus the prediction. The WMAE
+    averages the weeks from Tuesday to Monday since `DEVELOPMENT[0]`. The Cov-e is NaN
+    if the matrix of the errors has no positive determinant.
     """
     error = actual - predicted
     absolute = np.abs(error)
@@ -219,7 +220,7 @@ def _one_seed(days, actual, predicted):
         "mdae": float(np.median(absolute)),
         "mean_error": float(np.mean(error)),
         "wape": float(absolute.sum() / np.abs(actual).sum()),
-        # Hewamalage, Ackermann i Bergmeir (2022).
+        # Hewamalage, Ackermann and Bergmeir (2022).
         "corr": float(np.corrcoef(actual.ravel(), predicted.ravel())[0, 1]),
         # Uniejewski et al. (2016).
         "wmae": float(
@@ -230,7 +231,7 @@ def _one_seed(days, actual, predicted):
                 ]
             )
         ),
-        # Les quatre de Maciejowska, Lipiecki i Uniejewski (2026).
+        # The four of Maciejowska, Lipiecki and Uniejewski (2026).
         "cov_e": float(logdet) if sign > 0 else math.nan,
         "corr_f": float(np.mean(_spearman_by_day(actual, predicted))),
         "mhd": float(np.mean(distance)),
@@ -239,26 +240,26 @@ def _one_seed(days, actual, predicted):
 
 
 def _r2(actual, predicted):
-    """Torna l'R² de les files, sobre la seva pròpia mitjana."""
+    """Return the R² of the rows, over their own mean."""
     spread = np.sum((actual - np.mean(actual)) ** 2)
     return float(1 - np.sum((actual - predicted) ** 2) / spread)
 
 
 def _mae(fit):
-    """Torna el MAE de la millor configuració d'una seed, de `part_i_secondary`."""
+    """Return the MAE of the best configuration of a seed, from `part_i_secondary`."""
     return float(np.abs(fit["actual"] - fit["predicted"]).mean())
 
 
 def _years(days):
-    """Torna l'any de cada dia."""
+    """Return the year of each day."""
     return days.astype("datetime64[Y]").astype(int) + 1970
 
 
 def _binned(error, base, bins, keys):
-    """Torna l'rMAE de cada clau de `keys`: el MAE de les files de `bins` iguals.
+    """Return the rMAE of each key of `keys`: the MAE of the rows of equal `bins`.
 
-    `error` i `base` són els errors de la família i de la còpia a les mateixes files.
-    Una clau sense cap fila val NaN.
+    `error` and `base` are the errors of the family and of the copy on the same rows. A
+    key with no row is NaN.
     """
     return {
         key: float(np.abs(error[bins == key]).mean() / np.abs(base[bins == key]).mean())
@@ -269,9 +270,9 @@ def _binned(error, base, bins, keys):
 
 
 def _deciles(best):
-    """Torna els límits de les deu parts del preu dels dies de prova de totes les seeds.
+    """Return the limits of the ten parts of the price of all the seeds' test days.
 
-    `best` és com a `part_i_secondary`; cada dia i hora hi compta una vegada.
+    `best` is as in `part_i_secondary`; each day and hour counts there once.
     """
     days, prices = [], []
     for fits in best.values():
@@ -283,16 +284,16 @@ def _deciles(best):
 
 
 def part_i_secondary(best, roles):
-    """Torna les files de les mètriques secundàries de la Part I.
+    """Return the rows of the secondary metrics of Part I.
 
-    `best` dona, per família, en l'ordre de les famílies, i per seed, la millor
-    configuració: els dies de prova, `days`, el preu i la predicció de cada un,
-    `actual` i `predicted`, `(dies, 24)`, i de la que en té, el MAE i el MSE de la
-    còpia a l'entrenament, `training_mae` i `training_mse`. `roles` és el registre de
-    cada família. L'rMAE per hora, per any i per decil del preu té, a més de cada seed,
-    la mitjana de les seeds que tenen files a la casella, i una casella sense cap fila
-    val NaN. Cada fila és un diccionari amb les claus que s'hi apliquen. Falla si una
-    família i la còpia que la divideix no tenen els mateixos dies de prova a una seed.
+    `best` gives, by family, in the families' order, and by seed, the best
+    configuration: the test days, `days`, the price and the prediction of each one,
+    `actual` and `predicted`, `(days, 24)`, and of the one that has them, the MAE and
+    the MSE of the copy in training, `training_mae` and `training_mse`. `roles` is the
+    record of each family. The rMAE by hour, by year and by price decile has, besides
+    each seed, the mean of the seeds that have rows in the bin, and a bin with no row is
+    NaN. Each row is a dictionary with the keys that apply to it. It fails if a family
+    and the copy that divides it do not have the same test days at a seed.
     """
     from epf.shared.calendar.hours_per_day import HOURS_PER_DAY
 
@@ -320,7 +321,7 @@ def part_i_secondary(best, roles):
         years = sorted(
             {int(year) for fit in fits.values() for year in _years(fit["days"])}
         )
-        # Cada tall de l'rMAE: la clau on va la casella i les caselles.
+        # Each cut of the rMAE: the key the bin goes in and the bins.
         cuts = {
             "rmae": ("hour", range(HOURS_PER_DAY)),
             "rmae_year": ("subject", years),
@@ -341,7 +342,7 @@ def part_i_secondary(best, roles):
                     add("rmae", family, ratio, other_family=other, **seeded)
             present = [other for other in pool if seed in best[other]]
             if present:
-                # Ziel i Weron (2018).
+                # Ziel and Weron (2018).
                 deviations.append(
                     _mae(fit) / min(_mae(best[other][seed]) for other in present) - 1
                 )
@@ -363,7 +364,8 @@ def part_i_secondary(best, roles):
                 raise ValueError(
                     f"{family} and {main} do not have the same test days at seed {seed}"
                 )
-            # Hyndman i Koehler (2006), i l'RMSSE de Hyndman i Athanasopoulos (2021).
+            # Hyndman and Koehler (2006), and the RMSSE of Hyndman and Athanasopoulos
+            # (2021).
             scaled = {
                 "mase": _mae(fit) / copy["training_mae"],
                 "rmsse": float(np.sqrt(np.mean(error**2) / copy["training_mse"])),
@@ -402,7 +404,7 @@ def part_i_secondary(best, roles):
                 seed: (fit["days"], fit["actual"] - fit["predicted"])
                 for seed, fit in fits.items()
             }
-            # La sèrie cosida de totes les seeds, i la de cada una.
+            # The series stitched from all the seeds, and that of each one.
             series = {None: _daily_errors(errors.values())} | {
                 seed: _daily_errors([one]) for seed, one in errors.items()
             }
@@ -427,12 +429,12 @@ def part_i_secondary(best, roles):
 
 
 def _diebold_mariano(first, second):
-    """Torna el valor p de Diebold-Mariano que `second` és més precís que `first`.
+    """Return the Diebold-Mariano p-value that `second` is more accurate than `first`.
 
-    `first` i `second` són els errors de les dues prediccions, `(dies, 24)`. Com el
-    `DM` de Lago et al. (2021): la pèrdua absoluta, la variància de les diferències
-    sense corregir i una sola cua. Torna el del test multivariant, sobre la mitjana de
-    cada dia, i els de l'univariant a cada hora.
+    `first` and `second` are the errors of the two predictions, `(days, 24)`. As the
+    `DM` of Lago et al. (2021): the absolute loss, the variance of the differences
+    without correcting and a single tail. It returns that of the multivariate test, over
+    the mean of each day, and those of the univariate one at each hour.
     """
     differences = np.abs(first) - np.abs(second)
 
@@ -444,15 +446,15 @@ def _diebold_mariano(first, second):
 
 
 def _corrected_t_test(differences, ratio, rope):
-    """Torna la t corregida d'unes diferències de MAE, i la seva forma bayesiana.
+    """Return the corrected t of some MAE differences, and its Bayesian form.
 
-    `differences` són les de cada seed, `ratio` les setmanes de prova sobre les
-    d'entrenament i de validació, i `rope` la meitat de la regió d'equivalència. La
-    variància és la mostral per 1/n més `ratio` (Nadeau i Bengio, 2003), i la posterior,
-    una t de n - 1 graus centrada en la mitjana amb aquesta escala (Benavoli et al.,
-    2017). Torna l'estadístic, el valor p de dues cues i la probabilitat de la posterior
-    per sota de -`rope`, entre -`rope` i `rope` i per sobre de `rope`; unes diferències
-    totes iguals no tenen dispersió, i ho tornen tot NaN.
+    `differences` are those of each seed, `ratio` the test weeks over those of training
+    and of validation, and `rope` half the region of equivalence. The variance is the
+    sample one times 1/n plus `ratio` (Nadeau and Bengio, 2003), and the posterior, a t
+    of n - 1 degrees centred on the mean with that scale (Benavoli et al., 2017). It
+    returns the statistic, the two-tailed p-value and the probability of the posterior
+    below -`rope`, between -`rope` and `rope` and above `rope`; differences all equal
+    have no dispersion, and return it all NaN.
     """
     n = len(differences)
     scale = math.sqrt((1 / n + ratio) * np.var(differences, ddof=1))
@@ -475,22 +477,22 @@ def _corrected_t_test(differences, ratio, rope):
 
 
 def _weeks(days):
-    """Torna quantes setmanes toquen uns dies, les que reparteix la partició."""
+    """Return how many weeks some days touch, those the partition deals out."""
     start = np.datetime64(DEVELOPMENT[0], "D")
     return len(np.unique((days - start).astype(int) // DAYS_PER_WEEK))
 
 
 def part_i_tests(best):
-    """Torna les files dels tests entre famílies, mètriques secundàries de la Part I.
+    """Return the rows of the tests between families, secondary metrics of Part I.
 
-    `best` és com a `part_i_secondary`, cada seed també amb els dies d'entrenament i de
-    validació, `days_training` i `days_validation`. A cada seed i parell ordenat, els
-    valors p de Diebold-Mariano que la segona família és més precisa que la primera,
-    del dia i de cada hora; a cada seed i parell, una vegada en l'ordre de les
-    famílies, la correlació de Pearson dels seus errors mitjans de cada dia; i, amb més
-    d'una seed, la t corregida de cada parell sobre el MAE de la primera menys el de la
-    segona, amb la regió d'equivalència de `_ROPE`. Falla si les seeds no tenen les
-    mateixes setmanes a cada part.
+    `best` is as in `part_i_secondary`, each seed also with the training and validation
+    days, `days_training` and `days_validation`. At each seed and ordered pair, the
+    Diebold-Mariano p-values that the second family is more accurate than the first, of
+    the day and of each hour; at each seed and pair, once in the families' order, the
+    Pearson correlation of their mean errors of each day; and, with more than one seed,
+    the corrected t of each pair over the MAE of the first minus that of the second,
+    with the region of equivalence of `_ROPE`. It fails if the seeds do not have the
+    same weeks in each part.
     """
     rows = []
 

@@ -1,6 +1,6 @@
-"""Els números d'una passada, en fitxers d'un sol esquema.
+"""The numbers of a pass, in files of a single schema.
 
-Es fan dels fitxers que la passada va desar, i van al costat de les figures.
+They are made from the files the pass saved, and go beside the figures.
 """
 
 import numpy as np
@@ -8,8 +8,8 @@ import numpy as np
 from epf.shared.family_folders.fitted_files import fitted_files
 from epf.shared import families
 
-# Les columnes de tots els fitxers, i les que són enters, que amb una casella buida
-# pandas escriuria com a decimals, `3.0`.
+# The columns of every file, and those that are integers, which with an empty cell
+# pandas would write as decimals, `3.0`.
 _COLUMNS = (
     "measure",
     "family",
@@ -26,10 +26,10 @@ _INTEGERS = ("seed", "rank", "hour")
 
 
 def _scores(where):
-    """Torna l'R² i el MAE de cada model ajustat d'una passada.
+    """Return the R² and the MAE of each fitted model of a pass.
 
-    Per família, en l'ordre de les famílies, i per `(seed, configuració)`, de les que en
-    tenen algun.
+    By family, in the families' order, and by `(seed, configuration)`, of those that
+    have any.
     """
     found = {}
     for family in families.EVERY:
@@ -43,13 +43,12 @@ def _scores(where):
 
 
 def _explained(where, complete, records):
-    """Torna el que les mesures de la Part II llegeixen dels fitxers de les famílies.
+    """Return what the measures of Part II read from the files of the families.
 
-    De cada família completa interpretada, el que `measures.summarised` torna de cada
-    model ajustat, sense les files, i el que `_stability` torna de cada seed; i
-    de la que té comptador de dies, la part del comptador de cada model. Llegeix un
-    fitxer i després l'altre, i les files d'una seed no hi són mentre es llegeix la
-    següent.
+    Of each complete interpreted family, what `measures.summarised` returns of each
+    fitted model, without the rows, and what `_stability` returns of each seed; and of
+    the one that has a day counter, the counter's share of each model. It reads one file
+    and then the other, and the rows of a seed are not there while the next is read.
     """
     from epf.shared.tables import measures
 
@@ -87,9 +86,10 @@ def _explained(where, complete, records):
 
 
 def _ordered(rows):
-    """Torna les files per mesura, en l'ordre en què surten, família, seed, lloc i hora.
+    """Return the rows by measure, in the order they come out in, family, seed, rank and hour.
 
-    Una clau buida va abans que les plenes, i l'ordre del que es mesura és el d'entrada.
+    An empty key goes before the full ones, and the order of what is measured is that of
+    the input.
     """
     measures = list(dict.fromkeys(row["measure"] for row in rows))
 
@@ -105,7 +105,7 @@ def _ordered(rows):
 
 
 def _written(path, rows):
-    """Escriu les files d'un fitxer de números, sencer o gens, i en torna la taula."""
+    """Write the rows of a numbers file, whole or not at all, and return its table."""
     import pandas as pd
 
     from epf.shared.whole_files import write_whole
@@ -114,77 +114,77 @@ def _written(path, rows):
     frame = pd.DataFrame(rows, columns=_COLUMNS)
     for name in _INTEGERS:
         frame[name] = frame[name].astype("Int64")
-    # Un recompte, que amb els decimals pandas escriuria com un d'ells, `3.0`.
+    # A count, which with the decimals pandas would write as one of them, `3.0`.
     frame["value"] = pd.Series([row["value"] for row in rows], dtype=object)
     write_whole.write_whole(path, frame.to_csv(index=False, lineterminator="\n"))
     return frame
 
 
 def write(where, main_only=False):
-    """Escriu els números de la passada `where` als seus fitxers, i els torna.
+    """Write the numbers of the pass `where` to its files, and return them.
 
-    Cada fitxer té una fila per número, amb les columnes de `_COLUMNS`: la mesura; la
-    família i, d'una mesura entre dues, l'altra; la seed i la configuració del model,
-    pel seu lloc a la cerca de la seed; l'hora, de 0 a 23, la del codi; el que es
-    mesura i, d'una mesura entre dos, l'altre; el valor, amb tota la precisió, i la seva
-    unitat. Una clau que no s'hi aplica queda buida: `seed`, en un número sobre totes
-    les seeds; `rank` és 0 en un de la millor configuració d'una seed o en la seva
-    mitjana sobre les seeds, i queda buida en un de totes les configuracions d'una seed
-    juntes; i `family`, en un de cap família. Un valor que no pot existir, com la
-    desviació d'una sola seed, queda buit en una fila que s'escriu igual. pandas llegeix
-    els valors exactes amb `float_precision="round_trip"`, i no amb el seu lector per
-    defecte, que en mou les darreres xifres.
+    Each file has a row per number, with the columns of `_COLUMNS`: the measure; the
+    family and, of a measure between two, the other; the seed and the configuration of
+    the model, by its rank in the seed's search; the hour, from 0 to 23, the code's;
+    what is measured and, of a measure between two, the other; the value, with full
+    precision, and its unit. A key that does not apply stays empty: `seed`, in a number
+    over all the seeds; `rank` is 0 in one of the best configuration of a seed or in its
+    mean over the seeds, and stays empty in one of all the configurations of a seed
+    together; and `family`, in one of no family. A value that cannot exist, like the
+    deviation of a single seed, stays empty in a row that is written all the same.
+    pandas reads the exact values with `float_precision="round_trip"`, and not with its
+    default reader, which moves their last digits.
 
-    `part_i_main.csv`, les mètriques principals de la Part I: `r2`, `mae` i `rmae` de
-    cada model ajustat que hi ha, `rmae` sobre la família el registre de la qual en diu
-    `"main"` el `denominator`, `other_family`; i, de cada família completa, `r2_mean`,
-    `r2_std`, `mae_mean`, `mae_std`, `rmae_mean` i `rmae_std`, sobre la millor
-    configuració de cada seed, `seed` buida.
+    `part_i_main.csv`, the main metrics of Part I: `r2`, `mae` and `rmae` of each fitted
+    model there is, `rmae` over the family whose record's `denominator` says `"main"`,
+    `other_family`; and, of each complete family, `r2_mean`, `r2_std`, `mae_mean`,
+    `mae_std`, `rmae_mean` and `rmae_std`, over the best configuration of each seed,
+    `seed` empty.
 
-    `part_i_secondary.csv`, les secundàries, de la millor configuració de cada seed de
-    cada família completa: `rmse`, `mse`, `mdae`, `mean_error`, `wape`, `corr`, `wmae`,
-    `cov_e`, `corr_f`, `mhd` i `mpd`; `rmae` sobre cada còpia que en dona un de
-    secundari; `deviation_from_best`, i `deviation_from_best_mean`, `seed` buida;
-    `mae` i `r2` de cada hora; sobre la còpia principal, `mase` i `rmsse`, i `rmae` de
-    cada hora, `rmae_year` de cada any i `rmae_decile` de cada decil del preu, de l'1 al
-    10, a `subject`, també sobre les seeds, `seed` buida; `price_decile_top`, el límit
-    de dalt de cada decil, `family` buida; de cada família amb el test de Ljung-Box,
-    `ljung_box_q`, `ljung_box_p` i `ljung_box_days` de la sèrie cosida de totes les
-    seeds, `seed` buida, i de cada seed, i `autocorrelation` de la cosida a cada retard,
-    a `subject`; a cada seed i parell ordenat, `dm_day` i `dm_hour`, el valor p que
-    `other_family` és més precisa que `family`; a cada seed i parell en l'ordre de les
-    famílies, `error_correlation`; i, sobre les seeds, `seed` buida, de cada parell en
-    aquest ordre, `t_test`, `t_statistic`, `t_left`, `t_rope` i `t_right`, sobre el MAE
-    de `family` menys el d'`other_family`, `t_left` per a `family` més precisa.
+    `part_i_secondary.csv`, the secondary ones, of the best configuration of each seed
+    of each complete family: `rmse`, `mse`, `mdae`, `mean_error`, `wape`, `corr`,
+    `wmae`, `cov_e`, `corr_f`, `mhd` and `mpd`; `rmae` over each copy that gives a
+    secondary one; `deviation_from_best`, and `deviation_from_best_mean`, `seed` empty;
+    `mae` and `r2` of each hour; over the main copy, `mase` and `rmsse`, and `rmae` of
+    each hour, `rmae_year` of each year and `rmae_decile` of each price decile, from 1
+    to 10, in `subject`, also over the seeds, `seed` empty; `price_decile_top`, the
+    upper limit of each decile, `family` empty; of each family with the Ljung-Box test,
+    `ljung_box_q`, `ljung_box_p` and `ljung_box_days` of the series stitched from all
+    the seeds, `seed` empty, and of each seed, and `autocorrelation` of the stitched one
+    at each lag, in `subject`; at each seed and ordered pair, `dm_day` and `dm_hour`,
+    the p-value that `other_family` is more accurate than `family`; at each seed and
+    pair in the families' order, `error_correlation`; and, over the seeds, `seed` empty,
+    of each pair in that order, `t_test`, `t_statistic`, `t_left`, `t_rope` and
+    `t_right`, over the MAE of `family` minus that of `other_family`, `t_left` for
+    `family` more accurate.
 
-    `part_ii_main.csv`, les mesures principals de la Part II, de cada família
-    interpretada completa, cada seed la mitjana dels seus models amb alguna
-    contribució, `rank` buida: `share` de cada grup i `slope` per GW de cada sèrie amb
-    panell de dependència, a `subject`, i les seves `share_mean`, `share_std`,
-    `slope_mean` i `slope_std`, `seed` buida; `sign` de cada `slope_mean` i
-    `sign_against`, les seeds que no el mostren; `order_against` de cada parell de
-    grups, `subject` el que la mitjana posa per sobre d'`other_subject`; de la família
-    amb interaccions, `partner_strength` de cada sèrie, `subject`, amb cada grup,
-    `other_subject`, a la millor configuració de cada seed, i `partner_strength_mean` i
-    `partner_seeds`, les seeds on el grup és dels tres més forts, `seed` buida; de la
-    família el registre de la qual en diu `selection`, `selection` de cada columna, a
-    `subject`, a cada hora i, `hour` buida, a totes; i `models_without_contribution` de
-    cada seed.
+    `part_ii_main.csv`, the main measures of Part II, of each complete interpreted
+    family, each seed the mean of its models with some contribution, `rank` empty:
+    `share` of each group and `slope` per GW of each series with a dependence panel, in
+    `subject`, and their `share_mean`, `share_std`, `slope_mean` and `slope_std`, `seed`
+    empty; `sign` of each `slope_mean` and `sign_against`, the seeds that do not show
+    it; `order_against` of each pair of groups, `subject` the one the mean puts above
+    `other_subject`; of the family with interactions, `partner_strength` of each series,
+    `subject`, with each group, `other_subject`, at the best configuration of each seed,
+    and `partner_strength_mean` and `partner_seeds`, the seeds where the group is among
+    the three strongest, `seed` empty; of the family whose record says `selection`,
+    `selection` of each column, in `subject`, at each hour and, `hour` empty, at all;
+    and `models_without_contribution` of each seed.
 
-    `part_ii_secondary.csv`, les secundàries, dels models amb alguna contribució:
-    `model_share` i `model_slope` de cada model ajustat; de cada família,
-    `spearman_mean`, la mitjana de la correlació de Spearman de les parts de cada parell
-    de models; `group_order`, cada ordre dels grups per la seva part, a `subject`, i
-    quants models el tenen; `stability_index` i `consensus_importance` de cada grup;
-    `flip_rate` de cada parell de grups; `between_seeds_share` i `between_seeds_slope`;
-    a cada seed i parell de famílies, `rank_correlation`, `pairwise_rank_agreement`,
-    `feature_agreement`, `rank_agreement` i `sign_agreement`; amb el preu del dia
-    abans, `own_hour` i `late_evening` a cada hora prevista, de cada seed i, `seed`
-    buida, sobre totes; i `counter_share` de cada model de la família que té comptador
-    de dies.
+    `part_ii_secondary.csv`, the secondary ones, of the models with some contribution:
+    `model_share` and `model_slope` of each fitted model; of each family,
+    `spearman_mean`, the mean of the Spearman correlation of the shares of each pair of
+    models; `group_order`, each order of the groups by their share, in `subject`, and
+    how many models have it; `stability_index` and `consensus_importance` of each group;
+    `flip_rate` of each pair of groups; `between_seeds_share` and `between_seeds_slope`;
+    at each seed and pair of families, `rank_correlation`, `pairwise_rank_agreement`,
+    `feature_agreement`, `rank_agreement` and `sign_agreement`; with the day before's
+    price, `own_hour` and `late_evening` at each predicted hour, of each seed and,
+    `seed` empty, over all; and `counter_share` of each model of the family that has a
+    day counter.
 
-    Torna la taula de cada fitxer pel seu nom. Amb `main_only`, el d'una passada que
-    s'atura abans de les figures, només escriu `part_i_main.csv`.
+    It returns the table of each file by its name. With `main_only`, that of a pass that
+    stops before the figures, it writes only `part_i_main.csv`.
     """
     from epf.shared.family_folders import completion, family_files
     from epf.shared.tables import metrics, part_ii_main, part_ii_secondary
@@ -203,7 +203,7 @@ def write(where, main_only=False):
         family: json.read(where / family / family_files.FAMILY_RECORD)
         for family in scores
     }
-    # Una passada començada abans que els registres ho diguessin no té rMAE.
+    # A pass begun before the records said so has no rMAE.
     denominator = next(
         (
             family
@@ -236,13 +236,13 @@ def write(where, main_only=False):
 
 
 def _stability(models):
-    """Torna, de cada grup, la desviació entre els models d'una seed i la seva magnitud.
+    """Return, of each group, the deviation among a seed's models and its magnitude.
 
-    `models` són els d'una seed amb alguna contribució, com els torna `summarised`, que
-    expliquen les mateixes files. La desviació és la mitjana sobre les files de la
-    desviació estàndard mostral entre els models de la contribució del grup a la fila,
-    NaN amb un sol model, la de l'índex d'estabilitat de Caraker et al. (2026b); la
-    magnitud, la contribució absoluta mitjana de tots.
+    `models` are those of a seed with some contribution, as `summarised` returns them,
+    which explain the same rows. The deviation is the mean over the rows of the sample
+    standard deviation among the models of the group's contribution to the row, NaN with
+    a single model, that of the stability index of Caraker et al. (2026b); the
+    magnitude, the mean absolute contribution of all.
     """
     stacked = np.stack([one["rows"] for one in models])
     names = list(models[0]["magnitudes"])

@@ -2,9 +2,9 @@
 
 
 def ordered(names):
-    """Torna uns grups amb les sèries en ordre, i el calendari i el comptador al final.
+    """Return groups with the series in order, and the calendar and the counter last.
 
-    Les matrius barregen el calendari amb les sèries.
+    The matrices mix the calendar with the series.
     """
     from epf.shared.groups.seriesless_groups import CALENDAR, DATE
 

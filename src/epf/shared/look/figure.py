@@ -11,45 +11,45 @@ from epf.outside import matplotlib
 
 
 def _rgb(red, green, blue):
-    """Torna el color dels tres canals, de 0 a 255, en els de 0 a 1 de les figures."""
+    """Return the three channels' colour, from 0 to 255, in the figures' 0 to 1."""
     return (red / 255, green / 255, blue / 255)
 
 
-# La lletra de tot el text de les figures, la de la memòria, i la que la substitueix on
-# no hi és, que en vol tenir les mides: el text mesurat amb ella hi cap igual quan la
-# memòria el posa en la primera.
+# The font of all the text of the figures, the thesis's, and the one that replaces it
+# where it is not there, which is meant to have its sizes: the text measured with it
+# fits the same when the thesis sets it in the first.
 _FONT = "Times New Roman"
 _FALLBACK_FONT = "Liberation Serif"
 
-# Mides del text, en punts, des de la del peu de figura de la memòria: el títol d'una
-# figura o d'un panell, un punt per sota, i tot el text dels eixos, tres.
+# Text sizes, in points, from that of the thesis's figure caption: the title of a figure
+# or of a panel, one point below, and all the text of the axes, three.
 _CAPTION_SIZE = 12
 _PANEL_HEADING_SIZE = _CAPTION_SIZE - 1
 AXIS_TEXT_SIZE = _CAPTION_SIZE - 3
 
-# `_PANEL_HEADING_PLACE`, "left", "center" o "right".
+# `_PANEL_HEADING_PLACE`, "left", "center" or "right".
 _PANEL_HEADING_PLACE = "center"
 
-# L'amplada de tota figura, la de la caixa de text de la memòria, i l'espai al voltant
-# de cada panell, en mm.
+# The width of every figure, that of the thesis's text box, and the space around each
+# panel, in mm.
 _WIDTH = 152
 _PANEL_GAP = 1
 _MM_PER_INCH = 25.4
 
-# La resolució, en punts per polzada, de tot el que es desa com a imatge: un mapa, una
-# barra de colors o una capa de més de `_DENSE_POINTS` punts.
+# The resolution, in dots per inch, of all that is saved as an image: a map, a colour
+# bar or a layer of more than `_DENSE_POINTS` points.
 _DPI = 300
 
 TEXT_COLOUR = _rgb(0, 0, 0)
 _BACKGROUND = _rgb(255, 255, 255)
 
-# El color dels bancs de comparació, el sòl i les còpies: un gris, prou fosc perquè els
-# tons de les còpies encara es vegin.
+# The colour of the comparison benchmarks, the floor and the copies: a grey, dark enough
+# for the shades of the copies still to show.
 _BENCHMARK_COLOUR = _rgb(64, 64, 64)
 
-# El color de cada model. Les seves famílies en prenen tons, en l'ordre en què el model
-# les fa, cada una `_SHADE` més a prop del blanc que l'anterior; les d'un model del
-# color d'un altre segueixen els tons de les de l'altre.
+# The colour of each model. Its families take shades of it, in the order the model makes
+# them, each `_SHADE` closer to white than the previous one; those of a model of
+# another's colour follow the shades of the other's.
 _MODEL_COLOURS = {
     "dnn": _rgb(106, 66, 140),
     "elastic_net": _rgb(66, 131, 95),
@@ -59,20 +59,20 @@ _MODEL_COLOURS = {
 }
 _SHADE = 0.32
 
-# El color de tot el que no és d'una família, com les sèries del dataset, el blau de la
-# UPC del llibre d'estil dels seus webs, i el que hi marca uns punts triats, més fosc
-# perquè se'n distingeixin també per la claredat.
+# The colour of all that is not a family's, like the dataset's series, the UPC blue of
+# the style guide of its websites, and the one that marks some chosen points on it,
+# darker so that they are told apart by lightness too.
 OTHER_COLOUR = _rgb(0, 123, 192)
 MARK_COLOUR = _rgb(120, 20, 20)
 
-# L'escala d'un recompte, de pocs a molts: magma, perceptualment uniforme (Crameri,
-# Shephard i Heron, 2020), del seu 0.85, clar, al seu negre, perquè un recompte petit
-# es vegi sobre el blanc. Les figures la prenen pel seu nom.
+# The scale of a count, from few to many: magma, perceptually uniform (Crameri,
+# Shephard and Heron, 2020), from its 0.85, light, to its black, so that a small count
+# shows on white. The figures take it by its name.
 _SCALE = matplotlib.scale("count", matplotlib.sampled("magma", 0.85, 0, 256))
 
-# L'escala del valor d'una sèrie als punts que pinta, de baix a dalt: la vermella i
-# blava del beeswarm de SHAP (Lundberg i Lee, 2017), presa a cinc punts, perquè les
-# figures no importen shap.
+# The scale of a series' value at the points it paints, from low to high: the red and
+# blue of SHAP's beeswarm (Lundberg and Lee, 2017), taken at five points, because the
+# figures do not import shap.
 VALUE_SCALE = matplotlib.scale(
     "value",
     [
@@ -84,13 +84,13 @@ VALUE_SCALE = matplotlib.scale(
     ],
 )
 
-# El gris d'on surten els tons d'una llegenda que travessa famílies, com la d'una
-# ponderació, on el color d'una família es llegiria com ella.
+# The grey the shades of a legend that crosses families come from, like that of a
+# weighting, where a family's colour would be read as that family.
 _LEGEND_GREY = _rgb(91, 91, 91)
 
-# Gruixos i llargades en punts, i opacitats de 0 a 1, que substitueixen la d'un color
-# rgba. Una línia de referència és la que no és cap dada, com un ajust, un zero o un
-# tall entre períodes.
+# Thicknesses and lengths in points, and opacities from 0 to 1, which replace that of an
+# rgba colour. A reference line is one that is no data, like a fit, a zero or a cut
+# between periods.
 _LINE_WIDTH = 0.75
 _REFERENCE_WIDTH = 0.5
 REFERENCE_COLOUR = _rgb(0, 0, 0)
@@ -99,59 +99,59 @@ MARKER_SIZE = 2
 POINT_OPACITY = 0.5
 BAND_OPACITY = 0.2
 
-# L'amplada d'una barra, en fracció del lloc que té.
+# The width of a bar, as a fraction of the place it has.
 BAR_WIDTH = 0.7
 
-# Un panell d'una fila per cosa, una barra o els punts d'una família, creix amb les
-# seves files: el lloc de cada una, i el del títol, l'eix i les seves xifres, en mm.
+# A panel of a row per thing, a bar or the points of a family, grows with its rows: the
+# place of each one, and that of the title, the axis and its digits, in mm.
 _ROW_PITCH = 4.5
 _ROW_PANEL_FRAME = 16
 
-# `_GRID_AXIS`, "x", "y" o "both".
+# `_GRID_AXIS`, "x", "y" or "both".
 _GRID_SHOWN = True
 _GRID_AXIS = "both"
 _GRID_COLOUR = _rgb(221, 221, 221)
 _GRID_WIDTH = 0.3
 _GRID_PATTERN = "solid"
 
-# Els costats del marc que es dibuixen.
+# The sides of the frame that are drawn.
 _FRAME_SIDES = ("left", "bottom")
 _FRAME_COLOUR = _rgb(0, 0, 0)
 _FRAME_WIDTH = 0.5
 
-# `_TICK_DIRECTION`, "out", "in" o "inout".
+# `_TICK_DIRECTION`, "out", "in" or "inout".
 _TICK_LENGTH = 2
 _TICK_WIDTH = 0.5
 _TICK_DIRECTION = "out"
 
 _LEGEND_FRAME = False
 
-# La llargada de la barra de colors entre el seu gruix.
+# The length of the colour bar over its thickness.
 _COLORBAR_ASPECT = 30
 
-# Les capes de més punts que aquests, denses, es desen com a imatge, a `_DPI`: com a
-# vector, el SVG en guardaria un objecte per punt.
+# Layers of more points than these, dense, are saved as an image, at `_DPI`: as a
+# vector, the SVG would keep an object per point.
 _DENSE_POINTS = 5000
 
-# Una capa densa, com milers de dies superposats o les desenes de milers d'hores d'una
-# sèrie, va més prima i, si les seves línies o els seus punts se superposen, més
-# transparent: amb el gruix i la mida de sempre es tapen, i en surt una taca en lloc
-# d'on se n'amunteguen més.
+# A dense layer, like thousands of overlaid days or the tens of thousands of hours of a
+# series, goes thinner and, if its lines or its points overlap, more transparent: with
+# the usual thickness and size they cover one another, and a blot comes out instead of
+# where more of them pile up.
 _DENSE_LINE_WIDTH = 0.2
 _DENSE_MARKER_SIZE = 0.6
 _DENSE_LINE_OPACITY = 0.15
 _DENSE_POINT_OPACITY = 0.3
 
-# El text de l'SVG com a traços, o, si no, com a text, que el PDF deixa seleccionar i
-# cercar.
+# The SVG's text as strokes, or, if not, as text, which the PDF lets be selected and
+# searched.
 _SVG_TEXT_AS_PATHS = False
 
-# Els separadors de les xifres, els de la memòria.
+# The separators of the digits, the thesis's.
 _DECIMAL_SEPARATOR = ","
 _THOUSANDS_SEPARATOR = "."
 
-# L'aspecte de tota figura, fet de les variables de dalt, pel nom amb què el pren
-# `matplotlib.styled`: qui importa aquest mòdul ja el té.
+# The look of every figure, made of the variables above, by the name `matplotlib.styled`
+# takes it by: whoever imports this module already has it.
 _STYLE = {
     "font": [_FONT, _FALLBACK_FONT],
     "text_colour": TEXT_COLOUR,
@@ -164,9 +164,9 @@ _STYLE = {
     "background": _BACKGROUND,
     "image_resolution": _DPI,
     "svg_text_as_paths": _SVG_TEXT_AS_PATHS,
-    # Les fórmules, com R² o σ, en la lletra del text.
+    # The formulas, like R² or σ, in the text's font.
     "formula_font": _FONT,
-    # Cada xifra sencera, sense un desplaçament comú a l'extrem de l'eix.
+    # Each digit in full, without a common offset at the end of the axis.
     "common_offset": False,
     "scale": _SCALE,
     "line_width": _LINE_WIDTH,
@@ -183,12 +183,12 @@ _STYLE = {
     "tick_length": _TICK_LENGTH,
     "tick_width": _TICK_WIDTH,
     "tick_direction": _TICK_DIRECTION,
-    # Els panells alineats entre ells.
+    # The panels aligned with one another.
     "panel_gap": _PANEL_GAP / _MM_PER_INCH,
 }
 matplotlib.styled(**_STYLE)
 
-# Com es dibuixa una línia de referència.
+# How a reference line is drawn.
 REFERENCE_LINE = {
     "colour": REFERENCE_COLOUR,
     "width": _REFERENCE_WIDTH,
@@ -197,24 +197,24 @@ REFERENCE_LINE = {
 
 
 def _size(height):
-    """Torna en polzades la mida d'una figura de `_WIDTH` mm i `height` mm d'alt."""
+    """Return in inches the size of a figure of `_WIDTH` mm and `height` mm high."""
     return (_WIDTH / _MM_PER_INCH, height / _MM_PER_INCH)
 
 
 def shade(model, number):
-    """Torna el color de la família `number` d'un model, comptant des de zero.
+    """Return the colour of the family `number` of a model, counting from zero.
 
-    La primera pren el color del model, i cada una de les següents és `_SHADE` més a
-    prop del blanc que l'anterior, amb la mateixa opacitat.
+    The first takes the model's colour, and each of the following ones is `_SHADE`
+    closer to white than the previous one, with the same opacity.
     """
     lighter = 1 - (1 - np.array(_MODEL_COLOURS[model])) * (1 - _SHADE) ** number
     return (*lighter, 1.0)
 
 
 def family_colours(models):
-    """Torna el color de cada família, pel seu nom.
+    """Return the colour of each family, by its name.
 
-    `models` dona les famílies de cada model, en ordre.
+    `models` gives the families of each model, in order.
     """
     import collections
 
@@ -228,11 +228,11 @@ def family_colours(models):
 
 
 def catalan(text):
-    """Torna un nombre escrit amb punt decimal amb els separadors de la memòria.
+    """Return a number written with a decimal point with the thesis's separators.
 
-    Agrupa les xifres enteres de tres en tres i escriu el signe menys, el de les xifres
-    dels eixos, també en la mantissa i l'exponent d'un nombre en notació científica.
-    Torna igual el que no és un nombre.
+    It groups the integer digits in threes and writes the minus sign, that of the axes'
+    digits, also in the mantissa and the exponent of a number in scientific notation. It
+    returns as it is what is not a number.
     """
     mantissa, marker, exponent = text.partition("e")
     if marker and exponent.lstrip("+-").isdigit():
@@ -250,9 +250,9 @@ def catalan(text):
 
 
 def colorbar(drawing, source, over, label):
-    """Afegeix la barra de colors de les marques del panell `source` al costat de `over`.
+    """Add the colour bar of the markers of the panel `source` beside `over`.
 
-    `over` és un panell, o una llista.
+    `over` is a panel, or a list.
     """
     drawing.colorbar(
         source,
@@ -266,10 +266,10 @@ def colorbar(drawing, source, over, label):
 
 
 def line_style(count, overlapping):
-    """Torna com es dibuixa una capa de línies de `count` punts en total.
+    """Return how a layer of lines of `count` points in all is drawn.
 
-    El gruix i si es desa com a imatge, per a `line` o `strokes`, i l'opacitat si les
-    seves línies se superposen, `overlapping`.
+    The thickness and whether it is saved as an image, for `line` or `strokes`, and the
+    opacity if its lines overlap, `overlapping`.
     """
     dense = count > _DENSE_POINTS
     found = {
@@ -282,10 +282,11 @@ def line_style(count, overlapping):
 
 
 def point_style(count, coloured=False):
-    """Torna com es dibuixa una capa de `count` punts, per a `points`.
+    """Return how a layer of `count` points is drawn, for `points`.
 
-    La mida, l'opacitat, cap vora, i si es desa com a imatge. Uns punts pintats pel seu
-    valor, `coloured`, són opacs: transparents, el seu color ja no diria el valor.
+    The size, the opacity, no edge, and whether it is saved as an image. Points painted
+    by their value, `coloured`, are opaque: transparent, their colour would no longer
+    say the value.
     """
     dense = count > _DENSE_POINTS
     return {
@@ -297,29 +298,29 @@ def point_style(count, coloured=False):
 
 
 def rows_height(count):
-    """Torna en mm l'alçada d'un panell de `count` files."""
+    """Return in mm the height of a panel of `count` rows."""
     return count * _ROW_PITCH + _ROW_PANEL_FRAME
 
 
 def label_once(drawing, xlabel=None, ylabel=None):
-    """Posa una sola vegada el títol de cada eix que comparteix una graella.
+    """Put only once the title of each axis that a grid of panels shares.
 
-    Esborra el de cada panell. Un panell sense cap de visible a sota hi conserva les
-    xifres, que un eix compartit deixa només a la fila de baix.
+    It deletes that of each panel. A panel with none visible below it keeps its digits
+    there, which a shared axis leaves only on the bottom row.
     """
     drawing.label_once(xlabel, ylabel, AXIS_TEXT_SIZE)
 
 
 def grey(number):
-    """Torna el gris `number` d'una llegenda, més clar com el to d'una família."""
+    """Return the grey `number` of a legend, lighter as a family's shade is."""
     return (*(1 - (1 - np.array(_LEGEND_GREY)) * (1 - _SHADE) ** number), 1.0)
 
 
 def canvas(rows, columns, height, shared_x=False, shared_y=False):
-    """Torna una figura de `rows` files i `columns` columnes de panells, `height` mm d'alt.
+    """Return a figure of `rows` rows and `columns` columns of panels, `height` mm high.
 
-    Els panells comparteixen els números de l'eix horitzontal, `shared_x`, o del
-    vertical, `shared_y`.
+    The panels share the numbers of the horizontal axis, `shared_x`, or of the vertical,
+    `shared_y`.
     """
     return matplotlib.drawing(
         rows, columns, _size(height), shared_x=shared_x, shared_y=shared_y
@@ -327,11 +328,11 @@ def canvas(rows, columns, height, shared_x=False, shared_y=False):
 
 
 def panel_grid(count, per_row, aspect, shared_x=False, shared_y=False):
-    """Torna una figura de `count` panells, `per_row` per fila.
+    """Return a figure of `count` panels, `per_row` per row.
 
-    L'alçada de cada panell és `aspect` vegades la seva amplada, i els de la graella que
-    passen de `count` s'amaguen. Els panells comparteixen els números de l'eix
-    horitzontal, `shared_x`, o del vertical, `shared_y`.
+    The height of each panel is `aspect` times its width, and those of the grid of
+    panels past `count` are hidden. The panels share the numbers of the horizontal axis,
+    `shared_x`, or of the vertical, `shared_y`.
     """
     import math
 
@@ -347,8 +348,8 @@ def panel_grid(count, per_row, aspect, shared_x=False, shared_y=False):
 
 
 def save(drawing, folder, name):
-    """Desa una figura a `folder/<name>.svg` i la tanca.
+    """Save a figure in `folder/<name>.svg` and close it.
 
-    Hi posa els separadors de la memòria a les xifres dels eixos.
+    It puts the thesis's separators on the digits of the axes.
     """
     drawing.save(folder / f"{name}.svg", catalan)

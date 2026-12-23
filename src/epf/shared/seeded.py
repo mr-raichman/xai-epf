@@ -2,17 +2,16 @@
 
 
 def seeded(label, *parts):
-    """Torna la seed d'una tria a l'atzar, feta de `PROJECT_SEED`, `label` i `parts`.
+    """Return the seed of a random choice, made of `PROJECT_SEED`, `label` and `parts`.
 
-    `label` diu què es tria, i `parts` són els seus números, com la seed de la
-    partició. Dues llistes diferents donen seeds independents, i la mateixa llista la
-    mateixa seed a cada procés, com no faria el `hash` d'un text. Llegeix
-    `PROJECT_SEED` en cridar-la. La seed és de 32 bits, els que admet
-    `numpy.random.seed`.
+    `label` says what is chosen, and `parts` are its numbers, like the seed of the
+    partition. Two different lists give independent seeds, and the same list the same
+    seed in each process, as the `hash` of a text would not. It reads `PROJECT_SEED`
+    when it is called. The seed is of 32 bits, those `numpy.random.seed` admits.
     """
     from epf.outside import hashlib, json
     from epf.parameters import PROJECT_SEED
 
-    # La SHA-256 de la llista sencera, i no `SeedSequence`, que omple amb zeros una
-    # llista de menys de quatre paraules: `[a, b, c]` i `[a, b, c, 0]` en donarien una.
+    # The SHA-256 of the whole list, and not `SeedSequence`, which pads with zeros a
+    # list of fewer than four words: `[a, b, c]` and `[a, b, c, 0]` would give one.
     return hashlib.number([json.encoded([PROJECT_SEED, label, *parts])], 4)

@@ -2,5 +2,5 @@
 
 
 def partial(path):
-    """Torna on s'escriu un fitxer abans de portar el seu nom, `<nom>.part`."""
+    """Return where a file is written before it bears its name, `<name>.part`."""
     return path.with_name(path.name + ".part")

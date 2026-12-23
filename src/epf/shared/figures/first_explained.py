@@ -2,10 +2,10 @@
 
 
 def first_explained(folder):
-    """Torna la seed i el fitxer del primer model d'una família amb contribucions.
+    """Return the seed and the file of the first model of a family with contributions.
 
-    En ordre de seed i de configuració: la millor configuració de la primera seed, si
-    en té alguna. `None` si cap model no en té.
+    In order of seed and of configuration: the best configuration of the first seed, if
+    it has any. `None` if no model has any.
     """
     import numpy as np
 

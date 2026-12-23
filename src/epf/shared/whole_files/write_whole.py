@@ -2,10 +2,10 @@
 
 
 def write_whole(path, text):
-    """Escriu un text en UTF-8 sense deixar mai el fitxer a mitges.
+    """Write a text in UTF-8 without ever leaving the file half written.
 
-    Un procés que s'atura mentre escriu deixa el fitxer com era, i `<nom>.part` al
-    costat.
+    A process that stops while it writes leaves the file as it was, and `<name>.part`
+    beside it.
     """
     from epf.shared.whole_files.partial_file import partial
 

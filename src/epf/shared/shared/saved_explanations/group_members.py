@@ -2,10 +2,10 @@
 
 
 def members(model, name):
-    """Torna les posicions de les columnes del grup `name` en un model ajustat.
+    """Return the positions of the columns of the group `name` in a fitted model.
 
-    Les troba pel grup que la passada hi va desar: una a la matriu per hora, la de
-    l'hora de la fila, i les 24 de la diària en ordre d'hora.
+    It finds them by the group the pass saved in it: one in the hourly matrix, that of
+    the row's hour, and the 24 of the daily one in order of hour.
     """
     import numpy as np
 

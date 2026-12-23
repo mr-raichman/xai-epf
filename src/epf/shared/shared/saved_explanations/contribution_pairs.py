@@ -2,7 +2,7 @@
 
 
 def pairs(model, values, name):
-    """Torna el valor del grup `name` i la seva contribució a l'hora de cada fila."""
+    """Return the value of the group `name` and its contribution at each row's hour."""
     import numpy as np
 
     from epf.shared.shared.saved_explanations.group_members import members
@@ -12,7 +12,7 @@ def pairs(model, values, name):
     found = members(model, name)
     if len(found) == 1:
         return inputs[:, found[0]], values[:, found[0]]
-    # La xarxa neuronal: a la fila del dia d i l'hora h, la columna de l'hora h.
+    # The network: at the row of day d and hour h, the column of hour h.
     x = inputs[:, found]
     y = values.reshape(len(inputs), len(HOUR_COLUMNS), -1)[
         :, np.arange(len(found)), found

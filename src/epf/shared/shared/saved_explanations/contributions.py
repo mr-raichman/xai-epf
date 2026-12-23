@@ -2,9 +2,9 @@
 
 
 def contributions(model):
-    """Torna les contribucions d'un model ajustat, `(files, columnes)`.
+    """Return the contributions of a fitted model, `(rows, columns)`.
 
-    Les de la xarxa neuronal, `(dies, columnes, 24)`, amb una fila per dia i hora.
+    Those of the network, `(days, columns, 24)`, with a row per day and hour.
     """
     values = model["values"]
     if values.ndim == 2:

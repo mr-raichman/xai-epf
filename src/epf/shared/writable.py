@@ -2,10 +2,10 @@
 
 
 def plain(value):
-    """Torna un valor tal com es pot escriure a JSON, sense perdre què era.
+    """Return a value as it can be written to JSON, without losing what it was.
 
-    Converteix les dates, les tuples i les claus, i deixa que qualsevol altra cosa faci
-    fallar l'escriptura, en lloc d'escriure-la com a text sense dir-ho.
+    It converts the dates, the tuples and the keys, and lets anything else make the
+    writing fail, instead of writing it as text without saying so.
     """
     import datetime
 

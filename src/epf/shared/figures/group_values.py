@@ -2,11 +2,11 @@
 
 
 def group_values(model, count):
-    """Torna el valor de cada grup d'un model ajustat a cada una de `count` files.
+    """Return the value of each group of a fitted model at each of `count` rows.
 
-    Un grup d'una columna, la columna; un de 24, la de l'hora de la fila; el
-    calendari, el dia de la setmana, el dilluns 0; cap altre, NaN. La xarxa neuronal
-    desa les entrades per dia, i cada dia hi val per les seves 24 files.
+    A group of one column, the column; one of 24, that of the row's hour; the calendar,
+    the day of the week, Monday 0; any other, NaN. The network saves the inputs per day,
+    and each day stands there for its 24 rows.
     """
     import numpy as np
 

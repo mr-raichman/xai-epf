@@ -9,11 +9,11 @@ from epf.shared.groups.seriesless_groups import CALENDAR, DATE
 from epf.shared.units import UNITLESS
 from epf.shared.information_sets.information import KINDS, SERIES
 
-# Cada grup que fa algun information set, amb la seva sèrie i el seu retard.
+# Each group some information set makes, with its series and its lag.
 _GROUPS = series_groups.groups()
 
-# Com es diu cada grup de columnes a les figures: el nom de la seva sèrie, i a un
-# retard seguit del dia, ", D-1".
+# What each group of columns is called in the figures: the name of its series, and at a
+# lag followed by the day, ", D-1".
 GROUP_LABELS = {
     **{
         name: SERIES[series].label + (f", D-{lag}" if lag else "")
@@ -23,15 +23,15 @@ GROUP_LABELS = {
     DATE: "comptador de dies",
 }
 
-# La unitat de cada grup de columnes, la de la seva sèrie al dataset.
+# The unit of each group of columns, that of its series in the dataset.
 GROUP_UNITS = {
     **{name: KINDS[SERIES[series].kind].unit for name, (series, _) in _GROUPS.items()},
     CALENDAR: UNITLESS,
     DATE: "dies",
 }
 
-# Com es diu cada columna del calendari a les figures; el dia 0 de la setmana és el
-# dilluns.
+# What each column of the calendar is called in the figures; day 0 of the week is
+# Monday.
 _WEEKDAYS = (
     "dilluns",
     "dimarts",
@@ -47,7 +47,7 @@ CALENDAR_LABELS = {
     **dict(zip(DAY_OF_WEEK_COLUMNS, _WEEKDAYS, strict=True)),
 }
 
-# Com es diu cada família a les figures.
+# What each family is called in the figures.
 FAMILY_LABELS = {
     "dnn": "xarxa neuronal",
     "elastic_net": "elastic net",

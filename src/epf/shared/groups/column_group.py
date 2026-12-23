@@ -2,12 +2,12 @@
 
 
 def group(column, information_set):
-    """Torna el grup d'una columna: la sèrie a un retard d'on surt, o el calendari.
+    """Return the group of a column: the series at a lag it comes from, or the calendar.
 
-    Els grups són les columnes de les sèries d'`information_set` a cada retard, com les
-    diu `series_column.column`, `price_lag1`; un grup té la columna del seu nom i les de
-    les seves hores, `price_lag1_h05`, i cap altra. Una columna que només afegeix un
-    model en dona el grup ell mateix.
+    The groups are the columns of the series of `information_set` at each lag, as
+    `series_column.column` names them, `price_lag1`; a group has the column of its name
+    and those of its hours, `price_lag1_h05`, and no other. Of a column that only a
+    model adds, the model itself gives the group.
     """
     from epf.shared.information_sets import series_column
     from epf.shared.groups.seriesless_groups import CALENDAR

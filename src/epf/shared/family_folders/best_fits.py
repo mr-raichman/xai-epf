@@ -2,11 +2,11 @@
 
 
 def best_fits(where, complete):
-    """Torna la millor configuració de cada seed de les famílies completes, `complete`.
+    """Return the best configuration of each seed of the complete families, `complete`.
 
-    De cada una, els dies de prova, `days`, i la predicció i el preu de cada un,
-    `predicted` i `actual`, `(dies, 24)`, i el que el fitxer porti de `training_mae` i
-    `training_mse`. Falla si les files d'un fitxer no són les dels dies que diu.
+    Of each one, the test days, `days`, and the prediction and the price of each one,
+    `predicted` and `actual`, `(days, 24)`, and what the file carries of `training_mae`
+    and `training_mse`. It fails if a file's rows are not those of the days it says.
     """
     import numpy as np
 

@@ -8,23 +8,23 @@ from epf.outside import json
 
 
 def recorded(folder):
-    """Torna el pla del registre d'una família, o `None` si encara no en té.
+    """Return the plan of a family's record, or `None` if it has none yet.
 
-    El pla són les configuracions de cada seed.
+    The plan is the configurations of each seed.
     """
     path = folder / family_files.FAMILY_RECORD
     if not path.exists():
         return None
     found = json.read(path)["configurations"]
-    # JSON escriu les claus com a text.
+    # JSON writes the keys as text.
     return {int(seed): planned for seed, planned in found.items()}
 
 
 def missing(folder):
-    """Torna les seeds a les quals falta algun ajust.
+    """Return the seeds that lack some fit.
 
-    Cada una, amb les configuracions que no tenen el seu fitxer, o el tenen sense els
-    seus segons al registre.
+    Each one, with the configurations that do not have their file, or have it without
+    their seconds in the record.
     """
     path = folder / family_files.FAMILY_RECORD
     timed = json.read(path)["seconds"]
@@ -33,8 +33,8 @@ def missing(folder):
         absent = [
             one
             for one in planned
-            # El fitxer es desa al procés de l'ajust, i els segons al pare quan torna:
-            # un Ctrl+C entre tots dos deixava un ajust que no es tornava a fer.
+            # The file is saved in the fit's process, and the seconds in the parent when
+            # it returns: a Ctrl+C between the two left a fit that was not made again.
             if not (
                 folder / family_files.MODEL.format(seed=seed, rank=one["rank"])
             ).exists()
@@ -46,10 +46,10 @@ def missing(folder):
 
 
 def complete(folder):
-    """Diu si una família té pla per a cada seed i cap ajust que li falti.
+    """Say whether a family has a plan for each seed and no fit it lacks.
 
-    Un ajust falta com diu `missing`. Un registre sense `settings` és d'un altre codi, i
-    no ho diu.
+    A fit is lacking as `missing` says. A record without `settings` is of different
+    code, and does not say so.
     """
     path = folder / family_files.FAMILY_RECORD
     if not path.exists():

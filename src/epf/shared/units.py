@@ -1,8 +1,8 @@
 """The units a contribution or a measure is told in, as they are written."""
 
-# Les unitats d'una contribució: un preu, o un preu a l'espai de la transformació de
-# Lago et al. (2021), on la base més les contribucions no són un preu. I les d'una
-# columna que no en té cap, com el calendari.
+# The units of a contribution: a price, or a price in the space of the transformation of
+# Lago et al. (2021), where the base plus the contributions are not a price. And those
+# of a column that has none, like the calendar.
 PRICE_UNITS = "EUR/MWh"
 TRANSFORMED_UNITS = "espai transformat"
 UNITLESS = "sense unitats"

@@ -1,23 +1,23 @@
-"""El correlograma dels errors de cada família d'una passada, del test de Ljung-Box."""
+"""The correlogram of the errors of each family of a pass, from the Ljung-Box test."""
 
-# On cauen el 95 % de les autocorrelacions d'un soroll blanc: dins de ±1.96/√T, amb T la
-# llargada de la sèrie, aquí els dies amb error (Hyndman i Athanasopoulos, 2021).
+# Where 95 % of the autocorrelations of a white noise fall: within ±1.96/√T, with T the
+# length of the series, here the days with an error (Hyndman and Athanasopoulos, 2021).
 _WHITE_NOISE_Z = 1.96
 
-# Columnes de la figura, una família per panell, i l'alçada de cada panell entre la seva
-# amplada.
+# Columns of the figure, one family per panel, and the height of each panel over its
+# width.
 _AUTOCORRELATION_PER_ROW = 3
 _AUTOCORRELATION_ASPECT = 3 / 4
 
 
 def report(where, numbers, colours):
-    """Dibuixa el correlograma dels errors de cada família que té el test, a `where`.
+    """Draw the correlogram of the errors of each family that has the test, in `where`.
 
-    Dels números de la passada, `numbers`, com els torna `tables.write`: de cada
-    família, les autocorrelacions de la sèrie cosida de totes les seeds, el seu valor p
-    i els seus dies. Va a `autocorrelation.svg`, del color de cada família de
-    `colours`; marca la distància de la partició i la setmana, i on cauria el 95 % de
-    les autocorrelacions si l'error fos soroll blanc.
+    From the pass's numbers, `numbers`, as `tables.write` returns them: of each family,
+    the autocorrelations of the series stitched from all the seeds, its p-value and its
+    days. It goes to `autocorrelation.svg`, of each family's colour from `colours`; it
+    marks the distance of the partition and the week, and where 95 % of the
+    autocorrelations would fall if the error were white noise.
     """
     import numpy as np
 
@@ -35,7 +35,7 @@ def report(where, numbers, colours):
     checked = [family for family in families.EVERY if family in tested]
     if not checked:
         return
-    # El mateix a cada família d'una passada, el del seu information set.
+    # The same for each family of a pass, that of its information set.
     record = where / checked[0] / family_files.FAMILY_RECORD
     gap = json.read(record)["gap"]
     drawing = figure.panel_grid(

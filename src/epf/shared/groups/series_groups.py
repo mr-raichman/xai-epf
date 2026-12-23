@@ -2,9 +2,9 @@
 
 
 def groups():
-    """Torna cada grup que fa algun information set, amb la seva sèrie i el seu retard.
+    """Return each group some information set makes, with its series and its lag.
 
-    Un grup es diu com la columna d'una sèrie a un retard, com la diu `column`.
+    A group is named as the column of a series at a lag, as `column` names it.
     """
     from epf.shared.information_sets.information import every
     from epf.shared.information_sets.series_column import column

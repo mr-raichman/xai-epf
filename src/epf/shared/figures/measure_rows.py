@@ -2,10 +2,10 @@
 
 
 def rows(frame, measure, family, **keys):
-    """Torna les files d'una mesura i una família dels números d'una passada, `frame`.
+    """Return the rows of a measure and a family from the numbers of a pass, `frame`.
 
-    Una clau de `keys` amb un valor hi ha de tenir aquest valor, i una amb `None`, ser
-    buida; `family` també. Una clau que no hi és pot valer qualsevol cosa.
+    A key of `keys` with a value must have that value there, and one with `None`, be
+    empty; `family` too. A key that is not there can be anything.
     """
     found = frame[frame["measure"] == measure]
     for key, value in {"family": family, **keys}.items():

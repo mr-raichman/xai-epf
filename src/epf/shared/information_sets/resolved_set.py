@@ -2,9 +2,9 @@
 
 
 def resolved(name):
-    """Torna l'information set `name` resolt, i el refusa com `every`.
+    """Return the information set `name` resolved, and refuse it as `every` does.
 
-    Refusa també un nom que no és de cap information set.
+    It also refuses a name that is of no information set.
     """
     from epf import Refusal
     from epf.shared.information_sets.information import every

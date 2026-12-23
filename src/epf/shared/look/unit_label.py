@@ -2,7 +2,7 @@
 
 
 def unit_label(label, unit):
-    """Torna el títol d'un eix amb la unitat, `preu (EUR/MWh)`, o sol si no en té."""
+    """Return an axis's title with its unit, `preu (EUR/MWh)`, or alone without one."""
     from epf.shared.units import UNITLESS
 
     return label if unit == UNITLESS else f"{label} ({unit})"

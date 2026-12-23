@@ -2,26 +2,25 @@
 
 from epf.shared.paths import runs
 
-# Una passada es diu pel seu information set, en minúscules, i el dia i el mes locals
-# en què va començar, `with_price_27-10`, i la d'un assaig porta davant
-# `_SMOKE_PREFIX`.
+# A pass is named by its information set, in lower case, and the local day and month on
+# which it began, `with_price_27-10`, and a smoke one carries `_SMOKE_PREFIX` in front.
 _SMOKE_PREFIX = "assaig_"
 
 
 def named_runs(smoke, set_name):
-    """Torna les passades d'assaig o de mesura d'un information set amb nom de passada.
+    """Return the smoke or measurement passes of an information set with a pass's name.
 
-    Per ordre de nom. Cap altra carpeta de `runs(smoke, set_name)` no és una passada que
-    es pugui continuar.
+    By order of name. No other folder of `runs(smoke, set_name)` is a pass that can be
+    continued.
     """
     prefix = _SMOKE_PREFIX if smoke else ""
     return sorted(runs(smoke, set_name).glob(f"{prefix}{set_name.lower()}_??-??"))
 
 
 def next_run(smoke, set_name, day):
-    """Torna la carpeta d'una passada d'un information set que comença el dia `day`.
+    """Return the folder of a pass of an information set that begins on the day `day`.
 
-    D'assaig si `smoke`.
+    A smoke one if `smoke`.
     """
     prefix = _SMOKE_PREFIX if smoke else ""
     return runs(smoke, set_name) / f"{prefix}{set_name.lower()}_{day:%d-%m}"

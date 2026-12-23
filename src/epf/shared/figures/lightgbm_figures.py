@@ -1,21 +1,21 @@
-"""Les figures de l'arbre, del que la passada va desar."""
+"""The tree's figures, from what the pass saved."""
 
 import numpy as np
 
-# Panells de les interaccions per fila, i l'alçada de cada un entre la seva amplada.
+# Panels of the interactions per row, and the height of each one over its width.
 _INTERACTIONS_PER_ROW = 2
 _INTERACTIONS_ASPECT = 3 / 4
 
 
 def _interactions(folder, seed, model, main, colour):
-    """Dibuixa les interaccions de cada sèrie amb panell d'un model ajustat, `model`.
+    """Draw the interactions of each series with a panel of a fitted model, `model`.
 
-    És el de la seed `seed`, a les seves files d'interaccions. Per sèrie, una figura,
-    `interactions_<sèrie>.svg`: la dependència sencera i l'efecte sense interaccions,
-    de `colour`, el color de la família, i la interacció amb cada un dels
-    `PARTNERS` grups més forts amb ella al model, dels números de la Part II,
-    `main`: la suma de les de les columnes del grup, el doble, amb el color del valor
-    del grup a l'hora de la fila.
+    It is that of the seed `seed`, at its rows of interactions. Per series, a figure,
+    `interactions_<series>.svg`: the whole dependence and the effect without
+    interactions, of `colour`, the family's colour, and the interaction with each of the
+    `PARTNERS` strongest groups with it in the model, from the numbers of Part II,
+    `main`: the sum of those of the group's columns, doubled, with the colour of the
+    group's value at the row's hour.
     """
     from epf.shared.shared.saved_explanations import contributions, group_members
     from epf.shared.shared import dependence_groups, interaction_partners, per_gw
@@ -88,10 +88,10 @@ def _interactions(folder, seed, model, main, colour):
 
 
 def draw(folder, main, secondary, colour):
-    """Dibuixa la dependència i les interaccions d'una família a `folder`.
+    """Draw the dependence and the interactions of a family in `folder`.
 
-    De `colour`, el seu color, i dels números de la Part II de la passada, `main` i
-    `secondary`. Les interaccions, si el model que dibuixa les porta.
+    Of `colour`, its colour, and from the numbers of Part II of the pass, `main` and
+    `secondary`. The interactions, if the model it draws carries them.
     """
     from epf.shared.figures import dependence, first_explained
 

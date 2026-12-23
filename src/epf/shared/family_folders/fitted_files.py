@@ -2,9 +2,9 @@
 
 
 def fitted_files(folder):
-    """Torna el fitxer de cada model ajustat d'una família, per `(seed, configuració)`.
+    """Return the file of each fitted model of a family, by `(seed, configuration)`.
 
-    En ordre de seed i de configuració, del primer de la primera seed, la seva millor.
+    In order of seed and of configuration, from the first of the first seed, its best.
     """
     from epf.shared.family_folders import family_files
 

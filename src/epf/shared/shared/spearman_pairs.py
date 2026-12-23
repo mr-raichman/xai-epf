@@ -2,10 +2,10 @@
 
 
 def spearman_pairs(table):
-    """Torna la correlació de Spearman de les parts dels grups de cada parell de models.
+    """Return the Spearman correlation of the groups' shares of each pair of models.
 
-    `table` dona les parts de cada model d'una família amb alguna contribució,
-    `(models, grups)`.
+    `table` gives the shares of each model of a family with some contribution,
+    `(models, groups)`.
     """
     import numpy as np
 

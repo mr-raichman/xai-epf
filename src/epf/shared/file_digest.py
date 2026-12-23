@@ -2,7 +2,7 @@
 
 
 def digest(path):
-    """Torna la SHA-256 d'un fitxer, en hexadecimal."""
+    """Return the SHA-256 of a file, in hexadecimal."""
     from epf.outside import hashlib
 
     return hashlib.hexdigest([path.read_bytes()])

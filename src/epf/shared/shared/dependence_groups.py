@@ -3,9 +3,9 @@
 from epf.shared.groups import series_groups
 from epf.shared.information_sets.information import KINDS, SERIES
 
-# Els grups que tenen panells de dependència: els de les sèries que l'arbre llegeix a
-# l'hora de la fila, un valor per fila, les previsions com a Trebbien et al. (2023) i
-# el programa igual, en MW o en MWh.
+# The groups that have dependence panels: those of the series the tree reads at the
+# row's hour, one value per row, the forecasts as Trebbien et al. (2023) and the
+# schedule alike, in MW or in MWh.
 _DEPENDENCE = {
     name
     for name, (series, _) in series_groups.groups().items()
@@ -14,5 +14,5 @@ _DEPENDENCE = {
 
 
 def present(model):
-    """Torna els grups de `_DEPENDENCE` que porta un model ajustat, en el seu ordre."""
+    """Return the groups of `_DEPENDENCE` a fitted model carries, in their order."""
     return [str(name) for name in dict.fromkeys(model["groups"]) if name in _DEPENDENCE]

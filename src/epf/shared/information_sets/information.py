@@ -1,51 +1,52 @@
-"""Els information sets: les sèries que llegeixen els models, i a quins retards.
+"""The information sets: the series the models read, and at which lags.
 
-És l'únic que s'edita per canviar una entrada. Cada sèrie es declara una vegada, a
-`SERIES`, i el seu tipus decideix, sense cap altra declaració, com es baixa, com
-s'omple i com la llegeixen els models i les figures. Cada information set s'escriu
-sencer, i cap no és especial. El calendari hi entra sempre, i no és de cap set.
+It is the only thing edited to change an input. Each series is declared once, in
+`SERIES`, and its kind decides, with no other declaration, how it is downloaded, how
+it is filled and how the models and the figures read it. Each information set is
+written whole, and none is special. The calendar always enters, and is of no set.
 """
 
 import collections
 
-# El que decideix el tipus d'una sèrie: com n'agrega ESIOS cada hora, `average` o `sum`;
-# la geografia que se'n pren i, amb `only`, si ha de ser l'única del fitxer o, sense, si
-# es tria entre les que porta; amb `anchored`, si una hora que ESIOS no publica hi val
-# zero on l'àncora la publica, i les de l'apagada en són l'única llacuna declarada; amb
-# `at_the_hour`, si l'arbre i l'elastic net en llegeixen el valor de l'hora de la fila,
-# i si no les 24 hores; i la unitat dels seus valors.
+# What a series' kind decides: how ESIOS aggregates it each hour, `average` or `sum`;
+# the geography taken from it and, with `only`, whether it must be the only one of the
+# file or, without, whether it is chosen among those it carries; with `anchored`,
+# whether an hour ESIOS does not publish is zero there where the anchor publishes it,
+# and those of the blackout are its only declared gap; with `at_the_hour`, whether the
+# tree and the elastic net read its value at the row's hour, and if not the 24 hours;
+# and the unit of its values.
 _Kind = collections.namedtuple(
     "_Kind", "aggregation geography only anchored at_the_hour unit"
 )
 KINDS = {
-    # El preu del mercat diari, que es tria entre les sis geografies del seu fitxer.
+    # The day-ahead market's price, chosen among the six geographies of its file.
     "price": _Kind("average", "España", False, False, False, "EUR/MWh"),
-    # Les previsions D+1 de Red Eléctrica.
+    # Red Eléctrica's D+1 forecasts.
     "forecast": _Kind("average", "Península", True, False, True, "MW"),
-    # El programa base de funcionament (PBF), en MWh per hora: des del 2025-10-01 ESIOS
-    # el serveix com a energia per quart d'hora, i la mitjana en seria la quarta part.
+    # The base operating schedule (PBF), in MWh per hour: since 2025-10-01 ESIOS serves
+    # it as energy per quarter hour, and the mean would be a quarter of it.
     "schedule": _Kind("sum", "Península", True, True, True, "MWh"),
 }
 
-# El que es prediu: el número d'ESIOS del preu; el nom de la seva sèrie; com es diu a
-# les figures; i la sèrie que pesa cada hora a la referència.
+# What is predicted: ESIOS's number of the price; the name of its series; what it is
+# called in the figures; and the series that weighs each hour in the reference.
 _Target = collections.namedtuple("_Target", "id name label weights")
 _TARGET = _Target(600, "price", "preu", "demand_fcst")
 PRICE = _TARGET.name
 
-# El dia que llegeix la referència, en dies abans del lliurament: la mitjana del preu
-# del dia abans, cada hora pesada per la previsió de demanda del mateix dia.
+# The day the reference reads, in days before delivery: the mean of the day before's
+# price, each hour weighted by the same day's demand forecast.
 REFERENCE_LAG = 1
 
-# Una sèrie: els indicadors d'ESIOS que suma, en l'ordre en què se sumen; el seu tipus;
-# i com es diu a les figures, la del dataset amb la primera lletra en majúscula.
+# A series: the ESIOS indicators it sums, in the order they are summed in; its kind; and
+# what it is called in the figures, the dataset's with its first letter in capitals.
 _Series = collections.namedtuple("_Series", "ids kind label")
 
-# Cada sèrie, una sola vegada, en l'ordre de les columnes del dataset. La solar és
-# només la fotovoltaica. L'hidràulica és la de les unitats de gestió hidràulica (UGH) i
-# la de fora d'elles, amb el turbinatge del bombeig menys el seu consum, que ESIOS desa
-# en negatiu. El gas és el cicle combinat, les centrals de vapor i la cogeneració, i el
-# carbó, l'antracita i la subbituminosa.
+# Each series, only once, in the order of the dataset's columns. The solar is only the
+# photovoltaic. The hydro is that of the hydro management units (UGH) and that outside
+# them, with the pumped storage's turbine output minus its consumption, which ESIOS
+# saves as negative. The gas is the combined cycle, the steam plants and the
+# cogeneration, and the coal, the anthracite and the sub-bituminous.
 SERIES = {
     PRICE: _Series([_TARGET.id], "price", _TARGET.label),
     "demand_fcst": _Series([1775], "forecast", "demanda prevista"),
@@ -57,15 +58,15 @@ SERIES = {
     "coal_sched": _Series([7, 8], "schedule", "carbó programat"),
 }
 
-# Un information set: les sèries de `SERIES` que llegeix, en l'ordre de les seves
-# columnes a les matrius, cada una amb els dies abans del lliurament en què hi entra; i
-# si les famílies explicades hi prediuen la distància de cada hora a la referència.
+# An information set: the series of `SERIES` it reads, in the order of their columns in
+# the matrices, each with the days before delivery on which it enters; and whether the
+# explained families predict there the distance of each hour to the reference.
 _InformationSet = collections.namedtuple("_InformationSet", "series reference")
 
-# Cada information set, pel nom que pren `--set`. Les previsions D+1 hi entren el dia
-# que es lliura i el dia abans, perquè un model compari el que va fer el preu del dia
-# abans amb el que farà el del dia; el programa, el dia abans, tancat dos dies abans i
-# a l'abast de tothom abans del tancament de la subhasta.
+# Each information set, by the name `--set` takes. The D+1 forecasts enter on the day
+# delivered and the day before, so that a model compares what the day before's price
+# did with what the day's will do; the schedule, the day before, closed two days before
+# and within everyone's reach before the auction's close.
 _WITH_PRICE = _InformationSet(
     {
         PRICE: [1],
@@ -95,16 +96,16 @@ _WITHOUT_PRICE = _InformationSet(
 # Each information set by the name `--set` takes, in the order they are listed.
 _SETS = {"WITH_PRICE": _WITH_PRICE, "WITHOUT_PRICE": _WITHOUT_PRICE}
 
-# Un information set resolt: el seu nom; les seves sèries amb els retards, com les
-# declara; la sèrie que pesa la referència, o `None` si no en té; i els dies que surten
-# de l'entrenament a cada costat d'una setmana retinguda, el retard més llarg al qual
-# hi entra el preu, com a entrada o per la referència, perquè una setmana retinguda i
-# els dies que en llegeixen el preu es miren l'un a l'altre.
+# A resolved information set: its name; its series with the lags, as it declares them;
+# the series that weighs the reference, or `None` if it has none; and the days that
+# leave training on each side of a held-out week, the longest lag at which the price
+# enters, as an input or for the reference, because a held-out week and the days that
+# read its price look at each other.
 _Resolved = collections.namedtuple("_Resolved", "name series reference gap")
 
 
 def _resolved(name, declared):
-    """Torna l'information set `declared`, de nom `name`, resolt, sense comprovar-lo."""
+    """Return the information set `declared`, named `name`, resolved, unchecked."""
     reference = _TARGET.weights if declared.reference else None
     lags = declared.series.get(PRICE, ())
     gap = max((*lags, *((REFERENCE_LAG,) if reference else ())), default=0)
@@ -112,10 +113,10 @@ def _resolved(name, declared):
 
 
 def _refused(found):
-    """Refusa `SERIES` o uns information sets resolts, `found`, inservibles.
+    """Refuse `SERIES` or some resolved information sets, `found`, that are unusable.
 
-    Diu el primer motiu que troba: de `SERIES` abans que de cap set, i de cada set en
-    el seu ordre.
+    It says the first reason it finds: of `SERIES` before any set's, and of each set in
+    its order.
     """
     from epf import Refusal
     from epf.shared.information_sets.series_column import column
@@ -156,9 +157,9 @@ def _refused(found):
 
 
 def every():
-    """Torna cada information set resolt, pel seu nom, si tots es poden fer servir.
+    """Return each resolved information set, by its name, if all can be used.
 
-    Els sets són els de `_SETS`, en el seu ordre.
+    The sets are those of `_SETS`, in their order.
     """
     found = {name: _resolved(name, value) for name, value in _SETS.items()}
     _refused(found)
@@ -166,10 +167,10 @@ def every():
 
 
 def recorded(information_set):
-    """Torna un information set resolt com el desen els registres.
+    """Return a resolved information set as the records save it.
 
-    El seu nom; de cada sèrie, els indicadors, el tipus i els retards, sense els noms de
-    figura; el que es prediu; i la sèrie que pesa la referència, o `None`.
+    Its name; of each series, the indicators, the kind and the lags, without the figure
+    names; what is predicted; and the series that weighs the reference, or `None`.
     """
     return {
         "name": information_set.name,

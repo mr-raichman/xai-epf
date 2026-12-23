@@ -7,14 +7,14 @@ import numpy as np
 
 
 def part_ii_main(models, roles):
-    """Torna les files de les mesures principals de la Part II.
+    """Return the rows of the main measures of Part II.
 
-    `models` dona, per família interpretada, en l'ordre de les famílies, i per `(seed,
-    configuració)`, el que en torna `summarised`, o `None`; `roles`, el registre de cada
-    família. El valor d'una seed és la mitjana dels seus models que tenen alguna
-    contribució; una seed sense cap no en té, queda fora de les mitjanes i va contra
-    cada troballa de la família, com una seed que no la mostra: un pendent de 0 o dos
-    grups empatats.
+    `models` gives, by interpreted family, in the families' order, and by
+    `(seed, configuration)`, what `summarised` returns of it, or `None`; `roles`, the
+    record of each family. The value of a seed is the mean of its models that have some
+    contribution; a seed with none has none, stays out of the means and goes against
+    each finding of the family, like a seed that does not show it: a slope of 0 or two
+    tied groups.
     """
     import itertools
 
@@ -140,8 +140,8 @@ def part_ii_main(models, roles):
                         other_subject=group,
                     )
             if roles[family].get("selection"):
-                # Uniejewski et al. (2016): un coeficient zero, que la contribució de la
-                # columna a l'hora sigui zero a totes les files.
+                # Uniejewski et al. (2016): a zero coefficient, that the contribution of
+                # the column at the hour be zero in all the rows.
                 selected = np.mean(
                     [one["selected"] for models in kept.values() for one in models],
                     axis=0,
@@ -170,10 +170,10 @@ def part_ii_main(models, roles):
 
 
 def _by_seed(kept, kind, names):
-    """Torna el valor de cada seed, la mitjana dels seus models, de cada nom de `names`.
+    """Return the value of each seed, the mean of its models, of each name of `names`.
 
-    `kept` dona els models de cada seed amb alguna contribució, i `kind` què se'n
-    llegeix, `shares` o `slopes`.
+    `kept` gives the models of each seed with some contribution, and `kind` what is read
+    of them, `shares` or `slopes`.
     """
     return {
         seed: {

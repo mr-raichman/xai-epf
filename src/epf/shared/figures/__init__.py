@@ -1,7 +1,7 @@
-"""Les figures d'una passada, adaptades de Trebbien et al. (2023).
+"""The figures of a pass, adapted from Trebbien et al. (2023).
 
-Es dibuixen del que la passada va desar, sense tornar a ajustar res, i els números que
-hi surten són els dels seus fitxers.
+They are drawn from what the pass saved, without fitting anything again, and the
+numbers that appear in them are those of its files.
 """
 
 import numpy as np
@@ -11,13 +11,13 @@ from epf.shared.look import figure, figure_labels, unit_label
 from epf.shared.figures import measure_number, measure_rows
 from epf.shared.units import PRICE_UNITS
 
-# Els panells per fila de l'rMAE per franges, i l'alçada de cada un entre la seva
-# amplada.
+# The panels per row of the rMAE by breakdown, and the height of each one over its
+# width.
 _BREAKDOWN_PER_ROW = 3
 _BREAKDOWN_ASPECT = 0.8
 
-# Cada franja de l'rMAE, pel nom de la seva figura: la mesura, la clau on va la franja i
-# el títol de l'eix.
+# Each breakdown of the rMAE, by the name of its figure: the measure, the key the
+# breakdown goes in and the axis's title.
 _BREAKDOWNS = {
     "rmae_by_hour": ("rmae", "hour", "hora del dia"),
     "rmae_by_year": ("rmae_year", "subject", "any"),
@@ -28,40 +28,40 @@ _BREAKDOWNS = {
     ),
 }
 
-# Cada quantes hores s'escriu una hora a l'eix.
+# How many hours apart an hour is written on the axis.
 _HOUR_STEP = 3
 
-# Els caràcters que poden tenir en total les xifres d'un eix de franges per anar
-# planes; amb més, van dretes.
+# The characters the digits of an axis of breakdowns can have in all to lie flat; with
+# more, they stand upright.
 _LEVEL_CHARACTERS = 20
 
-# Els panells per fila de la densitat del preu real contra la previsió, i les seves
-# caselles a cada eix.
+# The panels per row of the density of the actual price against the forecast, and its
+# bins on each axis.
 _DENSITY_PER_ROW = 4
 _DENSITY_BINS = 80
 
-# L'alçada d'un panell d'una família, de l'amplada de la figura, entre la seva amplada:
-# la importància per grups i el vespre contra l'hora mateixa.
+# The height of a panel of a family, as wide as the figure, over its width: the
+# importance by groups and the evening against the hour itself.
 _FAMILY_ASPECT = 0.32
 
-# El beeswarm per grups: l'alçada d'un panell entre la seva amplada, la dispersió dels
-# punts al voltant de la fila d'un grup, el diàmetre d'un punt en punts, a ull, entre
-# els de 0.55 i 2 que s'hi van provar, i els quantils del valor del grup entre els quals
-# va l'escala de colors.
+# The beeswarm by groups: the height of a panel over its width, the dispersion of the
+# points around a group's row, the diameter of a point in points, by eye, among those
+# of 0.55 to 2 that were tried for it, and the quantiles of the group's value between
+# which the colour scale goes.
 _BEESWARM_ASPECT = 0.3
 _BEESWARM_JITTER = 0.3
 _BEESWARM_DOT = 1.4
 _BEESWARM_RANGE = (0.05, 0.95)
 
-# L'alçada de la correlació de Spearman, en mm.
+# The height of the Spearman correlation, in mm.
 _SPEARMAN_HEIGHT = 70
 
 
 def _complete(where):
-    """Torna les famílies completes d'una passada, en l'ordre de les famílies.
+    """Return the complete families of a pass, in the families' order.
 
-    La carpeta d'una família que el codi ja no té, d'una passada començada amb un altre
-    codi, en queda fora.
+    The folder of a family the code no longer has, from a pass begun with different
+    code, is left out.
     """
     from epf.shared.family_folders import completion
 
@@ -73,14 +73,14 @@ def _complete(where):
 
 
 def _performance(where, main, complete, colours):
-    """Dibuixa l'R², el MAE i l'rMAE de cada família a la prova, una per fila.
+    """Draw the R², the MAE and the rMAE of each family on the test, one per row.
 
-    De les famílies completes, `complete`, dels números de `part_i_main.csv`, `main`.
-    La millor configuració de cada seed amb una marca del color de la família, i les
-    altres amb una de petita i transparent al darrere; l'rMAE, amb una línia a 1, només
-    si la passada té la còpia que el divideix. La primera família, a dalt.
+    Of the complete families, `complete`, from the numbers of `part_i_main.csv`, `main`.
+    The best configuration of each seed with a marker of the family's colour, and the
+    others with a small and transparent one behind; the rMAE, with a line at 1, only if
+    the pass has the copy that divides it. The first family, at the top.
     """
-    # Tres títols llargs no hi caben l'un al costat de l'altre.
+    # Three long titles do not fit side by side.
     metrics = [("r2", "R²"), ("mae", unit_label.unit_label("MAE", PRICE_UNITS))]
     if (main["measure"] == "rmae").any():
         metrics.append(("rmae", "rMAE"))
@@ -114,13 +114,13 @@ def _performance(where, main, complete, colours):
 
 
 def _breakdowns(where, secondary, complete, colours):
-    """Dibuixa l'rMAE de cada família per hora, per any i per decil del preu.
+    """Draw the rMAE of each family by hour, by year and by price decile.
 
-    Dels números de `part_i_secondary.csv`, `secondary`, de les famílies completes,
-    `complete`: un panell per família, cada seed clara i la seva mitjana sòlida, i un
-    darrer amb la mitjana de cada família; una línia a 1, el de la còpia que el
-    divideix. Les hores, d'1 a 24, i els decils, pel seu límit de dalt. Sense la còpia,
-    no en dibuixa cap.
+    From the numbers of `part_i_secondary.csv`, `secondary`, of the complete families,
+    `complete`: a panel per family, each seed light and its mean solid, and a last one
+    with the mean of each family; a line at 1, that of the copy that divides it. The
+    hours, from 1 to 24, and the deciles, by their upper limit. Without the copy, it
+    draws none.
     """
     import pandas as pd
 
@@ -181,12 +181,11 @@ def _breakdowns(where, secondary, complete, colours):
 
 
 def _density(where, complete):
-    """Dibuixa el preu real contra la previsió de cada família, en densitat.
+    """Draw the actual price against the forecast of each family, as a density.
 
-    Totes les files de prova de la millor configuració de cada seed de les famílies
-    completes, `complete`, un panell per família amb les mateixes caselles i la
-    mateixa escala de colors, de manera que una sola barra val per a tots; la
-    diagonal, on la previsió encerta.
+    All the test rows of the best configuration of each seed of the complete families,
+    `complete`, a panel per family with the same bins and the same colour scale, so that
+    a single bar serves for all; the diagonal, where the forecast is right.
     """
     from epf.shared.family_folders import best_fits
 
@@ -218,10 +217,10 @@ def _density(where, complete):
 
 
 def _groups(where, main, secondary, interpreted, colours):
-    """Dibuixa la importància de cada grup, una família interpretada per panell.
+    """Draw the importance of each group, one interpreted family per panel.
 
-    Dels números de la Part II, `main` i `secondary`: la mitjana de les seeds en una
-    barra, del color de la família, i cada model ajustat en un punt.
+    From the numbers of Part II, `main` and `secondary`: the mean of the seeds in a bar,
+    of the family's colour, and each fitted model in a point.
     """
     drawing = figure.panel_grid(
         len(interpreted), 1, _FAMILY_ASPECT, shared_x=True, shared_y=True
@@ -255,12 +254,12 @@ def _groups(where, main, secondary, interpreted, colours):
 
 
 def _beeswarm(where, interpreted):
-    """Dibuixa la contribució de cada grup a cada fila, una família per panell.
+    """Draw the contribution of each group to each row, one family per panel.
 
-    Del primer model ajustat de cada família amb alguna contribució, la millor
-    configuració de la primera seed: un punt per fila, pintat pel valor del grup a
-    l'hora de la fila entre els quantils de `_BEESWARM_RANGE`, i el grup que més pesa, a
-    dalt, com el resum per grups de Pesenti i O'Sullivan (2026).
+    From the first fitted model of each family with some contribution, the best
+    configuration of the first seed: a point per row, painted by the group's value at
+    the row's hour between the quantiles of `_BEESWARM_RANGE`, and the group that weighs
+    most, at the top, as the summary by groups of Pesenti and O'Sullivan (2026).
     """
     from epf.shared import seeded
     from epf.shared.shared.saved_explanations import contributions
@@ -303,11 +302,11 @@ def _beeswarm(where, interpreted):
 
 
 def _spearman(where, secondary, interpreted, colours):
-    """Dibuixa la correlació de Spearman de cada parell de models, en violins.
+    """Draw the Spearman correlation of each pair of models, in violins.
 
-    Dels números de la Part II, `secondary`: un violí per família interpretada, de les
-    parts dels grups de cada model ajustat, i la seva mitjana en una línia. Unes
-    correlacions totes iguals no fan cap violí, només la línia.
+    From the numbers of Part II, `secondary`: a violin per interpreted family, of the
+    groups' shares of each fitted model, and its mean in a line. Correlations all equal
+    make no violin, only the line.
     """
     from epf.shared.shared import spearman_pairs
 
@@ -346,13 +345,13 @@ def _spearman(where, secondary, interpreted, colours):
 
 
 def _late_against_own(where, secondary, interpreted):
-    """Dibuixa, per hora prevista, el vespre del dia abans contra la seva mateixa hora.
+    """Draw, per predicted hour, the evening of the day before against its same hour.
 
-    Dels números de la Part II, `secondary`: de cada família interpretada que llegeix el
-    preu del dia abans, la contribució absoluta mitjana del preu a la mateixa hora i la
-    de les hores 22 a 24, la mitjana de les seeds, en dos tons del color del model; la
-    llegenda, en grisos, perquè travessa famílies. Sense el preu del dia abans, no la
-    dibuixa.
+    From the numbers of Part II, `secondary`: of each interpreted family that reads the
+    day before's price, the mean absolute contribution of the price at the same hour and
+    that of the hours 22 to 24, the mean of the seeds, in two shades of the model's
+    colour; the legend, in greys, because it crosses families. Without the day before's
+    price, it does not draw it.
     """
     from epf.shared.calendar.hours_per_day import HOURS_PER_DAY
 
@@ -396,10 +395,10 @@ def _late_against_own(where, secondary, interpreted):
 
 
 def _dependence(folder, main, secondary, colour):
-    """Dibuixa la dependència d'una família a `folder`, de `colour`, el seu color.
+    """Draw the dependence of a family in `folder`, of `colour`, its colour.
 
-    `main` i `secondary` són els números de la Part II de la passada. La de l'elastic
-    net és a l'espai transformat, i no en EUR/MWh.
+    `main` and `secondary` are the numbers of Part II of the pass. The elastic net's is
+    in the transformed space, and not in EUR/MWh.
     """
     from epf.shared.figures import dependence, first_explained
 
@@ -425,9 +424,9 @@ def _model_figures(where, family, explained, colour):
 
 
 def _drawn(where, numbers, complete, colours):
-    """Dibuixa les figures d'una passada dels seus números, `numbers`, i dels fitxers.
+    """Draw the figures of a pass from its numbers, `numbers`, and from the files.
 
-    Les de les famílies completes, `complete`, del color de cada una de `colours`.
+    Those of the complete families, `complete`, of each one's colour from `colours`.
     """
     from epf.shared.family_folders import family_files
     from epf.outside import json
@@ -457,11 +456,10 @@ def _drawn(where, numbers, complete, colours):
 
 
 def draw(where):
-    """Dibuixa les figures de les famílies completes d'una passada, `where`.
+    """Draw the figures of the complete families of a pass, `where`.
 
-    Una família és completa quan cada seed del seu pla té els seus fitxers; abans,
-    escriu els números de la passada, com diu `tables.write`. Refusa una passada sense
-    cap família completa.
+    A family is complete when each seed of its plan has its files; before, it writes the
+    pass's numbers, as `tables.write` says. It refuses a pass with no complete family.
     """
     from epf import Refusal
     from epf.shared import tables

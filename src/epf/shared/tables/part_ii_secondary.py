@@ -8,21 +8,20 @@ import math
 
 import numpy as np
 
-# Els grups primers que comparen dos acords de Krishna et al. (2024).
+# The top groups that two agreements of Krishna et al. (2024) compare.
 _TOP = 3
 
 
 def part_ii_secondary(models, stabilities, counters):
-    """Torna les files de les mesures secundàries de la Part II.
+    """Return the rows of the secondary measures of Part II.
 
-    `models` és com a `part_ii_main`, sense les files de cada model; `stabilities`
-    dona, per família i seed, la desviació i la magnitud de cada grup; i `counters`, per
-    família i
-    `(seed, configuració)`, la part del comptador de dies de cada model ajustat de la
-    família que en té. Un model sense cap contribució no hi entra. L'índex d'estabilitat
-    fa la mitjana de les seeds amb dos models o més, i no en té un grup que cap model no
-    llegeix; dos grups empatats en un model hi compten com un canvi d'ordre al ritme de
-    canvis.
+    `models` is as in `part_ii_main`, without the rows of each model; `stabilities`
+    gives, by family and seed, the deviation and the magnitude of each group; and
+    `counters`, by family and `(seed, configuration)`, the day counter's share of each
+    fitted model of the family that has one. A model with no contribution does not
+    enter. The stability index averages the seeds with two models or more, and a group
+    that no model reads has none; two groups tied in a model count there as a change of
+    order in the flip rate.
     """
     import collections
 
@@ -57,7 +56,7 @@ def part_ii_secondary(models, stabilities, counters):
                     rank=rank,
                     subject=name,
                 )
-        # Caraker et al. (2026b); un sol model no en fa cap parell.
+        # Caraker et al. (2026b); a single model makes no pair.
         pairs = spearman_pairs(
             np.array([list(found["shares"].values()) for found in kept.values()])
         )
@@ -70,8 +69,8 @@ def part_ii_secondary(models, stabilities, counters):
             deviations = [found[name][0] for found in by_seed.values()]
             consensus = float(np.mean([found[name][1] for found in by_seed.values()]))
             present_deviations = [one for one in deviations if not np.isnan(one)]
-            # Un grup que cap model no llegeix, com un que l'elastic net deixa a zero a
-            # tot arreu, no té cap importància per la qual dividir.
+            # A group that no model reads, like one the elastic net leaves at zero
+            # everywhere, has no importance to divide by.
             index = (
                 float(np.mean(present_deviations)) / consensus
                 if present_deviations and consensus
@@ -79,8 +78,8 @@ def part_ii_secondary(models, stabilities, counters):
             )
             add("stability_index", family, index, subject=name)
             add("consensus_importance", family, consensus, unit, subject=name)
-        # Caraker et al. (2026a): el signe de la diferència de magnitud de cada model,
-        # contra el de la mitjana.
+        # Caraker et al. (2026a): the sign of the difference of magnitude of each model,
+        # against that of the mean.
         table = np.array(
             [list(found["magnitudes"].values()) for found in kept.values()]
         )
@@ -144,8 +143,8 @@ def part_ii_secondary(models, stabilities, counters):
                     add(kind, family, float(value), unit, hour=hour)
     for family, other in itertools.combinations(means, 2):
         for seed in means[family].keys() & means[other].keys():
-            # Per nom, en l'ordre de `family`: cada família posa els grups en l'ordre
-            # de la seva matriu.
+            # By name, in the order of `family`: each family puts the groups in the
+            # order of its matrix.
             names = {
                 kind: list(means[family][seed][kind]) for kind in means[family][seed]
             }
@@ -167,7 +166,7 @@ def part_ii_secondary(models, stabilities, counters):
 
 
 def _order(shares):
-    """Torna l'ordre dels grups per la seva part, `a > b`, i `a = b` si són iguals."""
+    """Return the order of the groups by their share, `a > b`, and `a = b` if equal."""
     names = sorted(shares, key=lambda name: -shares[name])
     written = names[0]
     for before, name in itertools.pairwise(names):
@@ -176,10 +175,9 @@ def _order(shares):
 
 
 def _between_seeds(values, seeds):
-    """Torna la part de la suma de quadrats d'uns valors que és entre seeds.
+    """Return the share of the sum of squares of some values that is between seeds.
 
-    La resta és dins de cada seed, entre les seves configuracions. Uns valors tots
-    iguals tornen NaN.
+    The rest is within each seed, among its configurations. Values all equal return NaN.
     """
     values, seeds = np.asarray(values, dtype=np.float64), np.asarray(seeds)
     centre = values.mean()
@@ -188,17 +186,18 @@ def _between_seeds(values, seeds):
         for seed in np.unique(seeds)
     )
     total = ((values - centre) ** 2).sum()
-    # Uns valors tots iguals, com el pendent d'una sèrie que cap model no llegeix, no
-    # tenen cap dispersió que es pugui partir.
+    # Values all equal, like the slope of a series that no model reads, have no
+    # dispersion that can be split.
     return float(between / total) if total else math.nan
 
 
 def _agreements(first, second):
-    """Torna els cinc acords de Krishna et al. (2024) entre dues famílies a una seed.
+    """Return the five agreements of Krishna et al. (2024) between two families at a seed.
 
-    Cada una és `(parts, pendents)`, les mitjanes de la seed en el mateix ordre de
-    grups i de sèries: la correlació dels rànquings i l'acord dels parells sobre les
-    parts, el dels `_TOP` primers i el dels seus llocs, i el del signe dels pendents.
+    Each one is `(shares, slopes)`, the means of the seed in the same order of groups
+    and of series: the correlation of the rankings and the agreement of the pairs over
+    the shares, that of the top `_TOP` and that of their ranks, and that of the sign of
+    the slopes.
     """
     from epf.outside import scipy
 

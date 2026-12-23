@@ -2,13 +2,13 @@
 
 
 def line(model, values, name):
-    """Torna el pendent per GW i l'ordenada de la recta de la contribució de `name`."""
+    """Return the slope per GW and the intercept of `name`'s contribution line."""
     import numpy as np
 
     from epf.shared.shared.saved_explanations.contribution_pairs import pairs
     from epf.shared.shared.per_gw import PER_GW
 
     x, y = (np.asarray(one, dtype=np.float64) for one in pairs(model, values, name))
-    # En `float64`: amb els `float32` desats, `polyfit` ajusta en `float32`.
+    # In `float64`: with the saved `float32`, `polyfit` fits in `float32`.
     slope, intercept = np.polyfit(x / PER_GW, y, 1)
     return float(slope), float(intercept)

@@ -2,9 +2,9 @@
 
 
 def sample_spread(values):
-    """Torna la desviació estàndard mostral d'uns valors, la que divideix per n - 1.
+    """Return the sample standard deviation of some values, the one dividing by n - 1.
 
-    D'un sol valor no n'hi ha, i torna NaN sense cap avís.
+    Of a single value there is none, and it returns NaN without any warning.
     """
     import math
 
