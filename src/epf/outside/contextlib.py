@@ -1,8 +1,8 @@
-"""How a resource is closed on leaving a block: another way could close it with the same project."""
+"""How a resource is closed on leaving a block: through its own `close`."""
 
 
 def closing(resource):
-    """Return what closes `resource`, through its `close`, on leaving a `with` that holds it.
+    """Return what closes `resource`, by its `close`, on leaving the `with` holding it.
 
     Entering it gives `resource`.
     """

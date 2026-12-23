@@ -179,7 +179,7 @@ def _spearman_by_day(actual, predicted):
 
 
 def _extremes(actual, predicted):
-    """Return, per day, the distance in hours and in price of the predicted extremes to the actual.
+    """Return how far off each day's predicted extremes are, in hours and in price.
 
     For the minimum and the maximum, summed: the hours, from that of the predicted one
     to the nearest of those of the actual one, which can be at more than one hour; and

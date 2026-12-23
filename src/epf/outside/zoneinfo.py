@@ -1,4 +1,4 @@
-"""How a time zone is named and applied: the Spanish day-ahead market's, through zoneinfo.
+"""How a time zone is named and applied: the Spanish market's, through zoneinfo.
 
 The market counts its days and its hours in one zone. Its answers are dates, instants
 and hours as pandas and the standard library hold them, never the zone itself.

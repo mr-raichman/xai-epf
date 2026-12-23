@@ -1,4 +1,4 @@
-"""Everything typed by hand: one command, `epf`, declared once and read from the declaration.
+"""Everything typed by hand: one command, `epf`, read from its one declaration.
 
 A subject runs under a clock: in a terminal the elapsed time is the last line while the
 command runs, written again each second, so that it is seen not to hang.
@@ -340,7 +340,7 @@ class _Clock:
         return len(text)
 
     def echoed(self, text):
-        """Count `text`, which the terminal has already written, as written to the output."""
+        """Count `text`, which the terminal wrote itself, as written to the output."""
         with self.lock:
             self.tail = (self.tail + text)[-2:]
             self._show()

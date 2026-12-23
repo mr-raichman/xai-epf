@@ -1,4 +1,4 @@
-"""What the measures of Part II read of one explained fitted model, from its contributions."""
+"""What Part II's measures read of an explained fitted model, from its contributions."""
 
 import numpy as np
 
@@ -41,7 +41,7 @@ def _slope(model, values, name):
 
 
 def _strengths(model):
-    """Return the strength of each group with each series with a panel in the interactions.
+    """Return each group's strength with each series that has an interactions panel.
 
     Of each series, the mean of the absolute value of the sum of the interactions of the
     columns of each other group with its own, doubled, as the figure draws it: SHAP

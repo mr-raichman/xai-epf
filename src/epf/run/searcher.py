@@ -9,9 +9,9 @@ class Searcher(NamedTuple):
 
     The matrix it searches on, `matrix`, `"daily"` or `"hourly"`; its grid, `grid`, or
     `None` where TPE samples `space`; the trials of a search without a grid, `trials`;
-    the trials of a wave, `per_wave`; the space and the fixed numbers the study keeps and
-    compares, `space` and `fixed`; `drawn`, which gives the numbers of a trial;
-    and `trial`, which fits them and scores them.
+    the trials of a wave, `per_wave`; the space and the fixed numbers the study keeps
+    and compares, `space` and `fixed`; `drawn`, which gives the numbers of a trial; and
+    `trial`, which fits them and scores them.
     """
 
     matrix: str

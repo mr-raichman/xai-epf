@@ -4,7 +4,7 @@ import json
 
 
 def read(path):
-    """Return what the JSON file at `path` holds, in UTF-8: its dicts, lists and values."""
+    """Return what the JSON file at `path`, in UTF-8, holds: dicts, lists and values."""
     return json.loads(path.read_text(encoding="utf-8"))
 
 

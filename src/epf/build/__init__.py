@@ -297,7 +297,7 @@ def _check(table, gaps):
         return Refusal(f"the dataset is not consistent: {detail}")
 
     def counted(count, one, many, first=None):
-        """Return `3 days without 24 hours, the first 2020-03-29`, in the singular or the plural.
+        """Return `3 days without 24 hours, the first 2020-03-29`, singular or plural.
 
         `one` and `many` are the name in the singular and in the plural, and without
         `first` it does not say the first.
@@ -389,7 +389,7 @@ def _api_key(name, path=KEYS):
 
 
 def _fetch(indicator, folder, span, key):
-    """Download into `folder` each year of an indicator that does not have a complete file there.
+    """Download into `folder` each year of an indicator it does not hold complete.
 
     The years are those of `span`, the first and the last day that are read, and `key`
     the key of ESIOS. It saves the answer as it arrives, with the aggregation of the

@@ -11,7 +11,7 @@ def dropped(name, start):
 
 
 class _Dropped:
-    """The filter of the lines of a logger that start as said, while a `with` holds it."""
+    """The filter of a logger's lines that start as said, while a `with` holds it."""
 
     def __init__(self, name, start):
         """Keep the logger `name` and the `start` of the lines that it drops."""

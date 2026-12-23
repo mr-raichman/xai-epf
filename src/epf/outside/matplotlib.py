@@ -70,7 +70,7 @@ def styled(
     - `axis_text_size`: the title and the numbers of an axis, in points.
     - `panel_title_size`, `panel_title_place`, `drawing_title_size`: the title of a
       panel and of the drawing; the place is `"left"`, `"center"` or `"right"`.
-    - `legend_text_size`, `legend_frame`: the text of a legend, and whether it is framed.
+    - `legend_text_size`, `legend_frame`: a legend's text, and whether it is framed.
     - `background`: the colour behind all of a figure.
     - `image_resolution`: dots per inch of whatever is saved as an image in the file.
     - `svg_text_as_paths`: whether the text of a file is drawn as strokes and no more
@@ -80,8 +80,8 @@ def styled(
     - `scale`: the name `scale` returned, which a mark painted by count or by value
       takes where it names none.
     - `line_width`, `dot_size`: of a line, and of a dot of a line, in points.
-    - `grid`, `grid_axis`, `grid_below`, `grid_colour`, `grid_width`, `grid_pattern`: the
-      grid, on the axes `"x"`, `"y"` or `"both"`, below what is drawn or not.
+    - `grid`, `grid_axis`, `grid_below`, `grid_colour`, `grid_width`, `grid_pattern`:
+      the grid, on the axes `"x"`, `"y"` or `"both"`, below what is drawn or not.
     - `frame_sides`, `frame_colour`, `frame_width`: the sides of a panel that have a
       line, among `"left"`, `"right"`, `"top"` and `"bottom"`, and that line.
     - `tick_length`, `tick_width`, `tick_direction`: of the marks on an axis; the
@@ -342,9 +342,10 @@ class _Panel:
         """Draw the points `x`, `y`, which `colorbar` of the drawing may explain.
 
         They are of one `colour`, or painted by their `by_value`, a number each, on the
-        scale named `scale`, which the function `scale` made. The `size` is the diameter of each, in
-        points; a `bordered` one has a border as wide as a line. With `on_top`, they are
-        over the lines drawn in the panel. What is not given is the look's.
+        scale named `scale`, which the function `scale` made. The `size` is the diameter
+        of each, in points; a `bordered` one has a border as wide as a line. With
+        `on_top`, they are over the lines drawn in the panel. What is not given is the
+        look's.
         """
         look = _given(
             color=colour,
@@ -359,7 +360,7 @@ class _Panel:
         self._images[self._place] = self._axes.scatter(x, y, **look)
 
     def bars(self, positions, heights, colour, width):
-        """Draw a bar of each of `heights` at its position, `width` wide and of `colour`."""
+        """Draw a bar of each of `heights` at its position, of `width` and `colour`."""
         self._axes.bar(positions, heights, color=colour, width=width)
 
     def histogram(self, values, bins, colour):
@@ -367,7 +368,7 @@ class _Panel:
         self._axes.hist(values, bins=bins, color=colour)
 
     def density(self, x, y, edges, least, most):
-        """Draw how many of the points `x`, `y` fall in each cell, which `colorbar` explains.
+        """Draw how many points `x`, `y` fall in each cell, which `colorbar` explains.
 
         The cells are between `edges` on each axis. One with fewer than `least` is left
         empty, and the scale of colour goes from `least` to `most`, as an image.

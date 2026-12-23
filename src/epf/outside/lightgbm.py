@@ -1,4 +1,4 @@
-"""The gradient boosting the model fits: LightGBM, which grows trees with early stopping.
+"""The gradient boosting the model fits: LightGBM, with early stopping.
 
 A model lives for one call: it is fitted, asked what the caller wants of it and let
 go. What it hands up are arrays and numbers, never the model.
@@ -27,7 +27,7 @@ def fitted(
     explaining=None,
     interacting=None,
 ):
-    """Fit a model of up to `trees` trees on the rows `X` and prices `y`, and tell what it says.
+    """Return what a model of up to `trees` trees says, fitted on rows `X`, prices `y`.
 
     `point` is its hyperparameters: `learning_rate`, `num_leaves`, `max_depth`,
     `subsample`, taken by each `subsample_freq` trees, and `min_child_samples`, each

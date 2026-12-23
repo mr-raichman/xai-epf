@@ -1,4 +1,4 @@
-"""The neural network's layers and its fitting: Keras, which trains it with early stopping.
+"""The neural network's layers and its fitting: Keras, with early stopping.
 
 A network lives for one call: it is fitted, asked what the caller wants of it and let
 go. What it hands up are arrays and numbers, never the network.

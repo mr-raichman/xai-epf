@@ -295,8 +295,8 @@ def _replaced(found, lean, set_name):
     for path in every:
         if not path.exists() or not any(path.is_relative_to(root) for root in roots):
             raise ValueError(
-                f"{paths.relative(path)} is no longer there, or is not in the folder of "
-                "the passes or of the searches of the kind"
+                f"{paths.relative(path)} is no longer there, or is not in the folder "
+                "of the passes or of the searches of the kind"
             )
     for path in every:
         if path.is_dir():

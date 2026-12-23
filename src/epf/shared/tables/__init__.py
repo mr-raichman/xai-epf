@@ -86,10 +86,10 @@ def _explained(where, complete, records):
 
 
 def _ordered(rows):
-    """Return the rows by measure, in the order they come out in, family, seed, rank and hour.
+    """Return the rows in the order of measure, family, seed, rank and hour.
 
-    An empty key goes before the full ones, and the order of what is measured is that of
-    the input.
+    The measures, and what is measured in each, keep the order of the input, and an
+    empty key goes before the full ones.
     """
     measures = list(dict.fromkeys(row["measure"] for row in rows))
 

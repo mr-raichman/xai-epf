@@ -68,7 +68,7 @@ def asked(question):
 
 
 def interactive():
-    """Say whether whoever runs the command can answer: input and errors are terminals."""
+    """Say whether a question can be answered: input and errors are terminals."""
     return sys.stdin.isatty() and sys.stderr.isatty()
 
 

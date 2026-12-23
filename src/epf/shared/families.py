@@ -1,4 +1,4 @@
-"""The families, by the names `--family` takes, in their order, and the model of each."""
+"""The families, in order, by the names `--family` takes, and the model of each."""
 
 # Each family, in the order they are run, shown and written everywhere, with the model
 # that holds it.

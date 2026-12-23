@@ -1,4 +1,4 @@
-"""The files downloaded of an ESIOS indicator, one a year: those a span misses or reads."""
+"""An ESIOS indicator's downloaded files, one a year: those a span misses or reads."""
 
 import datetime as dt
 import pathlib
@@ -9,7 +9,7 @@ _PUBLICATION_MARGIN = dt.timedelta(days=2)
 
 
 def _years(span):
-    """Return the years that `span` touches, the first and the last day that are read."""
+    """Return the years `span` touches, the first and the last day that are read."""
     return range(span[0].year, span[1].year + 1)
 
 
@@ -25,7 +25,7 @@ def _periods(span):
 
 
 def _is_complete(path, last):
-    """Say whether `path` was downloaded long enough after the last day that is read, `last`."""
+    """Say whether `path` was downloaded long enough after `last`, its last day read."""
     from epf.outside import zoneinfo
 
     if not path.exists():
@@ -35,10 +35,10 @@ def _is_complete(path, last):
 
 
 def missing(folder, span):
-    """Return each year of `span` that `folder` does not have complete, without asking ESIOS anything.
+    """Return each year of `span` that `folder` does not hold complete.
 
     Of each one, the name of the file, the first day and the last. `span` is the first
-    and the last day that are read.
+    and the last day that are read. It asks ESIOS nothing.
     """
     return [
         (name, first, last)

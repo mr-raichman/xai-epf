@@ -1,4 +1,4 @@
-"""The hyperparameter search and the study it keeps: Optuna, which stores each trial in a file.
+"""The hyperparameter search and the study it keeps in a file: Optuna.
 
 A study is the trials of one family on one seed. Its answers are numbers, texts and
 trials as plain answers, never an object of Optuna.
@@ -58,7 +58,7 @@ def created(store, family, seed, grid):
 
 
 def loaded(store, family, seed):
-    """Return the study of `family` on `seed` kept in the file `store`, which must hold it."""
+    """Return the study of `family` on `seed` the file `store` must already hold."""
     return _Study(
         optuna.load_study(study_name=_name(family, seed), storage=_storage(store))
     )
@@ -155,7 +155,7 @@ class _Study:
 
 
 class _Trial:
-    """A trial that was asked and has not ended: it draws its numbers and is told or failed."""
+    """A trial asked and not ended: it draws its numbers, and is told or failed."""
 
     def __init__(self, study, trial):
         self._study, self._trial = study, trial

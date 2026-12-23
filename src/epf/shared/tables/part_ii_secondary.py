@@ -1,4 +1,4 @@
-"""The secondary measures of Part II: how stable the explanations are, how far they agree.
+"""Part II's secondary measures: how stable the explanations are, how far they agree.
 
 Among the models of a family, between its seeds and between families.
 """
@@ -192,7 +192,7 @@ def _between_seeds(values, seeds):
 
 
 def _agreements(first, second):
-    """Return the five agreements of Krishna et al. (2024) between two families at a seed.
+    """Return the five agreements of Krishna et al. (2024) of two families at a seed.
 
     Each one is `(shares, slopes)`, the means of the seed in the same order of groups
     and of series: the correlation of the rankings and the agreement of the pairs over

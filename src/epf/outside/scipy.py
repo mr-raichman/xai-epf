@@ -4,7 +4,7 @@ from scipy import stats
 
 
 def rank_correlations(table):
-    """Return the Spearman correlation between each pair of rows of `table`, as a matrix."""
+    """Return the Spearman correlation of each pair of rows of `table`, as a matrix."""
     return stats.spearmanr(table, axis=1).statistic
 
 
@@ -22,7 +22,7 @@ def ranks(values):
 
 
 def chi_square_tail(statistic, degrees):
-    """Return the probability that a chi-square of `degrees` degrees passes `statistic`."""
+    """Return the probability that a chi-square of `degrees` falls above `statistic`."""
     return stats.chi2.sf(statistic, degrees)
 
 

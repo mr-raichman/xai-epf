@@ -2,7 +2,7 @@
 
 
 def hexdigest(chunks):
-    """Return the fingerprint of the bytes `chunks` gives one after another, in hexadecimal."""
+    """Return the fingerprint, in hexadecimal, of the bytes `chunks` gives, in order."""
     return _hashed(chunks).hexdigest()
 
 

@@ -1,4 +1,4 @@
-"""Whether a saved model's explanation still gives back its prediction, read from its file.
+"""Whether a saved model's explanation, read from its file, gives back its prediction.
 
 The base plus the contributions are summed again on what was written, against the margin
 of their space plus what rounding to `float32` may have moved.

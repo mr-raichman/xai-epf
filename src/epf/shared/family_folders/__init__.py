@@ -1,1 +1,1 @@
-"""A family's folder in a pass: the file of each fitted model, by seed and configuration, its record, how far it got and the best fit of each seed."""
+"""A family's folder in a pass: its files, how far it got and each seed's best fit."""
