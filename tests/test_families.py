@@ -5,7 +5,8 @@ from epf.run import completion
 
 def test_every_family_has_its_train_and_a_searched_one_its_search():
     """Un mòdul mogut deixa el seu nom vell en una branca que cap linter no llegeix."""
-    from epf.run import families, run
+    from epf.run import families
+    from epf import run
 
     for family in families.EVERY:
         run._trainer(family)

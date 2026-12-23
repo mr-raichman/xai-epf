@@ -52,7 +52,7 @@ def fingerprints(built):
     """
     from epf import paths
     from epf.outside import json
-    from epf.run import matrices_fingerprint
+    from epf.run.pass_fingerprints import matrices_fingerprint
 
     dataset = json.read(paths.DATASET_RECORD)["dataset"]
     return {

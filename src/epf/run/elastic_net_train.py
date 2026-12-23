@@ -10,10 +10,10 @@ def _fitted(X, y, parts, explained, numbers, information_set):
     import numpy as np
 
     from epf.contract.units import TRANSFORMED_UNITS
-    from epf.models.additivity_tolerance import TRANSFORMED_TOLERANCE
-    from epf.models.column_group import group
-    from epf.models.elastic_net import regression
-    from epf.models.fitted_model import Fitted
+    from epf.run.shared.additivity_tolerance import TRANSFORMED_TOLERANCE
+    from epf.run.shared.column_group import group
+    from epf.run import regression
+    from epf.run.shared.fitted_model import Fitted
 
     training, test, shown = (
         X.index.isin(days) for days in (parts.training, parts.test, explained)
@@ -56,10 +56,10 @@ def train(family, folder, seed, configuration, explained_days, built):
     les matrius de la passada. Torna com s'ha aturat l'ajust, en una línia.
     """
     from epf import family_files
-    from epf.contract import partition
-    from epf.contract.record import save_model
-    from epf.models.priced import priced
-    from epf.models.stop_reasons import STOPPED
+    from epf.run.shared import partition
+    from epf.run.shared.record import save_model
+    from epf.run.shared.priced import priced
+    from epf.run.shared.stop_reasons import STOPPED
 
     X, y = built.hourly
     parts = partition.partition(built, seed)
@@ -79,7 +79,7 @@ def train(family, folder, seed, configuration, explained_days, built):
 
 def _sums(found):
     """Torna la suma de l'elastic net sobre el seu fitxer, a l'espai transformat."""
-    from epf.models.explanation_sum import summed
+    from epf.run.shared.explanation_sum import summed
 
     return [(*summed(found["base"], found["values"], 1), found["transformed"])]
 
@@ -90,7 +90,7 @@ def _stopped(iterations):
     `iterations` són les de cada hora. Per `"ceiling"`, `MAX_ITER`, si alguna hi arriba,
     i si no per `"tolerance"`, la del descens de coordenades.
     """
-    from epf.models.hyperparameters import MAX_ITER
+    from epf.run.hyperparameters import MAX_ITER
 
     most = max(iterations)
     return ("ceiling" if most >= MAX_ITER else "tolerance"), most

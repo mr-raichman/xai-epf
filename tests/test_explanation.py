@@ -3,12 +3,12 @@ import pandas as pd
 import pytest
 
 from epf import Refusal
-from epf.contract.record import save_model
-from epf.contract.split import _Split
+from epf.run.shared.record import save_model
+from epf.run.shared.partition.split import _Split
 from epf.hours_per_day import HOURS_PER_DAY
-from epf.models.additivity_tolerance import TOLERANCE
-from epf.models.fitted_model import Fitted
-from epf.models.lightgbm import attribution as tree
+from epf.run.shared.additivity_tolerance import TOLERANCE
+from epf.run.shared.fitted_model import Fitted
+from epf.run import attribution as tree
 
 # Tres dies de prova, dels quals s'expliquen els dos primers.
 TEST_DAYS = pd.date_range("2019-01-01", periods=3, freq="D")
@@ -119,8 +119,7 @@ def test_explained_days_other_than_the_first_test_days_fail(tmp_path):
 
 
 def test_each_explained_familys_sums_read_its_own_arrays(tmp_path):
-    from epf.models.dnn import train as network
-    from epf.models.elastic_net import train as net
+    from epf.run import dnn_train as network, elastic_net_train as net
 
     rng = np.random.default_rng(0)
     # L'arbre a la seva millor configuració: cada fila d'interaccions suma la
@@ -165,7 +164,7 @@ def test_a_file_with_a_reference_adds_up_once_the_reference_is_taken_away(tmp_pa
     """El fitxer desa la predicció en preu, i explica la distància a la referència."""
     import types
 
-    from epf.models.priced import priced
+    from epf.run.shared.priced import priced
 
     values = np.random.default_rng(0).normal(0, 10, (2 * HOURS_PER_DAY, 20))
     built = types.SimpleNamespace(
@@ -199,7 +198,7 @@ def test_a_column_s_group_is_its_series_at_its_lag_and_no_other():
     """La demanda del dia abans començava pel nom de la del dia, i n'entrava al grup."""
     from epf import information, resolved_set
     from epf.contract.seriesless_groups import CALENDAR
-    from epf.models.column_group import group
+    from epf.run.shared.column_group import group
 
     with_price = resolved_set.resolved("WITH_PRICE")
     assert group("demand_fcst_lag1_h05", with_price) == "demand_fcst_lag1"

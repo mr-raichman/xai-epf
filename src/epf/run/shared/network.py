@@ -3,7 +3,7 @@
 L'ajust, sobre la matriu diària; la xarxa es construeix com al codi de l'article.
 """
 
-from epf.models.hyperparameters import EPOCHS
+from epf.run.hyperparameters import EPOCHS
 
 
 def _patience_at(batch):
@@ -12,7 +12,7 @@ def _patience_at(batch):
     Són les èpoques que fan tantes actualitzacions dels pesos com `PATIENCE_EPOCHS`
     èpoques a `PATIENCE_BATCH`.
     """
-    from epf.models.hyperparameters import PATIENCE_BATCH, PATIENCE_EPOCHS
+    from epf.run.hyperparameters import PATIENCE_BATCH, PATIENCE_EPOCHS
 
     return PATIENCE_EPOCHS * batch // PATIENCE_BATCH
 
@@ -49,7 +49,7 @@ def fit_rows(
     predicció de `X` contra la mitjana de la de `background`, i, amb `scoring`, la
     pèrdua de validació de Keras.
     """
-    from epf.models.dnn.inputs import inputs
+    from epf.run.shared.inputs import inputs
     from epf.outside import keras
     from epf.seeded import seeded
 

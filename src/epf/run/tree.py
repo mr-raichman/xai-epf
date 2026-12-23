@@ -26,11 +26,7 @@ def fit_rows(
     `predicting`, i, amb `explaining`, l'atribució de la predicció de les seves files
     i, amb `interacting`, les interaccions de les d'aquestes.
     """
-    from epf.models.hyperparameters import (
-        MIN_CHILD_WEIGHT,
-        PATIENCE_TREES,
-        SUBSAMPLE_FREQ,
-    )
+    from epf.run.hyperparameters import MIN_CHILD_WEIGHT, PATIENCE_TREES, SUBSAMPLE_FREQ
     from epf.outside import lightgbm
     from epf.parameters import THREADS
     from epf.seeded import seeded

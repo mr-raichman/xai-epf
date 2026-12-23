@@ -1,7 +1,7 @@
 """La cerca de la xarxa neuronal, sobre l'espai del codi de Marcjasz et al. (2023)."""
 
-from epf.models.dnn import fixed
-from epf.models.searcher import Searcher
+from epf.run import fixed
+from epf.run.searcher import Searcher
 
 # La matriu de la cerca, la diària, com la de la passada.
 _MATRIX = "daily"
@@ -70,7 +70,7 @@ def _trial(family, drawn, train, validate, seed):
     codi de l'article, i sense cap càstig és el MAE. Torna els números, la puntuació i
     l'època amb què es queda.
     """
-    from epf.models.dnn import network
+    from epf.run.shared import network
 
     fit = network.fit_rows(train, validate, drawn, seed, scoring=True)
     return drawn, fit.loss, {"epochs": fit.epoch}

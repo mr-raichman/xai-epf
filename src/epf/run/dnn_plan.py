@@ -1,6 +1,6 @@
 """The network's family, as a pass plans it."""
 
-from epf.models.dnn.fixed import FIXED
+from epf.run.fixed import FIXED
 
 # Nom del model i de la seva família.
 _NAME = "dnn"

@@ -6,7 +6,7 @@ def partition(built, seed):
 
     Sense els seus dies suprimits, i amb el gap del seu information set.
     """
-    from epf.contract import split
+    from epf.run.shared.partition import split
     from epf.parameters import DEVELOPMENT
 
     return split.split(seed, DEVELOPMENT, built.deleted, built.information.gap)

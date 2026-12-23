@@ -9,8 +9,8 @@ fa. S'ajusta amb la millor configuració de cada seed de la cerca de l'arbre, de
 que només el comptador la separa de l'arbre amb què es compara.
 """
 
-from epf.models.lightgbm import name
-from epf.models.lightgbm.plan import FAMILIES as TREE
+from epf.run import lightgbm_name
+from epf.run.lightgbm_plan import FAMILIES as TREE
 
 # Nom de la família.
 _NAME = "date_probe"
@@ -22,10 +22,10 @@ _DAY_COUNTER = "day_counter"
 # configuració de cada seed de la cerca de l'arbre; la columna del seu comptador; i que,
 # a diferència de l'arbre, no s'interpreta.
 FAMILIES = {
-    _NAME: TREE[name.NAME]
+    _NAME: TREE[lightgbm_name.NAME]
     | {
         "kept": 1,
-        "searched_as": name.NAME,
+        "searched_as": lightgbm_name.NAME,
         "counter": _DAY_COUNTER,
         "interpreted": False,
     }
@@ -42,13 +42,13 @@ def train(family, folder, seed, configuration, explained_days, built):
     import pandas as pd
 
     from epf import family_files
-    from epf.contract import partition
-    from epf.contract.record import save_model
+    from epf.run.shared import partition
+    from epf.run.shared.record import save_model
     from epf.contract.seriesless_groups import DATE
-    from epf.models.column_group import group
-    from epf.models.lightgbm.attribution import fitted
-    from epf.models.lightgbm.stop import said
-    from epf.models.priced import priced
+    from epf.run.shared.column_group import group
+    from epf.run.attribution import fitted
+    from epf.run.stop import said
+    from epf.run.shared.priced import priced
     from epf.parameters import DEVELOPMENT
 
     rows, y = built.hourly

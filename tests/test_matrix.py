@@ -5,9 +5,9 @@ import pandas as pd
 import pytest
 
 from epf import Refusal, paths
-from epf.contract import day_files, deletion_reasons, matrix
+from epf.run import day_files, deletion_reasons, matrix
 from epf.contract.calendar_columns import HOUR
-from epf.contract.matrix import _build, _lacking, matrices
+from epf.run.matrix import _build, _lacking, matrices
 from epf.hour_columns import HOUR_COLUMNS
 from epf.information import _WITH_PRICE, PRICE
 from epf.resolved_set import resolved
@@ -93,7 +93,7 @@ def test_wrong_columns_fail_loudly():
 
 
 def test_the_per_hour_row_carries_its_day_and_its_own_hour():
-    from epf.contract.matrix import _per_hour
+    from epf.run.matrix import _per_hour
 
     X, y = _build({PRICE: frame_of(range(30))}, PRICE_ONLY)
     rows, target = _per_hour(X, y)
@@ -190,7 +190,7 @@ def test_a_dataset_that_is_not_the_one_written_is_refused(downloaded):
 
 def test_the_stored_matrices_read_back_as_the_ones_the_models_read(tmp_path):
     """Una matriu desada que tornés uns altres decimals no ho diria."""
-    from epf.contract.day_files import _DAY
+    from epf.run.day_files import _DAY
 
     # Valors amb tots els decimals d'un float, com els del dataset.
     found = matrices(

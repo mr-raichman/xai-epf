@@ -15,7 +15,7 @@ def explained(X, found):
     base, contra la predicció mitjana de les files de fons. Com que la xarxa no escala
     el que prediu, l'atribució surt ja en EUR/MWh.
     """
-    from epf.models.dnn.inputs import inputs
+    from epf.run.shared.inputs import inputs
 
     shown = inputs(X)
     values, base = found

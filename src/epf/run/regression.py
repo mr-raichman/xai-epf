@@ -95,7 +95,7 @@ def _prepared(rows, target):
 
 def _fit_hour(rows, target, penalty, mixing):
     """Ajusta el model d'una hora amb les seves files i prou."""
-    from epf.models.hyperparameters import MAX_ITER
+    from epf.run.hyperparameters import MAX_ITER
 
     fitted, matrix, scaled_target = _prepared(rows, target)
     from epf.outside import sklearn
@@ -152,7 +152,7 @@ def _linear(model, matrix):
 
 def predict_rows(model, X):
     """Torna la predicció de cada fila en EUR/MWh, del model de la seva hora."""
-    from epf.models.elastic_net.name import NAME
+    from epf.run.elastic_net_name import NAME
 
     predicted = np.empty(len(X))
     for fitted, rows in zip(model, _by_hour(X), strict=True):
@@ -175,7 +175,7 @@ class _Median:
 
     def __init__(self, values, names, std_where_flat=False):
         from epf import Refusal
-        from epf.models.elastic_net.normal_consistency import NORMAL_CONSISTENCY
+        from epf.run.normal_consistency import NORMAL_CONSISTENCY
 
         self.median = np.median(values, axis=0)
         scale = np.median(np.abs(values - self.median), axis=0) / NORMAL_CONSISTENCY

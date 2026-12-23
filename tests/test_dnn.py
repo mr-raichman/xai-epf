@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from epf.models.dnn import network
+from epf.run.shared import network
 
 # Una xarxa petita i un entrenament curt: el que es comprova és la suma, que no depèn de
 # com d'ajustada estigui.
@@ -39,7 +39,7 @@ def rows(count, seed=0):
 
 
 def test_the_base_and_contributions_add_up_to_the_prediction():
-    from epf.models.dnn import attribution
+    from epf.run.dnn_train import attribution
 
     # La base i les contribucions de DeepExplainer contra la predicció de la xarxa, a
     # través de la normalització per lots de l'entrada.
@@ -62,9 +62,8 @@ def test_the_base_and_contributions_add_up_to_the_prediction():
 
 def test_a_trial_and_the_run_hand_the_networks_fit_the_same_seed(monkeypatch):
     """Amb una altra seed, la passada no ajustaria el que la cerca va puntuar."""
-    from epf.contract.split import split
-    from epf.models.dnn import plan, search
-    from epf.models.dnn import train as dnn
+    from epf.run.shared.partition.split import split
+    from epf.run import dnn_plan, dnn_search, dnn_train as dnn
     from epf.parameters import DEVELOPMENT
 
     class Stopped(Exception):
@@ -80,7 +79,7 @@ def test_a_trial_and_the_run_hand_the_networks_fit_the_same_seed(monkeypatch):
     X, y = rows(10)
     parts = split(3, DEVELOPMENT, {}, 1)
     for fit in (
-        lambda: search._trial(plan._NAME, TUNED, (X, y), (X, y), 3),
+        lambda: dnn_search._trial(dnn_plan._NAME, TUNED, (X, y), (X, y), 3),
         lambda: dnn._fitted(X, y, parts, parts.test, 3, TUNED, None),
     ):
         with pytest.raises(Stopped):
@@ -120,7 +119,7 @@ def test_a_fits_stop_follows_from_the_epoch_it_keeps(monkeypatch, changed, why):
     """Es desa la millor època: les que es fan, i per què, se'n dedueixen."""
     # Un sostre de 3 èpoques atura abans que la paciència a batch 32; una paciència de
     # 2, abans que el sostre.
-    from epf.models import hyperparameters
+    from epf.run import hyperparameters
 
     holder = network if changed == "EPOCHS" else hyperparameters
     monkeypatch.setattr(holder, changed, {"EPOCHS": 3, "PATIENCE_EPOCHS": 2}[changed])

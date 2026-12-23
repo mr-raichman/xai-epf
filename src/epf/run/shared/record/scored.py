@@ -10,7 +10,7 @@ def scored(predicted, actual):
     sol NaN tornaria NaN totes dues puntuacions sense dir-ho.
     """
     from epf import Refusal
-    from epf.contract.mae import mae
+    from epf.run.shared.mae import mae
 
     predicted, actual = np.asarray(predicted), np.asarray(actual)
     _fail_on_absent(actual)

@@ -84,7 +84,7 @@ def test_a_killed_worker_fails_every_task_drawn_and_no_other_is_read(tmp_path):
 
 
 def test_a_refusal_in_a_task_is_its_message_alone(tmp_path):
-    from epf.run import run
+    from epf import run
 
     block, log = Shown(), tmp_path / "workers.log"
     pool.done([(("a", 0, "fit", 2), run._named, (["cap"],))], 1, 1, log, block)

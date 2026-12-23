@@ -33,7 +33,7 @@ def _fitted(X, y, parts):
     """
     import numpy as np
 
-    from epf.models.fitted_model import Fitted
+    from epf.run.shared.fitted_model import Fitted
 
     training, test = X.index.isin(parts.training), X.index.isin(parts.test)
     demand, wind, solar = _READS
@@ -59,8 +59,8 @@ def train(family, folder, seed, configuration, explained_days, built):
     import pandas as pd
 
     from epf import family_files
-    from epf.contract import partition
-    from epf.contract.record import save_model
+    from epf.run.shared import partition
+    from epf.run.shared.record import save_model
 
     X, _ = built.hourly
     # El preu de cada fila, que el sòl prediu també on les altres famílies prediuen la

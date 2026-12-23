@@ -7,11 +7,11 @@ import pandas as pd
 import pytest
 
 from epf import Refusal
-from epf.contract.searches import opened, told
-from epf.contract.split import split
-from epf.models.searcher import Searcher
+from epf.run.searches import opened, told
+from epf.run.shared.partition.split import split
+from epf.run.searcher import Searcher
 from epf.resolved_set import resolved
-from epf.run.run import _abandoned, _asked, _configurations, _folder, _tried
+from epf.run import _abandoned, _asked, _configurations, _folder, _tried
 
 # Un període curt de setmanes senceres, de dimarts a dilluns, amb una setmana suprimida.
 PERIOD = (datetime.date(2019, 1, 1), datetime.date(2019, 7, 29))
@@ -209,14 +209,14 @@ def test_a_search_made_with_another_PROJECT_SEED_is_not_continued(
 ):
     X, y = _table()
     _studied(tmp_path, monkeypatch, X, y)
-    monkeypatch.setattr("epf.contract.searches.PROJECT_SEED", 1)
+    monkeypatch.setattr("epf.run.searches.PROJECT_SEED", 1)
     with pytest.raises(Refusal, match="amb una altra PROJECT_SEED"):
         _continued(_searcher({"value": (3, 1, 2)}, []), X.columns)
 
 
 def test_a_search_made_on_another_deal_is_not_continued(tmp_path, monkeypatch):
     """Les setmanes d'una seed canvien amb una altra derivació o una altra NumPy."""
-    from epf.contract import split as split_module
+    from epf.run.shared.partition import split as split_module
 
     X, y = _table()
     _studied(tmp_path, monkeypatch, X, y)
@@ -279,7 +279,7 @@ def test_a_seed_fits_the_best_of_its_search_and_the_date_probe_the_best_alone(
     tmp_path,
 ):
     """La sonda de datació en guarda la millor: amb més, no seria la sonda que diu."""
-    from epf.contract.searches import record
+    from epf.run.searches import record
 
     X, y = _table()
     study = _study(
@@ -305,10 +305,12 @@ def test_a_family_never_searched_fits_once_with_no_numbers():
 
 def test_each_family_searches_its_own_trials_unless_a_number_caps_them():
     """Cinquanta trials de cada família deixaven les graelles a mitges."""
-    from epf.models.dnn import search as dnn
-    from epf.models.elastic_net import search as elastic_net
-    from epf.models.lightgbm import search as lightgbm
-    from epf.run.run import _trials
+    from epf.run import (
+        _trials,
+        dnn_search as dnn,
+        elastic_net_search as elastic_net,
+        lightgbm_search as lightgbm,
+    )
 
     searchers = (lightgbm.SEARCH, elastic_net.SEARCH, dnn.SEARCH)
     assert [_trials(one, None) for one in searchers] == [288, 150, 100]

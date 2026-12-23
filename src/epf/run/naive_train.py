@@ -76,7 +76,7 @@ def _fitted(family, price, y, parts):
     dies d'entrenament de la matriu, `training_mae` i `training_mse`, en EUR/MWh i en
     (EUR/MWh)².
     """
-    from epf.models.fitted_model import Fitted
+    from epf.run.shared.fitted_model import Fitted
 
     forecast, _, denominator = _FORECASTS[family]
     arrays = {}
@@ -101,8 +101,8 @@ def train(family, folder, seed, configuration, explained_days, built):
     matrius de la passada.
     """
     from epf import family_files
-    from epf.contract import partition
-    from epf.contract.record import save_model
+    from epf.run.shared import partition
+    from epf.run.shared.record import save_model
 
     # El preu es copia de la sèrie, i no de la matriu, on la setmana anterior no és cap
     # entrada.

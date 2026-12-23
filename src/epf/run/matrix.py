@@ -164,7 +164,7 @@ def _deleted(period, lacking):
     columnes, i el de cada altre, `WEEK` o `NO_WHOLE_WEEK`. Els dies són
     `datetime.date`, en ordre.
     """
-    from epf.contract.deletion_reasons import NO_WHOLE_WEEK, WEEK
+    from epf.run.deletion_reasons import NO_WHOLE_WEEK, WEEK
 
     days = pd.date_range(*period, freq="D")
     whole = len(days) - len(days) % DAYS_PER_WEEK

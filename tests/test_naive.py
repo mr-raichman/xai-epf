@@ -5,7 +5,7 @@ from test_matrix import frame_of
 
 
 def test_the_similar_day_takes_yesterday_only_from_tuesday_to_friday():
-    from epf.models.naive.train import _similar_day
+    from epf.run.naive_train import _similar_day
 
     price = frame_of(range(30))
     days = price.index[10:24]
@@ -15,7 +15,7 @@ def test_the_similar_day_takes_yesterday_only_from_tuesday_to_friday():
 
 
 def test_each_copy_reads_its_own_day_the_weekly_one_seven_back():
-    from epf.models.naive.train import _previous_day, _previous_week
+    from epf.run.naive_train import _previous_day, _previous_week
 
     price = frame_of(range(30))
     days = price.index[10:20]
@@ -27,7 +27,7 @@ def test_each_copy_reads_its_own_day_the_weekly_one_seven_back():
 def test_the_main_copy_alone_keeps_its_errors_on_the_training_days():
     import types
 
-    from epf.models.naive.train import _fitted
+    from epf.run.naive_train import _fitted
 
     # Cada preu és dia * 100 + hora, i la còpia de la setmana anterior s'equivoca en 700
     # a cada hora, fora del dia 12, 70 més car, que dona 770, i del 13, 1400 més barat,

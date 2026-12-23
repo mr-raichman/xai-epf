@@ -1,9 +1,9 @@
 """La cerca de l'elastic net, sobre la graella d'Uniejewski et al. (2016)."""
 
-from epf.models.elastic_net import regression
-from epf.models.elastic_net.name import NAME
-from epf.models.elastic_net.plan import FAMILIES
-from epf.models.searcher import Searcher
+from epf.run import regression
+from epf.run.elastic_net_name import NAME
+from epf.run.elastic_net_plan import FAMILIES
+from epf.run.searcher import Searcher
 
 # La matriu de la cerca, la per hora, com la de la passada.
 _MATRIX = "hourly"
@@ -50,7 +50,7 @@ def _trial(family, drawn, train, validate, seed):
     El càstig del seu pas es calcula sobre les files d'entrenament, `train`. Torna el
     càstig i la barreja, la puntuació i les iteracions del model de cada hora.
     """
-    from epf.contract.mae import mae
+    from epf.run.shared.mae import mae
 
     (X, y), (X_validate, y_validate) = train, validate
     mixing, step = drawn

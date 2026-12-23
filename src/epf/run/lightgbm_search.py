@@ -4,9 +4,9 @@ L'article no publica la seva cerca, i el seu codi, que la porta, no és enlloc. 
 graella és la del codi de dos dels seus autors per a un altre problema, amb LightGBM.
 """
 
-from epf.models.lightgbm.name import NAME
-from epf.models.lightgbm.plan import FAMILIES
-from epf.models.searcher import Searcher
+from epf.run.lightgbm_name import NAME
+from epf.run.lightgbm_plan import FAMILIES
+from epf.run.searcher import Searcher
 
 # La matriu de la cerca, la per hora, com la de la passada.
 _MATRIX = "hourly"
@@ -41,9 +41,9 @@ def _trial(family, drawn, train, validate, seed):
     validació, `validate`, deixa de millorar, com a la passada. Torna el punt, la
     puntuació i els arbres amb què es queda.
     """
-    from epf.contract.mae import mae
-    from epf.models.hyperparameters import MOST_TREES
-    from epf.models.lightgbm.tree import fit_rows
+    from epf.run.shared.mae import mae
+    from epf.run.hyperparameters import MOST_TREES
+    from epf.run.tree import fit_rows
 
     (X, y), (X_validate, y_validate) = train, validate
     fit = fit_rows(

@@ -1,7 +1,6 @@
 import pytest
 
-from epf import parameters, seeded
-from epf.run import run
+from epf import parameters, run, seeded
 
 
 def test_a_run_s_values_hold_no_smoke_variant():

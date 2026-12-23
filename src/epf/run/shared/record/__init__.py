@@ -21,8 +21,8 @@ def save_model(path, parts, explained, fitted, rank):
     import numpy as np
 
     from epf import partial_file
-    from epf.contract.explanation import read_back
-    from epf.contract.scored import scored
+    from epf.run.shared.record.explanation import read_back
+    from epf.run.shared.record.scored import scored
 
     if explained is not None:
         _check(fitted, rank)

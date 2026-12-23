@@ -1,6 +1,6 @@
 import pandas as pd
 
-from epf.contract.split import _deal, split
+from epf.run.shared.partition.split import _deal, split
 from epf.parameters import DEVELOPMENT, SEEDS, SHARES
 from epf.resolved_set import resolved
 
@@ -97,8 +97,8 @@ def test_the_last_days_that_make_no_whole_week_are_deleted_and_in_no_part():
     """Les setmanes de calendari deixaven una primera de sis dies i una última d'un."""
     import datetime
 
-    from epf.contract.deletion_reasons import NO_WHOLE_WEEK
-    from epf.contract.matrix import _deleted
+    from epf.run.deletion_reasons import NO_WHOLE_WEEK
+    from epf.run.matrix import _deleted
 
     # Del dimarts 2019-01-01 al diumenge 2024-09-29: sobren els sis dies de l'última.
     period = (datetime.date(2019, 1, 1), datetime.date(2024, 9, 29))

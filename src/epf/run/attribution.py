@@ -12,8 +12,8 @@ def _sums(found, with_interactions):
     columna.
     """
     from epf.hours_per_day import HOURS_PER_DAY
-    from epf.models.explained_prediction import explained_prediction
-    from epf.models.explanation_sum import summed
+    from epf.run.shared.explained_prediction import explained_prediction
+    from epf.run.shared.explanation_sum import summed
 
     found_sums = [
         (
@@ -42,10 +42,10 @@ def fitted(X, y, groups, parts, explained, seed, numbers, with_interactions):
     import numpy as np
 
     from epf.contract.units import PRICE_UNITS
-    from epf.models.additivity_tolerance import TOLERANCE
-    from epf.models.fitted_model import Fitted
-    from epf.models.hyperparameters import MOST_TREES
-    from epf.models.lightgbm.tree import fit_rows
+    from epf.run.shared.additivity_tolerance import TOLERANCE
+    from epf.run.shared.fitted_model import Fitted
+    from epf.run.hyperparameters import MOST_TREES
+    from epf.run.tree import fit_rows
     from epf.parameters import INTERACTION_ROWS
     from epf.seeded import seeded
 

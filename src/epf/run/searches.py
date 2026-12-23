@@ -19,7 +19,7 @@ def _dealt(seed, built):
     Les parts són l'entrenament, la validació i la prova de la partició de les matrius
     `built`.
     """
-    from epf.contract import partition
+    from epf.run.shared import partition
     from epf.outside import hashlib, json
 
     parts = partition.partition(built, seed)

@@ -31,12 +31,12 @@ def _do_dataset():
     main()
 
 
-# `import epf.run.run` rather than `from epf.run import run`: the subject's function is
-# `_run`, and `epf.run.run` is the module that holds a pass.
+# `import epf.run` rather than `from epf import run`: the subject's function is `_run`,
+# and `epf.run` is the unit that holds a pass.
 def _do_run(arguments):
-    import epf.run.run
+    import epf.run
 
-    epf.run.run.main(arguments)
+    epf.run.main(arguments)
 
 
 def _do_figures(arguments):

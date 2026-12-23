@@ -7,7 +7,7 @@ def _stopped(trees):
     Per `"ceiling"`, `MOST_TREES`, si amb `PATIENCE_TREES` arbres més el passaria, i si
     no per `"patience"`.
     """
-    from epf.models.hyperparameters import MOST_TREES, PATIENCE_TREES
+    from epf.run.hyperparameters import MOST_TREES, PATIENCE_TREES
 
     if trees + PATIENCE_TREES > MOST_TREES:
         return "ceiling", MOST_TREES
@@ -16,7 +16,7 @@ def _stopped(trees):
 
 def said(trees):
     """Torna com s'ha aturat un ajust que es queda `trees` arbres, en una línia."""
-    from epf.models.stop_reasons import STOPPED
+    from epf.run.shared.stop_reasons import STOPPED
 
     why, grown = _stopped(trees)
     return f"{grown} arbres, el millor el {trees}; {STOPPED[why]}"

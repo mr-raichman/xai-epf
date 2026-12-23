@@ -1,7 +1,7 @@
 """La passada de la xarxa neuronal."""
 
-from epf.models.dnn import network
-from epf.models.explanation_sum import summed
+from epf.run.shared import network
+from epf.run.shared.explanation_sum import summed
 
 
 def _fitted(X, y, parts, explained, seed, numbers, information_set):
@@ -13,10 +13,10 @@ def _fitted(X, y, parts, explained, seed, numbers, information_set):
     import numpy as np
 
     from epf.contract.units import PRICE_UNITS
-    from epf.models.additivity_tolerance import TOLERANCE
-    from epf.models.column_group import group
-    from epf.models.dnn import attribution
-    from epf.models.fitted_model import Fitted
+    from epf.run.shared.additivity_tolerance import TOLERANCE
+    from epf.run.shared.column_group import group
+    from epf.run.dnn_train import attribution
+    from epf.run.shared.fitted_model import Fitted
 
     training, validation, test, shown = (
         X.index.isin(days) for days in (*parts, explained)
@@ -68,10 +68,10 @@ def train(family, folder, seed, configuration, explained_days, built):
     les matrius de la passada. Torna com s'ha aturat l'ajust, en una línia.
     """
     from epf import family_files
-    from epf.contract import partition
-    from epf.contract.record import save_model
-    from epf.models.priced import priced
-    from epf.models.stop_reasons import STOPPED
+    from epf.run.shared import partition
+    from epf.run.shared.record import save_model
+    from epf.run.shared.priced import priced
+    from epf.run.shared.stop_reasons import STOPPED
 
     X, y = built.daily
     parts = partition.partition(built, seed)
@@ -99,7 +99,7 @@ def _sums(found):
     fitxer no en desa la predicció.
     """
     from epf.hours_per_day import HOURS_PER_DAY
-    from epf.models.explained_prediction import explained_prediction
+    from epf.run.shared.explained_prediction import explained_prediction
 
     total, magnitude = summed(found["base"], found["values"], 1)
     return [
