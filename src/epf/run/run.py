@@ -313,13 +313,11 @@ def _answered(question, flag, given):
     lloc de preguntar-la; sense, `None`, es pregunta. Refusa que l'entrada s'acabi
     sense cap resposta.
     """
-    from epf import terminal
-
     if flag is not None:
         sys.tell(f"{question}{'y' if given else 'n'} ({flag})")
         answer = given
     else:
-        answer = terminal.asked(question)
+        answer = _yes_or_no(question)
         if answer is None:
             raise Refusal("sense resposta, es conserva el que hi ha en disc")
     sys.tell()
@@ -1308,3 +1306,18 @@ def _configurations(found, kept):
         }
         for rank, one in enumerate(chosen)
     ]
+
+
+def _yes_or_no(question):
+    """Fa a stderr una pregunta de sí o no, i torna cert per `y` i fals per `n`.
+
+    Llegeix la resposta d'stdin, en majúscula o en minúscula, i torna a fer la pregunta
+    a qualsevol altra. Torna `None` si l'entrada s'acaba sense cap resposta.
+    """
+    while True:
+        line = sys.asked(question)
+        if not line:
+            return None
+        answer = line.strip().lower()
+        if answer in ("y", "n"):
+            return answer == "y"

@@ -196,7 +196,6 @@ sh = "decision"  # the shell's syntax, which the notifying program's words are s
 [tool.python-praxis.guide.classes]
 Searcher = "vocabulary"  # a record of what a model's search says, crossing the modules of the models and the one that runs the search
 Declined = "vocabulary"  # the stop a person answers, crossing the module that asks and the one that tells it
-Clock = "decision"  # the elapsed time as the last line of stderr: the module that builds it hides it
 
 [tool.python-praxis.guide.modules]
 families = ["MODEL_OF", "EVERY", "MODELS"]
@@ -215,6 +214,7 @@ parameters = ["DEVELOPMENT", "SHARES", "SEEDS", "PROJECT_SEED", "TRIALS", "BEST"
 paths = ["PACKAGE", "DATA", "DATASET", "DATASET_RECORD", "DATA_FIGURES"]
 family_files = ["MODEL", "FAMILY_RECORD"]
 information = ["KINDS", "SERIES", "REFERENCE_LAG"]
+terminal = ["UP", "ERASE_BELOW", "live"]
 calendar_columns = ["HOUR", "DAY_OF_WEEK", "DAY_OF_WEEK_COLUMNS"]
 
 [tool.python-praxis.set-aside]
