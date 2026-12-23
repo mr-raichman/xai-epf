@@ -25,30 +25,6 @@ MODELS = {
 }
 
 
-def named(names):
-    """Torna les famílies que diu `names`, en ordre.
-
-    Totes si `names` és `None`, i cap si cap no hi és. Un model diu totes les seves
-    famílies, i on un model i una família es diuen igual, el nom és el del model:
-    `lightgbm` vol dir l'arbre i la seva sonda de datació. Refusa un nom que no és cap
-    família ni cap model.
-    """
-    from epf import Refusal
-
-    if names is None:
-        return list(EVERY)
-    unknown = [name for name in names if name not in MODELS and name not in EVERY]
-    if unknown:
-        quoted = ", ".join(f'"{name}"' for name in unknown)
-        verb = "és" if len(unknown) == 1 else "són"
-        raise Refusal(
-            f"{quoted} no {verb} cap família ni cap model; les famílies: "
-            f"{', '.join(EVERY)}; els models: {', '.join(MODELS)}"
-        )
-    wanted = {family for name in names for family in MODELS.get(name, (name,))}
-    return [family for family in EVERY if family in wanted]
-
-
 def recorded(folder):
     """Torna el pla del registre d'una família, o `None` si encara no en té.
 

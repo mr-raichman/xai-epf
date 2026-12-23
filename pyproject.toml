@@ -175,8 +175,6 @@ sh = "decision"  # the shell's syntax, which the notifying program's words are s
 Searcher = "vocabulary"  # a record of what a model's search says, crossing the modules of the models and the one that runs the search
 Declined = "vocabulary"  # the stop a person answers, crossing the module that asks and the one that tells it
 Clock = "decision"  # the elapsed time as the last line of stderr: the module that builds it hides it
-Block = "decision"  # the block of a pass the progress writes: the module that builds it hides it
-Search = "decision"  # a pass's studies of the families that are searched: the module that builds it hides it
 Scaler = "decision"  # the asinh scaling the model fits on: the module that builds it hides it
 
 [tool.python-praxis.set-aside]

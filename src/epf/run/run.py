@@ -8,8 +8,8 @@ import datetime
 
 from epf import Refusal, information, parameters, paths
 from epf.contract import matrix, record, searches
-from epf.outside import json, sys
-from epf.run import families, progress, search
+from epf.outside import json, os, sys
+from epf.run import families
 
 # Els valors que una passada llegeix de `parameters.chosen`, els únics que una variant
 # d'assaig pot canviar; la resta s'importen on es fan servir.
@@ -28,6 +28,16 @@ _COPIED = (
     "selection",
     "counter",
 )
+
+# El final d'una línia tallada.
+_MORE = "..."
+
+# Cada procés que fa una unitat d'una família, a la seva línia.
+_WORKER = "·"
+
+# Les unitats d'una seed, en l'ordre de les seves columnes: els trials de la seva cerca
+# i els seus ajustos.
+_KINDS = ("trial", "fit")
 
 
 def _trainer(family):
@@ -132,7 +142,7 @@ def _progress(where, values, readable):
         # Una família que no es cerca n'ajusta una sola, sense números.
         planned = 1
         if kept[family]:
-            searcher = search.searcher_of(plans[family]["searched_as"])
+            searcher = _searcher_of(plans[family]["searched_as"])
             planned = min(kept[family], searches.trials(searcher, values["TRIALS"]))
         done = fits = 0
         for seed in values["SEEDS"]:
@@ -148,7 +158,7 @@ def _progress(where, values, readable):
             None,
             (done, fits, "fit"),
         ]
-    return list(progress.aligned(columns).values())
+    return list(_aligned(columns).values())
 
 
 def _on_disk(smoke, values, searched, matrices, fingerprints):
@@ -184,7 +194,7 @@ def _on_disk(smoke, values, searched, matrices, fingerprints):
             shown += ", començada amb un altre codi"
         found.append(([path], "\n".join([shown, *_progress(path, values, readable)])))
     for family in searched:
-        searcher = search.searcher_of(family)
+        searcher = _searcher_of(family)
         X, _ = getattr(matrices, searcher.matrix)
         folder = searches.folder(smoke, set_name, family)
         for seed in values["SEEDS"]:
@@ -453,7 +463,7 @@ class _Run:
         self.set_name = matrices.information.name
         continued = where.exists()
         self.plans, self.kept, self.searched = _plans(chosen, values)
-        self.searching = search.Search(
+        self.searching = _Search(
             smoke,
             self.searched,
             values["SEEDS"],
@@ -502,7 +512,7 @@ class _Run:
                     self.planned(family, seed)
         recorded = {family: families.recorded(where / family) for family in chosen}
         missing = {family: families.missing(where / family) for family in chosen}
-        self.block = progress.Block(
+        self.block = _Block(
             f"{'Continuant passada' if continued else 'Passada'} {where.name}",
             {
                 family: {
@@ -629,8 +639,6 @@ class _Run:
         trial la cerca de la seed ja és acabada, planifica cada família triada que la
         llegeix, i en posa els ajustos a la cua.
         """
-        from epf.outside import os
-
         family, seed, kind, rank = label
         if kind == "fit":
             seconds, said, started = result
@@ -701,7 +709,7 @@ def main(arguments):
     values = parameters.chosen(arguments.smoke, _READ)
     information_set = information.resolved(arguments.set_name)
     matrices = matrix.matrices(matrix.series(), information_set)
-    chosen, skipped = _readable(families.named(arguments.family), matrices)
+    chosen, skipped = _readable(_named(arguments.family), matrices)
     if not chosen:
         raise Refusal(
             f"cap família triada no es pot ajustar amb {information_set.name}"
@@ -732,7 +740,7 @@ def main(arguments):
     )
     if run.block.failed:
         tables.write(where, main_only=True)
-        counted = progress.counted(run.block.failed, families.EVERY)
+        counted = _counted_failed(run.block.failed, families.EVERY)
         log = paths.relative(where / paths.WORKERS_LOG)
         raise Refusal(f"la passada {where.name} no és acabada: {counted}; llegir {log}")
     undone = run.undone()
@@ -749,3 +757,447 @@ def main(arguments):
             )
         )
     figures.draw(where)
+
+
+def _named(names):
+    """Torna les famílies que diu `names`, en ordre.
+
+    Totes si `names` és `None`, i cap si cap no hi és. Un model diu totes les seves
+    famílies, i on un model i una família es diuen igual, el nom és el del model:
+    `lightgbm` vol dir l'arbre i la seva sonda de datació. Refusa un nom que no és cap
+    família ni cap model.
+    """
+    from epf.run.families import EVERY, MODELS
+
+    if names is None:
+        return list(EVERY)
+    unknown = [name for name in names if name not in MODELS and name not in EVERY]
+    if unknown:
+        quoted = ", ".join(f'"{name}"' for name in unknown)
+        verb = "és" if len(unknown) == 1 else "són"
+        raise Refusal(
+            f"{quoted} no {verb} cap família ni cap model; les famílies: "
+            f"{', '.join(EVERY)}; els models: {', '.join(MODELS)}"
+        )
+    wanted = {family for name in names for family in MODELS.get(name, (name,))}
+    return [family for family in EVERY if family in wanted]
+
+
+def _cut(line, columns):
+    """Torna la primera fila de `line` tallada a `columns` columnes.
+
+    Si en treu res, acaba amb `_MORE`. Amb 0 columnes, que és com respon un terminal que
+    no diu la seva amplada, no la talla pel llarg.
+    """
+    first, newline, _ = line.partition("\n")
+    # Una columna de marge: hi ha terminals que parteixen la línia que hi arriba.
+    room = columns - 1 if columns else len(first) + len(_MORE)
+    if len(first) <= room and not newline:
+        return first
+    return first[: max(room - len(_MORE), 0)] + _MORE
+
+
+def _word(word, total):
+    """Torna `word` en singular per a una sola unitat, i en plural per a la resta."""
+    return word if total == 1 else f"{word}s"
+
+
+def _tally(done, total, word, digits=0):
+    """Torna `3/10 seeds`, amb les xifres de cada nombre a `digits`."""
+    return f"{done:>{digits}}/{total:<{digits}} {_word(word, total)}"
+
+
+def _counted_failed(failed, order):
+    """Torna `2 seeds han fallat, la primera lightgbm seed 3`.
+
+    `failed` són les seeds fallades, `(família, seed)`, i la primera és en l'ordre de
+    les famílies, `order`.
+    """
+    family, seed = min(failed, key=lambda one: (order.index(one[0]), one[1]))
+    first = f"{family} seed {seed}"
+    if len(failed) == 1:
+        return f"1 seed ha fallat, {first}"
+    return f"{len(failed)} seeds han fallat, la primera {first}"
+
+
+def _aligned(columns):
+    """Torna la línia de recomptes de cada família, alineada amb les altres, pel nom.
+
+    `columns` dona de cada família, en ordre, el recompte de les seves seeds i el de
+    cada tipus de `_KINDS`, `(acabades, total, paraula)`, o `None` el d'un tipus que no
+    fa: `floor  2/2 seeds    2/2 fits`.
+    """
+    width = max(len(family) for family in columns)
+    # Cada columna que alguna família té, amb les xifres del seu total més llarg i les
+    # lletres de la seva paraula més llarga, que l'alineen.
+    shown = []
+    for number in range(1 + len(_KINDS)):
+        present = [found[number] for found in columns.values() if found[number]]
+        if present:
+            digits = max(len(str(total)) for _, total, _ in present)
+            letters = max(len(_word(word, total)) for _, total, word in present)
+            shown.append((number, digits, letters))
+    counts = {}
+    for family, found in columns.items():
+        parts = []
+        for number, digits, letters in shown:
+            text = _tally(*found[number], digits) if found[number] else ""
+            parts.append(f"{text:<{2 * digits + 2 + letters}}")
+        counts[family] = f"{family:<{width}}  {'    '.join(parts)}".rstrip()
+    return counts
+
+
+class _Block:
+    """El bloc d'una passada, que escriu a stderr.
+
+    `title` va a la primera línia, i a sota, cada seed que falla, sencera; el bloc que
+    es torna a escriure són les línies de les famílies. `planned` són les seeds de cada
+    família, cada una amb una parella `(unitats, acabades)` per tipus de `_KINDS`, sense
+    el que la família no fa: els trials d'una família que es cerca, els ajustos d'una
+    que s'ajusta. `failed` són les seeds fallades, `(família, seed)`, en l'ordre en què
+    han fallat.
+    """
+
+    def __init__(self, title, planned):
+        from epf.terminal import live
+
+        self.title = title
+        self.units = {
+            family: {
+                seed: {kind: units for kind, (units, _) in kinds.items()}
+                for seed, kinds in seeds.items()
+            }
+            for family, seeds in planned.items()
+        }
+        self.done = {
+            family: {
+                seed: {kind: done for kind, (_, done) in kinds.items()}
+                for seed, kinds in seeds.items()
+            }
+            for family, seeds in planned.items()
+        }
+        self.working = dict.fromkeys(planned, 0)
+        self.failed = []
+        self.live = live()
+        self.shown = 0
+        sys.write(f"{title}\n\n")
+        if self.live:
+            self._draw()
+
+    def start(self, family):
+        """Compta un procés que comença una unitat d'una família."""
+        self.working[family] += 1
+        if self.live:
+            self._draw()
+
+    def advance(self, family, seed, kind):
+        """Compta una unitat acabada d'una seed, i la seed quan és la seva última.
+
+        `kind` és el tipus de la unitat, de `_KINDS`. Fora d'un terminal, només es veu
+        la seed acabada.
+        """
+        self.working[family] -= 1
+        self.done[family][seed][kind] += 1
+        if self.live:
+            self._draw()
+        elif kind == self._last(family, seed) and self._finished(family, seed):
+            sys.write(f"{family}: {self._count(family)}\n")
+
+    def plan(self, family, seed, units):
+        """Posa els ajustos d'una seed quan se'n fa el pla, `units`."""
+        self.units[family][seed]["fit"] = units
+        if self.live:
+            self._draw()
+
+    def fail(self, family, seed, message):
+        """Compta una unitat fallada i, la primera vegada, la seed i el seu missatge.
+
+        Les unitats de la seed que ja es feien poden fallar també.
+        """
+        self.working[family] -= 1
+        self.stop(family, seed, message)
+
+    def stop(self, family, seed, message):
+        """Compta una seed fallada, la primera vegada, amb el seu missatge."""
+        if not self.stopped(family, seed):
+            self.failed.append((family, seed))
+            line = f"error: {family} seed {seed} ha fallat: {message}"
+            if self.live:
+                # A sobre de les famílies, i ja no es torna a escriure: hi pot ocupar
+                # tantes files com li calguin.
+                sys.write(self._erased() + line + "\n")
+                self.shown = 0
+            else:
+                sys.write(line + "\n")
+        if self.live:
+            self._draw()
+
+    def stopped(self, family, seed):
+        """Diu si una seed ha fallat, i ja no se n'ha de fer cap altra unitat."""
+        return (family, seed) in self.failed
+
+    def close(self):
+        """Deixa l'estat final, amb les línies senceres en un terminal.
+
+        Cap procés no hi fa res: o han acabat, o un Ctrl+C els ha aturat.
+        """
+        self.working = dict.fromkeys(self.working, 0)
+        if self.live:
+            self._draw(whole=True)
+
+    def _last(self, family, seed):
+        """Torna el tipus de la unitat amb què acaba una seed.
+
+        Són els ajustos, i els trials d'una família que es cerca només per a una altra.
+        """
+        return "fit" if "fit" in self.units[family][seed] else "trial"
+
+    def _finished(self, family, seed):
+        last = self._last(family, seed)
+        return self.done[family][seed][last] >= self.units[family][seed][last]
+
+    def _columns(self, family):
+        """Torna el recompte de les seeds d'una família i el de cada tipus de `_KINDS`.
+
+        Cada un és `(acabades, total, paraula)`, i el d'un tipus que la família no fa,
+        `None`.
+        """
+        seeds = self.units[family]
+        found = [
+            (sum(self._finished(family, seed) for seed in seeds), len(seeds), "seed")
+        ]
+        for kind in _KINDS:
+            if any(kind in units for units in seeds.values()):
+                done = sum(self.done[family][seed][kind] for seed in seeds)
+                total = sum(units[kind] for units in seeds.values())
+                found.append((done, total, kind))
+            else:
+                found.append(None)
+        return found
+
+    def _count(self, family):
+        """Torna `3/10 seeds    212/500 trials    3/10 fits` d'una família."""
+        return "    ".join(
+            _tally(*column) for column in self._columns(family) if column
+        )
+
+    def _lines(self):
+        counts = _aligned({family: self._columns(family) for family in self.units})
+        # Les línies no fan la mateixa amplada.
+        longest = max(len(count) for count in counts.values())
+        # Separades de les fallades de sobre.
+        lines = [""] if self.failed else []
+        for family, line in counts.items():
+            if self.working[family]:
+                line = f"{line:<{longest}}    {_WORKER * self.working[family]}"
+            count = sum(failed == family for failed, _ in self.failed)
+            if count:
+                line += f", {count} {'ha' if count == 1 else 'han'} fallat"
+            lines.append(line)
+        return lines
+
+    def _draw(self, whole=False):
+        """Torna a escriure el bloc al seu lloc, cada línia tallada a una fila.
+
+        Amb `whole`, quan ja no s'ha de tornar a escriure, les línies van senceres.
+        """
+        lines = self._lines()
+        if not whole:
+            # Una línia que es partís en dues files faria pujar el cursor massa poc, i
+            # un bloc més alt que la pantalla no es pot tornar a escriure.
+            columns = sys.stderr_measured(os.terminal_columns)
+            lines = [_cut(line, columns) for line in lines]
+        sys.write(self._erased() + "\n".join(lines) + "\n")
+        self.shown = len(lines)
+
+    def _erased(self):
+        """Torna el que puja el cursor a l'inici del bloc escrit i l'esborra."""
+        from epf.terminal import ERASE_BELOW, UP
+
+        return UP.format(self.shown) + "\r" + ERASE_BELOW if self.shown else ""
+
+
+def _searcher_of(family):
+    """Return the `SEARCH` of the model of a searched family."""
+    if family == "dnn":
+        from epf.models.dnn.search import SEARCH
+    elif family == "elastic_net":
+        from epf.models.elastic_net.search import SEARCH
+    elif family == "lightgbm":
+        from epf.models.lightgbm.search import SEARCH
+    else:
+        raise KeyError(family)
+    return SEARCH
+
+
+def _trial(family, seed, drawn, fingerprints, set_name):
+    """Ajusta els valors d'un trial d'una família en una seed, una tasca de `pool`.
+
+    Torna els números, la puntuació i on s'ha aturat l'ajust. Refusa un codi, unes
+    matrius o unes biblioteques que no són els de `fingerprints`, les empremtes amb què
+    es va començar o continuar la passada, les matrius les de l'information set
+    `set_name`.
+    """
+    built = record.built_for(set_name, fingerprints)
+    searcher = _searcher_of(family)
+    X, y = getattr(built, searcher.matrix)
+    parts = matrix.partition(built, seed)
+    return searches.tried(searcher, family, drawn, X, y, parts, seed)
+
+
+class _Search:
+    """La cerca d'una passada: el study de cada família que es cerca, a cada seed.
+
+    Porta els trials demanats que encara no han tornat i el registre de cada seed que ja
+    té tots els seus trials.
+    """
+
+    def __init__(self, smoke, searched, seeds, trials, built, fingerprints, log):
+        """Obre el study de cada família de `searched` a cada seed de `seeds`.
+
+        Els trials de cada seed són els de la família, i com a molt `trials`, si no és
+        `None`. `built` i `fingerprints` són les matrius i les empremtes de la passada,
+        i `log`, el fitxer dels seus processos, on va cada trial que divergeix i cada
+        cerca acabada. Els studies són els de l'information set de les matrius. Refusa
+        un study fet d'una altra manera abans de desar cap registre, i desa el de cada
+        seed que ja té tots els seus trials.
+        """
+        from epf.outside import optuna
+
+        # Al pare, cada study que crea seria una línia d'Optuna a sobre del bloc.
+        optuna.quiet()
+        self.smoke, self.fingerprints = smoke, fingerprints
+        self.set_name = built.information.name
+        self.log = log
+        self.trials, self.studies = {}, {}
+        for family in searched:
+            searcher = _searcher_of(family)
+            self.trials[family] = searches.trials(searcher, trials)
+            X, _ = getattr(built, searcher.matrix)
+            searches.folder(smoke, self.set_name, family).mkdir(
+                parents=True, exist_ok=True
+            )
+            for seed in seeds:
+                self.studies[family, seed] = searches.opened(
+                    self.store(family, seed),
+                    family,
+                    searcher,
+                    seed,
+                    X.columns,
+                    built,
+                    fingerprints["matrices"],
+                )
+        # Els trials que té cada seed, i el trial demanat per cada tasca que encara no
+        # ha tornat. Un trial que divergeix hi compta, com a la cerca de Marcjasz et al.
+        # (2023), on l'`optimize` d'Optuna el compta entre els seus, i no se'n demana
+        # cap altre en lloc seu.
+        self.done = {
+            key: len(study.completed()) + len(study.diverged())
+            for key, study in self.studies.items()
+        }
+        self.pending = {}
+        # Els trials d'una onada demanats a Optuna que encara no s'han donat. No compten
+        # com a pendents: els d'una seed fallada no es donen mai, i la passada no
+        # s'acabaria.
+        self.queued = {key: [] for key in self.studies}
+        self.records = {}
+        for family, seed in self.studies:
+            if self.done[family, seed] >= self.trials[family]:
+                self._saved(family, seed)
+
+    def ask(self, family, seed):
+        """Torna la tasca del trial següent d'una família en una seed, o `None`.
+
+        Una família que es cerca en onades, amb `TRIALS_PER_WAVE`, en demana cada una
+        sencera quan l'anterior ha tornat sencera, i en dona els trials d'un en un.
+        `None` si la seed ja té demanats tots els seus trials, o si la seva onada encara
+        en té de pendents.
+        """
+        searcher, queued = _searcher_of(family), self.queued[family, seed]
+        if not queued:
+            out = sum(label[:2] == (family, seed) for label in self.pending)
+            left = self.trials[family] - self.done[family, seed] - out
+            wave = searcher.per_wave
+            if left <= 0 or (out and wave > 1):
+                return None
+            study = self.studies[family, seed]
+            queued += [
+                searches.asked(study, searcher, family) for _ in range(min(wave, left))
+            ]
+        trial, drawn = queued.pop(0)
+        label = (family, seed, "trial", trial.number)
+        self.pending[label] = trial
+        return label, _trial, (family, seed, drawn, self.fingerprints, self.set_name)
+
+    def store(self, family, seed):
+        """Torna el fitxer del study d'una família en una seed."""
+        folder = searches.folder(self.smoke, self.set_name, family)
+        return folder / searches.STUDY.format(seed=seed)
+
+    def in_flight(self):
+        """Diu si algun trial demanat encara no ha tornat."""
+        return bool(self.pending)
+
+    def returned(self, label, result):
+        """Desa al seu study el que torna un trial.
+
+        `result` és el que torna, els números, la puntuació i on s'ha aturat l'ajust.
+        Torna el registre de la seed si amb aquest trial ja els té tots, i ho diu al
+        fitxer dels processos, i si no, `None`.
+        """
+        family, seed, _, number = label
+        numbers, score, stop = result
+        if searches.told(
+            self.pending.pop(label),
+            numbers,
+            score,
+            stop,
+            self.fingerprints,
+        ):
+            self._logged(f"{family} seed {seed} trial {number} ha divergit: {score}")
+        self.done[family, seed] += 1
+        if self.done[family, seed] < self.trials[family]:
+            return None
+        trials = self.trials[family]
+        self._logged(
+            f"{family} seed {seed}: cerca acabada amb "
+            + ("el seu trial" if trials == 1 else f"els seus {trials} trials")
+        )
+        return self._saved(family, seed)
+
+    def failed(self, label):
+        """Dona per fallat al seu study un trial que no ha tornat cap resultat."""
+        searches.abandoned(self.pending.pop(label))
+
+    def found(self, family, seed):
+        """Torna el registre d'una seed que ja té tots els seus trials, o `None`."""
+        return self.records.get((family, seed))
+
+    def unscored(self, family, seed):
+        """Torna per què una seed amb tots els seus trials no en té cap que puntuï.
+
+        Torna `None` si en té algun, o si encara no els té tots.
+        """
+        found = self.records.get((family, seed))
+        if found is None or found["ranked"]:
+            return None
+        count = len(self.studies[family, seed].diverged())
+        if count == 1:
+            return "el seu trial ha divergit"
+        return f"els seus {count} trials han divergit"
+
+    def counts(self, family, seed):
+        """Torna els trials d'una seed i els que ja té, `(trials, fets)`."""
+        return self.trials[family], min(self.done[family, seed], self.trials[family])
+
+    def _logged(self, line):
+        """Afegeix una línia al fitxer dels processos de la passada."""
+        with open(self.log, "a", encoding="utf-8") as handle:
+            handle.write(line + "\n")
+
+    def _saved(self, family, seed):
+        """Desa el registre d'una seed que ja té tots els seus trials, i el torna."""
+        found = searches.record(self.studies[family, seed], family, seed, self.smoke)
+        searches.save(found, self.smoke, self.set_name)
+        self.records[family, seed] = found
+        return found

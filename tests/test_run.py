@@ -41,7 +41,7 @@ def fake(tmp_path, monkeypatch):
     from epf import information, parameters
     from epf.contract import matrix, record
     from epf.parameters import DEVELOPMENT
-    from epf.run import families, pool, search
+    from epf.run import families, pool
 
     state = types.SimpleNamespace(
         calls=[],
@@ -114,7 +114,7 @@ def fake(tmp_path, monkeypatch):
     monkeypatch.setattr(
         run, "_trainer", lambda family: (trainer.FAMILIES[family], trainer.train)
     )
-    monkeypatch.setattr(search, "searcher_of", lambda family: searcher)
+    monkeypatch.setattr(run, "_searcher_of", lambda family: searcher)
     monkeypatch.setattr(families, "EVERY", tuple(trainer.FAMILIES))
     monkeypatch.setattr(paths, "_OUTPUT", tmp_path / "output")
     monkeypatch.setattr(paths, "_SMOKE_OUTPUT", tmp_path / "assaig_output")

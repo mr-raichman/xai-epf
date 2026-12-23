@@ -1,14 +1,16 @@
 from epf import paths
 from epf.outside import json
-from epf.run import families, run, search
+from epf.run import families
 
 
 def test_every_family_has_its_train_and_a_searched_one_its_search():
     """Un mòdul mogut deixa el seu nom vell en una branca que cap linter no llegeix."""
+    from epf.run import run
+
     for family in families.EVERY:
         run._trainer(family)
     for family in ("dnn", "elastic_net", "lightgbm"):
-        search.searcher_of(family)
+        run._searcher_of(family)
 
 
 def test_a_family_planned_for_some_seeds_alone_is_not_complete(tmp_path):
