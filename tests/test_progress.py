@@ -11,7 +11,7 @@ def test_the_failed_seeds_are_counted_and_the_first_named_in_the_families_order(
 
 
 def test_the_block_aligns_its_families_trials_and_fits():
-    """Sense la columna dels trials en blanc, els ajustos no s'alinearien."""
+    """Without the blank column of the trials, the fits would not line up."""
     trials = [50, 50, 50, 50, 12, 0, 0, 0, 0, 0]
     fits = [1, 1, 1, 0, 0, 0, 0, 0, 0, 0]
     block = run._Block(
@@ -37,9 +37,9 @@ def test_the_block_aligns_its_families_trials_and_fits():
 
 
 def test_a_seed_is_done_at_its_last_fit_and_its_plan_sets_its_fits(capsys):
-    """Comptada als trials, una seed es donaria per feta abans dels seus ajustos.
+    """Counted at the trials, a seed would be taken for done before its fits.
 
-    Una família que es cerca només per a una altra acaba als seus trials.
+    A family that is searched only for another ends at its trials.
     """
     block = run._Block(
         "Pass",
@@ -63,9 +63,9 @@ def test_a_seed_is_done_at_its_last_fit_and_its_plan_sets_its_fits(capsys):
 
 
 def test_a_seed_fails_once_and_its_other_units_with_it(capsys):
-    """Les unitats que una seed ja feia quan falla poden fallar també.
+    """The units that a seed was already running when it fails can fail too.
 
-    Comptada a cada una, una sola seed fallada en diria dues.
+    Counted at each one, a single failed seed would say two.
     """
     block = run._Block("Pass", {"lightgbm": {0: {"fit": (2, 0)}, 1: {"fit": (2, 0)}}})
     for _ in range(4):
@@ -86,9 +86,9 @@ def test_a_seed_fails_once_and_its_other_units_with_it(capsys):
 
 
 def test_a_live_line_is_cut_to_one_row_of_the_terminal():
-    """Una línia més ampla que el terminal deixava restes del bloc d'abans.
+    """A line wider than the terminal left remains of the block of before.
 
-    Es partia en dues files, i el cursor en pujava una per línia.
+    It was split in two rows, and the cursor went up one per line.
     """
     line = "error: lightgbm seed 3 failed: " + "x" * 100
     assert run._cut(line, 80) == line[:76] + "..."

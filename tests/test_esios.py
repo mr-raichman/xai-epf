@@ -8,8 +8,8 @@ from epf.build.hourly import _repair_dst, hourly
 
 MARKET_TIMEZONE = "Europe/Madrid"
 
-# 2024-10-27, demanda real (1293): la primera 02:00 porta `datetime_utc` 01:00Z, que és
-# la de la segona.
+# 2024-10-27, actual demand (1293): the first 02:00 carries `datetime_utc` 01:00Z, which
+# is that of the second.
 AUTUMN = [
     {
         "datetime": "2024-10-27T00:00:00.000+02:00",
@@ -38,15 +38,15 @@ AUTUMN = [
     },
 ]
 
-# 2025-03-30, demanda real (1293): de la 01:00 es passa a la 03:00.
+# 2025-03-30, actual demand (1293): from 01:00 it goes to 03:00.
 SPRING = [
     {"datetime": "2025-03-30T00:00:00.000+01:00", "value": 22541.08},
     {"datetime": "2025-03-30T01:00:00.000+01:00", "value": 21072.33},
     {"datetime": "2025-03-30T03:00:00.000+02:00", "value": 20130.58},
 ]
 
-# 2025-10-01, preu espanyol (600) demanat sense `time_trunc`, que ESIOS serveix per
-# quarts d'hora.
+# 2025-10-01, Spanish price (600) asked without `time_trunc`, which ESIOS serves by
+# quarters of an hour.
 QUARTERS = [
     {"datetime": "2025-10-01T00:00:00.000+02:00", "value": 105.1},
     {"datetime": "2025-10-01T00:15:00.000+02:00", "value": 104.24},
@@ -54,13 +54,13 @@ QUARTERS = [
     {"datetime": "2025-10-01T00:45:00.000+02:00", "value": 102.0},
 ]
 
-# 2024-03-09, potència nuclear disponible a València (474): l'últim valor és el de la
-# 01:00, i a les 02:00 deixa de publicar-se, com en una parada de recàrrega.
+# 2024-03-09, available nuclear power in València (474): the last value is that of
+# 01:00, and at 02:00 it stops being published, as in a refuelling outage.
 NUCLEAR = [{"datetime": "2024-03-09T01:00:00.000+01:00", "value": 1063.9}]
 
 
 def hours_of(*days):
-    """Torna en UTC les hores locals de `days`, les que publica una àncora."""
+    """Return in UTC the local hours of `days`, those an anchor publishes."""
     return {
         instant.tz_convert("UTC")
         for day in days
@@ -71,7 +71,7 @@ def hours_of(*days):
 
 
 def rest_of_day(day, known, value=0.0):
-    """Completa amb `value` les hores locals del dia que no són a `known`."""
+    """Complete with `value` the local hours of the day that are not in `known`."""
     start = pd.Timestamp(day).tz_localize(MARKET_TIMEZONE)
     slots = pd.date_range(
         start, start + pd.DateOffset(days=1), freq="h", inclusive="left"
@@ -120,7 +120,7 @@ def test_two_values_at_one_instant_are_refused_rather_than_summed():
 
 
 def test_an_absent_hour_is_zero_only_where_the_anchor_published_it():
-    """Les hores de l'apagada, que l'àncora no va publicar, valien zero al programa."""
+    """The blackout's hours, unpublished by the anchor, were zero in the schedule."""
     anchor = hours_of("2024-03-09")
     assert hourly(NUCLEAR, anchor).iloc[0]["h05"] == 0.0
     morning = {
@@ -132,10 +132,10 @@ def test_an_absent_hour_is_zero_only_where_the_anchor_published_it():
 
 
 def test_before_and_past_its_days_a_series_is_zero_where_the_anchor_published():
-    """El carbó del programa va deixar de publicar-se mentre l'àncora seguia.
+    """The coal of the schedule stopped being published while the anchor went on.
 
-    El gas amb turbina de vapor, també del programa, no hi té cap valor del 2016-02-11
-    al 2025-10-15.
+    The gas with a steam turbine, also of the schedule, has no value there from
+    2016-02-11 to 2025-10-15.
     """
     anchor = hours_of("2024-03-08", "2024-03-09", "2024-03-10")
     frame = hourly(NUCLEAR, anchor)
@@ -144,10 +144,10 @@ def test_before_and_past_its_days_a_series_is_zero_where_the_anchor_published():
     assert (frame.loc["2024-03-10"] == 0.0).all()
 
 
-# 2025-03-30: 23 períodes, sense l'hora local 02. Primers cinc preus espanyols.
+# 2025-03-30: 23 periods, without the local hour 02. First five Spanish prices.
 SPRING_PRICES = [3.6, 3.2, 0.65, 0.1, 0.09]
 
-# 2024-10-27: 25 períodes; el tercer i el quart són l'hora local 02 repetida.
+# 2024-10-27: 25 periods; the third and the fourth are the local hour 02 repeated.
 AUTUMN_PRICES = [87.71, 83.31, 82.23, 80.68, 81.3]
 
 
@@ -182,7 +182,7 @@ def test_an_unknown_length_fails_loudly():
 
 
 def test_a_year_missing_from_a_download_is_refused(tmp_path):
-    """Un any que faltés d'un indicador del programa es llegia com un any de zeros."""
+    """A year missing from an indicator of the schedule was read as a year of zeros."""
     from epf.build.esios import files
 
     for year in (2018, 2020):

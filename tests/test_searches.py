@@ -13,15 +13,15 @@ from epf.run.searcher import Searcher
 from epf.shared.information_sets.resolved_set import resolved
 from epf.run import _abandoned, _asked, _configurations, _folder, _tried
 
-# Un període curt de setmanes senceres, de dimarts a dilluns, amb una setmana suprimida.
+# A short period of whole weeks, from Tuesday to Monday, with one deleted week.
 PERIOD = (datetime.date(2019, 1, 1), datetime.date(2019, 7, 29))
 DELETED = tuple(pd.date_range("2019-04-30", "2019-05-06", freq="D").date)
 
-# Les matrius d'una cerca, de les quals els studies llegeixen els dies suprimits i
-# l'information set.
+# The matrices of a search, of which the studies read the deleted days and the
+# information set.
 BUILT = types.SimpleNamespace(deleted=DELETED, information=resolved("WITH_PRICE"))
 
-# Les empremtes que desa cada trial.
+# The fingerprints that each trial saves.
 FINGERPRINTS = {
     "code": "codi",
     "dataset": "conjunt",
@@ -31,7 +31,7 @@ FINGERPRINTS = {
 
 
 def _table():
-    """Torna `(X, y)` de `PERIOD`: una columna que compta els dies, i un preu zero."""
+    """Return `(X, y)` of `PERIOD`: a column that counts the days, and a zero price."""
     import numpy as np
 
     days = pd.date_range(*PERIOD, freq="D")
@@ -42,9 +42,9 @@ def _table():
 
 
 def _searcher(grid, seen):
-    """Torna un cercador com el `*_search.py` d'un model, que no ajusta res.
+    """Return a searcher like the `*_search.py` of a model, which fits nothing.
 
-    Desa a `seen` els dies que veu cada trial, i la puntuació és el valor proposat.
+    It saves in `seen` the days each trial sees, and the score is the proposed value.
     """
 
     def drawn(family, trial):
@@ -67,7 +67,7 @@ def _searcher(grid, seen):
 
 
 def _study(store, searcher, X, y, parts, seed, trials):
-    """Fa en aquest procés els trials que falten fins a `trials`, com una cerca."""
+    """Make in this process the trials left up to `trials`, as a search does."""
     study = opened(
         store, "fake", searcher, seed, X.columns, BUILT, FINGERPRINTS["matrices"]
     )
@@ -79,14 +79,14 @@ def _study(store, searcher, X, y, parts, seed, trials):
 
 
 def _raw(store, seed=0):
-    """Torna el study de `fake` a `seed`, com el veu Optuna, de `store`."""
+    """Return the study of `fake` at `seed`, as Optuna sees it, from `store`."""
     return optuna.load_study(
         study_name=f"fake_seed_{seed}", storage=f"sqlite:///{store}"
     )
 
 
 def _values(store, seed=0):
-    """Torna el valor dels trials acabats del study de `fake` a `seed`."""
+    """Return the value of the finished trials of the study of `fake` at `seed`."""
     return [
         one.params["value"]
         for one in _raw(store, seed).trials
@@ -95,7 +95,7 @@ def _values(store, seed=0):
 
 
 def test_a_trial_sees_the_training_and_validation_days_and_no_test_day():
-    """Un trial que veiés la prova en triaria els números."""
+    """A trial that saw the test would choose the numbers from it."""
     X, y = _table()
     parts = split(0, PERIOD, DELETED, 1)
     seen = []
@@ -119,7 +119,7 @@ def test_a_continued_search_does_not_repeat_its_trials(tmp_path, grid):
 
 
 def test_a_grid_with_more_trials_than_points_goes_on_and_draws_one_again(tmp_path):
-    """La graella d'Optuna s'atura amb `study.stop`, que fora d'`optimize` falla."""
+    """Optuna's grid stops with `study.stop`, which fails outside `optimize`."""
     X, y = _table()
     parts = split(0, PERIOD, DELETED, 1)
     searcher = _searcher({"value": (3, 1, 2)}, [])
@@ -129,9 +129,9 @@ def test_a_grid_with_more_trials_than_points_goes_on_and_draws_one_again(tmp_pat
 
 
 def test_a_failed_grid_point_is_tried_again_when_the_search_is_continued(tmp_path):
-    """La graella d'Optuna dona per fet un punt fallat, i en feia un altre dos cops."""
+    """Optuna's grid takes a failed point for done, and made another one twice."""
     X, y = _table()
-    # A la seed 0, la graella esgotada torna a treure per atzar el punt fallat.
+    # At seed 0, the exhausted grid draws the failed point again at random.
     parts = split(1, PERIOD, DELETED, 1)
     searcher = _searcher({"value": (3, 1, 2)}, [])
     store = tmp_path / "study.db"
@@ -140,14 +140,14 @@ def test_a_failed_grid_point_is_tried_again_when_the_search_is_continued(tmp_pat
     )
     trial, _ = _asked(study, searcher, "fake")
     _abandoned(trial)
-    # Obert dues vegades abans de continuar: el punt va a la cua una sola vegada.
+    # Opened twice before continuing: the point goes to the queue only once.
     opened(store, "fake", searcher, 1, X.columns, BUILT, FINGERPRINTS["matrices"])
     _study(store, searcher, X, y, parts, 1, 3)
     assert sorted(_values(store, 1)) == [1, 2, 3]
 
 
 def test_a_requeued_point_left_running_is_queued_again(tmp_path):
-    """Un Ctrl+C deixava corrent el punt tornat a la cua, i no es tornava a fer."""
+    """A Ctrl+C left the point back in the queue running, and it was not made again."""
     X, y = _table()
     parts = split(1, PERIOD, DELETED, 1)
     searcher = _searcher({"value": (3, 1, 2)}, [])
@@ -160,14 +160,14 @@ def test_a_requeued_point_left_running_is_queued_again(tmp_path):
     study = opened(
         store, "fake", searcher, 1, X.columns, BUILT, FINGERPRINTS["matrices"]
     )
-    # El punt de la cua, demanat i deixat corrent, com després d'un Ctrl+C.
+    # The point of the queue, requested and left running, as after a Ctrl+C.
     _asked(study, searcher, "fake")
     _study(store, searcher, X, y, parts, 1, 3)
     assert sorted(_values(store, 1)) == [1, 2, 3]
 
 
 def _studied(tmp_path, monkeypatch, X, y):
-    """Torna el study d'una cerca de dos trials de `fake` a la seed 0, a l'assaig."""
+    """Return the study of a search of two trials of `fake` at seed 0, in the smoke."""
     from epf.shared import paths
 
     monkeypatch.setattr(paths, "_SMOKE_OUTPUT", tmp_path)
@@ -185,7 +185,7 @@ def _studied(tmp_path, monkeypatch, X, y):
 
 
 def _continued(searcher, columns, matrices=FINGERPRINTS["matrices"]):
-    """Torna a obrir el study de `fake` a la seed 0 amb el que es cerca ara."""
+    """Open again the study of `fake` at seed 0 with what is searched now."""
     return opened(
         _folder(True, "WITH_PRICE", "fake") / "seed_0.db",
         "fake",
@@ -215,13 +215,13 @@ def test_a_search_made_with_another_PROJECT_SEED_is_not_continued(
 
 
 def test_a_search_made_on_another_deal_is_not_continued(tmp_path, monkeypatch):
-    """Les setmanes d'una seed canvien amb una altra derivació o una altra NumPy."""
+    """The weeks of a seed change with another derivation or another NumPy."""
     from epf.run.shared.partition import split as split_module
 
     X, y = _table()
     _studied(tmp_path, monkeypatch, X, y)
     real = split_module.seeded
-    # Una altra partició de la mateixa seed, i la mateixa `PROJECT_SEED`.
+    # Another partition of the same seed, and the same `PROJECT_SEED`.
     monkeypatch.setattr(
         split_module,
         "seeded",
@@ -232,7 +232,7 @@ def test_a_search_made_on_another_deal_is_not_continued(tmp_path, monkeypatch):
 
 
 def test_a_search_made_on_other_matrices_is_not_continued(tmp_path, monkeypatch):
-    """Uns trials puntuats sobre unes altres dades es compararien amb els d'ara."""
+    """Trials scored on other data would be compared with those of now."""
     X, y = _table()
     _studied(tmp_path, monkeypatch, X, y)
     with pytest.raises(Refusal, match="on other matrices"):
@@ -242,7 +242,7 @@ def test_a_search_made_on_other_matrices_is_not_continued(tmp_path, monkeypatch)
 def test_a_search_made_on_another_space_or_fixed_numbers_is_not_continued(
     tmp_path, monkeypatch
 ):
-    """Uns trials d'un altre espai o d'altres números no es comparen amb els d'ara."""
+    """Trials of another space or other numbers are not compared with those of now."""
     X, y = _table()
     _studied(tmp_path, monkeypatch, X, y)
     searcher = _searcher({"value": (3, 1, 2)}, [])._asdict()
@@ -258,9 +258,9 @@ def test_a_search_made_on_another_space_or_fixed_numbers_is_not_continued(
 def test_a_trial_without_a_finite_score_diverges_and_keeps_its_matrices(
     tmp_path, score
 ):
-    """Optuna acceptava un infinit, i el classificava; i un trial que divergeix compta.
+    """Optuna accepted an infinity, and ranked it; and a trial that diverges counts.
 
-    Comptat, un trial fet sobre unes altres dades no pot continuar el study.
+    Counted, a trial made on other data cannot continue the study.
     """
     X, y = _table()
     searcher = _searcher({"value": (3, 1, 2)}, [])
@@ -278,7 +278,7 @@ def test_a_trial_without_a_finite_score_diverges_and_keeps_its_matrices(
 def test_a_seed_fits_the_best_of_its_search_and_the_date_probe_the_best_alone(
     tmp_path,
 ):
-    """La sonda de datació en guarda la millor: amb més, no seria la sonda que diu."""
+    """The date probe keeps its best: with more, it would not be the probe it says."""
     from epf.run.searches import record
 
     X, y = _table()
@@ -304,7 +304,7 @@ def test_a_family_never_searched_fits_once_with_no_numbers():
 
 
 def test_each_family_searches_its_own_trials_unless_a_number_caps_them():
-    """Cinquanta trials de cada família deixaven les graelles a mitges."""
+    """Fifty trials of each family left the grids half done."""
     from epf.run import (
         _trials,
         dnn_search as dnn,
@@ -332,7 +332,7 @@ def test_a_space_is_sampled_by_tpe(tmp_path):
 
 
 def test_a_seed_keeps_its_best_distinct_configurations_past_a_twin():
-    """Dues configuracions que puntuen igual eren un sol model guardat dues vegades."""
+    """Two configurations that score the same were a single model kept twice."""
     found = {
         "trials": 4,
         "ranked": [
@@ -348,7 +348,7 @@ def test_a_seed_keeps_its_best_distinct_configurations_past_a_twin():
 
 
 def test_a_wave_told_in_any_order_gives_the_same_next_wave(tmp_path):
-    """TPE tria a partir dels trials tornats, i no de l'ordre en què han tornat."""
+    """TPE chooses from the returned trials, and not from the order they returned in."""
     X, y = _table()
     searcher = _searcher(None, [])
     waves = []
@@ -364,7 +364,7 @@ def test_a_wave_told_in_any_order_gives_the_same_next_wave(tmp_path):
 
 
 def test_a_copy_holds_every_trial_and_is_not_taken_again(tmp_path):
-    """El pla de la sonda de datació ve després del de l'arbre, a la mateixa seed."""
+    """The plan of the date probe comes after that of the tree, at the same seed."""
     from epf.shared.whole_files import partial_file
     from epf.run.study_copy import copied
 

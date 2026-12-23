@@ -1,8 +1,8 @@
 def _family(where, family, fits, **fields):
-    """Desa a la passada `where` una família completa, els seus models de `fits`.
+    """Save in the pass `where` a complete family, its models of `fits`.
 
-    Cada model ajustat, per `(seed, configuració)`, porta el seu R² i el seu MAE; el
-    registre, també `fields`.
+    Each fitted model, by `(seed, configuration)`, carries its R² and its MAE; the
+    record, `fields` too.
     """
     import numpy as np
 
@@ -34,11 +34,11 @@ def _family(where, family, fits, **fields):
 
 
 def test_the_numbers_go_by_measure_and_family_their_keys_integers(tmp_path):
-    """pandas escriu una columna d'enters amb alguna casella buida com a decimals."""
+    """pandas writes a column of integers with some empty cell as decimals."""
     from epf.shared.shared import number_files
     from epf.shared import tables
 
-    # Desades en un altre ordre que el del fitxer.
+    # Saved in another order than that of the file.
     _family(
         tmp_path,
         "naive_previous_week",
@@ -66,5 +66,5 @@ def test_the_numbers_go_by_measure_and_family_their_keys_integers(tmp_path):
     ]
     assert "rmae,lightgbm,naive_previous_week,1,0,,,,0.5625,sense unitats" in lines
     assert "mae_mean,naive_previous_week,,,0,,,,18.0,EUR/MWh" in lines
-    # Una sola seed no té desviació.
+    # A single seed has no deviation.
     assert "mae_std,floor,,,0,,,,,EUR/MWh" in lines

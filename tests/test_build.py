@@ -8,10 +8,10 @@ DAYS = pd.date_range("2024-03-04", periods=3, freq="D", name="day")
 
 
 def test_each_series_is_the_sum_of_its_indicators():
-    """Una sèrie que perdés un indicador seguiria tenint la forma d'una sèrie."""
+    """A series that lost an indicator would still have the shape of a series."""
     from epf.shared.calendar.hour_columns import HOUR_COLUMNS
 
-    # Cada indicador val el seu número d'ESIOS a totes les hores.
+    # Each indicator is worth its ESIOS number at every hour.
     frames = {
         name: pd.DataFrame(float(indicator.id), index=DAYS, columns=HOUR_COLUMNS)
         for name, indicator in build._INDICATORS.items()
@@ -24,8 +24,8 @@ def test_each_series_is_the_sum_of_its_indicators():
 
 
 def test_every_schedule_indicator_is_asked_for_the_hours_sum(monkeypatch):
-    # Un indicador del programa es diu pel tipus de la seva sèrie, `_sched`, davant del
-    # seu número.
+    # An indicator of the schedule is named by the kind of its series, `_sched`, before
+    # its number.
     asked = {}
     monkeypatch.setattr(esios, "missing", lambda folder, span: [folder])
     monkeypatch.setattr(build, "_api_key", lambda name: None)
@@ -53,7 +53,7 @@ def test_a_forecast_served_for_another_geography_too_is_refused():
 
 
 def test_an_indicator_with_no_value_is_refused_by_name(tmp_path, monkeypatch):
-    """Sense cap valor, un indicador ancorat no rebia els zeros de l'àncora."""
+    """With no value, an anchored indicator did not get the zeros of the anchor."""
     import json
 
     monkeypatch.setattr(

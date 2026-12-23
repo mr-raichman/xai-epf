@@ -5,7 +5,7 @@ from epf.shared import seeded
 
 
 def test_a_run_s_values_hold_no_smoke_variant():
-    """Una variant d'assaig arribava al registre de cada passada, també de mesura."""
+    """A smoke variant reached the record of each pass, a measurement one too."""
     for smoke in (False, *parameters._SMOKES):
         assert not [
             name
@@ -16,7 +16,7 @@ def test_a_run_s_values_hold_no_smoke_variant():
 
 @pytest.mark.parametrize("name", ["DEVELOPMENT", "THREADS"])
 def test_a_variant_changing_a_value_no_command_reads_is_refused(monkeypatch, name):
-    """Una variant canviava `THREADS` als processos, i no a l'arbre ni als studies."""
+    """A variant changed `THREADS` in the processes, not in the tree or the studies."""
     from epf import Refusal
 
     monkeypatch.setitem(parameters._SMOKES, "SMOKE_9", {"SEEDS": (0,), name: ()})
@@ -25,7 +25,7 @@ def test_a_variant_changing_a_value_no_command_reads_is_refused(monkeypatch, nam
 
 
 def test_a_seed_is_the_same_in_a_fresh_interpreter_whatever_its_hash_seed():
-    """El `hash` d'un text canvia d'un procés a un altre, i amb ell la seed."""
+    """A text's `hash` changes from one process to another, and with it the seed."""
     import os
     import subprocess
     import sys
@@ -45,8 +45,8 @@ def test_a_seed_is_the_same_in_a_fresh_interpreter_whatever_its_hash_seed():
 
 
 def test_another_label_part_or_project_seed_gives_another_seed(monkeypatch):
-    # Una part de més que val zero també: `SeedSequence` omple amb zeros una llista
-    # curta, i les dues hi donen la mateixa.
+    # One more part that is worth zero too: `SeedSequence` fills a short list with
+    # zeros, and the two give the same there.
     first = seeded.seeded("fit", 3)
     others = [
         seeded.seeded("split", 3),
@@ -59,5 +59,5 @@ def test_another_label_part_or_project_seed_gives_another_seed(monkeypatch):
 
 
 def test_every_seed_fits_in_32_bits():
-    """Keras passa la seed d'un ajust a `numpy.random.seed`, que la vol sota 2^32."""
+    """Keras passes a fit's seed to `numpy.random.seed`, which wants it under 2^32."""
     assert all(0 <= seeded.seeded("fit", seed) < 2**32 for seed in range(1000))

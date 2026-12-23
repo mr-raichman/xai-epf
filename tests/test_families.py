@@ -3,7 +3,7 @@ from epf.outside import json
 
 
 def test_every_family_has_its_train_and_a_searched_one_its_search():
-    """Un mòdul mogut deixa el seu nom vell en una branca que cap linter no llegeix."""
+    """A moved module leaves its old name in a branch that no linter reads."""
     from epf.shared import families
     from epf import run
 
@@ -14,7 +14,7 @@ def test_every_family_has_its_train_and_a_searched_one_its_search():
 
 
 def test_a_family_planned_for_some_seeds_alone_is_not_complete(tmp_path):
-    """Planificada seed a seed, una família amb el pla d'una sola es donava per feta."""
+    """Planned seed by seed, a family with the plan of only one was taken for done."""
     path = tmp_path / family_files.FAMILY_RECORD
     for planned in ({"0": [{"rank": 0}]}, {"0": [{"rank": 0}], "1": [{"rank": 0}]}):
         json.write(
@@ -31,7 +31,7 @@ def test_a_family_planned_for_some_seeds_alone_is_not_complete(tmp_path):
 
 
 def test_a_fit_saved_without_its_seconds_is_made_again(tmp_path):
-    """Un Ctrl+C entre el fitxer d'un ajust i els seus segons el deixava sense temps."""
+    """A Ctrl+C between the file of a fit and its seconds left it without a time."""
     json.write(
         tmp_path / family_files.FAMILY_RECORD,
         {
@@ -47,7 +47,7 @@ def test_a_fit_saved_without_its_seconds_is_made_again(tmp_path):
 
 
 def test_a_record_without_settings_is_not_complete(tmp_path):
-    """Un registre d'abans de `settings` aturava `epf run` amb un `KeyError`."""
+    """A record from before `settings` stopped `epf run` with a `KeyError`."""
     path = tmp_path / family_files.FAMILY_RECORD
     json.write(path, {"seeds": [0], "configurations": {"0": [{"rank": 0}]}})
     (tmp_path / family_files.MODEL.format(seed=0, rank=0)).touch()

@@ -9,7 +9,7 @@ NONE = pd.DatetimeIndex([])
 
 
 def table_of(days=DAYS, names=("price",)):
-    """Torna un dataset coherent, de `days` dies des del 2024-01-01."""
+    """Return a consistent dataset, of `days` days from 2024-01-01."""
     index = pd.MultiIndex.from_tuples(
         [
             (day.strftime("%Y-%m-%d"), hour)
@@ -58,13 +58,13 @@ def test_one_absent_value_is_refused_and_its_series_named():
 
 
 def test_only_the_declared_gap_may_be_absent():
-    # Un buit com el de l'apagada, que ESIOS no publica al programa.
+    # A gap like that of the blackout, which ESIOS does not publish in the schedule.
     table = table_of()
     gap = pd.date_range("2024-01-03 12:00", "2024-01-04 23:00", freq="h")
     table.loc[("2024-01-03", slice(12, 23)), "price"] = None
     table.loc[("2024-01-04", slice(None)), "price"] = None
     _check(table, {"price": gap})
-    # Just al costat del buit, una hora absent segueix refusada.
+    # Right beside the gap, an absent hour is still refused.
     table.loc[("2024-01-03", 11), "price"] = None
     with pytest.raises(Refusal, match="2024-01-03 11:00"):
         _check(table, {"price": gap})

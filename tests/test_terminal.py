@@ -5,8 +5,8 @@ def _shown(capsys):
 
 
 def test_without_a_terminal_the_time_comes_once_after_a_blank_line(capsys):
-    # Com `epf dataset`, que no escriu res; `epf figures`, que acaba amb una línia en
-    # blanc; i un bloc, que acaba amb la línia d'una família.
+    # Like `epf dataset`, which writes nothing; `epf figures`, which ends with a blank
+    # line; and a block, which ends with the line of a family.
     import sys
 
     from epf import cli

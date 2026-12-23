@@ -1,7 +1,7 @@
 def test_a_number_is_written_with_the_memorias_separators():
-    # Xifres que les figures escriuen: la demanda en MW, una diferència amb signe, el
-    # menys que matplotlib ja hi posa, una R², un pendent minúscul i un nom de mes, que
-    # no és cap nombre.
+    # Numbers that the figures write: the demand in MW, a difference with a sign, the
+    # minus that matplotlib already puts there, an R², a tiny slope and a month name,
+    # which is no number.
     from epf.shared.look import figure
 
     assert figure.catalan("30000") == "30.000"

@@ -11,7 +11,7 @@ MINUTE = datetime.datetime(2026, 10, 22, 14, 30)
 
 @pytest.fixture
 def kinds(tmp_path, monkeypatch):
-    """Posa les passades a `tmp_path`, i torna les que es dibuixen."""
+    """Put the passes in `tmp_path`, and return those that are drawn."""
     from epf.shared import paths
 
     monkeypatch.setattr(paths, "_OUTPUT", tmp_path / "output")
@@ -22,7 +22,7 @@ def kinds(tmp_path, monkeypatch):
 
 
 def test_each_kind_draws_its_own_run(kinds):
-    """Una passada de l'altre tipus semblaria la que es demanava."""
+    """A pass of the other kind would look like the one that was asked for."""
     from epf.shared import pass_names
 
     for smoke in (False, True):
@@ -41,7 +41,7 @@ def test_no_run_is_refused(kinds):
 
 
 def _family(where, name, saved):
-    """Desa a `where` una família de dues seeds, amb els fitxers de les de `saved`."""
+    """Save in `where` a family of two seeds, with the files of those of `saved`."""
     import numpy as np
 
     from epf.shared.family_folders import family_files
@@ -63,7 +63,7 @@ def _family(where, name, saved):
 
 
 def test_a_run_is_drawn_without_its_incomplete_family(tmp_path, monkeypatch):
-    """Una família a mitges entrava a les figures com si fos sencera."""
+    """A half-done family entered the figures as if it were whole."""
     drawn = []
     monkeypatch.setattr(
         figures,
@@ -78,7 +78,7 @@ def test_a_run_is_drawn_without_its_incomplete_family(tmp_path, monkeypatch):
 
 
 def test_a_folder_of_no_family_is_left_out_of_the_figures(tmp_path, monkeypatch):
-    """La passada de mesura té les carpetes de les DDNN, que el codi ja no té."""
+    """The measurement pass has the DDNN's folders, which the code no longer has."""
     drawn = []
     monkeypatch.setattr(
         figures,

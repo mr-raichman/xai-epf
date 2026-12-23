@@ -13,13 +13,13 @@ from epf.shared.calendar.hour_columns import HOUR_COLUMNS
 from epf.shared.information_sets.information import _WITH_PRICE, PRICE
 from epf.shared.information_sets.resolved_set import resolved
 
-# Només el preu, als seus retards.
+# Only the price, at its lags.
 PREVIOUS_DAY = _WITH_PRICE.series[PRICE]
 PRICE_ONLY = {PRICE: PREVIOUS_DAY}
 
 
 def frame_of(days, start=datetime.date(2020, 1, 1)):
-    """Torna uns preus sintètics on cada valor és dia * 100 + hora."""
+    """Return synthetic prices where each value is day * 100 + hour."""
     index = pd.DatetimeIndex(
         [start + datetime.timedelta(days=d) for d in days], name="day"
     )
@@ -28,7 +28,7 @@ def frame_of(days, start=datetime.date(2020, 1, 1)):
 
 
 def every_series(days=range(30)):
-    """Torna cada sèrie de l'information set, el preu per un nombre diferent."""
+    """Return each series of the information set, the price times a different number."""
     return {
         name: frame_of(days) * (number + 1)
         for number, name in enumerate(_WITH_PRICE.series)
@@ -67,7 +67,7 @@ def test_a_gap_removes_the_rows_that_need_it_instead_of_shifting_them():
     missing = set(complete.index) - set(with_gap.index)
     assert missing == {gap} | {gap + pd.Timedelta(days=lag) for lag in PREVIOUS_DAY}
 
-    # Les files restants segueixen aparellades amb el seu dia.
+    # The remaining rows are still paired with their day.
     day = with_gap.index[-1]
     offset = (day - pd.Timedelta(days=1) - pd.Timestamp("2020-01-01")).days
     assert with_gap.loc[day, "price_lag1_h00"] == offset * 100
@@ -108,9 +108,9 @@ def test_the_per_hour_row_carries_its_day_and_its_own_hour():
 
 
 def test_day_d_forecasts_sit_on_day_d_in_both_matrices():
-    """Una previsió D+1 és del dia que es lliura, i es publica el dia abans.
+    """A D+1 forecast is of the day that is delivered, and is published the day before.
 
-    Desplaçada un dia, cada fila llegiria la d'ahir, plausible i equivocada.
+    Shifted one day, each row would read yesterday's, plausible and wrong.
     """
     series = every_series()
     price, demand = series[PRICE], series["demand_fcst"]
@@ -130,9 +130,9 @@ def test_day_d_forecasts_sit_on_day_d_in_both_matrices():
 
 
 def test_d_minus_one_schedule_sits_on_day_d_in_both_matrices():
-    """El programa del mateix dia és el resultat de la subhasta que es descriu.
+    """The schedule of the same day is the result of the auction that is described.
 
-    Plausible i fora d'abast: a l'hora del tancament només es té el del dia abans.
+    Plausible and out of reach: at the closing hour only that of the day before is had.
     """
     series = every_series()
     nuclear = series["nuclear_sched"]
@@ -151,9 +151,9 @@ def test_d_minus_one_schedule_sits_on_day_d_in_both_matrices():
 
 @pytest.fixture
 def downloaded(tmp_path, monkeypatch):
-    """Escriu un dataset com `epf dataset`, i torna el fitxer baixat.
+    """Write a dataset as `epf dataset` does, and return the downloaded file.
 
-    El conjunt és un preu de tres dies que val `0.1 + 0.2` a la primera hora.
+    The set is a price of three days that is worth `0.1 + 0.2` at the first hour.
     """
     from epf import build as dataset
 
@@ -171,7 +171,7 @@ def downloaded(tmp_path, monkeypatch):
 
 
 def test_the_dataset_reads_back_exactly_what_was_written(downloaded):
-    """Per defecte, pandas hi llegeix 0.3, plausible i no el que es va escriure."""
+    """By default, pandas reads 0.3 there, plausible and not what was written."""
     assert day_files.series()[PRICE].iloc[0, 0] == 0.1 + 0.2
 
 
@@ -190,10 +190,10 @@ def test_a_dataset_that_is_not_the_one_written_is_refused(downloaded):
 
 
 def test_the_stored_matrices_read_back_as_the_ones_the_models_read(tmp_path):
-    """Una matriu desada que tornés uns altres decimals no ho diria."""
+    """A saved matrix that returned other decimals would not say so."""
     from epf.run.day_files import _DAY
 
-    # Valors amb tots els decimals d'un float, com els del dataset.
+    # Values with all the decimals of a float, like those of the dataset.
     found = matrices(
         {name: frame / 7 for name, frame in every_series().items()},
         resolved("WITH_PRICE"),
@@ -218,9 +218,10 @@ def test_the_stored_matrices_read_back_as_the_ones_the_models_read(tmp_path):
 
 
 def test_the_blackout_deletes_its_week_by_the_two_days_that_read_its_schedule():
-    """ESIOS no publica el programa de 2025-04-28 12:00 a 2025-04-29 23:00.
+    """ESIOS does not publish the schedule from 2025-04-28 12:00 to 2025-04-29 23:00.
 
-    El dia abans, el llegeixen el 29 i el 30, de la setmana del 29 al 5 de maig.
+    The day before, the 29th and the 30th read it, of the week from the 29th to the 5th
+    of May.
     """
     from epf.shared.information_sets.information import SERIES
 
@@ -253,10 +254,10 @@ def test_the_blackout_deletes_its_week_by_the_two_days_that_read_its_schedule():
 
 
 def test_a_series_beginning_on_the_period_s_first_day_deletes_its_first_week_at_d_1():
-    """Les previsions de Red Eléctrica comencen el primer dia del període.
+    """The forecasts of Red Eléctrica begin on the first day of the period.
 
-    Una sèrie en blanc abans del seu primer dia, com la del gas de vapor abans que s'hi
-    comptessin zeros, treia de les matrius els dies d'abans sense dir-ho.
+    A blank series before its first day, like that of the steam gas before zeros were
+    counted in it, took the days before out of the matrices without saying so.
     """
     period = (datetime.date(2019, 1, 1), datetime.date(2019, 1, 21))
     series = {
@@ -282,7 +283,7 @@ def test_a_series_beginning_on_the_period_s_first_day_deletes_its_first_week_at_
 
 
 def test_the_reference_is_d_minus_1_s_price_weighed_by_d_minus_1_s_demand_forecast():
-    """Pesada per la previsió del dia mateix, o del seu preu, seria plausible."""
+    """Weighed by the same day's forecast, or by its price's, it would be plausible."""
     days = pd.date_range("2024-03-04", periods=2, freq="D", name="day")
     price = pd.DataFrame(100.0, index=days, columns=HOUR_COLUMNS)
     price.iloc[0] = 0.0

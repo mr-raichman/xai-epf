@@ -11,28 +11,28 @@ from epf.shared import figures, pass_names, paths
 from epf.outside import sys as outside_sys
 from epf.shared.shared import number_files
 
-# La graella de la cerca falsa, amb més punts que trials: cap trial continuat no en
-# torna a fer cap.
+# The grid of the fake search, with more points than trials: no continued trial makes
+# any of them again.
 GRID = (5, 0, 4, 1, 3, 2)
 
-# L'instant en què comença tota passada nova, i el seu information set.
+# The instant at which every new pass begins, and its information set.
 MINUTE = datetime.datetime(2026, 10, 22, 14, 30)
 SET = "WITH_PRICE"
 
 
 @pytest.fixture
 def fake(tmp_path, monkeypatch):
-    """Prepara passades d'assaig d'un model fals de tres famílies, que no ajusta res.
+    """Prepare smoke passes of a fake model of three families, which fits nothing.
 
-    `first` es cerca i guarda les `BEST` millors configuracions de cada seed, `second`
-    llegeix la cerca de `first` i en guarda la millor, com la sonda de datació, i
-    `third` no es cerca. La cerca falsa proposa a cada trial un punt de `GRID` i el
-    puntua pel seu valor, en studies d'Optuna de debò, o amb un NaN el trial de
-    `diverging`, `(família, seed, ordre)`. Cada ajust desa un fitxer buit, i un trial o
-    un ajust de `failing`, `(família, seed, tipus)`, hi llança la seva excepció. Les
-    tasques es fan aquí mateix, i no en processos nous, que no veurien res del que es
-    canvia aquí: `WORKERS` alhora, la més antiga primer. La comanda té un terminal, on
-    `typed` escriu les respostes. Torna l'estat, amb `main`, que en fa una.
+    `first` is searched and keeps the `BEST` best configurations of each seed, `second`
+    reads the search of `first` and keeps its best, like the date probe, and `third` is
+    not searched. The fake search proposes at each trial a point of `GRID` and scores it
+    by its value, in real Optuna studies, or with a NaN the trial of `diverging`,
+    `(family, seed, order)`. Each fit saves an empty file, and a trial or a fit of
+    `failing`, `(family, seed, kind)`, raises its exception there. The tasks are run
+    right here, and not in new processes, which would see nothing of what is changed
+    here: `WORKERS` at once, the oldest first. The command has a terminal, where `typed`
+    writes the answers. Return the state, with `main`, which makes one.
     """
     import io
     import sys
@@ -204,19 +204,19 @@ def fake(tmp_path, monkeypatch):
 
 
 def _name():
-    """Torna el nom de la passada d'assaig que comença a `MINUTE`."""
+    """Return the name of the smoke pass that begins at `MINUTE`."""
     return pass_names.next_run(True, SET, MINUTE).name
 
 
 def _recorded(family, where=None):
-    """Torna el registre d'una família a la passada `where`, la de `MINUTE` sense."""
+    """Return a family's record in the pass `where`, that of `MINUTE` without it."""
     where = where or pass_names.next_run(True, SET, MINUTE)
     path = where / family / family_files.FAMILY_RECORD
     return json.loads(path.read_text(encoding="utf-8"))
 
 
 def _raw(store, seed):
-    """Torna el study de `first` a `seed` de `store`, com el veu Optuna."""
+    """Return the study of `first` at `seed` from `store`, as Optuna sees it."""
     import optuna
 
     return optuna.load_study(
@@ -225,7 +225,7 @@ def _raw(store, seed):
 
 
 def _ranked(seed):
-    """Torna els valors de la cerca de `first` a una seed, del millor al pitjor."""
+    """Return the values of the search of `first` at a seed, from best to worst."""
     path = run._folder("SMOKE", SET, "first") / run._RECORD.format(seed=seed)
     found = json.loads(path.read_text(encoding="utf-8"))
     return [one["numbers"]["value"] for one in found["ranked"]]
@@ -248,7 +248,7 @@ def test_each_searched_seed_s_study_is_copied_into_its_searcher_s_folder(fake):
 
 
 def test_each_seed_fits_the_best_of_its_own_search(fake):
-    """Una seed que ajustés el millor d'una altra en descriuria una altra cerca."""
+    """A seed that fitted the best of another would describe another search."""
     fake.main()
     for seed in (0, 1):
         best = _ranked(seed)
@@ -268,7 +268,7 @@ def test_each_seed_fits_the_best_of_its_own_search(fake):
 
 
 def test_the_units_go_family_by_family_a_seeds_fits_right_after_its_search(fake):
-    """Amb dues comandes, cap ajust no començava abans que s'acabés tota la cerca."""
+    """With two commands, no fit began before the whole search finished."""
     fake.main()
     assert [(kind, family, seed) for kind, family, seed, _ in fake.calls] == (
         [("trial", "first", 0)] * 4
@@ -288,7 +288,7 @@ def test_a_search_with_no_trials_set_searches_its_whole_grid(fake):
 
 
 def test_a_seeds_next_wave_is_asked_once_its_last_has_returned_whole(fake, monkeypatch):
-    """Demanada abans, l'onada sortiria de quins trials han tornat primer."""
+    """Requested before, the wave would come out of which trials have returned first."""
     fake.searcher.per_wave = 2
     monkeypatch.setattr(run, "WORKERS", 3)
     real = run._asked
@@ -309,7 +309,7 @@ def test_a_seeds_next_wave_is_asked_once_its_last_has_returned_whole(fake, monke
 
 
 def test_the_log_holds_a_line_a_seeds_search_and_a_fit_that_stopped(fake):
-    """Un ajust aturat pel sostre no es veia enlloc."""
+    """A fit stopped by the ceiling was seen nowhere."""
     fake.main()
     log = paths.runs(True, SET) / _name() / run._WORKERS_LOG
     assert log.read_text(encoding="utf-8").splitlines() == [
@@ -325,7 +325,7 @@ def test_the_log_holds_a_line_a_seeds_search_and_a_fit_that_stopped(fake):
 
 
 def test_a_failed_trial_stops_its_seed_and_a_continuation_replaces_it(fake):
-    """Una seed amb un trial de menys no es pot planificar, i continuar l'acaba."""
+    """A seed with one trial fewer cannot be planned, and continuing finishes it."""
     fake.failing = {("first", 1, "trial"): RuntimeError}
     with pytest.raises(
         Refusal,
@@ -353,16 +353,16 @@ def test_a_failed_trial_stops_its_seed_and_a_continuation_replaces_it(fake):
     store = run._folder("SMOKE", SET, "first") / run._STUDY.format(seed=1)
     study = _raw(store, 1)
     assert [one.state.name for one in study.trials] == ["FAIL"] + ["COMPLETE"] * 4
-    # El punt del trial fallat es torna a fer, i no un altre dues vegades.
+    # The point of the failed trial is made again, and not another one twice.
     assert study.trials[0].params["value"] in [
         one.params["value"] for one in study.trials[1:]
     ]
 
 
 def test_a_diverged_trial_counts_and_its_seed_ranks_the_others(fake):
-    """Un trial que no puntua compta entre els de la seed, sense cap altre en lloc seu.
+    """A trial that does not score counts among the seed's, with no other in its place.
 
-    Com a la cerca de Marcjasz et al. (2023).
+    As in the search of Marcjasz et al. (2023).
     """
     fake.diverging = {("first", 0, 1)}
     fake.main()
@@ -383,7 +383,7 @@ def test_a_diverged_trial_counts_and_its_seed_ranks_the_others(fake):
 
 
 def test_a_continued_run_asks_no_trial_in_place_of_a_diverged_one(fake):
-    """Un trial abandonat es torna a demanar, però un que ha divergit ja compta."""
+    """An abandoned trial is requested again, but one that diverged already counts."""
     fake.diverging = {("first", 0, 1)}
     fake.failing = {("second", 0, "fit"): RuntimeError}
     with pytest.raises(Refusal, match="is not finished"):
@@ -398,7 +398,7 @@ def test_a_continued_run_asks_no_trial_in_place_of_a_diverged_one(fake):
 
 
 def test_a_seed_whose_every_trial_diverged_fails_and_the_others_finish(fake, capsys):
-    """Sense cap trial que puntuï, la seed no té res a ajustar, i ho ha de dir."""
+    """With no trial that scores, the seed has nothing to fit, and must say so."""
     fake.values["TRIALS"] = 1
     fake.diverging = {("first", 1, 0)}
     with pytest.raises(
@@ -421,7 +421,7 @@ def test_a_seed_whose_every_trial_diverged_fails_and_the_others_finish(fake, cap
 
 
 def test_a_run_after_a_finished_one_asks_no_trial_and_fits_again(fake):
-    """Les cerques acabades no es tornen a fer, i la passada nova se'n planifica."""
+    """Finished searches are not made again, and the new pass is planned from them."""
     fake.main()
     planned = _recorded("first")["configurations"]
     fake.calls.clear()
@@ -432,7 +432,7 @@ def test_a_run_after_a_finished_one_asks_no_trial_and_fits_again(fake):
 
 
 def test_a_killed_run_is_continued_each_family_on_the_plan_it_recorded(fake, capsys):
-    """Refet en continuar, el pla canviaria els números de les famílies que falten."""
+    """Remade on continuing, the plan would change the missing families' numbers."""
     fake.failing = {("second", 0, "fit"): RuntimeError}
     with pytest.raises(Refusal, match="is not finished: 1 seed failed"):
         fake.main()
@@ -452,7 +452,7 @@ def test_a_killed_run_is_continued_each_family_on_the_plan_it_recorded(fake, cap
 
 
 def test_a_search_made_again_never_changes_a_recorded_plan(fake):
-    """Esborrada i feta de nou, una cerca tornaria a fer els plans ja desats."""
+    """Deleted and made anew, a search would make again the plans already saved."""
     import shutil
 
     fake.failing = {("second", 0, "fit"): RuntimeError}
@@ -472,7 +472,7 @@ def test_a_search_made_again_never_changes_a_recorded_plan(fake):
 
 
 def test_a_finished_run_kept_with_an_n_is_never_continued(fake, capsys):
-    """Una passada acabada que es continués en barrejaria dues."""
+    """A finished pass that was continued would mix two of them."""
     fake.main()
     calls = len(fake.calls)
     fake.typed("n\n")
@@ -483,7 +483,7 @@ def test_a_finished_run_kept_with_an_n_is_never_continued(fake, capsys):
 
 
 def _failed_once(fake):
-    """Fa una passada a la qual només falta l'ajust de `second` a la seed 0."""
+    """Make a pass that lacks only the fit of `second` at seed 0."""
     fake.failing = {("second", 0, "fit"): RuntimeError}
     with pytest.raises(Refusal, match="is not finished"):
         fake.main()
@@ -492,7 +492,7 @@ def _failed_once(fake):
 
 
 def test_a_run_begun_with_other_code_is_asked_and_keeps_each_fits_code(fake, capsys):
-    """Una edició, encara que fos un comentari, impedia continuar cap passada."""
+    """An edit, even if it were a comment, prevented continuing any pass."""
     _failed_once(fake)
     fake.fingerprints["code"] = "editat"
     fake.typed("n\ny\n")
@@ -524,7 +524,7 @@ def test_continue_answers_the_question_on_other_code_without_a_terminal(
 
 
 def test_a_run_recorded_without_each_fits_code_is_continued(fake):
-    """Cap passada d'abans que es desés el codi de cada ajust no en té cap."""
+    """No pass from before the code of each fit was saved has any."""
     from epf.outside import json as outside_json
 
     _failed_once(fake)
@@ -541,7 +541,10 @@ def test_a_run_recorded_without_each_fits_code_is_continued(fake):
 
 
 def test_a_smoke_run_is_never_continued_under_another_variant(fake, capsys):
-    """Triar la variant editant `parameters.py` canviava el codi, que ho refusava."""
+    """Choosing the variant by editing `parameters.py` changed the code.
+
+    The changed code refused it.
+    """
     fake.failing = {("second", 0, "fit"): RuntimeError}
     with pytest.raises(Refusal, match="is not finished"):
         fake.main()
@@ -556,7 +559,7 @@ def test_a_smoke_run_is_never_continued_under_another_variant(fake, capsys):
 
 
 def test_each_fits_seconds_are_kept_as_soon_as_it_returns(fake):
-    """Escrits en acabar la passada, un Ctrl+C perdia els segons de tots els ajustos."""
+    """Written on finishing the pass, a Ctrl+C lost the seconds of all the fits."""
     fake.failing = {("second", 1, "fit"): KeyboardInterrupt}
     with pytest.raises(KeyboardInterrupt):
         fake.main()
@@ -583,7 +586,7 @@ def test_each_fit_records_its_start_and_load_beside_its_seconds(fake, monkeypatc
 
 
 def test_a_family_reading_a_search_none_makes_ends_in_an_error(fake, monkeypatch):
-    """Sense pla ni cap seed fallada, la passada en dibuixava les figures i acabava."""
+    """With no plan and no failed seed, the pass drew its figures and finished."""
     drawn = []
     monkeypatch.setattr(figures, "draw", drawn.append)
     fake.module.FAMILIES["second"]["searched_as"] = "absent"
@@ -600,7 +603,7 @@ def test_a_fit_that_saves_no_file_is_not_taken_for_done(fake, monkeypatch):
 
 
 def test_a_task_after_an_edit_fails_its_seed(fake, monkeypatch, capsys):
-    """Una edició a mitja passada entrava a les tasques següents sense dir-ho."""
+    """An edit halfway through a pass entered the following tasks without saying so."""
     real = fake.module.train
 
     def edited(*arguments):
@@ -719,7 +722,7 @@ def test_a_run_whose_named_families_are_complete_is_not_offered_to_continue(
 
 
 def test_a_run_with_a_failed_seed_leaves_the_others_numbers(fake):
-    """Escrits només en dibuixar, una seed fallada deixava la passada sense números."""
+    """Written only on drawing, a failed seed left the pass without numbers."""
     fake.failing = {("second", 0, "fit"): RuntimeError}
     with pytest.raises(Refusal, match="is not finished"):
         fake.main()
@@ -737,7 +740,7 @@ def test_a_run_with_a_failed_seed_leaves_the_others_numbers(fake):
 
 
 def test_a_set_s_run_replaces_its_own_run_and_studies_alone(fake):
-    """Una passada d'un information set substituïa la de qualsevol altre."""
+    """A pass of one information set replaced that of any other."""
     fake.main()
     for _ in range(2):
         fake.main(set_name="WITHOUT_PRICE", answer="replace")
@@ -749,7 +752,7 @@ def test_a_set_s_run_replaces_its_own_run_and_studies_alone(fake):
 
 
 def test_a_family_whose_columns_the_set_lacks_is_left_out_and_said():
-    """El preu sol no té les previsions, que el sòl llegeix pel seu nom."""
+    """The price alone lacks the forecasts, which the floor reads by their name."""
     rows = pd.DataFrame(columns=["price_lag1_h00", "hour"])
     built = types.SimpleNamespace(hourly=(rows, None))
     kept, said = run._readable(["floor", "naive_previous_day"], built)

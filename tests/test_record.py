@@ -16,7 +16,7 @@ def test_the_code_fingerprint_ignores_line_endings_and_sees_any_other_edit(tmp_p
 def test_the_environment_fingerprint_ignores_line_endings_and_sees_a_version_change(
     tmp_path,
 ):
-    # L'entrada de LightGBM del `uv.lock` del projecte.
+    # The entry of LightGBM in the project's `uv.lock`.
 
     entry = '[[package]]\nname = "lightgbm"\nversion = "{}"\n'
     lock = tmp_path / "uv.lock"

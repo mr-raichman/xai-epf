@@ -19,7 +19,7 @@ def test_a_score_refuses_a_prediction_that_is_not_a_number_and_fails_a_missing_p
 
 
 def _values(rows, measure):
-    """Torna el valor de cada fila d'una mesura, per família, seed i lloc."""
+    """Return the value of each row of a measure, by family, seed and rank."""
     return {
         (row["family"], row.get("seed"), row.get("rank")): row["value"]
         for row in rows
@@ -28,9 +28,9 @@ def _values(rows, measure):
 
 
 def test_the_main_metrics_divide_by_the_copy_and_summarise_each_seed_s_best():
-    # L'arbre a la seed 0, MAE 10 i 12, i a la 1, 9; la còpia, 20 i 18. rMAE 10 / 20 =
-    # 0.5, 12 / 20 = 0.6 i 9 / 18 = 0.5. Sobre les millors, el MAE de l'arbre té mitjana
-    # 9.5 i desviació mostral √((0.5² + 0.5²) / 1) = √0.5, i l'rMAE, 0.5 i 0.
+    # The tree at seed 0, MAE 10 and 12, and at 1, 9; the copy, 20 and 18. rMAE 10 / 20
+    # = 0.5, 12 / 20 = 0.6 and 9 / 18 = 0.5. Over the best, the MAE of the tree has mean
+    # 9.5 and sample deviation √((0.5² + 0.5²) / 1) = √0.5, and the rMAE, 0.5 and 0.
     scores = {
         "lightgbm": {
             (0, 0): {"r2": 0.5, "mae": 10.0},
@@ -83,13 +83,13 @@ def test_one_seed_s_spread_is_a_blank_value_with_no_warning():
 
 
 def test_without_gaps_the_statistic_is_the_usual_ljung_box():
-    """Un estadístic mal calculat donaria un valor p plausible."""
+    """A badly computed statistic would give a plausible p-value."""
     from statsmodels.stats.diagnostic import acorr_ljungbox
 
     from epf.shared.tables.metrics import _LAGS
 
-    # Una AR(1) de coeficient 0.3: una implementació que no és la del projecte ha de
-    # donar el mateix estadístic i el mateix valor p.
+    # An AR(1) of coefficient 0.3: an implementation that is not the project's must give
+    # the same statistic and the same p-value.
     rng = np.random.default_rng(0)
     series = np.zeros(500)
     for t in range(1, len(series)):
@@ -101,9 +101,9 @@ def test_without_gaps_the_statistic_is_the_usual_ljung_box():
 
 
 def test_a_missing_day_is_left_out_of_its_pairs_as_r_does():
-    # Feta a mà amb l'`acf0` de R: la mitjana dels presents és 3, la covariància a 0 és
-    # 10/4, la del retard 1 són dos parells que sumen 4 dividits per 2 + 1, r = 8/15, i
-    # amb n = 4, Q = 4 · 6 · r^2 / 3.
+    # Made by hand with the `acf0` of R: the mean of the present ones is 3, the
+    # covariance at 0 is 10/4, that of lag 1 is two pairs that sum 4 divided by 2 + 1, r
+    # = 8/15, and with n = 4, Q = 4 · 6 · r^2 / 3.
     statistic, _, correlations = _ljung_box(
         np.array([1.0, 2.0, np.nan, 4.0, 5.0]), lags=1
     )
@@ -112,7 +112,7 @@ def test_a_missing_day_is_left_out_of_its_pairs_as_r_does():
 
 
 def test_each_day_comes_from_the_first_seed_that_tests_it():
-    """Un dia d'una altra seed donaria un valor p plausible sobre una altra sèrie."""
+    """A day of another seed would give a plausible p-value over another series."""
     from epf.shared.tables.metrics import _daily_errors
 
     first = (np.array(["2020-01-01", "2020-01-02"], dtype="datetime64[D]"), 1.0)
@@ -124,14 +124,14 @@ def test_each_day_comes_from_the_first_seed_that_tests_it():
 
 
 def _day(mean):
-    """Torna els 24 preus d'un dia de mitjana `mean`, que pugen 0.1 cada hora."""
+    """Return the 24 prices of a day of mean `mean`, which rise 0.1 each hour."""
     return mean + (np.arange(24) - 11.5) * 0.1
 
 
 def test_the_errors_metrics_by_hand():
-    # Dues setmanes de dimarts a dilluns: la primera a 10 de mitjana i errors d'1, la
-    # segona a 20 i errors de -4. WMAE (1 / 10 + 4 / 20) / 2 = 0.15; WAPE 5 / 30; error
-    # mitjà -1.5; MdAE 2.5, a mig camí d'1 i de 4; MSE (1 + 16) / 2 = 8.5.
+    # Two weeks from Tuesday to Monday: the first at 10 on average and errors of 1, the
+    # second at 20 and errors of -4. WMAE (1 / 10 + 4 / 20) / 2 = 0.15; WAPE 5 / 30;
+    # mean error -1.5; MdAE 2.5, halfway between 1 and 4; MSE (1 + 16) / 2 = 8.5.
     days = np.arange("2019-01-01", "2019-01-15", dtype="datetime64[D]")
     actual = np.array([_day(10 if day < 7 else 20) for day in range(14)])
     predicted = actual - np.where(np.arange(14) < 7, 1.0, -4.0)[:, None]
@@ -145,7 +145,7 @@ def test_the_errors_metrics_by_hand():
 
 
 def test_the_correlations_and_cov_e_match_other_implementations():
-    # Preus arrodonits, que empaten com els de les hores a zero.
+    # Rounded prices, which tie like those of the hours at zero.
     rng = np.random.default_rng(0)
     actual = np.round(rng.normal(50, 20, (30, 24)), -1)
     predicted = np.round(actual + rng.normal(0, 8, (30, 24)), -1)
@@ -165,10 +165,10 @@ def test_the_correlations_and_cov_e_match_other_implementations():
 def test_a_forecast_on_any_of_the_tied_true_hours_hits_the_extreme():
     from epf.shared.tables.metrics import _extremes
 
-    # Dos dies a 50, a zero de les 10 a les 15 i a 100 a les 20. El primer previst té
-    # el mínim a les 14, una de les zero, i el màxim a les 19: 0 + 1 hores, 0 + 50
-    # EUR/MWh. El segon empata el mínim a les 3 i a les 12, i pren les 3, a 7 hores de
-    # les 10 i a 50 EUR/MWh, i encerta el màxim. MHD (1 + 7) / 2 = 4, MPD 50.
+    # Two days at 50, at zero from 10 to 15 and at 100 at 20. The first predicted one
+    # has the minimum at 14, one of the zero ones, and the maximum at 19: 0 + 1 hours, 0
+    # + 50 EUR/MWh. The second ties the minimum at 3 and at 12, and takes 3, at 7 hours
+    # from 10 and at 50 EUR/MWh, and hits the maximum. MHD (1 + 7) / 2 = 4, MPD 50.
     actual = np.full((2, 24), 50.0)
     actual[:, 10:16] = 0.0
     actual[:, 20] = 100.0
@@ -180,14 +180,14 @@ def test_a_forecast_on_any_of_the_tied_true_hours_hits_the_extreme():
 
 
 def _fit(days, errors, **arrays):
-    """Torna la millor configuració d'una seed: dies de mitjana 10, 20, ... i errors."""
+    """Return the best configuration of a seed: days of mean 10, 20, ... and errors."""
     days = np.array(days, dtype="datetime64[D]")
     actual = np.array([_day(10 * (number + 1)) for number in range(len(days))])
     return {"days": days, "actual": actual, "predicted": actual - errors, **arrays}
 
 
 def _secondary(rows, measure, family=None, **keys):
-    """Torna el valor de les files d'una mesura i una família que tenen les claus."""
+    """Return the value of the rows of a measure and a family that have the keys."""
     return [
         row["value"]
         for row in rows
@@ -198,16 +198,17 @@ def _secondary(rows, measure, family=None, **keys):
 
 
 def test_the_secondary_metrics_against_the_copies_by_hand():
-    """La sonda de datació no entra entre les millors, i pot quedar-ne per sota."""
+    """The date probe does not enter among the best, and can end up below them."""
     from epf.shared.tables.metrics import part_i_secondary
 
-    # Seed 0 al 2019 i seed 1 al 2020, dos dies cada una. Errors constants: l'arbre 1
-    # i 3, la sonda 0.5, la còpia de la setmana -2, la del dia 4. rMAE sobre la del dia
-    # 1 / 4; MASE 1 / 4 i RMSSE √(1 / 25), sobre l'entrenament de la còpia; la
-    # desviació de la millor, entre l'arbre i les còpies, 0 per a l'arbre i -0.5 per a
-    # la sonda. Per any, l'arbre fa 1 / 2 el 2019 i 3 / 2 el 2020, cada any d'una seed.
-    # A cada hora, els dos dies valen a i a + 10: l'R² sobre la mitjana de l'hora és
-    # 1 - 2 / 50 a la seed 0, i amb la de la seed sencera seria un altre.
+    # Seed 0 in 2019 and seed 1 in 2020, two days each. Constant errors: the tree 1 and
+    # 3, the probe 0.5, the copy of the week -2, that of the day 4. rMAE over that of
+    # the day 1 / 4; MASE 1 / 4 and RMSSE √(1 / 25), over the training of the copy; the
+    # deviation from the best, between the tree and the copies, 0 for the tree and -0.5
+    # for the probe. By year, the tree makes 1 / 2 in 2019 and 3 / 2 in 2020, each year
+    # of one seed. At each hour, the two days are worth a and a + 10: the R² over the
+    # mean of the hour is 1 - 2 / 50 at seed 0, and with that of the whole seed it would
+    # be another.
     first, second = ["2019-01-01", "2019-01-02"], ["2020-01-07", "2020-01-08"]
     best = {
         "lightgbm": {0: _fit(first, 1.0), 1: _fit(second, 3.0)},
@@ -254,9 +255,9 @@ def test_the_secondary_metrics_against_the_copies_by_hand():
 def test_the_dm_tests_by_hand():
     from epf.shared.tables.metrics import _diebold_mariano
 
-    # Errors de la primera 2, 4 i 6 a totes les hores, i de la segona 1: diferències
-    # 1, 3 i 5, mitjana 3, variància sense corregir 8 / 3, i l'estadístic
-    # 3 / √(8 / 3 / 3) = 9 / (2√2), al dia i a cada hora.
+    # Errors of the first 2, 4 and 6 at every hour, and of the second 1: differences 1,
+    # 3 and 5, mean 3, uncorrected variance 8 / 3, and the statistic 3 / √(8 / 3 / 3) =
+    # 9 / (2√2), at the day and at each hour.
     first = np.repeat([[2.0], [-4.0], [6.0]], 24, axis=1)
     second = np.ones((3, 24))
     day, hours = _diebold_mariano(first, second)
@@ -268,8 +269,8 @@ def test_the_dm_tests_by_hand():
 def test_the_corrected_t_test_by_hand():
     from epf.shared.tables.metrics import _corrected_t_test
 
-    # Quatre seeds, diferències 1, 2, 3 i 6: mitjana 3, variància mostral 14 / 3, i la
-    # proporció de setmanes de la partició, 80 de prova sobre 193 + 129.
+    # Four seeds, differences 1, 2, 3 and 6: mean 3, sample variance 14 / 3, and the
+    # ratio of weeks of the partition, 80 of test over 193 + 129.
     ratio = 80 / 322
     scale = ((1 / 4 + ratio) * 14 / 3) ** 0.5
     found = _corrected_t_test(np.array([1.0, 2.0, 3.0, 6.0]), ratio, 0.5)
@@ -286,7 +287,7 @@ def test_the_corrected_t_test_by_hand():
 
 
 def _parted(days, errors, weeks):
-    """Torna una seed de `part_i_tests`: dies, errors, i setmanes de cada part."""
+    """Return a seed of `part_i_tests`: days, errors, and weeks of each part."""
     start = np.datetime64("2019-01-01")
     return _fit(days, errors) | {
         "days_training": start + 7 * np.arange(weeks[0]),

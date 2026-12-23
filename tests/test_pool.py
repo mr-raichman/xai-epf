@@ -7,13 +7,13 @@ from epf.run import pool
 
 @pytest.fixture(autouse=True)
 def restored(monkeypatch):
-    """Deixa l'entorn d'aquest procés com era: `done` hi posa el límit."""
+    """Leave the environment of this process as it was: `done` puts the limit in it."""
     for name in pool._environment(1):
         monkeypatch.setenv(name, "")
 
 
 class Shown:
-    """Un bloc que només recorda el que se li diu."""
+    """A block that only remembers what it is told."""
 
     def __init__(self):
         self.advanced, self.failed, self.stopped, self.closed = [], [], [], False
@@ -35,7 +35,7 @@ class Shown:
 
 
 def test_a_failing_task_is_reported_and_the_others_still_return(tmp_path):
-    """Un error empassat deixaria una família a mitges sense dir-ho."""
+    """A swallowed error would leave a family half done without saying so."""
     tasks = [
         (("bé", 0, "fit", 0), int, ("3",)),
         (("malament", 1, "trial", 7), int, ("x",)),
@@ -57,7 +57,7 @@ def test_a_failing_task_is_reported_and_the_others_still_return(tmp_path):
 
 
 def test_a_killed_worker_fails_every_task_drawn_and_no_other_is_read(tmp_path):
-    """Un pool trencat feia fallar el `submit` següent, i la passada en un traceback."""
+    """A broken pool made the next `submit` fail, and the pass in a traceback."""
     order = [
         (("a", 0, "fit", 0), int, ("1",)),
         (("b", 1, "fit", 0), os._exit, (1,)),
@@ -95,7 +95,7 @@ def test_a_refusal_in_a_task_is_its_message_alone(tmp_path):
 
 
 def test_what_a_worker_writes_goes_to_the_file_and_not_to_the_terminal(tmp_path, capfd):
-    # El que escriu una biblioteca de C també, pel descriptor.
+    # What a C library writes too, through the descriptor.
     tasks = [
         (("a", 0, "fit", 0), print, ("des de print",)),
         (("b", 0, "fit", 0), os.write, (2, b"des del descriptor\n")),
@@ -117,9 +117,9 @@ def test_the_thread_cap_is_in_each_worker_s_environment(tmp_path):
 
 
 def test_the_tasks_are_read_only_as_a_worker_frees(tmp_path):
-    """Llegides totes d'entrada, una cerca en demanaria tots els trials alhora.
+    """All read at the start, a search would request all its trials at once.
 
-    Un Ctrl+C els deixaria demanats i sense fer.
+    A Ctrl+C would leave them requested and not done.
     """
     read = []
 
@@ -141,7 +141,7 @@ def test_the_tasks_are_read_only_as_a_worker_frees(tmp_path):
 
 
 def test_a_none_task_waits_for_a_return_and_then_every_free_worker_is_fed(tmp_path):
-    """Llegint-ne una per tasca tornada, els processos lliures quedarien aturats."""
+    """Reading one per returned task, the free processes would be left stopped."""
     read, returned = [], set()
 
     def tasks():

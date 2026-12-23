@@ -29,10 +29,10 @@ def test_the_main_copy_alone_keeps_its_errors_on_the_training_days():
 
     from epf.run.naive_train import _fitted
 
-    # Cada preu és dia * 100 + hora, i la còpia de la setmana anterior s'equivoca en 700
-    # a cada hora, fora del dia 12, 70 més car, que dona 770, i del 13, 1400 més barat,
-    # que dona -700. MAE (3 * 700 + 770) / 4 = 717.5; MSE (3 * 490000 + 592900) / 4 =
-    # 515725. Els dies de prova no hi compten.
+    # Each price is day * 100 + hour, and the copy of the previous week is wrong by 700
+    # at each hour, except on day 12, 70 dearer, which gives 770, and on 13, 1400
+    # cheaper, which gives -700. MAE (3 * 700 + 770) / 4 = 717.5; MSE (3 * 490000 +
+    # 592900) / 4 = 515725. The test days do not count in it.
     price = frame_of(range(30)).astype(float)
     price.iloc[12] += 70
     price.iloc[13] -= 1400

@@ -4,7 +4,7 @@ from epf.build.outliers import _hampel_score
 
 
 def test_a_window_without_spread_scores_zero():
-    # Forma de les hores a 0.00 del 2014, amb un valor diferent al mig.
+    # Shape of the hours at 0.00 of 2014, with a different value in the middle.
     values = [0.0, 0.0, 0.0, 5.0, 0.0, 0.0, 0.0]
     score = _hampel_score(values, 3)
     assert np.isnan(score[:3]).all() and np.isnan(score[4:]).all()

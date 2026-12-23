@@ -6,8 +6,8 @@ from epf.shared.information_sets.resolved_set import resolved
 
 ONE_DAY = pd.Timedelta(days=1)
 
-# Les setmanes que l'entrada d'ara suprimeix del període, la primera, a la qual falten
-# les previsions del dia abans, i la de l'apagada; i el gap d'ara.
+# The weeks that the current input deletes from the period, the first, which lacks the
+# forecasts of the day before, and that of the blackout; and the current gap.
 BLACKOUT_WEEK = tuple(pd.date_range("2025-04-29", "2025-05-05", freq="D").date)
 DELETED = (
     tuple(pd.date_range("2019-01-01", "2019-01-07", freq="D").date) + BLACKOUT_WEEK
@@ -16,7 +16,7 @@ GAP = resolved("WITH_PRICE").gap
 
 
 def test_each_part_is_dealt_its_count_of_weeks():
-    # 402 setmanes: la validació i la prova arrodonides, i l'entrenament la resta.
+    # 402 weeks: the validation and the test rounded, and the training the rest.
     for seed in SEEDS:
         _, dealt = _deal(seed, DEVELOPMENT, DELETED, SHARES)
         assert [len(weeks) for weeks in dealt] == [193, 129, 80]
@@ -27,8 +27,8 @@ def test_the_held_out_parts_are_whole_weeks_in_their_shares():
         parts = split(seed, DEVELOPMENT, DELETED, GAP)
         assert (len(parts.validation), len(parts.test)) == (129 * 7, 80 * 7)
         for days in (parts.validation, parts.test):
-            # Una setmana va de dimarts a dilluns: cada dimarts retingut porta els sis
-            # dies següents a la mateixa part.
+            # A week goes from Tuesday to Monday: each held-out Tuesday carries the six
+            # following days to the same part.
             tuesdays = days[days.dayofweek == 1]
             assert len(days) == 7 * len(tuesdays)
             assert all(
@@ -53,10 +53,10 @@ def test_no_day_is_in_two_parts_and_only_a_day_beside_a_held_out_week_is_in_none
 
 
 def test_the_deleted_week_is_in_no_part_and_the_days_beside_it_are_dealt_as_any_other():
-    """La setmana suprimida no compta com a retinguda.
+    """The deleted week does not count as held out.
 
-    Si ho fes, el dilluns abans i el dimarts després, que comparteixen setmana amb els
-    seus altres veïns, sortirien de l'entrenament sense cap setmana retinguda al costat.
+    If it did, the Monday before and the Tuesday after, which share a week with their
+    other neighbours, would leave the training with no held-out week beside them.
     """
     blackout = pd.DatetimeIndex(BLACKOUT_WEEK)
     for seed in SEEDS:
@@ -81,7 +81,7 @@ def test_the_same_seed_gives_the_same_split_and_another_seed_another():
 
 
 def test_a_seeds_deal_changes_with_PROJECT_SEED(monkeypatch):
-    """La partició es barrejava amb la seed sola, igual amb qualsevol `PROJECT_SEED`."""
+    """The partition was shuffled with the seed alone, equal with any `PROJECT_SEED`."""
     import numpy as np
 
     from epf import parameters
@@ -94,13 +94,14 @@ def test_a_seeds_deal_changes_with_PROJECT_SEED(monkeypatch):
 
 
 def test_the_last_days_that_make_no_whole_week_are_deleted_and_in_no_part():
-    """Les setmanes de calendari deixaven una primera de sis dies i una última d'un."""
+    """The calendar weeks left a first one of six days and a last one of one."""
     import datetime
 
     from epf.run.deletion_reasons import NO_WHOLE_WEEK
     from epf.run.matrix import _deleted
 
-    # Del dimarts 2019-01-01 al diumenge 2024-09-29: sobren els sis dies de l'última.
+    # From Tuesday 2019-01-01 to Sunday 2024-09-29: the six days of the last one are
+    # left over.
     period = (datetime.date(2019, 1, 1), datetime.date(2024, 9, 29))
     whole = (period[0], datetime.date(2024, 9, 23))
     assert _deleted(period, {}) == {

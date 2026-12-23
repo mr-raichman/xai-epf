@@ -10,7 +10,8 @@ from epf.shared.tables.part_ii_secondary import part_ii_secondary
 def test_a_group_sums_its_columns_before_the_absolute_value():
     from epf.shared.tables.measures import _importances
 
-    # Dues columnes del mateix grup que s'anul·len: per columna pesen, com a grup no.
+    # Two columns of the same group that cancel out: by column they weigh, as a group
+    # not.
     values = np.array([[1.0, -1.0, 2.0], [1.0, -1.0, -2.0]])
     by_column, by_group = _importances(values, np.array(["a", "a", "b"]))
     assert np.allclose(by_column, [0.25, 0.25, 0.5])
@@ -21,9 +22,9 @@ def test_the_networks_forecast_is_paired_with_its_own_hour():
     from epf.shared.shared.saved_explanations.contribution_pairs import pairs
     from epf.shared.shared.saved_explanations.contributions import contributions
 
-    # La contribució de la columna de l'hora k a la sortida de l'hora h val 100 k + h:
-    # la parella a l'hora només ha de prendre les de k igual a h. Una altra columna al
-    # davant, perquè la posició d'una columna no coincideixi amb la seva hora.
+    # The contribution of the column of hour k to the output of hour h is worth 100 k +
+    # h: the pair at the hour must take only those of k equal to h. Another column in
+    # front, so that the position of a column does not coincide with its hour.
     columns = ["other"] + [f"demand_fcst_{hour}" for hour in HOUR_COLUMNS]
     days = 2
     values = np.zeros((days, len(columns), 24))
@@ -45,11 +46,11 @@ def test_the_networks_forecast_is_paired_with_its_own_hour():
 
 
 def test_a_model_s_shares_slope_and_doubled_interactions_by_hand():
-    # Dues files. Per grup, les contribucions sumades: demanda 2 i 6, el preu 1 + 1 i
-    # -1 + 3, el calendari -1 i 1; mitjanes del valor absolut 4, 2 i 1, parts de 7. La
-    # demanda a 1 i 3 GW contribueix 2 i 6: pendent 2 per GW. Interaccions de la
-    # demanda amb les dues columnes del preu, 1 + 1 i -1 + 3, i amb el calendari, -1 i
-    # 1: el doble, de mitjana 4 i 2.
+    # Two rows. By group, the summed contributions: demand 2 and 6, the price 1 + 1 and
+    # -1 + 3, the calendar -1 and 1; means of the absolute value 4, 2 and 1, shares of
+    # 7. The demand at 1 and 3 GW contributes 2 and 6: slope 2 per GW. Interactions of
+    # the demand with the two columns of the price, 1 + 1 and -1 + 3, and with the
+    # calendar, -1 and 1: the double, of mean 4 and 2.
     values = np.array([[2.0, 1.0, 1.0, -1.0], [6.0, -1.0, 3.0, 1.0]])
     interactions = np.zeros((2, 4, 4))
     interactions[:, 0, 1] = [1.0, -1.0]
@@ -76,7 +77,7 @@ def test_a_model_s_shares_slope_and_doubled_interactions_by_hand():
 
 
 def test_a_column_is_selected_at_an_hour_where_any_row_contributes():
-    # Dos dies de 24 hores: la columna `y` contribueix només a les 5 del segon.
+    # Two days of 24 hours: the column `y` contributes only at 5 of the second.
     values = np.ones((48, 2))
     values[:, 1] = 0.0
     values[24 + 5, 1] = 0.3
@@ -92,7 +93,7 @@ def test_a_column_is_selected_at_an_hour_where_any_row_contributes():
 
 
 def _summary(shares, slopes, **fields):
-    """Torna el que `summarised` tornaria d'un model, amb els grups `a`, `b` i `c`."""
+    """Return what `summarised` would of a model, with the groups `a`, `b` and `c`."""
     return {
         "shares": dict(zip("abc", shares, strict=True)),
         "slopes": dict(zip("bc", slopes, strict=True)),
@@ -101,7 +102,7 @@ def _summary(shares, slopes, **fields):
 
 
 def _measured(rows, measure, **keys):
-    """Torna el valor de cada fila d'una mesura que té les claus."""
+    """Return the value of each row of a measure that has the keys."""
     return [
         row["value"]
         for row in rows
@@ -111,13 +112,13 @@ def _measured(rows, measure, **keys):
 
 
 def test_each_seed_counts_once_and_one_showing_nothing_counts_against():
-    """L'elastic net deixa grups sencers a zero, com el nuclear i el carbó."""
-    # Seed 0, dos models: parts de `a` 0.6 i 0.4, mitjana 0.5, empatada amb `b`;
-    # pendents de `b` 2 i 4, mitjana 3. Seed 1: un model, `a` 0.7, pendent de `b` -1, i
-    # un sense contribució. Seed 2: cap model amb contribució. `c` és zero a tot arreu.
-    # La mitjana del pendent de `b`, 1, positiva: en contra la seed 1, negativa, i la 2.
-    # `a` per sobre de `b` a la mitjana, 0.6 contra 0.4: en contra la 0, empatada, i la
-    # 2. El de `c`, 0, no té signe: les tres en contra.
+    """The elastic net leaves whole groups at zero, like the nuclear and the coal."""
+    # Seed 0, two models: shares of `a` 0.6 and 0.4, mean 0.5, tied with `b`; slopes of
+    # `b` 2 and 4, mean 3. Seed 1: one model, `a` 0.7, slope of `b` -1, and one without
+    # contribution. Seed 2: no model with contribution. `c` is zero everywhere. The mean
+    # of the slope of `b`, 1, positive: against it seed 1, negative, and 2. `a` above
+    # `b` at the mean, 0.6 against 0.4: against it 0, tied, and 2. That of `c`, 0, has
+    # no sign: the three against it.
     selected = np.zeros((24, 2), dtype=bool)
     selected[:, 0] = True
     fits = {
@@ -140,7 +141,7 @@ def test_each_seed_counts_once_and_one_showing_nothing_counts_against():
     rows = part_ii_main({"elastic_net": fits}, {"elastic_net": {"selection": True}})
     assert _measured(rows, "share", subject="a") == [0.5, 0.7]
     assert _measured(rows, "share_mean", subject="a") == [pytest.approx(0.6)]
-    # Desviació mostral de 0.5 i 0.7: √((0.1² + 0.1²) / 1).
+    # Sample deviation of 0.5 and 0.7: √((0.1² + 0.1²) / 1).
     assert _measured(rows, "share_std", subject="a") == [pytest.approx(0.02**0.5)]
     assert _measured(rows, "slope_mean", subject="b") == [1.0]
     assert _measured(rows, "sign", subject="b") == [1]
@@ -156,8 +157,8 @@ def test_each_seed_counts_once_and_one_showing_nothing_counts_against():
 
 
 def test_a_partner_counts_where_it_is_among_a_seed_s_three_strongest():
-    # A la seed 0 els tres més forts amb `s` són `g1`, `g3` i `g2`; a la 1, `g2`, `g4` i
-    # `g1`. La força de `g1`, 3 i 1, de mitjana 2.
+    # At seed 0 the three strongest with `s` are `g1`, `g3` and `g2`; at 1, `g2`, `g4`
+    # and `g1`. The strength of `g1`, 3 and 1, of mean 2.
     first = {"g1": 3.0, "g2": 1.0, "g3": 2.0, "g4": 0.5}
     second = {"g1": 1.0, "g2": 4.0, "g3": 0.2, "g4": 3.0}
     fits = {
@@ -178,8 +179,8 @@ def test_a_partner_counts_where_it_is_among_a_seed_s_three_strongest():
 def test_a_seed_s_stability_by_hand():
     from epf.shared.tables import _stability
 
-    # Dos models, dues files, un grup: 1 i 3, i 3 i 3. Desviació mostral de cada fila,
-    # √2 i 0, de mitjana √2 / 2; contribució absoluta mitjana (1 + 3 + 3 + 3) / 4.
+    # Two models, two rows, one group: 1 and 3, and 3 and 3. Sample deviation of each
+    # row, √2 and 0, of mean √2 / 2; mean absolute contribution (1 + 3 + 3 + 3) / 4.
     models = [
         {"rows": np.array([[1.0], [3.0]]), "magnitudes": {"a": 2.0}},
         {"rows": np.array([[3.0], [3.0]]), "magnitudes": {"a": 3.0}},
@@ -190,18 +191,19 @@ def test_a_seed_s_stability_by_hand():
 
 
 def test_a_group_order_writes_a_tie_as_one():
-    """L'elastic net deixa dos grups a zero, i cap no va per sobre de l'altre."""
+    """The elastic net leaves two groups at zero, and neither goes above the other."""
     from epf.shared.tables.part_ii_secondary import _order
 
     assert _order({"a": 0.25, "b": 0.5, "c": 0.25}) == "b > a = c"
 
 
 def test_the_secondary_measures_by_hand():
-    # Tres models, dos a la seed 0. Parts (0.6, 0.3, 0.1), (0.4, 0.5, 0.1) i
-    # (0.7, 0.2, 0.1): rangs (3, 2, 1), (2, 3, 1) i (3, 2, 1), Spearman 0.5, 1 i 0.5,
-    # de mitjana 2 / 3; dos ordres, un de dos models. Entre seeds, de la part de `a`,
-    # 6, 4 i 7 desenes: 24 / 42 de la suma de quadrats. Magnituds de `a` i `b`, 2 i 1,
-    # 1 i 2, 3 i 1: diferències 1, -1 i 2, de mitjana positiva, i un model en contra.
+    # Three models, two at seed 0. Shares (0.6, 0.3, 0.1), (0.4, 0.5, 0.1) and (0.7,
+    # 0.2, 0.1): ranks (3, 2, 1), (2, 3, 1) and (3, 2, 1), Spearman 0.5, 1 and 0.5, of
+    # mean 2 / 3; two orders, one of two models. Between seeds, of the share of `a`, 6,
+    # 4 and 7 tenths: 24 / 42 of the sum of squares. Magnitudes of `a` and `b`, 2 and 1,
+    # 1 and 2, 3 and 1: differences 1, -1 and 2, of positive mean, and one model
+    # against.
     fits = {
         (0, 0): _summary(
             (0.6, 0.3, 0.1), (1.0, 1.0), magnitudes={"a": 2.0, "b": 1.0, "c": 0.1}
@@ -225,14 +227,14 @@ def test_the_secondary_measures_by_hand():
     ]
     assert _measured(rows, "stability_index", subject="a") == [pytest.approx(0.1)]
     assert len(_measured(rows, "model_share")) == 9
-    # Els pendents, tots 1, no tenen dispersió.
+    # The slopes, all 1, have no dispersion.
     assert np.isnan(_measured(rows, "between_seeds_slope", subject="b")[0])
 
 
 def test_two_families_agreements_by_hand():
-    # Parts (0.5, 0.3, 0.2) i (0.2, 0.3, 0.5): rànquings oposats, -1, cap parell
-    # d'acord, els tres primers els mateixos però només el del mig al seu lloc; pendents
-    # (1, -1) i (1, 1), un signe de dos.
+    # Shares (0.5, 0.3, 0.2) and (0.2, 0.3, 0.5): opposite rankings, -1, no pair in
+    # agreement, the first three the same but only the middle one at its place; slopes
+    # (1, -1) and (1, 1), one sign of two.
     magnitudes = {"a": 1.0, "b": 2.0, "c": 3.0}
     first = {(0, 0): _summary((0.5, 0.3, 0.2), (1.0, -1.0), magnitudes=magnitudes)}
     second = {(0, 0): _summary((0.2, 0.3, 0.5), (1.0, 1.0), magnitudes=magnitudes)}
@@ -261,7 +263,7 @@ def test_two_families_agreements_by_hand():
 
 
 def test_two_families_agreements_pair_their_groups_by_name():
-    """Cada família ordena els grups com la seva matriu, i es comparaven per posició."""
+    """Each family orders groups as its matrix, and they were compared by position."""
     magnitudes = {"a": 1.0, "b": 2.0, "c": 3.0}
     first = {(0, 0): _summary((0.5, 0.3, 0.2), (1.0, -1.0), magnitudes=magnitudes)}
     shuffled = _summary((0.2, 0.3, 0.5), (1.0, 1.0), magnitudes=magnitudes)
@@ -281,8 +283,8 @@ def test_two_families_agreements_pair_their_groups_by_name():
 
 
 def test_the_late_evening_and_the_own_hour_by_hand():
-    # Un dia: la columna de l'hora k del preu contribueix k + 100 h a l'hora prevista
-    # h. A la mateixa hora, 101 h; de mitjana a les 21, 22 i 23, 22 + 100 h.
+    # One day: the column of hour k of the price contributes k + 100 h to the predicted
+    # hour h. At the same hour, 101 h; on average at 21, 22 and 23, 22 + 100 h.
     hours = np.arange(24)
     values = hours[None, :] + 100.0 * hours[:, None]
     model = {
@@ -300,7 +302,7 @@ def test_the_late_evening_and_the_own_hour_by_hand():
 def test_the_date_probe_s_counter_share_by_hand():
     from epf.shared.tables.measures import counter_share
 
-    # Mitjanes del valor absolut 1, 2 i 2: la part del comptador és 2 de 5.
+    # Means of the absolute value 1, 2 and 2: the share of the counter is 2 of 5.
     model = {
         "values": np.array([[1.0, -2.0, 3.0], [-1.0, 2.0, -1.0]]),
         "columns": np.array(["price_lag1_h00", "day_counter", "hour"]),
@@ -310,7 +312,7 @@ def test_the_date_probe_s_counter_share_by_hand():
 
 
 def test_a_group_no_model_reads_has_no_stability_index():
-    """Un grup que l'elastic net deixa a zero a tot arreu no té cap importància."""
+    """A group that the elastic net leaves at zero everywhere has no importance."""
     fits = {
         (0, 0): _summary(
             (0.6, 0.4, 0.0), (1.0, 0.0), magnitudes={"a": 2.0, "b": 1.0, "c": 0.0}

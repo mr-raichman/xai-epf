@@ -1,7 +1,7 @@
 def test_a_new_run_is_named_by_its_set_and_day_and_listed_with_its_kind_and_set_alone(
     tmp_path, monkeypatch
 ):
-    """Un nom equivocat no fallaria: faria continuar una altra passada."""
+    """A wrong name would not fail: it would make another pass continue."""
     import datetime
 
     from epf.shared import pass_names, paths
@@ -12,7 +12,7 @@ def test_a_new_run_is_named_by_its_set_and_day_and_listed_with_its_kind_and_set_
     for smoke in (False, True):
         for set_name in ("WITH_PRICE", "WITHOUT_PRICE"):
             pass_names.next_run(smoke, set_name, minute).mkdir(parents=True)
-    # Una carpeta d'un altre nom no és cap passada.
+    # A folder of another name is not a pass.
     (paths.runs(False, "WITH_PRICE") / "baseline").mkdir()
     assert [path.name for path in pass_names.named_runs(False, "WITH_PRICE")] == [
         "with_price_22-10"

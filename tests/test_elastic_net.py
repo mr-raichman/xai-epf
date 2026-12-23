@@ -7,13 +7,13 @@ from epf.run.regression import _by_hour, _prepared, _Scaler, attribute_rows, fit
 
 PENALTY, MIXING = 0.01, 0.5
 
-# Hores en què la previsió solar val zero tots els dies, i l'hora del vespre en què val
-# zero més de la meitat dels dies: les dues formes que pren a les dades de debò.
+# Hours at which the solar forecast is zero every day, and the evening hour at which
+# it is zero more than half of the days: the two forms it takes in the real data.
 NIGHT, EVENING = (0, 1, 2, 3, 4, 5, 23), 20
 
 
 def per_hour_table(days=120, seed=0):
-    """Torna la matriu per hora d'unes sèries sintètiques."""
+    """Return the hourly matrix of some synthetic series."""
     import pandas as pd
 
     from epf.run.matrix import matrices
@@ -72,10 +72,10 @@ def test_solar_leaves_the_night_hours_and_keeps_its_evening_without_mad():
 
 
 def test_over_the_rows_it_was_fitted_on_each_contribution_averages_zero():
-    """La propietat que en fa valors de SHAP, que la suma no podria veure.
+    """The property that makes SHAP values of them, which the sum could not see.
 
-    El centre és la mitjana de les files d'ajust de l'hora, i per això la base és la
-    predicció mitjana d'aquelles files; la suma es compleix amb qualsevol centre.
+    The centre is the mean of the fitting rows of the hour, and that is why the base is
+    the mean prediction of those rows; the sum holds with any centre.
     """
     X, y = per_hour_table()
     model = fit_rows(X, y, PENALTY, MIXING)
@@ -89,10 +89,10 @@ def test_over_the_rows_it_was_fitted_on_each_contribution_averages_zero():
 
 
 def test_moving_one_column_of_a_row_moves_only_its_own_contribution():
-    """Una contribució a una altra columna sumaria igual, amb la mateixa mitjana.
+    """A contribution to another column would sum the same, with the same mean.
 
-    L'ordre de la matriu del model, les escalades i després les dummies, no és el de la
-    matriu per hora.
+    The order of the model's matrix, the scaled ones and then the dummies, is not that
+    of the hourly matrix.
     """
     X, y = per_hour_table()
     model = fit_rows(X, y, PENALTY, MIXING)
@@ -109,8 +109,9 @@ def test_moving_one_column_of_a_row_moves_only_its_own_contribution():
 def test_the_base_and_the_contributions_return_the_rows_own_prediction():
     from epf.run.regression import predict_rows
 
-    # Dos camins independents: les contribucions surten de `coef_` i `intercept_`, la
-    # predicció de `predict`, i `sinh` torna aquesta al preu que dona el model.
+    # Two independent paths: the contributions come from `coef_` and `intercept_`, the
+    # prediction from `predict`, and `sinh` returns the latter to the price the model
+    # gives.
     X, y = per_hour_table()
     model = fit_rows(X, y, PENALTY, MIXING)
     explained = attribute_rows(model, X)
@@ -124,17 +125,17 @@ def test_the_base_and_the_contributions_return_the_rows_own_prediction():
 
 
 def test_each_sequence_starts_at_the_smallest_penalty_that_empties_every_hour():
-    """Mal escalada, la seqüència començaria lluny del model buit, o a dins seu.
+    """Badly scaled, the sequence would begin far from the empty model, or inside it.
 
-    Com una escala sense centrar o d'una sola hora; la graella semblaria igual de bona.
+    Like a scale without centring or of a single hour; the grid would look just as good.
     """
     from sklearn.linear_model import ElasticNetCV
 
     from epf.run.elastic_net_search import _penalties
 
-    # Que una mica per sota el model ja no sigui buit no es pot comprovar ajustant: el
-    # solucionador torna el model buit mentre la diferència li cap a la tolerància. Es
-    # compara amb el primer càstig de `ElasticNetCV`, hora per hora.
+    # That a little below it the model is no longer empty cannot be checked by fitting:
+    # the solver returns the empty model while the difference fits within its tolerance.
+    # It is compared with the first penalty of `ElasticNetCV`, hour by hour.
     X, y = per_hour_table()
     for mixing, steps in _penalties(X, y).items():
         theirs = [
@@ -149,9 +150,9 @@ def test_each_sequence_starts_at_the_smallest_penalty_that_empties_every_hour():
 
 
 def test_each_hours_design_is_standardized_over_its_fitting_rows():
-    """Sense estandarditzar, el càstig pesaria cada columna per la seva escala.
+    """Without standardizing, the penalty would weigh each column by its scale.
 
-    Com fa `lasso.m` amb les d'Uniejewski et al. (2016), les dummies també.
+    As `lasso.m` does with those of Uniejewski et al. (2016), the dummies too.
     """
     X, y = per_hour_table()
     for rows in _by_hour(X):
@@ -160,8 +161,8 @@ def test_each_hours_design_is_standardized_over_its_fitting_rows():
         assert np.allclose(design.std(axis=0), 1)
 
 
-# La previsió solar a les 20 h: zero més de la meitat dels dies, milers de MW la resta,
-# de manera que la seva MAD és zero tot i que es mou.
+# The solar forecast at 20 h: zero more than half of the days, thousands of MW the
+# rest, so that its MAD is zero although it moves.
 EVENING_SOLAR = np.array([0.0] * 6 + [900.0, 2500.0, 4641.0, 1200.0])
 
 
@@ -172,8 +173,8 @@ def test_the_scaler_round_trips():
 
 
 def test_each_column_gets_its_own_median_and_spread():
-    # Una columna al voltant de 0 i una altra al voltant de 1000. Amb una mediana
-    # compartida, la primera columna quedaria tota desplaçada cap avall.
+    # A column around 0 and another around 1000. With a shared median, the first column
+    # would be left all shifted downwards.
     values = np.array([[0.0, 1000.0], [1.0, 1002.0], [2.0, 1004.0], [3.0, 1006.0]])
     scaler = _Scaler(values, ["a", "b"])
     assert list(scaler.median) == [1.5, 1003.0]
