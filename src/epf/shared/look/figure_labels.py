@@ -3,31 +3,24 @@
 A group of columns, with its unit, a column of the calendar and a family.
 """
 
+from typing import NamedTuple
+
 from epf.shared.calendar.calendar_columns import DAY_OF_WEEK, DAY_OF_WEEK_COLUMNS, HOUR
-from epf.shared.groups import series_groups
 from epf.shared.groups.seriesless_groups import CALENDAR, DATE
-from epf.shared.information_sets.information import SERIES, kind_of
 from epf.shared.units import UNITLESS
 
-# Each group some information set makes, with its series and its lag.
-_GROUPS = series_groups.groups()
 
-# What each group of columns is called in the figures: the name of its series, and at a
-# lag followed by the day, ", D-1".
-GROUP_LABELS = {
-    **{
-        name: SERIES[series].label + (f", D-{lag}" if lag else "")
-        for name, (series, lag) in _GROUPS.items()
-    },
-    CALENDAR: "calendari",
-    DATE: "comptador de dies",
-}
+class _Group(NamedTuple):
+    """What a group of columns is called in the figures, and the unit of its values."""
 
-# The unit of each group of columns, that of its series in the dataset.
-GROUP_UNITS = {
-    **{name: kind_of(series).unit for name, (series, _) in _GROUPS.items()},
-    CALENDAR: UNITLESS,
-    DATE: "dies",
+    label: str
+    unit: str
+
+
+# The groups that come from no series.
+_SERIESLESS = {
+    CALENDAR: _Group("calendari", UNITLESS),
+    DATE: _Group("comptador de dies", "dies"),
 }
 
 # What each column of the calendar is called in the figures; day 0 of the week is
@@ -58,3 +51,19 @@ FAMILY_LABELS = {
     "naive_previous_week": "setmana anterior",
     "naive_previous_day": "dia anterior",
 }
+
+
+def group(name):
+    """Return the label and the unit of a group of columns, as a `_Group`.
+
+    The label is the name of its series, and at a lag followed by the day, `, D-1`; the
+    unit, that of its series in the dataset.
+    """
+    from epf.shared.groups import series_groups
+    from epf.shared.information_sets.information import SERIES, kind_of
+
+    if name in _SERIESLESS:
+        return _SERIESLESS[name]
+    series, lag = series_groups.groups()[name]
+    label = SERIES[series].label + (f", D-{lag}" if lag else "")
+    return _Group(label, kind_of(series).unit)

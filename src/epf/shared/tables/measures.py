@@ -5,12 +5,10 @@ from typing import Any
 
 import numpy as np
 
-from epf.shared.information_sets import information, series_column
 from epf.shared.shared.saved_explanations.contributions import contributions
 
-# The group of the day before's price, and its hours 22 to 24, 21 to 23 counted from
-# 0: the evening that Uniejewski et al. (2016) find chosen more than the hour itself.
-_PRICE = series_column.column(information.PRICE, 1)
+# The hours 22 to 24 of the day before's price, 21 to 23 counted from 0: the evening
+# that Uniejewski et al. (2016) find chosen more than the hour itself.
 _LATE_HOURS = [21, 22, 23]
 
 
@@ -59,16 +57,16 @@ def _strengths(model):
     }
 
 
-def _evening(model, values):
+def _evening(model, values, name):
     """Return the mean absolute contribution of the day before's price, at each hour.
 
-    `values` are the contributions of a model that reads its 24 hours. At each predicted
-    hour, that of the same hour, `own_hour`, and the mean of those of `_LATE_HOURS`,
-    `late_evening`.
+    `values` are the contributions of a model that reads its 24 hours, in the group
+    `name`. At each predicted hour, that of the same hour, `own_hour`, and the mean of
+    those of `_LATE_HOURS`, `late_evening`.
     """
     from epf.shared.shared.saved_explanations.group_members import members
 
-    price = members(model, _PRICE)
+    price = members(model, name)
     # At each predicted hour, of each hour of the price.
     heat = np.array(
         [np.abs(rows[:, price]).mean(axis=0) for rows in _by_predicted_hour(values)]
@@ -104,6 +102,7 @@ def summarised(
     hour, `own_hour`, and on average at those of `_LATE_HOURS`, `late_evening`.
     """
     from epf.shared.calendar.hours_per_day import HOURS_PER_DAY
+    from epf.shared.information_sets import information, series_column
     from epf.shared.shared.dependence_groups import present
     from epf.shared.shared.saved_explanations.contribution_unit import unit
     from epf.shared.shared.saved_explanations.group_contributions import by_group
@@ -121,8 +120,9 @@ def summarised(
         "magnitudes": dict(zip(names, np.abs(rows).mean(axis=0).tolist(), strict=True)),
         "rows": rows,
     }
-    if np.sum(groups == _PRICE) == HOURS_PER_DAY:
-        found |= _evening(model, values)
+    price = series_column.column(information.PRICE, 1)
+    if np.sum(groups == price) == HOURS_PER_DAY:
+        found |= _evening(model, values, price)
     if selection:
         found["columns"] = model["columns"].tolist()
         found["selected"] = np.array(

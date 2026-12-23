@@ -266,7 +266,7 @@ def _groups(main, secondary, interpreted, colours):
         _models(panel, secondary, family, names)
         _titled(panel, family, None)
     panel.xticks(
-        positions, [figure_labels.GROUP_LABELS[name] for name in names], turned=90
+        positions, [figure_labels.group(name).label for name in names], turned=90
     )
     figure.label_once(drawing, xlabel=None, ylabel=("part de la importància", UNITLESS))
     return drawing
@@ -354,7 +354,7 @@ def _swarm(panel, model, rng):
             as_image=True,
         )
     panel.yticks(
-        np.arange(len(order)), [figure_labels.GROUP_LABELS[names[j]] for j in order]
+        np.arange(len(order)), [figure_labels.group(names[j]).label for j in order]
     )
     return contribution_unit.unit(model)
 

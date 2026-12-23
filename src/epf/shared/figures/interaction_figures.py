@@ -78,7 +78,7 @@ def _of_series(name, whole, by_group, partners, coloured, colour, unit):
     for panel, partner in zip(others, partners, strict=False):
         _interaction(drawing, panel, x, by_group[partner], partner, coloured[partner])
     figure.label_once(
-        drawing, (figure_labels.GROUP_LABELS[name], "GW"), ("contribució", unit)
+        drawing, (figure_labels.group(name).label, "GW"), ("contribució", unit)
     )
     return drawing
 
@@ -96,6 +96,7 @@ def _interaction(drawing, panel, x, y, partner, values):
     """
     from epf.shared.look.unit_label import unit_label
 
+    label, unit = figure_labels.group(partner)
     panel.points(
         x,
         y,
@@ -103,10 +104,5 @@ def _interaction(drawing, panel, x, y, partner, values):
         scale=figure.VALUE_SCALE,
         **figure.point_style(x.size, coloured=True),
     )
-    figure.colorbar(
-        drawing,
-        panel,
-        panel,
-        unit_label("valor del grup", figure_labels.GROUP_UNITS[partner]),
-    )
-    panel.title(f"amb {figure_labels.GROUP_LABELS[partner]}")
+    figure.colorbar(drawing, panel, panel, unit_label("valor del grup", unit))
+    panel.title(f"amb {label}")
