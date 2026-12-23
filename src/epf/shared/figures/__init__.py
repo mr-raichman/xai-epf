@@ -7,9 +7,9 @@ numbers that appear in them are those of its files.
 import numpy as np
 
 from epf.shared import families
-from epf.shared.figures import measure_number, measure_rows
-from epf.shared.look import figure, figure_labels, unit_label
-from epf.shared.units import PRICE_UNITS
+from epf.shared.figures import measure_rows
+from epf.shared.look import figure, figure_labels
+from epf.shared.units import PRICE_UNITS, UNITLESS
 
 # The panels per row of the rMAE by breakdown, and the height of each one over its
 # width.
@@ -17,14 +17,14 @@ _BREAKDOWN_PER_ROW = 3
 _BREAKDOWN_ASPECT = 0.8
 
 # Each breakdown of the rMAE, by the name of its figure: the measure, the key the
-# breakdown goes in and the axis's title.
+# breakdown goes in and the axis's title, with its unit.
 _BREAKDOWNS = {
-    "rmae_by_hour": ("rmae", "hour", "hora del dia"),
-    "rmae_by_year": ("rmae_year", "subject", "any"),
+    "rmae_by_hour": ("rmae", "hour", ("hora del dia", UNITLESS)),
+    "rmae_by_year": ("rmae_year", "subject", ("any", UNITLESS)),
     "rmae_by_decile": (
         "rmae_decile",
         "subject",
-        unit_label.unit_label("límit superior del decil del preu real", PRICE_UNITS),
+        ("límit superior del decil del preu real", PRICE_UNITS),
     ),
 }
 
@@ -56,6 +56,10 @@ _BEESWARM_RANGE = (0.05, 0.95)
 # The height of the Spearman correlation, in mm.
 _SPEARMAN_HEIGHT = 70
 
+# The shade of the model's colour each contribution of the day before's price takes: at
+# the same hour, and in the evening.
+_EVENING_SHADES = {"own_hour": 0, "late_evening": 2}
+
 
 def _complete(where):
     """Return the complete families of a pass, in the families' order.
@@ -72,118 +76,147 @@ def _complete(where):
     ]
 
 
-def _performance(where, main, complete, colours):
-    """Draw the R², the MAE and the rMAE of each family on the test, one per row.
+def _labels(named):
+    """Return what each family of `named` is called."""
+    return [figure_labels.FAMILY_LABELS[family] for family in named]
+
+
+def _titled(panel, family, unit):
+    """Write over a panel what its family is called, and the unit it is in.
+
+    `None` where every family is in the same one, or in none.
+    """
+    label = figure_labels.FAMILY_LABELS[family]
+    panel.title(label if unit is None else f"{label}, en {unit}")
+
+
+def _performance(main, complete, colours):
+    """Return the R², the MAE and the rMAE of each family on the test, one per row.
 
     Of the complete families, `complete`, from the numbers of `part_i_main.csv`, `main`.
-    The best configuration of each seed with a marker of the family's colour, and the
-    others with a small and transparent one behind; the rMAE, with a line at 1, only if
-    the pass has the copy that divides it. The first family, at the top.
+    The rMAE, with a line at 1, only if the pass has the copy that divides it. The first
+    family, at the top.
     """
+    from epf.shared.look.unit_label import unit_label
+
     # Three long titles do not fit side by side.
-    metrics = [("r2", "R²"), ("mae", unit_label.unit_label("MAE", PRICE_UNITS))]
-    if (main["measure"] == "rmae").any():
+    metrics = [("r2", "R²"), ("mae", unit_label("MAE", PRICE_UNITS))]
+    if measure_rows.having(main, "rmae", complete):
         metrics.append(("rmae", "rMAE"))
     drawing = figure.canvas(
         1, len(metrics), figure.rows_height(len(complete)), shared_y=True
     )
     positions = np.arange(len(complete))[::-1]
+    placed = list(zip(positions, complete, strict=True))
     for panel, (metric, label) in zip(drawing.panels, metrics, strict=True):
-        for position, family in zip(positions, complete, strict=True):
-            found = measure_rows.rows(main, metric, family)
-            for best, marker, opacity in (
-                (False, figure.MARKER_SIZE / 2, figure.POINT_OPACITY),
-                (True, figure.MARKER_SIZE, 1),
-            ):
-                values = found.loc[(found["rank"] == 0) == best, "value"].astype(float)
-                panel.dots(
-                    values,
-                    [position] * len(values),
-                    colour=colours[family],
-                    size=marker,
-                    opacity=opacity,
-                )
+        _scores(panel, main, metric, placed, colours)
         if metric == "rmae":
             panel.vertical(1, **figure.REFERENCE_LINE)
         panel.xlabel(label)
-    drawing.panels[0].yticks(
-        positions, [figure_labels.FAMILY_LABELS[family] for family in complete]
-    )
-    figure.save(drawing, where, "performance")
+    drawing.panels[0].yticks(positions, _labels(complete))
+    return drawing
 
 
-def _breakdowns(where, secondary, complete, colours):
-    """Draw the rMAE of each family by hour, by year and by price decile.
+def _scores(panel, main, metric, placed, colours):
+    """Draw a metric of each family of `placed`, `(position, family)`, from `main`.
 
-    From the numbers of `part_i_secondary.csv`, `secondary`, of the complete families,
-    `complete`: a panel per family, each seed light and its mean solid, and a last one
-    with the mean of each family; a line at 1, that of the copy that divides it. The
-    hours, from 1 to 24, and the deciles, by their upper limit. Without the copy, it
-    draws none.
+    The best configuration of each seed with a marker of the family's colour, and the
+    others with a small and transparent one behind.
     """
-    import pandas as pd
-
-    for name, (measure, key, xlabel) in _BREAKDOWNS.items():
-        found = {
-            family: measure_rows.rows(secondary, measure, family).dropna(subset=[key])
-            for family in complete
-        }
-        shown = [family for family in complete if not found[family].empty]
-        if not shown:
-            return
-        drawing = figure.panel_grid(
-            len(shown) + 1,
-            _BREAKDOWN_PER_ROW,
-            _BREAKDOWN_ASPECT,
-            shared_x=True,
-            shared_y=False,
+    for position, family in placed:
+        best = measure_rows.rows(main, metric, family, rank=0)
+        found = measure_rows.rows(main, metric, family)
+        others = found[found["rank"] > 0]
+        panel.dots(
+            others["value"],
+            [position] * len(others),
+            colour=colours[family],
+            size=figure.MARKER_SIZE / 2,
+            opacity=figure.POINT_OPACITY,
         )
-        total = drawing.panels[len(shown)]
-        for panel, family in zip(drawing.panels, shown, strict=False):
-            rows = found[family].assign(place=found[family][key].astype(int))
-            for seed, one in rows.sort_values("place").groupby("seed", dropna=False):
-                x = one["place"] + (key == "hour")
-                values = one["value"].astype(float)
-                if pd.isna(seed):
-                    for each in (panel, total):
-                        each.line(
-                            x, values, colour=colours[family], dots=figure.MARKER_SIZE
-                        )
-                else:
-                    panel.line(
-                        x,
-                        values,
-                        colour=colours[family],
-                        opacity=figure.BAND_OPACITY,
-                        dots=figure.MARKER_SIZE,
-                    )
-            panel.title(figure_labels.FAMILY_LABELS[family])
-        total.title("totes les famílies")
-        places = sorted(set(found[shown[0]][key].astype(int)))
-        if key == "hour":
-            ticks = [place + 1 for place in places][::_HOUR_STEP]
-            labels = [str(tick) for tick in ticks]
-        elif measure == "rmae_decile":
-            ticks = places
-            tops = [
-                measure_number.number(
-                    secondary, "price_decile_top", None, subject=str(place)
-                )
-                for place in places
-            ]
-            labels = [figure.catalan(f"{top:.0f}") for top in tops]
-        else:
-            ticks, labels = places, [str(place) for place in places]
-        turned = 90 if sum(map(len, labels)) > _LEVEL_CHARACTERS else 0
-        for panel in drawing.panels[: len(shown) + 1]:
-            panel.horizontal(1, **figure.REFERENCE_LINE)
-            panel.xticks(ticks, labels, turned=turned)
-        figure.label_once(drawing, xlabel, "rMAE")
-        figure.save(drawing, where, name)
+        panel.dots(
+            best["value"],
+            [position] * len(best),
+            colour=colours[family],
+            size=figure.MARKER_SIZE,
+            opacity=1,
+        )
+
+
+def _breakdown(name, secondary, complete, colours):
+    """Return the rMAE of each family by hour, by year or by price decile.
+
+    It is that of `name` in `_BREAKDOWNS`, from the numbers of `part_i_secondary.csv`,
+    `secondary`, of the complete families, `complete`: a panel per family, each seed
+    light and its mean solid, and a last one with the mean of each family; a line at 1,
+    that of the copy that divides it. The hours, from 1 to 24, and the deciles, by their
+    upper limit. `None` without the copy.
+    """
+    measure, key, xlabel = _BREAKDOWNS[name]
+    found = {
+        family: measure_rows.rows(secondary, measure, family).dropna(subset=[key])
+        for family in complete
+    }
+    shown = {
+        family: rows.assign(place=rows[key].astype(int) + (key == "hour"))
+        for family, rows in found.items()
+        if not rows.empty
+    }
+    if not shown:
+        return None
+    drawing = figure.panel_grid(
+        len(shown) + 1,
+        _BREAKDOWN_PER_ROW,
+        _BREAKDOWN_ASPECT,
+        shared_x=True,
+        shared_y=False,
+    )
+    total = drawing.panels[len(shown)]
+    for panel, (family, rows) in zip(drawing.panels, shown.items(), strict=False):
+        _seeds(panel, total, rows, colours[family])
+        _titled(panel, family, None)
+    total.title("totes les famílies")
+    ticks = sorted(set(next(iter(shown.values()))["place"]))
+    if key == "hour":
+        ticks = ticks[::_HOUR_STEP]
+    labels = [str(tick) for tick in ticks]
+    if measure == "rmae_decile":
+        labels = [_decile_top(secondary, label) for label in labels]
+    turned = 90 if sum(map(len, labels)) > _LEVEL_CHARACTERS else 0
+    for panel in drawing.panels[: len(shown) + 1]:
+        panel.horizontal(1, **figure.REFERENCE_LINE)
+        panel.xticks(ticks, labels, turned=turned)
+    figure.label_once(drawing, xlabel, ("rMAE", UNITLESS))
+    return drawing
+
+
+def _seeds(panel, total, found, colour):
+    """Draw the rMAE of a family at each `place` of `found`, of its `colour`.
+
+    That of each seed, light, in `panel`, and their mean, solid, there and in `total`.
+    """
+    seeds = found[found["seed"].notna()].sort_values("place")
+    for _, one in seeds.groupby("seed"):
+        panel.line(
+            one["place"],
+            one["value"],
+            colour=colour,
+            opacity=figure.BAND_OPACITY,
+            dots=figure.MARKER_SIZE,
+        )
+    mean = found[found["seed"].isna()].sort_values("place")
+    for each in (panel, total):
+        each.line(mean["place"], mean["value"], colour=colour, dots=figure.MARKER_SIZE)
+
+
+def _decile_top(secondary, decile):
+    """Return the upper limit of a price decile, as the axis writes it."""
+    top = measure_rows.number(secondary, "price_decile_top", None, subject=decile)
+    return figure.catalan(f"{top:.0f}")
 
 
 def _density(where, complete):
-    """Draw the actual price against the forecast of each family, as a density.
+    """Return the actual price against the forecast of each family, as a density.
 
     All the test rows of the best configuration of each seed of the complete families,
     `complete`, a panel per family with the same bins and the same colour scale, so that
@@ -208,18 +241,14 @@ def _density(where, complete):
     for panel, family in zip(drawing.panels, complete, strict=False):
         panel.density(*pairs[family], edges=edges, least=1, most=top)
         panel.line(edges[[0, -1]], edges[[0, -1]], **figure.REFERENCE_LINE)
-        panel.title(figure_labels.FAMILY_LABELS[family])
-    figure.label_once(
-        drawing,
-        unit_label.unit_label("preu real", PRICE_UNITS),
-        unit_label.unit_label("previsió", PRICE_UNITS),
-    )
+        _titled(panel, family, None)
+    figure.label_once(drawing, ("preu real", PRICE_UNITS), ("previsió", PRICE_UNITS))
     figure.colorbar(drawing, panel, drawing.panels, "hores a la casella")
-    figure.save(drawing, where, "actual_against_forecast")
+    return drawing
 
 
-def _groups(where, main, secondary, interpreted, colours):
-    """Draw the importance of each group, one interpreted family per panel.
+def _groups(main, secondary, interpreted, colours):
+    """Return the importance of each group, one interpreted family per panel.
 
     From the numbers of Part II, `main` and `secondary`: the mean of the seeds in a bar,
     of the family's colour, and each fitted model in a point.
@@ -232,81 +261,106 @@ def _groups(where, main, secondary, interpreted, colours):
         names = list(means["subject"])
         positions = np.arange(len(names))
         panel.bars(
-            positions,
-            means["value"].astype(float),
-            colour=colours[family],
-            width=figure.BAR_WIDTH,
+            positions, means["value"], colour=colours[family], width=figure.BAR_WIDTH
         )
-        models = measure_rows.rows(secondary, "model_share", family)
-        for _, one in models.groupby(["seed", "rank"]):
-            panel.dots(
-                positions,
-                one.set_index("subject").loc[names, "value"].astype(float),
-                colour=figure.TEXT_COLOUR,
-                size=figure.MARKER_SIZE,
-                opacity=figure.POINT_OPACITY,
-            )
-        panel.title(figure_labels.FAMILY_LABELS[family])
-    drawing.panels[len(interpreted) - 1].xticks(
+        _models(panel, secondary, family, names)
+        _titled(panel, family, None)
+    panel.xticks(
         positions, [figure_labels.GROUP_LABELS[name] for name in names], turned=90
     )
-    figure.label_once(drawing, xlabel=None, ylabel="part de la importància")
-    figure.save(drawing, where, "groups")
+    figure.label_once(drawing, xlabel=None, ylabel=("part de la importància", UNITLESS))
+    return drawing
+
+
+def _models(panel, secondary, family, names):
+    """Draw the importance of each group of `names` in each fitted model of a family."""
+    models = measure_rows.rows(secondary, "model_share", family)
+    for _, one in models.groupby(["seed", "rank"]):
+        panel.dots(
+            np.arange(len(names)),
+            one.set_index("subject").loc[names, "value"],
+            colour=figure.TEXT_COLOUR,
+            size=figure.MARKER_SIZE,
+            opacity=figure.POINT_OPACITY,
+        )
+
+
+def _first_explained(folder):
+    """Return the seed and the file of the first model of a family with contributions.
+
+    In order of seed and of configuration: the best configuration of the first seed, if
+    it has any. `None` if no model has any.
+    """
+    from epf.shared.family_folders.fitted_files import fitted_files
+
+    for (seed, _), path in fitted_files(folder).items():
+        with np.load(path) as model:
+            if np.any(model["values"]):
+                return seed, path
+    return None
 
 
 def _beeswarm(where, interpreted):
-    """Draw the contribution of each group to each row, one family per panel.
+    """Return the contribution of each group to each row, one family per panel.
 
     From the first fitted model of each family with some contribution, the best
-    configuration of the first seed: a point per row, painted by the group's value at
-    the row's hour between the quantiles of `_BEESWARM_RANGE`, and the group that weighs
-    most, at the top, as the summary by groups of Pesenti and O'Sullivan (2026).
+    configuration of the first seed.
     """
     from epf.shared import seeded
-    from epf.shared.figures import first_explained, group_values
-    from epf.shared.groups import group_order
-    from epf.shared.shared.saved_explanations import contributions
 
     drawing = figure.panel_grid(
         len(interpreted), 1, _BEESWARM_ASPECT, shared_x=False, shared_y=False
     )
     rng = np.random.default_rng(seeded.seeded("beeswarm"))
     for panel, family in zip(drawing.panels, interpreted, strict=True):
-        _, path = first_explained.first_explained(where / family)
+        _, path = _first_explained(where / family)
         with np.load(path) as model:
-            values = np.asarray(contributions.contributions(model), dtype=np.float64)
-            groups = np.array([str(group) for group in model["groups"]])
-            names = group_order.ordered(dict.fromkeys(groups))
-            by_group = np.stack(
-                [values[:, groups == name].sum(axis=1) for name in names], axis=1
-            )
-            coloured = group_values.group_values(model, len(values))
-            unit = str(model["unit"])
-        order = np.argsort(np.abs(by_group).mean(axis=0), kind="stable")
-        for place, number in enumerate(order):
-            value = coloured[names[number]]
-            low, high = np.nanquantile(value, _BEESWARM_RANGE)
-            panel.points(
-                by_group[:, number],
-                place + rng.uniform(-_BEESWARM_JITTER, _BEESWARM_JITTER, len(value)),
-                by_value=np.clip((value - low) / ((high - low) or 1), 0, 1),
-                scale=figure.VALUE_SCALE,
-                size=_BEESWARM_DOT,
-                bordered=False,
-                on_top=False,
-                as_image=True,
-            )
-        panel.yticks(
-            np.arange(len(order)), [figure_labels.GROUP_LABELS[names[j]] for j in order]
-        )
+            unit = _swarm(panel, model, rng)
         panel.vertical(0, **figure.REFERENCE_LINE)
-        panel.title(f"{figure_labels.FAMILY_LABELS[family]}, en {unit}")
-    figure.label_once(drawing, xlabel="contribució del grup", ylabel=None)
-    figure.save(drawing, where, "beeswarm")
+        _titled(panel, family, unit)
+    figure.label_once(drawing, xlabel=("contribució del grup", UNITLESS), ylabel=None)
+    return drawing
 
 
-def _spearman(where, secondary, interpreted, colours):
-    """Draw the Spearman correlation of each pair of models, in violins.
+def _swarm(panel, model, rng):
+    """Draw the contribution of each group of a fitted model, and return their unit.
+
+    A point per row, painted by the group's value at the row's hour between the
+    quantiles of `_BEESWARM_RANGE`, and the group that weighs most, at the top, as the
+    summary by groups of Pesenti and O'Sullivan (2026). `rng` disperses the points.
+    """
+    from epf.shared.figures import group_values
+    from epf.shared.shared.saved_explanations import (
+        contribution_unit,
+        contributions,
+        group_contributions,
+    )
+
+    values = contributions.contributions(model)
+    names, by_group = group_contributions.by_group(values, model["groups"])
+    coloured = group_values.group_values(model, len(values))
+    order = np.argsort(np.abs(by_group).mean(axis=0), kind="stable")
+    for place, number in enumerate(order):
+        value = coloured[names[number]]
+        low, high = np.nanquantile(value, _BEESWARM_RANGE)
+        panel.points(
+            by_group[:, number],
+            place + rng.uniform(-_BEESWARM_JITTER, _BEESWARM_JITTER, len(value)),
+            by_value=np.clip((value - low) / ((high - low) or 1), 0, 1),
+            scale=figure.VALUE_SCALE,
+            size=_BEESWARM_DOT,
+            bordered=False,
+            on_top=False,
+            as_image=True,
+        )
+    panel.yticks(
+        np.arange(len(order)), [figure_labels.GROUP_LABELS[names[j]] for j in order]
+    )
+    return contribution_unit.unit(model)
+
+
+def _spearman(secondary, interpreted, colours):
+    """Return the Spearman correlation of each pair of models, in violins.
 
     From the numbers of Part II, `secondary`: a violin per interpreted family, of the
     groups' shares of each fitted model, and its mean in a line. Correlations all equal
@@ -339,57 +393,35 @@ def _spearman(where, secondary, interpreted, colours):
         )
     half = figure.BAR_WIDTH / 2
     for position, family in zip(positions, interpreted, strict=True):
-        mean = measure_number.number(secondary, "spearman_mean", family)
+        mean = measure_rows.number(secondary, "spearman_mean", family)
         panel.segment(mean, position - half, position + half, figure.TEXT_COLOUR)
-    panel.xticks(
-        positions, [figure_labels.FAMILY_LABELS[family] for family in interpreted]
-    )
+    panel.xticks(positions, _labels(interpreted))
     panel.ylabel("correlació de Spearman d'un parell de models")
-    figure.save(drawing, where, "spearman")
+    return drawing
 
 
-def _late_against_own(where, secondary, interpreted):
-    """Draw, per predicted hour, the evening of the day before against its same hour.
+def _late_against_own(secondary, interpreted):
+    """Return, per predicted hour, the evening of the day before against its same hour.
 
-    From the numbers of Part II, `secondary`: of each interpreted family that reads the
-    day before's price, the mean absolute contribution of the price at the same hour and
-    that of the hours 22 to 24, the mean of the seeds, in two shades of the model's
-    colour; the legend, in greys, because it crosses families. Without the day before's
-    price, it does not draw it.
+    From the numbers of Part II, `secondary`, of each interpreted family that reads the
+    day before's price; the legend, in greys, because it crosses families. `None`
+    without the day before's price.
     """
-    from epf.shared.calendar.hours_per_day import HOURS_PER_DAY
-
-    shown = [
-        family
-        for family in interpreted
-        if not measure_rows.rows(secondary, "own_hour", family, seed=None).empty
-    ]
+    shown = measure_rows.having(secondary, "own_hour", interpreted, seed=None)
     if not shown:
-        return
-    shades = {"own_hour": 0, "late_evening": 2}
+        return None
     drawing = figure.panel_grid(
         len(shown), 1, _FAMILY_ASPECT, shared_x=True, shared_y=False
     )
     for panel, family in zip(drawing.panels, shown, strict=True):
-        model = families.MODEL_OF[family]
-        for kind, number in shades.items():
-            found = measure_rows.rows(secondary, kind, family, seed=None).sort_values(
-                "hour"
-            )
-            panel.line(
-                found["hour"].astype(int) + 1,
-                found["value"].astype(float),
-                colour=figure.shade(model, number),
-            )
-        unit = measure_rows.rows(secondary, "own_hour", family, seed=None)["unit"].iloc[
-            0
-        ]
-        panel.title(f"{figure_labels.FAMILY_LABELS[family]}, en {unit}")
-        panel.xticks(np.arange(1, HOURS_PER_DAY + 1)[::_HOUR_STEP])
-    figure.label_once(drawing, "hora prevista", "contribució absoluta mitjana")
+        unit = _evening(panel, secondary, family)
+        _titled(panel, family, unit)
+    figure.label_once(
+        drawing, ("hora prevista", UNITLESS), ("contribució absoluta mitjana", UNITLESS)
+    )
     drawing.legend(
         [
-            (figure.grey(shades[kind]), label)
+            (figure.grey(_EVENING_SHADES[kind]), label)
             for kind, label in (
                 ("own_hour", "la mateixa hora del dia abans"),
                 ("late_evening", "les hores 22 a 24 del dia abans, la mitjana"),
@@ -397,36 +429,71 @@ def _late_against_own(where, secondary, interpreted):
         ],
         2,
     )
-    figure.save(drawing, where, "late_against_own")
+    return drawing
 
 
-def _dependence(folder, main, secondary, colour):
-    """Draw the dependence of a family in `folder`, of `colour`, its colour.
+def _evening(panel, secondary, family):
+    """Draw how much the day before's price contributes to each hour of a family.
 
-    `main` and `secondary` are the numbers of Part II of the pass. The elastic net's is
-    in the transformed space, and not in EUR/MWh.
+    The mean absolute contribution of the price at the same hour and that of the hours
+    22 to 24, the mean of the seeds, in two shades of the model's colour. It returns
+    their unit.
     """
-    from epf.shared.figures import dependence, first_explained
+    from epf.shared.calendar.hours_per_day import HOURS_PER_DAY
 
-    found = first_explained.first_explained(folder)
+    for kind, number in _EVENING_SHADES.items():
+        found = measure_rows.rows(secondary, kind, family, seed=None)
+        found = found.sort_values("hour")
+        panel.line(
+            found["hour"].astype(int) + 1,
+            found["value"],
+            colour=figure.shade(families.MODEL_OF[family], number),
+        )
+    panel.xticks(np.arange(1, HOURS_PER_DAY + 1)[::_HOUR_STEP])
+    return found["unit"].iloc[0]
+
+
+def _model_figures(folder, main, secondary, colour):
+    """Draw the dependence of an interpreted family in `folder`, and its interactions.
+
+    Of `colour`, its colour, and from the numbers of Part II of the pass, `main` and
+    `secondary`. The elastic net's is in the transformed space, and not in EUR/MWh. The
+    interactions, if the model it draws carries them, as the tree's.
+    """
+    from epf.shared.figures import dependence, interaction_figures
+
+    found = _first_explained(folder)
     if found is None:
         return
     seed, path = found
     with np.load(path) as model:
         dependence.dependence(folder, seed, model, main, secondary, colour)
+        if "interactions" in model:
+            interaction_figures.interaction_figures(folder, seed, model, main, colour)
 
 
-def _model_figures(where, family, explained, colour):
-    """Draw the figures of a family's model of run `where`, if its model has any.
+def _scored(where, main, secondary, complete, colours):
+    """Yield the name and the drawing of each figure of Part I, or `None` without data.
 
-    `explained` are the numbers of Part II of the run, and `colour` the family's.
+    From its numbers, `main` and `secondary`. Each one is made as it is asked for,
+    because it holds all that is drawn in it until it is saved.
     """
-    if family in ("dnn", "elastic_net"):
-        _dependence(where / family, *explained, colour)
-    elif family == "lightgbm":
-        from epf.shared.figures.lightgbm_figures import draw
+    from epf.shared.figures import ljung_box
 
-        draw(where / family, *explained, colour)
+    yield "performance", _performance(main, complete, colours)
+    for name in _BREAKDOWNS:
+        yield name, _breakdown(name, secondary, complete, colours)
+    yield "actual_against_forecast", _density(where, complete)
+    correlograms = ljung_box.correlograms(where, secondary, complete, colours)
+    yield "autocorrelation", correlograms
+
+
+def _explained(where, main, secondary, interpreted, colours):
+    """Yield each figure of Part II that crosses its families, as `_scored` does."""
+    yield "groups", _groups(main, secondary, interpreted, colours)
+    yield "beeswarm", _beeswarm(where, interpreted)
+    yield "spearman", _spearman(secondary, interpreted, colours)
+    yield "late_against_own", _late_against_own(secondary, interpreted)
 
 
 def _drawn(where, numbers, complete, colours):
@@ -434,10 +501,12 @@ def _drawn(where, numbers, complete, colours):
 
     Those of the complete families, `complete`, of each one's colour from `colours`.
     """
+    import itertools
+
     from epf.shared.family_folders import family_record
-    from epf.shared.figures import ljung_box
     from epf.shared.shared import number_files
 
+    scored = numbers[number_files.PART_I_MAIN], numbers[number_files.PART_I_SECONDARY]
     explained = (
         numbers[number_files.PART_II_MAIN],
         numbers[number_files.PART_II_SECONDARY],
@@ -447,17 +516,15 @@ def _drawn(where, numbers, complete, colours):
         for family in complete
         if family_record.read(where / family).get("interpreted")
     ]
-    for family in complete:
-        _model_figures(where, family, explained, colours[family])
-    _performance(where, numbers[number_files.PART_I_MAIN], complete, colours)
-    _breakdowns(where, numbers[number_files.PART_I_SECONDARY], complete, colours)
-    _density(where, complete)
-    ljung_box.report(where, numbers, colours)
+    for family in interpreted:
+        _model_figures(where / family, *explained, colours[family])
+    figures = _scored(where, *scored, complete, colours)
     if interpreted:
-        _groups(where, *explained, interpreted, colours)
-        _beeswarm(where, interpreted)
-        _spearman(where, explained[1], interpreted, colours)
-        _late_against_own(where, explained[1], interpreted)
+        crossing = _explained(where, *explained, interpreted, colours)
+        figures = itertools.chain(figures, crossing)
+    for name, drawing in figures:
+        if drawing is not None:
+            figure.save(drawing, where, name)
 
 
 def draw(where):

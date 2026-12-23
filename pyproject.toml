@@ -223,6 +223,8 @@ units = ["PRICE_UNITS", "TRANSFORMED_UNITS", "UNITLESS"]
 seriesless_groups = ["CALENDAR", "DATE"]
 additivity_tolerance = ["TOLERANCE", "TRANSFORMED_TOLERANCE"]
 deletion_reasons = ["WEEK", "NO_WHOLE_WEEK"]
+group_contributions = ["of_group", "by_group"]
+measure_rows = ["rows", "number", "having"]
 searches = ["opened", "made_otherwise", "told", "record"]
 pass_fingerprints = ["fingerprints", "DIFFERENT"]
 parameters = ["DEVELOPMENT", "SHARES", "SEEDS", "PROJECT_SEED", "TRIALS", "BEST", "EXPLAINED_DAYS", "INTERACTION_ROWS", "WORKERS", "THREADS", "chosen", "variant", "flag"]
@@ -239,13 +241,15 @@ additivity = ["additivity_tolerance", "explanation_sum", "explained_prediction"]
 calendar = ["calendar_columns", "days_per_week", "hours_per_day", "hour_columns", "row_hours"]
 dnn = ["network", "inputs"]
 family_folders = ["family_files", "family_record", "fitted_files", "completion", "best_fits"]
-groups = ["series_groups", "seriesless_groups", "column_group", "group_order"]
+groups = ["series_groups", "seriesless_groups", "column_group"]
 information_sets = ["information", "resolved_set", "series_column"]
 look = ["figure", "figure_labels", "unit_label"]
-saved_explanations = ["contributions", "group_members", "contribution_pairs", "contribution_line"]
+saved_explanations = ["contributions", "contribution_unit", "group_contributions", "group_members", "contribution_pairs", "contribution_line", "interactions"]
 whole_files = ["partial_file", "write_whole"]
 
 [tool.python-praxis.set-aside]
-"src/**" = ["body", "defines", "door", "loop"]  # Only the structure checks, the other ones for after them
+"src/**" = ["defines", "door"]  # Only the structure checks, the other ones for after them
+"src/epf/build/hourly.py" = ["body"]  # runs that share a shape and, obviously, nothing of what they mean
+"src/epf/shared/tables/__init__.py" = ["body"]  # runs that share a shape and, obviously, nothing of what they mean
 "tests/**" = ["body", "expected", "inner", "loop", "undocumented"]  # Only the structure checks, the other ones for after them
 "tests/smoke" = ["absent"]  # Only the structure checks, the other ones for after them

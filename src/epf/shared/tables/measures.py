@@ -5,11 +5,8 @@ from typing import Any
 
 import numpy as np
 
-from epf.shared.groups.group_order import ordered
 from epf.shared.information_sets import information, series_column
-from epf.shared.shared.dependence_groups import present
 from epf.shared.shared.saved_explanations.contributions import contributions
-from epf.shared.shared.saved_explanations.group_members import members
 
 # The group of the day before's price, and its hours 22 to 24, 21 to 23 counted from
 # 0: the evening that Uniejewski et al. (2016) find chosen more than the hour itself.
@@ -23,13 +20,14 @@ def _importances(values, groups):
     It is the mean of the absolute value of the contributions, as a share of the total
     as Pesenti and O'Sullivan (2026) give it, so that that of a column and that of a
     group read alike. That of a group sums the contributions of its columns before
-    taking it, as Pesenti and O'Sullivan (2025). It is computed in `float64`.
+    taking it, as Pesenti and O'Sullivan (2025).
     """
-    values = np.asarray(values, dtype=np.float64)
+    from epf.shared.shared.saved_explanations.group_contributions import of_group
+
     by_column = np.abs(values).mean(axis=0)
     names = list(dict.fromkeys(groups))
     by_group = np.array(
-        [np.abs(values[:, groups == name].sum(axis=1)).mean() for name in names]
+        [np.abs(of_group(values, groups, name)).mean() for name in names]
     )
     return by_column / by_column.sum(), dict(
         zip(names, by_group / by_group.sum(), strict=True)
@@ -46,23 +44,48 @@ def _slope(model, values, name):
 def _strengths(model):
     """Return each group's strength with each series that has an interactions panel.
 
-    Of each series, the mean of the absolute value of the sum of the interactions of the
-    columns of each other group with its own, doubled, as the figure draws it: SHAP
-    splits that of a pair in equal parts between its two columns.
+    Of each series, the mean of the absolute value of its interactions with each other
+    group, those the figure draws.
     """
-    groups = model["groups"]
-    interactions = np.asarray(model["interactions"], dtype=np.float64)
-    found = {}
-    for name in present(model):
-        (j,) = members(model, name)
-        found[name] = {
-            other: float(
-                np.abs(2 * interactions[:, j, groups == other].sum(axis=1)).mean()
-            )
-            for other in ordered(dict.fromkeys(groups))
+    from epf.shared.shared.saved_explanations.interactions import interactions
+
+    return {
+        name: {
+            other: float(np.abs(values).mean())
+            for other, values in by_other.items()
             if other != name
         }
-    return found
+        for name, by_other in interactions(model).items()
+    }
+
+
+def _evening(model, values):
+    """Return the mean absolute contribution of the day before's price, at each hour.
+
+    `values` are the contributions of a model that reads its 24 hours. At each predicted
+    hour, that of the same hour, `own_hour`, and the mean of those of `_LATE_HOURS`,
+    `late_evening`.
+    """
+    from epf.shared.shared.saved_explanations.group_members import members
+
+    price = members(model, _PRICE)
+    # At each predicted hour, of each hour of the price.
+    heat = np.array(
+        [np.abs(rows[:, price]).mean(axis=0) for rows in _by_predicted_hour(values)]
+    )
+    return {
+        "own_hour": np.diag(heat),
+        "late_evening": heat[:, _LATE_HOURS].mean(axis=1),
+    }
+
+
+def _by_predicted_hour(values):
+    """Return the rows of `values` of each predicted hour, from the first."""
+    from epf.shared.calendar.hours_per_day import HOURS_PER_DAY
+    from epf.shared.calendar.row_hours import row_hours
+
+    hours = row_hours(len(values) // HOURS_PER_DAY)
+    return [values[hours == hour] for hour in range(HOURS_PER_DAY)]
 
 
 def summarised(
@@ -81,41 +104,29 @@ def summarised(
     hour, `own_hour`, and on average at those of `_LATE_HOURS`, `late_evening`.
     """
     from epf.shared.calendar.hours_per_day import HOURS_PER_DAY
+    from epf.shared.shared.dependence_groups import present
+    from epf.shared.shared.saved_explanations.contribution_unit import unit
+    from epf.shared.shared.saved_explanations.group_contributions import by_group
 
     values = contributions(model)
     if not np.any(values):
         return None
     groups = model["groups"]
     _, shares = _importances(values, groups)
-    names = ordered(shares)
-    every = np.asarray(values, dtype=np.float64)
-    rows = np.stack([every[:, groups == name].sum(axis=1) for name in names], axis=1)
+    names, rows = by_group(values, groups)
     found = {
         "shares": {name: float(shares[name]) for name in names},
         "slopes": {name: _slope(model, values, name) for name in present(model)},
-        "unit": str(model["unit"]),
+        "unit": unit(model),
         "magnitudes": dict(zip(names, np.abs(rows).mean(axis=0).tolist(), strict=True)),
         "rows": rows,
     }
     if np.sum(groups == _PRICE) == HOURS_PER_DAY:
-        hours = np.arange(len(every)) % HOURS_PER_DAY
-        # At each predicted hour, of each hour of the price.
-        heat = np.array(
-            [
-                np.abs(every[hours == hour][:, members(model, _PRICE)]).mean(axis=0)
-                for hour in range(HOURS_PER_DAY)
-            ]
-        )
-        found["own_hour"] = np.diag(heat)
-        found["late_evening"] = heat[:, _LATE_HOURS].mean(axis=1)
+        found |= _evening(model, values)
     if selection:
-        hours = np.tile(np.arange(HOURS_PER_DAY), len(values) // HOURS_PER_DAY)
-        found["columns"] = [str(column) for column in model["columns"]]
+        found["columns"] = model["columns"].tolist()
         found["selected"] = np.array(
-            [
-                np.any(values[hours == hour] != 0, axis=0)
-                for hour in range(HOURS_PER_DAY)
-            ]
+            [np.any(one != 0, axis=0) for one in _by_predicted_hour(values)]
         )
     if "interactions" in model:
         found["partners"] = _strengths(model)

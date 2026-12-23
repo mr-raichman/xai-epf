@@ -1,5 +1,7 @@
 """The correlogram of the errors of each family of a pass, from the Ljung-Box test."""
 
+from epf.shared.look import figure
+
 # Where 95 % of the autocorrelations of a white noise fall: within ±1.96/√T, with T the
 # length of the series, here the days with an error (Hyndman and Athanasopoulos, 2021).
 _WHITE_NOISE_Z = 1.96
@@ -10,31 +12,23 @@ _AUTOCORRELATION_PER_ROW = 3
 _AUTOCORRELATION_ASPECT = 3 / 4
 
 
-def report(where, numbers, colours):
-    """Draw the correlogram of the errors of each family that has the test, in `where`.
+def correlograms(where, secondary, complete, colours):
+    """Return the correlogram of the errors of each family with the test, in `where`.
 
-    From the pass's numbers, `numbers`, as `tables.write` returns them: of each family,
-    the autocorrelations of the series stitched from all the seeds, its p-value and its
-    days. It goes to `autocorrelation.svg`, of each family's colour from `colours`; it
-    marks the distance of the partition and the week, and where 95 % of the
-    autocorrelations would fall if the error were white noise.
+    From the numbers of `part_i_secondary.csv`, `secondary`, of the complete families,
+    `complete`: of each family, the autocorrelations of the series stitched from all the
+    seeds, its p-value and its days, of its colour from `colours`; it marks the distance
+    of the partition and the week, and where 95 % of the autocorrelations would fall if
+    the error were white noise. `None` if no family has the test.
     """
-    import numpy as np
-
-    from epf.shared import families
-    from epf.shared.calendar.days_per_week import DAYS_PER_WEEK
     from epf.shared.family_folders import family_record
-    from epf.shared.figures.ljung_box import p_value
-    from epf.shared.look import figure, figure_labels, unit_label
-    from epf.shared.shared.number_files import PART_I_SECONDARY
+    from epf.shared.figures import measure_rows
+    from epf.shared.look.figure_labels import FAMILY_LABELS
+    from epf.shared.units import UNITLESS
 
-    found = numbers[PART_I_SECONDARY]
-    stitched = found[found["seed"].isna()]
-    checked = families.in_order(
-        set(stitched.loc[stitched["measure"] == "ljung_box_q", "family"])
-    )
+    checked = measure_rows.having(secondary, "ljung_box_q", complete, seed=None)
     if not checked:
-        return
+        return None
     # The same for each family of a pass, that of its information set.
     gap = family_record.read(where / checked[0])["gap"]
     drawing = figure.panel_grid(
@@ -45,29 +39,44 @@ def report(where, numbers, colours):
         shared_y=True,
     )
     for panel, family in zip(drawing.panels, checked, strict=False):
-        rows = stitched[stitched["family"] == family]
-        lags = rows[rows["measure"] == "autocorrelation"]
-        value = rows.loc[rows["measure"] == "ljung_box_p", "value"].item()
-        days = rows.loc[rows["measure"] == "ljung_box_days", "value"].item()
-        panel.bars(
-            lags["subject"].astype(int),
-            lags["value"].astype(float),
-            colour=colours[family],
-            width=figure.BAR_WIDTH,
-        )
-        bound = _WHITE_NOISE_Z / np.sqrt(days)
-        panel.band(
-            -bound,
-            bound,
-            colour=figure.REFERENCE_COLOUR,
-            opacity=figure.BAND_OPACITY,
-            bordered=False,
-        )
-        for lag in (gap, DAYS_PER_WEEK):
-            panel.vertical(lag, **figure.REFERENCE_LINE)
-        panel.horizontal(0, **figure.REFERENCE_LINE)
-        panel.title(f"{figure_labels.FAMILY_LABELS[family]}\n{p_value.p_value(value)}")
-    figure.label_once(
-        drawing, unit_label.unit_label("retard", "dies"), "autocorrelació"
+        shown = _correlogram(panel, secondary, family, gap, colours[family])
+        panel.title(f"{FAMILY_LABELS[family]}\n{shown}")
+    figure.label_once(drawing, ("retard", "dies"), ("autocorrelació", UNITLESS))
+    return drawing
+
+
+def _correlogram(panel, secondary, family, gap, colour):
+    """Draw the autocorrelations of a family, of `colour`, and return its p-value.
+
+    `gap` is the days between the parts of the partition. The p-value is written as a
+    figure does.
+    """
+    import numpy as np
+
+    from epf.shared.calendar.days_per_week import DAYS_PER_WEEK
+    from epf.shared.figures import measure_rows
+    from epf.shared.figures.ljung_box import p_value
+
+    lags = measure_rows.rows(secondary, "autocorrelation", family, seed=None)
+    value, days = (
+        measure_rows.number(secondary, f"ljung_box_{kind}", family, seed=None)
+        for kind in ("p", "days")
     )
-    figure.save(drawing, where, "autocorrelation")
+    panel.bars(
+        lags["subject"].astype(int),
+        lags["value"],
+        colour=colour,
+        width=figure.BAR_WIDTH,
+    )
+    bound = _WHITE_NOISE_Z / np.sqrt(days)
+    panel.band(
+        -bound,
+        bound,
+        colour=figure.REFERENCE_COLOUR,
+        opacity=figure.BAND_OPACITY,
+        bordered=False,
+    )
+    for lag in (gap, DAYS_PER_WEEK):
+        panel.vertical(lag, **figure.REFERENCE_LINE)
+    panel.horizontal(0, **figure.REFERENCE_LINE)
+    return p_value.p_value(value)

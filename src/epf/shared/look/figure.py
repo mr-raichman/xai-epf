@@ -306,14 +306,20 @@ def rows_height(count):
     return count * _ROW_PITCH + _ROW_PANEL_FRAME
 
 
-def label_once(drawing, xlabel: str | None, ylabel: str | None) -> None:
+def label_once(
+    drawing, xlabel: tuple[str, str] | None, ylabel: tuple[str, str] | None
+) -> None:
     """Put only once the title of each axis that a grid of panels shares.
 
-    It deletes that of each panel. The title of an axis whose panels keep their own is
-    `None`. A panel with none visible below it keeps its digits there, which a shared
-    axis leaves only on the bottom row.
+    Each one is `(title, unit)`, written as `unit_label` does, or `None`, that of an
+    axis whose panels keep their own. It deletes that of each panel. A panel with none
+    visible below it keeps its digits there, which a shared axis leaves only on the
+    bottom row.
     """
-    drawing.label_once(xlabel, ylabel, AXIS_TEXT_SIZE)
+    from epf.shared.look.unit_label import unit_label
+
+    titles = [None if one is None else unit_label(*one) for one in (xlabel, ylabel)]
+    drawing.label_once(*titles, AXIS_TEXT_SIZE)
 
 
 def grey(number):

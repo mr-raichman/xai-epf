@@ -18,7 +18,8 @@ def histograms(name, frame):
 
     from epf.shared import paths
     from epf.shared.information_sets import information
-    from epf.shared.look import figure, unit_label
+    from epf.shared.look import figure
+    from epf.shared.units import UNITLESS
 
     shown = (
         ("totes les hores", frame.to_numpy().ravel()),
@@ -33,5 +34,5 @@ def histograms(name, frame):
         )
         panel.title(heading)
     unit = information.kind_of(name).unit
-    figure.label_once(drawing, unit_label.unit_label("valor horari", unit), "hores")
+    figure.label_once(drawing, ("valor horari", unit), ("hores", UNITLESS))
     figure.save(drawing, paths.DATA_FIGURES / name, f"histograms_{name}")
