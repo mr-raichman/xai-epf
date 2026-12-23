@@ -20,6 +20,7 @@ dependencies = [
     # `tensorflow` goes.
     "tensorflow-cpu==2.21.0 ; platform_machine != 'aarch64' and sys_platform != 'darwin'",
     "tensorflow==2.21.0 ; platform_machine == 'aarch64' or sys_platform == 'darwin'",
+    "keras==3.15.1",
     "optuna==5.0.0",
     "scipy==1.18.1",
 ]
@@ -113,15 +114,10 @@ extend-ignore-names = ["X", "X_*"]  # the sector writes the matrix a model reads
     "PLR2004", # an expected answer is another kind of thing than a value of the code
     "SLF001", # a test reaching a private name is one of the two ways the praxis contemplates as correct
 ]
-"src/epf/run/**" = ["ANN001", "ANN201", "ANN202", "PYI024"]  # Only the structure checks, the other ones for after them
 "tests/*" = ["ANN001", "ANN002", "ANN003", "ANN201", "ANN202", "ANN204", "ARG001", "ARG005", "B905", "C420", "D100", "D403", "DTZ001", "FBT002", "FBT003", "I001", "ICN001", "INP001", "N802", "PT006", "PT011", "PT018", "RUF005", "RUF043", "RUF059"]  # Only the structure checks, the other ones for after them
 
 [tool.ty.environment]
 python-platform = "all"  # the project runs on Windows as on Linux, because a teacher runs it
-
-[[tool.ty.overrides]]
-include = ["src/epf/run/**"]
-rules = {invalid-argument-type = "ignore"}  # Only the structure checks, the other ones for after them
 
 [[tool.ty.overrides]]
 include = ["tests/**"]
@@ -207,12 +203,17 @@ EPF_NOTIFY = "decision"  # the program whoever launches `epf start` names to be 
 sh = "decision"  # the shell's syntax, which the notifying program's words are split by: another quoting could replace it
 
 [tool.python-praxis.guide.classes]
+Block = "decision"  # how a pass is shown as it advances: the module that builds it hides it, the pass that plans it and the pool that counts in it use it
 Drawing = "decision"  # a figure's panels as matplotlib draws them: the module that builds it hides it, the modules that draw a figure use it
 ElasticNetFit = "vocabulary"  # a record of what an elastic net fitted on a matrix is, crossing the module that fits it and the one that reads the models of the hours
+Fitted = "vocabulary"  # a record of a fitted model as its file will hold it, crossing the modules that fit each family and the one that saves it
 Kind = "vocabulary"  # a record of what a series' kind decides, crossing the module that declares the series and the one that asks for them
 LinearAttribution ="vocabulary"  # a record of what the elastic net attributes to each column, crossing the module that computes it and the one that saves it
+Matrices = "vocabulary"  # a record of what the families read of an information set, crossing the module that makes the matrices and the ones that begin a pass or do a task of it
+NetworkAttribution = "decision"  # how the network's attribution is laid out by input: the module that builds it hides it, the fit that saves it uses it
 NetworkFit = "vocabulary" # a record of what a network fitted tells, crossing the module that fits it and the ones that search and train it
 Panel = "decision"  # a panel as matplotlib draws it: the module that builds it hides it, the modules that draw on one use it
+Partition = "vocabulary"  # a record of the days a seed splits into each part, crossing the module that splits them and the ones that fit and save by them
 Pool = "decision"  # how processes run tasks, several at once: the module that builds it hides it, the one that feeds it uses it
 Resolved = "vocabulary"  # a record of an information set resolved, crossing the modules that make the dataset, the matrices and a pass of it
 Searcher = "vocabulary" # a record of what a model's search says, crossing the modules of the models and the one that runs the search
@@ -237,9 +238,13 @@ hourly = ["hourly", "instants"]
 hourly_rows = ["written", "instants"]
 completion = ["recorded", "missing", "complete"]
 number_files = ["PART_I_MAIN", "PART_I_SECONDARY", "PART_II_MAIN", "PART_II_SECONDARY"]
+block = ["Block", "make_block", "aligned"]
+matrix = ["Matrices", "matrices"]
+pool = ["Task", "done"]
+split = ["Partition", "split"]
 regression = ["fit_rows", "iterations", "predict_rows", "attribute_rows"]
 figure = ["canvas", "save", "label_once", "catalan", "rows_height", "shade", "TEXT_COLOUR", "OTHER_COLOUR", "MARK_COLOUR", "REFERENCE_COLOUR", "REFERENCE_LINE", "VALUE_SCALE", "MARKER_SIZE", "POINT_OPACITY", "BAND_OPACITY", "BAR_WIDTH"]
-figure_labels = ["group","CALENDAR_LABELS", "FAMILY_LABELS"]
+figure_labels = ["group", "CALENDAR_LABELS", "FAMILY_LABELS"]
 units = ["PRICE_UNITS", "TRANSFORMED_UNITS", "UNITLESS"]
 seriesless_groups = ["CALENDAR", "DATE"]
 additivity_tolerance = ["TOLERANCE", "TRANSFORMED_TOLERANCE"]

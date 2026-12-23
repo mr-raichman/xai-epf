@@ -1,20 +1,34 @@
 """The network's fit of a configuration with its attribution."""
 
+from collections.abc import Mapping
+from typing import Any
+
+import numpy as np
+import pandas as pd
+
 from epf.run.shared.dnn import network
+from epf.run.shared.fitted_model import Fitted
+from epf.run.shared.split import Partition
 
 
-def fitted(X, y, parts, explained, seed, numbers, information_set):
+def fitted(
+    X: pd.DataFrame,
+    y: pd.DataFrame,
+    parts: Partition,
+    explained: pd.DatetimeIndex,
+    seed: int,
+    numbers: dict[str, Any],
+    series: dict[str, list[int]],
+) -> tuple[Fitted, str]:
     """Fit the network of a configuration and explain its explained rows.
 
     It explains the prediction of each hour against the training days, each column in
-    its group of the resolved information set `information_set`.
+    its group of `series`, those of the information set with their lags. It also returns
+    how the fit stopped, in a line.
     """
-    import numpy as np
-
     from epf.run.dnn_train import attribution
     from epf.run.shared.additivity.additivity_tolerance import TOLERANCE
     from epf.run.shared.additivity.explanation_sum import strayed
-    from epf.run.shared.fitted_model import Fitted
     from epf.shared.groups.column_group import groups
     from epf.shared.units import PRICE_UNITS
 
@@ -31,7 +45,9 @@ def fitted(X, y, parts, explained, seed, numbers, information_set):
         explaining=((X[training], X[shown]),),
     )
     (attributed,) = fit.attributions
-    explanation = attribution.explained(X[shown], attributed)
+    explanation: attribution.NetworkAttribution = attribution.explained(
+        X[shown], attributed
+    )
     shown_predicted, training_predicted, test_predicted = fit.predictions
     # The base plus the contributions returns the prediction of each row, and the base
     # is the mean of the prediction over all the training days. All in `float64`: in
@@ -42,12 +58,12 @@ def fitted(X, y, parts, explained, seed, numbers, information_set):
             explanation.base - training_predicted.mean(axis=0, dtype=np.float64)
         ).max(),
     )
-    return Fitted(
+    model = Fitted(
         test_predicted.ravel(),
         y[test].to_numpy().ravel(),
         {
             "columns": np.array(explanation.columns),
-            "groups": groups(explanation.columns, information_set.series),
+            "groups": groups(explanation.columns, series),
             "inputs": explanation.inputs,
             "unit": PRICE_UNITS,
             "values": explanation.values,
@@ -57,11 +73,11 @@ def fitted(X, y, parts, explained, seed, numbers, information_set):
         gap,
         TOLERANCE,
         stored=_sums,
-        said=_said(int(fit.epoch), numbers["batch"]),
     )
+    return model, _said(int(fit.epoch), numbers["batch"])
 
 
-def _said(epochs, batch) -> str:
+def _said(epochs: int, batch: int) -> str:
     """Return how a fit at a batch that keeps the epoch `epochs` stopped, in a line."""
     from epf.run.shared.stop_reasons import STOPPED
 
@@ -69,7 +85,9 @@ def _said(epochs, batch) -> str:
     return f"{ran} epochs, the best at {epochs}; {STOPPED[why]}"
 
 
-def _sums(found):
+def _sums(
+    found: Mapping[str, np.ndarray],
+) -> list[tuple[np.ndarray, np.ndarray, np.ndarray]]:
     """Return the network's sum on its file, `found`.
 
     The base plus the contributions, against the test prediction of the explained days.

@@ -4,19 +4,24 @@ Only the parent writes to the terminal, where the block could not be written aga
 line of a process fell into it.
 """
 
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 from pathlib import Path
 
 from epf import Refusal
 from epf.door import Door
 from epf.outside import multiprocessing, traceback
 from epf.outside.concurrent import Pool
+from epf.run.block import Block
 from epf.shared.task_label import TaskLabel
 
 # Seconds the parent waits for some task to return before looking again. Where a wait
 # cannot be interrupted, as the acquiring of a lock outside POSIX according to the
 # documentation of `threading`, it is what a Ctrl+C can take to reach it.
 _WAIT = 1
+
+# A task as the pool takes it: what it is told by, the function and what it is called
+# with.
+type Task[Result] = tuple[TaskLabel, Callable[..., Result], tuple[object, ...]]
 
 
 class _Failure(Exception):
@@ -114,7 +119,15 @@ def _logged(
         door.append(log, [failed, trace.removesuffix("\n")])
 
 
-def _fed(door: Door, pool, tasks, workers, block, log: Path, on_failure) -> bool:
+def _fed[Result](
+    door: Door,
+    pool: Pool[Result, _Undone],
+    tasks: Iterator[Task[Result] | None],
+    workers: int,
+    block: Block,
+    log: Path,
+    on_failure: Callable[[TaskLabel], None] | None,
+) -> bool:
     """Give the pool tasks from `tasks` until `workers` of them are running.
 
     It stops before if `tasks` runs out or gives `None`. It counts each task in `block`
@@ -139,25 +152,25 @@ def _fed(door: Door, pool, tasks, workers, block, log: Path, on_failure) -> bool
     return False
 
 
-def _settled(
-    pool: Pool[_Undone],
-) -> Iterator[tuple[TaskLabel, object, BaseException | None]]:
+def _settled[Result](
+    pool: Pool[Result, _Undone],
+) -> Iterator[tuple[TaskLabel, Result | BaseException]]:
     """Yield each task that returns, as `settled` of `pool`, until none is running."""
     while len(pool):
         yield from pool.settled(_WAIT)
 
 
-def done(
+def done[Result](
     door: Door,
-    tasks,
-    workers,
-    threads,
+    tasks: Iterable[Task[Result] | None],
+    workers: int,
+    threads: int,
     log: Path,
-    block,
-    on_return=None,
-    on_failure=None,
-    on_bug=None,
-):
+    block: Block,
+    on_return: Callable[[TaskLabel, Result], None] | None = None,
+    on_failure: Callable[[TaskLabel], None] | None = None,
+    on_bug: Callable[[BaseException], None] | None = None,
+) -> dict[TaskLabel, Result]:
     """Run the tasks in `workers` processes of `threads` threads each.
 
     Each task is `((family, seed, kind, number), function, arguments)`: the kind,
@@ -182,38 +195,39 @@ def done(
     from epf.outside import concurrent
 
     tasks = iter(tasks)
-    results, broken = {}, False
+    results: dict[TaskLabel, Result] = {}
+    broken = False
     with concurrent.make_pool(
         door, workers, _started, log, _environment(threads), _Undone
     ) as pool:
         try:
             broken = _fed(door, pool, tasks, workers, block, log, on_failure)
-            for label, result, error in _settled(pool):
+            for label, outcome in _settled(pool):
                 family, seed, kind, number = label
                 trace = None
-                if error is None:
-                    results[label] = result
+                if not isinstance(outcome, BaseException):
+                    results[label] = outcome
                     if on_return is not None:
-                        on_return(label, result)
+                        on_return(label, outcome)
                     block.advance(family, seed, kind)
                     broken = broken or _fed(
                         door, pool, tasks, workers, block, log, on_failure
                     )
                     continue
-                if isinstance(error, Refusal):
-                    message = str(error)
-                elif isinstance(error, _Failure):
-                    message, trace = error.line, error.trace
+                if isinstance(outcome, Refusal):
+                    message = str(outcome)
+                elif isinstance(outcome, _Failure):
+                    message, trace = outcome.line, outcome.trace
                 else:
                     # The pool itself, not the task, as a result that cannot be sent.
-                    message = f"{type(error).__name__}: {error}"
-                    trace = traceback.told(error)
+                    message = f"{type(outcome).__name__}: {outcome}"
+                    trace = traceback.told(outcome)
                 _logged(door, log, label, message, trace)
                 if on_failure is not None:
                     on_failure(label)
-                if on_bug is not None and not isinstance(error, (Refusal, _Undone)):
-                    error.add_note(f"{family} seed {seed} {kind} {number} failed")
-                    on_bug(error)
+                if on_bug is not None and not isinstance(outcome, (Refusal, _Undone)):
+                    outcome.add_note(f"{family} seed {seed} {kind} {number} failed")
+                    on_bug(outcome)
                 block.fail(family, seed, message)
                 # After counting the failure, so that the seed gives no more.
                 broken = broken or _fed(

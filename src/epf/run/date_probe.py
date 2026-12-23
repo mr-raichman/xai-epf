@@ -9,6 +9,11 @@ so. It is fitted with the best configuration of each seed of the tree's search, 
 only the counter sets it apart from the tree it is compared with.
 """
 
+from typing import Any
+
+import numpy as np
+import pandas as pd
+
 from epf.run import lightgbm_name
 from epf.run.lightgbm_plan import FAMILIES as TREE
 
@@ -21,7 +26,7 @@ _DAY_COUNTER = "day_counter"
 # The family, as a pass plans it: the tree's numbers, and the best configuration of each
 # seed of the tree's search; the column of its counter; and that, unlike the tree, it is
 # not interpreted.
-FAMILIES = {
+FAMILIES: dict[str, dict[str, Any]] = {
     _NAME: TREE[lightgbm_name.NAME]
     | {
         "kept": 1,
@@ -32,16 +37,15 @@ FAMILIES = {
 }
 
 
-def with_counter(X, groups):
+def with_counter(
+    X: pd.DataFrame, groups: np.ndarray
+) -> tuple[pd.DataFrame, np.ndarray]:
     """Return a matrix `X` with the day counter, and `groups` with the counter's.
 
     `groups` are those of the columns of `X`, and the counter is the last one.
     """
-    import numpy as np
-    import pandas as pd
-
     from epf.parameters import DEVELOPMENT
     from epf.shared.groups.seriesless_groups import DATE
 
-    counter = (X.index - pd.Timestamp(DEVELOPMENT[0])).days
+    counter = (pd.DatetimeIndex(X.index) - pd.Timestamp(DEVELOPMENT[0])).days
     return X.assign(**{_DAY_COUNTER: counter.to_numpy()}), np.append(groups, DATE)

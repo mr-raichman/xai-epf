@@ -1,9 +1,18 @@
 """The elastic net's search, on the grid of Uniejewski et al. (2016)."""
 
+import math
+from typing import TYPE_CHECKING, Any
+
+import numpy as np
+import pandas as pd
+
 from epf.run import regression
 from epf.run.elastic_net_name import NAME
 from epf.run.elastic_net_plan import FAMILIES
 from epf.run.searcher import Searcher
+
+if TYPE_CHECKING:
+    from epf.outside.optuna import Trial
 
 # The search's matrix, the hourly one, as the pass's.
 _MATRIX = "hourly"
@@ -24,14 +33,12 @@ _SPACE = {"mixings": _MIXINGS, "steps": _STEPS, "ratio": _RATIO}
 _FIXED = FAMILIES[NAME]["fixed"]
 
 
-def _penalties(X, y):
+def _penalties(X: pd.DataFrame, y: pd.Series) -> dict[float, np.ndarray]:
     """Return the `_STEPS` penalties of each mixing, on the given rows.
 
     They go from the one that leaves all the coefficients of the 24 hours at zero
     downwards, in a geometric series down to `_RATIO` of it.
     """
-    import numpy as np
-
     found = {}
     for mixing in _MIXINGS:
         largest = regression.largest_penalty(X, y, mixing)
@@ -39,12 +46,16 @@ def _penalties(X, y):
     return found
 
 
-def _drawn(trial):
+def _drawn(trial: "Trial") -> dict[str, Any]:
     """Return the point of the grid a trial proposes: the mixing and the step."""
-    return tuple(trial.categorical(name, values) for name, values in _GRID.items())
+    return {name: trial.categorical(name, values) for name, values in _GRID.items()}
 
 
-def tried(drawn, train, validate):
+def tried(
+    drawn: dict[str, Any],
+    train: tuple[pd.DataFrame, pd.Series],
+    validate: tuple[pd.DataFrame, pd.Series],
+) -> tuple[dict[str, Any], float, dict[str, Any]]:
     """Fit the point of a trial, `drawn`, and score it by the validation MAE.
 
     The penalty of its step is computed on the training rows, `train`. It returns the
@@ -53,8 +64,8 @@ def tried(drawn, train, validate):
     from epf.shared.accuracy import mae
 
     (X, y), (X_validate, y_validate) = train, validate
-    mixing, step = drawn
-    penalty = float(_penalties(X, y)[mixing][step])
+    mixing = drawn["mixing"]
+    penalty = float(_penalties(X, y)[mixing][drawn["step"]])
     model = regression.fit_rows(X, y, penalty, mixing)
     return (
         {"penalty": penalty, "mixing": mixing},
@@ -64,4 +75,11 @@ def tried(drawn, train, validate):
 
 
 # What the runner reads of this search.
-SEARCH = Searcher(matrix=_MATRIX, grid=_GRID, space=_SPACE, fixed=_FIXED, drawn=_drawn)
+SEARCH = Searcher(
+    matrix=_MATRIX,
+    grid=_GRID,
+    space=_SPACE,
+    fixed=_FIXED,
+    drawn=_drawn,
+    trials=math.prod(map(len, _GRID.values())),
+)

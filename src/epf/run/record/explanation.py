@@ -4,6 +4,8 @@ The base plus the contributions are summed again on what is written, against the
 of their space plus what rounding to `float32` may have moved.
 """
 
+from collections.abc import Callable
+
 import numpy as np
 
 # What a number can move, relatively, on saving it to `float32`, which is how the tables
@@ -11,7 +13,13 @@ import numpy as np
 _ROUNDING = np.finfo(np.float32).eps / 2
 
 
-def read_back(content: bytes, stored, tolerance):
+def read_back(
+    content: bytes,
+    stored: Callable[
+        [dict[str, np.ndarray]], list[tuple[np.ndarray, np.ndarray, np.ndarray]]
+    ],
+    tolerance: float,
+) -> tuple[float, float]:
     """Return the distance and margin of the sum that most exceeds it in a model's file.
 
     `content` is what the file holds. The margin is `tolerance` plus what the rounding

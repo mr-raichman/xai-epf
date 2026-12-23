@@ -1,1 +1,1 @@
-"""What a pass's folders share: the network, a fitted model and whether it adds up."""
+"""What a pass's folders share: the split, the network, a fitted model, its sums."""

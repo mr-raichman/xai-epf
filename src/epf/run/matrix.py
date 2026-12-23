@@ -5,29 +5,46 @@ delivery day: it carries what could be expected at the auction of the day before
 12:00, even if it is published later.
 """
 
-import collections
+import datetime as dt
+from collections.abc import Iterable, Mapping
+from typing import NamedTuple
 
 import pandas as pd
 
 from epf.run.lagged import lagged
 from epf.shared.calendar.days_per_week import DAYS_PER_WEEK
 from epf.shared.calendar.hour_columns import HOUR_COLUMNS
-from epf.shared.information_sets.information import PRICE, REFERENCE_LAG
+from epf.shared.information_sets.information import PRICE, REFERENCE_LAG, Resolved
 from epf.shared.information_sets.series_column import column
 
-# The two matrices of an information set and what the families read of them besides the
-# inputs. `daily` and `hourly` are the pairs `(X, y)` a family takes, the `y` the price
-# or, with a reference, the distance of each hour to that of its day; `actual`, the
-# price of the daily one's rows; `price`, the whole price series, from which the copies
-# copy; `reference`, the reference of each row of the daily one, or `None`; `deleted`,
-# the deleted days with their reason, as `_deleted` returns them; and `information`, the
-# resolved information set.
-_Matrices = collections.namedtuple(
-    "_Matrices", "daily hourly actual price reference deleted information"
-)
+
+class Matrices(NamedTuple):
+    """The two matrices of an information set, and what else the families read of them.
+
+    `daily` and `hourly` are the pairs `(X, y)` a family takes, the `y` the price or,
+    with a reference, the distance of each hour to that of its day; `actual`, the price
+    of the daily one's rows; `price`, the whole price series, from which the copies
+    copy; `reference`, the reference of each row of the daily one, or `None`; `deleted`,
+    the deleted days with their reason, as `_deleted` returns them; and `information`,
+    the resolved information set.
+    """
+
+    daily: tuple[pd.DataFrame, pd.DataFrame]
+    hourly: tuple[pd.DataFrame, pd.Series]
+    actual: pd.DataFrame
+    price: pd.DataFrame
+    reference: pd.Series | None
+    deleted: dict[dt.date, str | list[str]]
+    information: Resolved
+
+    def tables(self) -> tuple[pd.DataFrame | pd.Series | None, ...]:
+        """Return all that is read of the matrices, each table in its place."""
+        return (*self.daily, *self.hourly, self.actual, self.price, self.reference)
 
 
-def _build(series, information):
+def _build(
+    series: Mapping[str, pd.DataFrame], information: dict[str, list[int]]
+) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Return the daily matrix, `(X, y)` with the price as `y`, without incomplete rows.
 
     An absent day removes the rows that need it instead of shifting them. `series` are
@@ -53,7 +70,7 @@ def _build(series, information):
     ]
     blocks.append(
         pd.DataFrame(
-            np.eye(DAYS_PER_WEEK)[price.index.dayofweek],
+            np.eye(DAYS_PER_WEEK)[pd.DatetimeIndex(price.index).dayofweek],
             index=price.index,
             columns=DAY_OF_WEEK_COLUMNS,
         )
@@ -64,7 +81,9 @@ def _build(series, information):
     return features[complete], price[complete]
 
 
-def _per_hour(X, y, at_the_hour=()):
+def _per_hour(
+    X: pd.DataFrame, y: pd.DataFrame, at_the_hour: Iterable[str] = ()
+) -> tuple[pd.DataFrame, pd.Series]:
     """Spread each row into one per hour of the day, with the hour as a column.
 
     The index is still the delivery day, repeated 24 times, so that the partition still
@@ -86,12 +105,16 @@ def _per_hour(X, y, at_the_hour=()):
     return rows, pd.Series(y.to_numpy().reshape(-1), index=rows.index, name=PRICE)
 
 
-def _hours_of(name):
+def _hours_of(name: str) -> list[str]:
     """Return the 24 columns of a series at a lag, `name`, in the daily matrix."""
     return [f"{name}_{hour}" for hour in HOUR_COLUMNS]
 
 
-def _lacking(series, needed, days):
+def _lacking(
+    series: Mapping[str, pd.DataFrame],
+    needed: Iterable[tuple[str, int]],
+    days: pd.DatetimeIndex,
+) -> dict[pd.Timestamp, list[str]]:
     """Return, of each day of `days` that lacks some column, those it lacks.
 
     `needed` are the pairs `(series, lag)` each day reads, and a column is named as
@@ -110,7 +133,7 @@ def _lacking(series, needed, days):
     }
 
 
-def _references(price, weights):
+def _references(price: pd.DataFrame, weights: pd.DataFrame) -> pd.Series:
     """Return the reference of each day: the mean of the price of the day before.
 
     Each hour weighs in it by the forecast of `weights` of the same hour and the same
@@ -122,8 +145,8 @@ def _references(price, weights):
     return pd.Series(values, index=before.index)
 
 
-def matrices(series, information_set):
-    """Return a resolved information set's matrices, `information_set`, as `_Matrices`.
+def matrices(series: Mapping[str, pd.DataFrame], information_set: Resolved) -> Matrices:
+    """Return a resolved information set's matrices, `information_set`, as `Matrices`.
 
     Each family takes the forecasts and the schedule as its source takes a forecast: the
     daily one, the network's, with the 24 hours of each series, and the hourly one, the
@@ -154,7 +177,7 @@ def matrices(series, information_set):
     if weights:
         needed += [(PRICE, REFERENCE_LAG), (weights, REFERENCE_LAG)]
     days = pd.date_range(*DEVELOPMENT, freq="D")
-    return _Matrices(
+    return Matrices(
         (X, y),
         _per_hour(X, y, at_the_hour=at_the_hour),
         price,
@@ -165,7 +188,9 @@ def matrices(series, information_set):
     )
 
 
-def _deleted(period, lacking):
+def _deleted(
+    period: tuple[dt.date, dt.date], lacking: Mapping[pd.Timestamp, list[str]]
+) -> dict[dt.date, str | list[str]]:
     """Return the days of the period that are not split, each with its reason.
 
     The weeks are counted from the first day of the period, and every one that has some

@@ -4,9 +4,10 @@ A task whose code, matrices or libraries are no longer those of the pass is refu
 """
 
 from epf.door import Door
+from epf.run.matrix import Matrices
 
 
-def _refuse_changed(started, now) -> None:
+def _refuse_changed(started: dict[str, str], now: dict[str, str]) -> None:
     """Refuse a task if the code, the matrices or the libraries are not those of before.
 
     `started` are the fingerprints the pass or its continuation began with, and `now`
@@ -21,7 +22,7 @@ def _refuse_changed(started, now) -> None:
         raise Refusal(f"the pass was begun with {' and '.join(then)}")
 
 
-def built_for(door: Door, set_name, started):
+def built_for(door: Door, set_name: str, started: dict[str, str]) -> Matrices:
     """Return the matrices of the information set `set_name` a task makes.
 
     It makes them from the dataset, and refuses the task as `_refuse_changed` does with
@@ -32,5 +33,6 @@ def built_for(door: Door, set_name, started):
 
     series, dataset = day_files.series(door)
     built = matrix.matrices(series, resolved_set.resolved(set_name))
-    _refuse_changed(started, pass_fingerprints.fingerprints(door, built, dataset))
+    now = pass_fingerprints.fingerprints(door, built.tables(), built.deleted, dataset)
+    _refuse_changed(started, now)
     return built

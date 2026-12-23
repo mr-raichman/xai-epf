@@ -1,7 +1,9 @@
 """The network's inputs: the matrix with the day of the week in one column."""
 
+import pandas as pd
 
-def inputs(X):
+
+def inputs(X: pd.DataFrame) -> pd.DataFrame:
     """Return the network's inputs, `X` with `DAY_OF_WEEK` for the seven dummies."""
     from epf.shared.calendar.calendar_columns import DAY_OF_WEEK, DAY_OF_WEEK_COLUMNS
 

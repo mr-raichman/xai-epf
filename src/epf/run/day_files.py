@@ -2,6 +2,8 @@
 
 from pathlib import Path
 
+import pandas as pd
+
 from epf.door import Door
 
 _DAY = "day"
@@ -54,7 +56,7 @@ def _current(door: Door) -> tuple[bytes, str]:
     return content, digest
 
 
-def series(door: Door):
+def series(door: Door) -> tuple[dict[str, pd.DataFrame], str]:
     """Read each series of the dataset, by its name, in days by hours.
 
     Each one goes from the first to the last day with any value: an empty day outside
@@ -62,8 +64,6 @@ def series(door: Door):
     returns the digest of the dataset, and refuses one that is not there or that is
     stale.
     """
-    import pandas as pd
-
     from epf.door import tabled
     from epf.shared.calendar.calendar_columns import HOUR
     from epf.shared.calendar.hour_columns import HOUR_COLUMNS
@@ -80,28 +80,32 @@ def series(door: Door):
     return found, digest
 
 
-def write(door: Door, found, folder: Path) -> None:
-    """Save in `folder` the two matrices, `found`, with the price predicted from them.
+def write(
+    door: Door,
+    X: pd.DataFrame,
+    rows: pd.DataFrame,
+    actual: pd.DataFrame,
+    reference: pd.Series | None,
+    folder: Path,
+) -> None:
+    """Save in `folder` the two matrices, with the price predicted from them, `actual`.
 
-    In the daily one, that of the day, from `price_h00` to `price_h23`, and in the
-    hourly one, that of the hour, `price`; and, with a reference, that of the day of
-    each row, `reference`, from which the family predicts the distance. One that is
-    already there is not written again: a pass that is continued is of the same matrices
-    that began it.
+    In the daily one, `X`, that of the day, from `price_h00` to `price_h23`, and in the
+    hourly one, `rows`, that of the hour, `price`; and, with a reference, that of the
+    day of each row, `reference`, from which the family predicts the distance. One that
+    is already there is not written again: a pass that is continued is of the same
+    matrices that began it.
     """
     import numpy as np
 
     from epf.shared.calendar.hours_per_day import HOURS_PER_DAY
     from epf.shared.information_sets.information import PRICE
 
-    X, rows = found.daily[0], found.hourly[0]
-    daily = X.join(found.actual.add_prefix(f"{PRICE}_"))
-    hourly = rows.assign(**{PRICE: found.actual.to_numpy().ravel()})
-    if found.reference is not None:
-        daily = daily.assign(reference=found.reference)
-        hourly = hourly.assign(
-            reference=np.repeat(found.reference.to_numpy(), HOURS_PER_DAY)
-        )
+    daily = X.join(actual.add_prefix(f"{PRICE}_"))
+    hourly = rows.assign(**{PRICE: actual.to_numpy().ravel()})
+    if reference is not None:
+        daily = daily.assign(reference=reference)
+        hourly = hourly.assign(reference=np.repeat(reference.to_numpy(), HOURS_PER_DAY))
     for name, frame in (("daily", daily), ("hourly", hourly)):
         path = folder / _MATRIX.format(name=name)
         if not door.exists(path):

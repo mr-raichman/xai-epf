@@ -1,7 +1,14 @@
 """The network's search, on the space of the code of Marcjasz et al. (2023)."""
 
+from typing import TYPE_CHECKING, Any
+
+import pandas as pd
+
 from epf.run import fixed
 from epf.run.searcher import Searcher
+
+if TYPE_CHECKING:
+    from epf.outside.optuna import Trial
 
 # The search's matrix, the daily one, as the pass's.
 _MATRIX = "daily"
@@ -48,7 +55,7 @@ _SPACE = {
 }
 
 
-def _drawn(trial):
+def _drawn(trial: "Trial") -> dict[str, Any]:
     """Return the numbers of a trial, as `network.fit_rows` reads them."""
     layers = range(1, _LAYERS + 1)
     # The sampler draws them all from a single stream, and in another order it would
@@ -63,7 +70,12 @@ def _drawn(trial):
     }
 
 
-def tried(drawn, train, validate, seed):
+def tried(
+    drawn: dict[str, Any],
+    train: tuple[pd.DataFrame, pd.DataFrame],
+    validate: tuple[pd.DataFrame, pd.DataFrame],
+    seed: int,
+) -> tuple[dict[str, Any], float, dict[str, Any]]:
     """Fit the numbers of a trial, `drawn`, and score them by the validation loss.
 
     It is fitted with the training rows, `train`, with early stopping on the whole

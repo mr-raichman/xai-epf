@@ -226,6 +226,7 @@ name = "epf"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
+    { name = "keras" },
     { name = "lightgbm" },
     { name = "matplotlib" },
     { name = "numpy" },
@@ -253,6 +254,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "keras", specifier = "==3.15.1" },
     { name = "lightgbm", specifier = "==4.7.0" },
     { name = "matplotlib", specifier = "==3.11.2" },
     { name = "numpy", specifier = "==2.5.3" },

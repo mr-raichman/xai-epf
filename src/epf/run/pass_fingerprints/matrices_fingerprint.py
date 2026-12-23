@@ -1,40 +1,48 @@
 """The fingerprint of the matrices: the SHA-256 of all that is read of them."""
 
+import datetime as dt
+from collections.abc import Iterable, Iterator
+
+import pandas as pd
+
 from epf.outside import json
 
 
-def fingerprint(built):
-    """Return some matrices' fingerprint, `built`, the SHA-256 of all read of them.
+def fingerprint(
+    tables: Iterable[pd.DataFrame | pd.Series | None],
+    deleted: dict[dt.date, str | list[str]],
+) -> str:
+    """Return the fingerprint of some matrices, the SHA-256 of all read of them.
 
-    Of each table, the columns, the days and the values in `float64`: the two matrices,
-    the price of their rows, the price series and the reference; and the deleted days
-    with their reason.
+    Of each of their `tables`, the columns, the days and the values in `float64`; and
+    the `deleted` days with their reason.
     """
     from epf.outside import hashlib
 
-    return hashlib.hexdigest(_fingerprinted(built))
+    return hashlib.hexdigest(_fingerprinted(tables, deleted))
 
 
-def _fingerprinted(built):
-    """Return one by one the bytes of the matrices `built` entering the fingerprint."""
+def _fingerprinted(
+    tables: Iterable[pd.DataFrame | pd.Series | None],
+    deleted: dict[dt.date, str | list[str]],
+) -> Iterator[bytes]:
+    """Return one by one the bytes of the matrices entering the fingerprint."""
     from epf.shared import writable
 
-    (X, y), (rows, target) = built.daily, built.hourly
-    for part in (X, y, rows, target, built.actual, built.price, built.reference):
+    for part in tables:
         yield from _written(part)
-    yield json.encoded(writable.plain(built.deleted))
+    yield json.encoded(writable.plain(deleted))
 
 
-def _written(part):
+def _written(part: pd.DataFrame | pd.Series | None) -> list[bytes]:
     """Return the bytes of a table, `part`: its columns, its days and its values."""
     import numpy as np
-    import pandas as pd
 
     if part is None:
         return [b"None"]
     names = part.columns if isinstance(part, pd.DataFrame) else [part.name]
     return [
         json.encoded([str(name) for name in names]),
-        part.index.asi8.tobytes(),
+        part.index.to_numpy().astype(np.int64).tobytes(),
         part.to_numpy(dtype=np.float64).tobytes(),
     ]

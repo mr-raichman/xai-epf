@@ -5,7 +5,7 @@ import numpy as np
 from epf.shared.counted import counted
 
 
-def scored(predicted, actual):
+def scored(predicted: np.ndarray, actual: np.ndarray) -> dict[str, float]:
     """Return the R² and the MAE of all the rows together.
 
     It fails with an absent actual price, and refuses a prediction that is not a finite
@@ -24,7 +24,7 @@ def scored(predicted, actual):
     return {"r2": accuracy.r2(error, actual), "mae": accuracy.mae(error)}
 
 
-def _fail_on_absent(actual) -> None:
+def _fail_on_absent(actual: np.ndarray) -> None:
     """Fail if the actual price has any absent value, and say how many.
 
     A NaN would turn the whole measure NaN, or would make it skip the hour and report it

@@ -9,6 +9,8 @@ and the fingerprints of what made it. Once a seed has all its trials, its record
 them all, from the best, in the form a fit takes them.
 """
 
+import datetime as dt
+from collections.abc import Collection, Iterable, Mapping, Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -16,37 +18,42 @@ from epf.door import Door
 from epf.parameters import PROJECT_SEED, Lean
 from epf.shared import writable
 from epf.shared.ended_trial import EndedTrial
+from epf.shared.information_sets.information import Resolved
 
 if TYPE_CHECKING:
     from epf.outside.optuna import Study, Trial
 
 
-def _dealt(seed, built):
+def _dealt(seed: int, deleted: Collection[dt.date], gap: int) -> str:
     """Return the SHA-256 of the days a seed splits into each part, in ISO.
 
-    The parts are the training, the validation and the test of the partition of the
-    matrices `built`.
+    The parts are the training, the validation and the test of the partition without the
+    days `deleted` and with the gap `gap`.
     """
     from epf.outside import hashlib, json
     from epf.run import partition
 
-    parts = partition.partition(built, seed)
+    parts = partition.partition(seed, deleted, gap)
     return hashlib.hexdigest(
         [json.encoded([days.strftime("%Y-%m-%d").tolist() for days in parts])]
     )
 
 
-def _made_on(columns, built, seed):
-    """Return the rows of a seed's search.
+def _made_on(
+    columns: Iterable[str],
+    deleted: Collection[dt.date],
+    information_set: Resolved,
+    seed: int,
+) -> object:
+    """Return the rows of a seed's search, as the study keeps them.
 
-    They are the information set of the matrices `built`, the columns of the matrix,
-    `columns`, the partition, without its deleted days, and the days the seed splits in
-    it.
+    They are the information set of the matrices, `information_set`, the columns of the
+    matrix, `columns`, the partition, without its deleted days, `deleted`, and the days
+    the seed splits in it.
     """
     from epf.parameters import DEVELOPMENT, SHARES
     from epf.shared.information_sets.information import recorded
 
-    information_set = built.information
     return writable.plain(
         {
             "information": recorded(
@@ -54,33 +61,42 @@ def _made_on(columns, built, seed):
             ),
             "columns": list(columns),
             "period": DEVELOPMENT,
-            "deleted": list(built.deleted),
+            "deleted": list(deleted),
             "shares": SHARES,
             "gap": information_set.gap,
             # The days themselves: another derivation, or another version of NumPy,
             # would split others with the same seed.
-            "split": _dealt(seed, built),
+            "split": _dealt(seed, deleted, information_set.gap),
         }
     )
 
 
-def made_otherwise(study, columns, built, seed, searcher, matrices) -> str | None:
+def made_otherwise(
+    study: "Study",
+    columns: Iterable[str],
+    deleted: Collection[dt.date],
+    information_set: Resolved,
+    seed: int,
+    space: dict[str, Any],
+    fixed: dict[str, Any],
+    matrices: str,
+) -> str | None:
     """Return in what the study of a seed was made differently, or `None` if it was not.
 
-    `columns` are the columns of the matrix searched on, `built` the current matrices,
-    `searcher` the current `Searcher`, with the space and the fixed numbers, and
-    `matrices` the fingerprint of the current matrices. Different means on other rows,
-    another space or other fixed numbers, with another `PROJECT_SEED` or with some trial
-    of other matrices: its trials could not be compared with the current ones. A study
-    that does not say its `PROJECT_SEED`, its space or its fixed numbers was made with
-    others.
+    `columns` are the columns of the matrix searched on, `deleted` the days the current
+    matrices lack, `information_set` their information set and `matrices` their
+    fingerprint; `space` and `fixed` are the space and the fixed numbers of the current
+    search. Different means on other rows, another space or other fixed numbers, with
+    another `PROJECT_SEED` or with some trial of other matrices: its trials could not be
+    compared with the current ones. A study that does not say its `PROJECT_SEED`, its
+    space or its fixed numbers was made with others.
     """
     made = study.attributes()
-    if made.get("made_on") != _made_on(columns, built, seed):
+    if made.get("made_on") != _made_on(columns, deleted, information_set, seed):
         return "on other rows"
-    if made.get("space") != writable.plain(searcher.space):
+    if made.get("space") != writable.plain(space):
         return "on another space"
-    if made.get("fixed") != writable.plain(searcher.fixed):
+    if made.get("fixed") != writable.plain(fixed):
         return "with other fixed numbers"
     if made.get("PROJECT_SEED") != PROJECT_SEED:
         return "with another PROJECT_SEED"
@@ -92,28 +108,42 @@ def made_otherwise(study, columns, built, seed, searcher, matrices) -> str | Non
     return None
 
 
-def opened(door: Door, store: Path, family, searcher, seed, columns, built, matrices):
+def opened(
+    door: Door,
+    store: Path,
+    family: str,
+    seed: int,
+    grid: Mapping[str, Sequence[float]] | None,
+    space: dict[str, Any],
+    fixed: dict[str, Any],
+    columns: Iterable[str],
+    deleted: Collection[dt.date],
+    information_set: Resolved,
+    matrices: str,
+) -> "Study":
     """Return the study of a family in a seed, and create it if it is not there yet.
 
-    `searcher` is the `Searcher` of the family's model, `columns` the columns of the
-    matrix searched on, `built` the current matrices and `matrices` their fingerprint.
-    It refuses a study made otherwise, as `made_otherwise` says. Of a grid, it puts back
-    in the queue the point of each trial failed without diverging.
+    `grid`, `space` and `fixed` are those of the `Searcher` of the family's model, and
+    `columns`, `deleted`, `information_set` and `matrices`, as in `made_otherwise`. It
+    refuses a study made otherwise, as `made_otherwise` says. Of a grid, it puts back in
+    the queue the point of each trial failed without diverging.
     """
     from epf import Refusal
     from epf.outside import optuna
     from epf.shared import paths
 
-    study = optuna.created(door, store, family, seed, searcher.grid)
+    study = optuna.created(door, store, family, seed, grid)
     if not study.count():
-        study.keep("made_on", _made_on(columns, built, seed))
-        study.keep("space", writable.plain(searcher.space))
-        study.keep("fixed", writable.plain(searcher.fixed))
+        study.keep("made_on", _made_on(columns, deleted, information_set, seed))
+        study.keep("space", writable.plain(space))
+        study.keep("fixed", writable.plain(fixed))
         study.keep("PROJECT_SEED", PROJECT_SEED)
-    why = made_otherwise(study, columns, built, seed, searcher, matrices)
+    why = made_otherwise(
+        study, columns, deleted, information_set, seed, space, fixed, matrices
+    )
     if why:
         raise Refusal(f"the study was made {why}; delete {paths.relative(store)}")
-    if searcher.grid is not None:
+    if grid is not None:
         study.requeue()
     return study
 

@@ -1,5 +1,7 @@
 """The tree's family, as a pass plans it."""
 
+from typing import Any
+
 from epf.parameters import THREADS
 from epf.run.hyperparameters import (
     MIN_CHILD_WEIGHT,
@@ -11,7 +13,7 @@ from epf.run.lightgbm_name import NAME
 
 # The family, as a pass plans it: all the fixed numbers its trials and its fits read,
 # and the `BEST` best different ones of each seed of its own search.
-FAMILIES = {
+FAMILIES: dict[str, dict[str, Any]] = {
     NAME: {
         "fixed": {
             "most_trees": MOST_TREES,

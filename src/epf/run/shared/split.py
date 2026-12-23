@@ -6,27 +6,38 @@ day on each side of a held-out week; and a week with a day some input cannot fil
 split.
 """
 
-import collections
+import datetime as dt
+from collections.abc import Collection
+from typing import NamedTuple
 
 import numpy as np
+import pandas as pd
 
 from epf.parameters import SHARES
 from epf.shared.calendar.days_per_week import DAYS_PER_WEEK
 
-# The days of each part of a partition, in the order in which the weeks are split.
-_Split = collections.namedtuple("_Split", "training validation test")
+
+class Partition(NamedTuple):
+    """The days of each part of a partition, in the order in which weeks are split."""
+
+    training: pd.DatetimeIndex
+    validation: pd.DatetimeIndex
+    test: pd.DatetimeIndex
 
 
-def _deal(seed, period, deleted, shares):
+def _deal(
+    seed: int,
+    period: tuple[dt.date, dt.date],
+    deleted: Collection[dt.date],
+    shares: tuple[int, int, int],
+) -> tuple[pd.DatetimeIndex, list[np.ndarray]]:
     """Return the days that are split and the weeks of each part, in seed order.
 
     The period is cut into weeks of seven days from the first, and the last days, which
     make no whole one, leave it, and every week with some day of `deleted`. The rest are
-    shuffled with the seed and split in the order of `_Split`: to the validation and to
-    the test, their share of `shares` rounded, and to the training, the rest.
+    shuffled with the seed and split in the order of `Partition`: to the validation and
+    to the test, their share of `shares` rounded, and to the training, the rest.
     """
-    import pandas as pd
-
     from epf.shared.seeded import seeded
 
     days = pd.date_range(*period, freq="D")
@@ -44,7 +55,13 @@ def _deal(seed, period, deleted, shares):
     ]
 
 
-def split(seed, period, deleted, gap, shares=SHARES):
+def split(
+    seed: int,
+    period: tuple[dt.date, dt.date],
+    deleted: Collection[dt.date],
+    gap: int,
+    shares: tuple[int, int, int] = SHARES,
+) -> Partition:
     """Return the training, validation and test days of a seed.
 
     Every day that has a held-out day `gap` days away or fewer, on either side, leaves
@@ -59,4 +76,4 @@ def split(seed, period, deleted, gap, shares=SHARES):
     for offset in range(1, gap + 1):
         beside[offset:] |= held_out[:-offset]
         beside[:-offset] |= held_out[offset:]
-    return _Split(days[training & ~beside], days[validation], days[test])
+    return Partition(days[training & ~beside], days[validation], days[test])

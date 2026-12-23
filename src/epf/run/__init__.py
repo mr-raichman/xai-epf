@@ -5,16 +5,25 @@ has all the trials, while the other seeds are still being searched.
 """
 
 import datetime as dt
+from collections.abc import Collection, Iterable, Iterator, Sequence
 from pathlib import Path
-from typing import NamedTuple
+from typing import Any, NamedTuple
+
+import pandas as pd
 
 from epf import Refusal, parameters
 from epf.door import Door
-from epf.outside import optuna, os, sys
+from epf.outside import optuna, sys
 from epf.parameters import Lean
-from epf.run import day_files, partition, pass_fingerprints, searches, task_matrices
+from epf.run import block, partition, pass_fingerprints, searches, task_matrices
+from epf.run.pool import Task
+from epf.run.searcher import Searcher
+from epf.run.shared.fitted_model import Fitted
+from epf.run.shared.split import Partition
 from epf.shared import counted, families, pass_names, paths
 from epf.shared.family_folders import completion, pass_files
+from epf.shared.information_sets.information import Resolved
+from epf.shared.task_label import TaskLabel
 
 # The values a pass reads from `parameters.chosen`, the only ones a lean variant can
 # change; the rest are imported where they are used.
@@ -35,16 +44,6 @@ _COPIED = (
     "counter",
 )
 
-# The end of a cut line.
-_MORE = "..."
-
-# Each process that does a unit of a family, on its line.
-_WORKER = "·"
-
-# The units of a seed, in the order of their columns: the trials of its search and its
-# fits.
-_KINDS = ("trial", "fit")
-
 # The files of a search, per seed: Optuna's study and the record of what it chose.
 _STUDY = "seed_{seed}.db"
 _RECORD = "seed_{seed}.json"
@@ -55,7 +54,7 @@ _RECORD = "seed_{seed}.json"
 _WORKERS_LOG = "workers.log"
 
 
-def _plan(family):
+def _plan(family: str) -> dict[str, Any]:
     """Return how a pass plans a family, its entry of its model's `FAMILIES`."""
     if family == "dnn":
         from epf.run.dnn_plan import FAMILIES
@@ -74,73 +73,102 @@ def _plan(family):
     return FAMILIES[family]
 
 
-def _benchmark(family, built, parts):
-    """Return the fitted model of a comparison benchmark, which explains nothing."""
+def _benchmark(
+    family: str,
+    rows: pd.DataFrame,
+    actual: pd.DataFrame,
+    price: pd.DataFrame,
+    training: pd.DatetimeIndex,
+    test: pd.DatetimeIndex,
+) -> Fitted:
+    """Return the fitted model of a comparison benchmark, which explains nothing.
+
+    `rows` are those of the hourly matrix, `actual` the price of its days and `price`
+    the whole price series.
+    """
     if family == "floor":
         from epf.run import floor_train
 
-        return floor_train.fitted(built.hourly[0], built.actual, parts)
+        return floor_train.fitted(rows, actual, training, test)
     from epf.run import naive_train
 
-    return naive_train.fitted(family, built.price, built.actual, parts)
+    return naive_train.fitted(family, price, actual, training, test)
 
 
-def _explained(family, built, parts, explained, seed, configuration):
+def _explained(
+    family: str,
+    daily: tuple[pd.DataFrame, pd.DataFrame],
+    hourly: tuple[pd.DataFrame, pd.Series],
+    series: dict[str, list[int]],
+    parts: Partition,
+    explained: pd.DatetimeIndex,
+    seed: int,
+    configuration: dict[str, Any],
+) -> tuple[Fitted, str]:
     """Return the fitted model of a configuration, with the days `explained` explained.
 
-    It predicts in price. The interactions are those of the tree's best configuration
-    of the seed alone.
+    It is fitted on one of the two matrices, `daily` or `hourly`, of the information set
+    that reads `series`. The interactions are those of the tree's best configuration of
+    the seed alone. It also returns how the fit stopped, in a line.
     """
-    numbers, information_set = configuration["numbers"], built.information
-    X, y = built.hourly
+    numbers = configuration["numbers"]
+    X, y = hourly
     if family == "dnn":
         from epf.run import dnn_train
 
-        fitted = dnn_train.fitted(
-            *built.daily, parts, explained, seed, numbers, information_set
-        )
-    elif family == "elastic_net":
+        return dnn_train.fitted(*daily, parts, explained, seed, numbers, series)
+    if family == "elastic_net":
         from epf.run import elastic_net_train
 
-        fitted = elastic_net_train.fitted(
-            X, y, parts, explained, numbers, information_set
+        return elastic_net_train.fitted(
+            X, y, parts.training, parts.test, explained, numbers, series
         )
-    else:
-        from epf.run import attribution
-        from epf.shared.groups.column_group import groups
+    from epf.run import attribution
+    from epf.shared.groups.column_group import groups
 
-        named = groups(X.columns, information_set.series)
-        with_interactions = configuration["rank"] == 0
-        if family == "date_probe":
-            from epf.run.date_probe import with_counter
+    named = groups(X.columns, series)
+    with_interactions = configuration["rank"] == 0
+    if family == "date_probe":
+        from epf.run.date_probe import with_counter
 
-            X, named = with_counter(X, named)
-            with_interactions = False
-        fitted = attribution.fitted(
-            X, y, named, parts, explained, seed, numbers, with_interactions
-        )
-    return _priced(fitted, built, parts.test)
+        X, named = with_counter(X, named)
+        with_interactions = False
+    return attribution.fitted(
+        X,
+        y,
+        named,
+        parts,
+        explained,
+        seed,
+        numbers,
+        with_interactions=with_interactions,
+    )
 
 
-def _priced(fitted, built, days):
-    """Return a fitted model predicting in price, if the matrices have a reference.
+def _priced(
+    fitted: Fitted,
+    reference: pd.Series | None,
+    actual: pd.DataFrame,
+    days: pd.DatetimeIndex,
+) -> Fitted:
+    """Return a fitted model predicting in price, if the matrices have a `reference`.
 
     `days` are the test days, each one with its 24 hours in order in the prediction of
     `fitted`, the distance to the reference of its day. The prediction in price is the
-    sum, the actual price that of the matrices, `built`, and the fitted model saves the
+    sum, the actual price that of the matrices, `actual`, and the fitted model saves the
     reference of each row. Without a reference, it returns `fitted` as it is.
     """
     import numpy as np
 
     from epf.shared.calendar.hours_per_day import HOURS_PER_DAY
 
-    if built.reference is None:
+    if reference is None:
         return fitted
-    reference = np.repeat(built.reference.loc[days].to_numpy(), HOURS_PER_DAY)
+    of_rows = np.repeat(reference.loc[days].to_numpy(), HOURS_PER_DAY)
     return fitted._replace(
-        predicted=reference + np.asarray(fitted.predicted, dtype=np.float64),
-        actual=built.actual.loc[days].to_numpy().ravel(),
-        arrays=fitted.arrays | {"reference": reference},
+        predicted=of_rows + np.asarray(fitted.predicted, dtype=np.float64),
+        actual=actual.loc[days].to_numpy().ravel(),
+        arrays={**fitted.arrays, "reference": of_rows},
     )
 
 
@@ -153,13 +181,13 @@ class _Plans(NamedTuple):
     for them, in order.
     """
 
-    plans: dict
-    kept: dict
-    reads: dict
-    searched: list
+    plans: dict[str, dict[str, Any]]
+    kept: dict[str, int]
+    reads: dict[str, str]
+    searched: list[str]
 
 
-def _plans(chosen, values):
+def _plans(chosen: Iterable[str], values: dict[str, Any]) -> _Plans:
     """Return how the chosen families are planned, as `_Plans`.
 
     It is with `values`, the values of `parameters.chosen`.
@@ -175,7 +203,9 @@ def _plans(chosen, values):
     return _Plans(plans, kept, reads, families.in_order(set(reads.values())))
 
 
-def _otherwise(records, lean, fingerprints) -> str | None:
+def _otherwise(
+    records: dict[str, dict[str, Any]], lean: Lean, fingerprints: dict[str, str]
+) -> str | None:
     """Return how a pass that cannot be continued was begun, or `None`.
 
     It cannot be continued if, by the `records` of its families, other matrices or other
@@ -199,12 +229,19 @@ def _otherwise(records, lean, fingerprints) -> str | None:
     return None
 
 
-def _other_code(records, fingerprints):
+def _other_code(
+    records: dict[str, dict[str, Any]], fingerprints: dict[str, str]
+) -> bool:
     """Say whether some family of a pass was begun with different code, by `records`."""
     return any(made.get("code") != fingerprints["code"] for made in records.values())
 
 
-def _progress(records, files, values, readable):
+def _progress(
+    records: dict[str, dict[str, Any]],
+    files: dict[str, dict[tuple[int, int], Path]],
+    values: dict[str, Any],
+    readable: list[str],
+) -> list[str]:
     """Return how far each family of a pass has got, as the pass's block does.
 
     Of each family of `readable`, those the pass's matrices let be fitted, the finished
@@ -217,7 +254,8 @@ def _progress(records, files, values, readable):
     # A family that is not searched fits a single one, without numbers.
     most = dict.fromkeys(readable, 1) | {
         family: min(
-            planned.kept[family], _trials(_searcher_of(searched), values["TRIALS"])
+            planned.kept[family],
+            _trials(_searcher_of(searched).trials, values["TRIALS"]),
         )
         for family, searched in planned.reads.items()
     }
@@ -227,17 +265,22 @@ def _progress(records, files, values, readable):
         )
         for family in readable
     }
-    return list(_aligned(columns).values())
+    return list(block.aligned(columns).values())
 
 
-def _advanced(record, files, most, seeds):
-    """Return the counts of a family of a pass, as `_aligned` takes them.
+def _advanced(
+    record: dict[str, Any] | None,
+    files: dict[tuple[int, int], Path],
+    most: int,
+    seeds: Sequence[int],
+) -> list[tuple[int, int, str] | None]:
+    """Return the counts of a family of a pass, as `block.aligned` takes them.
 
     By its `record` and the `files` of its fitted models. A seed without a plan has
     `most` fits to do.
     """
     recorded = {} if record is None else completion.recorded(record)
-    absent = completion.missing(record, files) if recorded else {}
+    absent = completion.missing(record, files) if record and recorded else {}
     planned = [len(recorded[seed]) if seed in recorded else most for seed in seeds]
     lacking = [
         len(absent.get(seed, [])) if seed in recorded else most for seed in seeds
@@ -250,17 +293,26 @@ def _advanced(record, files, most, seeds):
     ]
 
 
-def _on_disk(door: Door, lean, values, searched, matrices, fingerprints):
+def _on_disk(
+    door: Door,
+    lean: Lean,
+    values: dict[str, Any],
+    searched: list[str],
+    columns: dict[str, pd.Index],
+    deleted: Collection[dt.date],
+    information_set: Resolved,
+    fingerprints: dict[str, str],
+) -> list[tuple[list[Path], str]]:
     """Return what a new pass would replace: of each thing, the paths and a line.
 
     It is everything in the folder of the passes of the kind, and each study the pass
     would open, of the families of `searched` at the seeds of `values`, the values of
-    `parameters.chosen`, that was made otherwise, with its record. `matrices` and
-    `fingerprints` are the pass's, and the passes and the studies, those of its
-    information set.
+    `parameters.chosen`, that was made otherwise, with its record. `columns`, those of
+    each matrix, by its name, `deleted`, the days the matrices lack, and `fingerprints`
+    are the pass's, and the passes and the studies, those of `information_set`.
     """
-    set_name = matrices.information.name
-    readable, _ = _readable(families.EVERY, matrices)
+    set_name = information_set.name
+    readable, _ = _readable(families.EVERY, columns["hourly"])
     named = pass_names.names(door, lean, set_name)
     runs = paths.runs(lean, set_name)
     passes = [
@@ -273,7 +325,16 @@ def _on_disk(door: Door, lean, values, searched, matrices, fingerprints):
         for path in (door.iterdir(runs) if door.exists(runs) else ())
     ]
     studies = [
-        _outdated(door, lean, family, seed, matrices, fingerprints["matrices"])
+        _outdated(
+            door,
+            lean,
+            family,
+            seed,
+            columns,
+            deleted,
+            information_set,
+            fingerprints["matrices"],
+        )
         for family in searched
         for seed in values["SEEDS"]
     ]
@@ -289,7 +350,14 @@ def _told_other(door: Door, path: Path) -> str:
     return f"{paths.relative(path)}/: {count}, is not a pass"
 
 
-def _told_pass(door: Door, path: Path, lean, values, readable, fingerprints):
+def _told_pass(
+    door: Door,
+    path: Path,
+    lean: Lean,
+    values: dict[str, Any],
+    readable: list[str],
+    fingerprints: dict[str, str],
+) -> str:
     """Return the lines of a pass, and why it cannot be continued where it cannot.
 
     One that could be says how far each family has got, and whether it was begun with
@@ -304,21 +372,37 @@ def _told_pass(door: Door, path: Path, lean, values, readable, fingerprints):
     return "\n".join([f"{paths.relative(path)}/{code}", *progress])
 
 
-def _outdated(door: Door, lean, family, seed, matrices, fingerprint):
+def _outdated(
+    door: Door,
+    lean: Lean,
+    family: str,
+    seed: int,
+    columns: dict[str, pd.Index],
+    deleted: Collection[dt.date],
+    information_set: Resolved,
+    fingerprint: str,
+) -> tuple[list[Path], str] | None:
     """Return the paths and the line of a study made otherwise, or `None`.
 
     It is the study of a family in a seed, which it does not create if it is not there,
-    against `matrices` and their `fingerprint`; its record goes with it.
+    against the matrices whose `columns`, `deleted` days, `information_set` and
+    `fingerprint` it takes; its record goes with it.
     """
     searcher = _searcher_of(family)
-    folder = _folder(lean, matrices.information.name, family)
+    folder = _folder(lean, information_set.name, family)
     store, kept = _study(folder, seed), _record(folder, seed)
     if not door.exists(store):
         return None
     study = optuna.loaded(store, family, seed)
-    X, _ = getattr(matrices, searcher.matrix)
     why = searches.made_otherwise(
-        study, X.columns, matrices, seed, searcher, fingerprint
+        study,
+        columns[searcher.matrix],
+        deleted,
+        information_set,
+        seed,
+        searcher.space,
+        searcher.fixed,
+        fingerprint,
     )
     if why is None:
         return None
@@ -329,7 +413,9 @@ def _outdated(door: Door, lean, family, seed, matrices, fingerprint):
     )
 
 
-def _replaced(door: Door, found, lean, set_name) -> None:
+def _replaced(
+    door: Door, found: list[tuple[list[Path], str]], lean: Lean, set_name: str
+) -> None:
     """Delete each path of `found`, once seen to be all of the kind and of the set.
 
     The kind is `lean`, and the set, the information set `set_name`. Before deleting
@@ -355,10 +441,22 @@ def _replaced(door: Door, found, lean, set_name) -> None:
             door.unlink(path)
 
 
-def _where(door: Door, lean, values, chosen, searched, matrices, fingerprints, answer):
+def _where(
+    door: Door,
+    lean: Lean,
+    values: dict[str, Any],
+    chosen: list[str],
+    searched: list[str],
+    columns: dict[str, pd.Index],
+    deleted: Collection[dt.date],
+    information_set: Resolved,
+    fingerprints: dict[str, str],
+    answer: str | None,
+) -> Path:
     """Return where the pass is made: a new one of today, or the kind's one continued.
 
-    The passes and the studies are those of the information set of `matrices`. With
+    The passes and the studies are those of `information_set`, and `columns` and
+    `deleted` are of its matrices, as `_on_disk` takes them. With
     nothing in the folder of the passes of the kind and no study made otherwise, it is a
     new one. If not, it shows each thing of it and asks whether it is replaced: with
     `y`, it deletes it and makes a new one; with `n`, if the newest pass of the form of
@@ -371,8 +469,10 @@ def _where(door: Door, lean, values, chosen, searched, matrices, fingerprints, a
     """
     from epf import Declined
 
-    set_name = matrices.information.name
-    found = _on_disk(door, lean, values, searched, matrices, fingerprints)
+    set_name = information_set.name
+    found = _on_disk(
+        door, lean, values, searched, columns, deleted, information_set, fingerprints
+    )
     if not found:
         return _new(lean, set_name)
     sys.tell("\n\n".join(line for _, line in found) + "\n")
@@ -382,7 +482,7 @@ def _where(door: Door, lean, values, chosen, searched, matrices, fingerprints, a
             "without a terminal, whether what is on disk is replaced cannot be asked"
         )
     question = "Replace what is on disk? [y/n] "
-    if _answered(door, question, flag, answer == "replace"):
+    if _answered(door, question, flag, given=answer == "replace"):
         _replaced(door, found, lean, set_name)
         return _new(lean, set_name)
     latest, other = _continuable(door, lean, set_name, chosen, fingerprints)
@@ -390,18 +490,18 @@ def _where(door: Door, lean, values, chosen, searched, matrices, fingerprints, a
         raise Declined
     code = " with different code" if other else ""
     question = f"Continue the pass {latest.name}{code}? [y/n] "
-    if not _answered(door, question, flag, answer == "continue"):
+    if not _answered(door, question, flag, given=answer == "continue"):
         raise Declined
     return latest
 
 
-def _new(lean, set_name):
+def _new(lean: Lean, set_name: str) -> Path:
     """Return the folder of a new pass, which begins now."""
     name = pass_names.new_name(lean, set_name, dt.datetime.now().astimezone())
     return paths.runs(lean, set_name) / name
 
 
-def _answered(door: Door, question, flag, given):
+def _answered(door: Door, question: str, flag: str | None, *, given: bool) -> bool:
     """Return the answer to a yes-or-no question, and leave a blank line.
 
     With the option `flag`, the answer is `given`, which is written after the question
@@ -420,7 +520,13 @@ def _answered(door: Door, question, flag, given):
     return answer
 
 
-def _continuable(door: Door, lean, set_name, chosen, fingerprints):
+def _continuable(
+    door: Door,
+    lean: Lean,
+    set_name: str,
+    chosen: list[str],
+    fingerprints: dict[str, str],
+) -> tuple[Path | None, bool]:
     """Return the kind's and the information set's last pass if it can be continued.
 
     It also returns whether it was begun with different code. If it cannot, `None` and
@@ -437,14 +543,16 @@ def _continuable(door: Door, lean, set_name, chosen, fingerprints):
     return latest, _other_code(records, fingerprints)
 
 
-def _readable(chosen, matrices):
+def _readable(
+    chosen: Sequence[str], columns: Iterable[str]
+) -> tuple[list[str], list[str]]:
     """Return the families of `chosen` that can be fitted with some matrices.
 
-    A family that declares the columns it reads, `reads`, is not fitted if the hourly
-    matrix of `matrices` lacks any of them. It also returns a line for each one that
+    A family that declares the columns it reads, `reads`, is not fitted if those of the
+    hourly matrix, `columns`, lack any of them. It also returns a line for each one that
     cannot, which says so.
     """
-    columns = set(matrices.hourly[0].columns)
+    columns = set(columns)
     missing = {
         family: [one for one in _plan(family).get("reads", ()) if one not in columns]
         for family in chosen
@@ -457,7 +565,7 @@ def _readable(chosen, matrices):
     return [family for family in chosen if not missing[family]], said
 
 
-def _said(deleted):
+def _said(deleted: dict[dt.date, str | list[str]]) -> list[str]:
     """Return the lines that say the deleted days of the period, `deleted`.
 
     First how many they are, and how many weeks of how many; then, a line per stretch of
@@ -472,12 +580,13 @@ def _said(deleted):
     gone = counted.counted(len(deleted), "deleted day", "deleted days")
     of_them = counted.counted(weeks, "week", "weeks")
     lines = [f"{gone} of the period, {of_them} of {days // DAYS_PER_WEEK}"]
-    stretches = []
+    stretches: list[tuple[dt.date, dt.date, str | list[str]]] = []
     for day, why in deleted.items():
-        if stretches and stretches[-1][2] == why and (day - stretches[-1][1]).days == 1:
-            stretches[-1][1] = day
+        first, last, before = stretches[-1] if stretches else (day, day, None)
+        if before == why and (day - last).days == 1:
+            stretches[-1] = (first, day, why)
         else:
-            stretches.append([day, day, why])
+            stretches.append((day, day, why))
     for first, last, why in stretches:
         shown = f"{first}" if first == last else f"from {first} to {last}"
         if why == WEEK:
@@ -490,17 +599,33 @@ def _said(deleted):
     return lines
 
 
+class _FitResult(NamedTuple):
+    """What the task of a fit returns.
+
+    How many seconds it took, how the fit stopped, `said`, `None` of one that does not
+    stop, and when it began, in local time with its difference from UTC.
+    """
+
+    seconds: float
+    said: str | None
+    started: str
+
+
 def _fit(
-    family, folder: Path, seed, configuration, explained_days, fingerprints, set_name
-):
+    family: str,
+    folder: Path,
+    seed: int,
+    configuration: dict[str, Any],
+    explained_days: int | None,
+    fingerprints: dict[str, str],
+    set_name: str,
+) -> _FitResult:
     """Fit, score and save a configuration of a family in a seed, a task of `pool`.
 
     It fits it with the matrices of the information set `set_name`, and explains the
     first `explained_days` test days, all with `None`, of a family that is no
-    benchmark. It returns how many seconds it took, how the fit stopped, `None` of one
-    that does not stop, and when it began, in local time with its difference from UTC.
-    It refuses code, matrices or libraries that are not those of `fingerprints`, the
-    fingerprints the pass was begun or continued with.
+    benchmark. It refuses code, matrices or libraries that are not those of
+    `fingerprints`, the fingerprints the pass was begun or continued with.
     """
     import time
 
@@ -514,29 +639,53 @@ def _fit(
     # back in October.
     started = dt.datetime.now().astimezone().isoformat(timespec="seconds")
     clock = time.time()
-    parts = partition.partition(built, seed)
+    parts = partition.partition(seed, built.deleted, built.information.gap)
+    explained = said = None
     if _plan(family)["benchmark"]:
-        explained, fitted = None, _benchmark(family, built, parts)
+        rows, _ = built.hourly
+        fitted = _benchmark(
+            family, rows, built.actual, built.price, parts.training, parts.test
+        )
     else:
         explained = parts.test[:explained_days]
-        fitted = _explained(family, built, parts, explained, seed, configuration)
+        found, said = _explained(
+            family,
+            built.daily,
+            built.hourly,
+            built.information.series,
+            parts,
+            explained,
+            seed,
+            configuration,
+        )
+        fitted = _priced(found, built.reference, built.actual, parts.test)
     rank = configuration["rank"]
     save_model(door, fitted_file(folder, seed, rank), parts, explained, fitted, rank)
-    return time.time() - clock, fitted.said, started
+    return _FitResult(time.time() - clock, said, started)
 
 
-def _ordered(by_seed):
+def _ordered[Held](by_seed: dict[str, Held]) -> dict[str, Held]:
     """Return a dictionary of seeds, written as text, in seed order."""
     return dict(sorted(by_seed.items(), key=lambda item: int(item[0])))
 
 
-def _planned(record, seed, configurations) -> None:
+def _planned(
+    record: dict[str, Any], seed: int, configurations: list[dict[str, Any]]
+) -> None:
     """Put in a family's `record` the plan of a seed, which no longer changes."""
     planned = record["configurations"] | {str(seed): configurations}
     record["configurations"] = _ordered(planned)
 
 
-def _timed(record, seed, rank, seconds, code, started, load) -> None:
+def _timed(
+    record: dict[str, Any],
+    seed: int,
+    rank: int,
+    seconds: float,
+    code: str,
+    started: str,
+    load: tuple[float, float, float] | None,
+) -> None:
     """Put in a family's `record` the time, the code and the load of a fit.
 
     The seconds, the code, `code`, when it began, `started`, and the machine's load when
@@ -562,20 +711,32 @@ class _Run:
     """
 
     def __init__(
-        self, door: Door, where: Path, lean, values, planned, fingerprints, matrices
+        self,
+        door: Door,
+        where: Path,
+        lean: Lean,
+        values: dict[str, Any],
+        planned: _Plans,
+        fingerprints: dict[str, str],
+        deleted: dict[dt.date, str | list[str]],
+        information_set: Resolved,
+        searching: "_Search",
+        *,
+        continued: bool,
     ) -> None:
-        """Open the search, write the pass to `where` and make each plan it already can.
+        """Begin the pass at `where`, or go on with it, and make each plan it can.
 
         `lean` is the lean variant, `values` the values of `parameters.chosen`,
-        `planned` how the chosen families are planned, as `_Plans`, and `fingerprints`
-        and `matrices` the pass's. The search refuses before anything of the pass is
-        written. It writes the record of each family that has none yet, and the block is
+        `planned` how the chosen families are planned, and `fingerprints`, `deleted` and
+        `information_set`, the pass's, the last two of its matrices. `searching` is the
+        search of the families `planned` says, and `continued` whether the pass had
+        begun. It writes the record of each family that has none yet, and the block is
         shown from here.
         """
         self.door, self.where, self.values = door, where, values
         self.fingerprints = fingerprints
-        self.set_name = matrices.information.name
-        continued = door.exists(where)
+        self.set_name = information_set.name
+        self.searching = searching
         # The record of each family, which only this process writes, and the files of
         # its fitted models as the pass begins or goes on.
         self.records, files, _ = pass_files.read(door, where)
@@ -583,20 +744,9 @@ class _Run:
         self.chosen = families.in_order(self.plans)
         # The families the pass does something of.
         self.busy = families.in_order({*self.chosen, *self.searched})
-        self.searching = _Search(
-            door,
-            lean,
-            self.searched,
-            values["SEEDS"],
-            values["TRIALS"],
-            matrices,
-            fingerprints,
-            where / _WORKERS_LOG,
-        )
-        day_files.write(door, matrices, where)
         for family in self.chosen:
             if family not in self.records:
-                self._begun(family, lean, matrices)
+                self._begun(family, lean, deleted, information_set)
         for family, seed in self._seeds_of(self.chosen):
             if seed not in completion.recorded(self.records[family]):
                 self.planned(family, seed)
@@ -607,7 +757,7 @@ class _Run:
             family: completion.missing(self.records[family], files.get(family, {}))
             for family in self.chosen
         }
-        self.block = _Block(
+        self.block = block.make_block(
             f"{'Continuing pass' if continued else 'Pass'} {where.name}",
             {
                 family: {
@@ -629,17 +779,23 @@ class _Run:
             for seed, absent in seeds.items()
         }
 
-    def _seeds_of(self, named):
+    def _seeds_of(self, named: Iterable[str]) -> Iterator[tuple[str, int]]:
         """Return each family of `named` with each of its seeds, in order."""
         import itertools
 
         return itertools.product(named, self.values["SEEDS"])
 
-    def _begun(self, family, lean, matrices) -> None:
+    def _begun(
+        self,
+        family: str,
+        lean: Lean,
+        deleted: dict[dt.date, str | list[str]],
+        information_set: Resolved,
+    ) -> None:
         """Write the record of a family of the pass, without any plan or fit yet."""
         from epf.shared.information_sets import information
 
-        plan, information_set = self.plans[family], matrices.information
+        plan = self.plans[family]
         self.records[family] = {
             "family": family,
             "lean": lean,
@@ -655,7 +811,7 @@ class _Run:
                 information_set.name, information_set.series, information_set.reference
             ),
             "gap": information_set.gap,
-            "deleted": matrices.deleted,
+            "deleted": deleted,
             # The trials are those of the search, which carries each configuration.
             "settings": {
                 name: value for name, value in self.values.items() if name != "TRIALS"
@@ -663,13 +819,13 @@ class _Run:
         }
         self._save(family)
 
-    def _save(self, family) -> None:
+    def _save(self, family: str) -> None:
         """Write the record of a family of the pass as it stands."""
         from epf.shared.family_folders import family_record
 
         family_record.write(self.door, self.where / family, self.records[family])
 
-    def planned(self, family, seed):
+    def planned(self, family: str, seed: int) -> list[dict[str, Any]] | None:
         """Make, save and return the plan of a seed of a family, or `None` if it cannot.
 
         It cannot while the search of the seed the family reads is not finished, nor if,
@@ -693,7 +849,13 @@ class _Run:
         self._save(family)
         return configured
 
-    def _units(self, family, seed, recorded, missing):
+    def _units(
+        self,
+        family: str,
+        seed: int,
+        recorded: dict[str, dict[int, list[dict[str, Any]]]],
+        missing: dict[str, dict[int, list[dict[str, Any]]]],
+    ) -> dict[str, tuple[int, int]]:
         """Return the units of each kind of a family's seed, and those it already has.
 
         `recorded` and `missing` are the plan of each family and its missing fits, as
@@ -715,7 +877,7 @@ class _Run:
                 found["fit"] = (len(configured), len(configured) - len(absent))
         return found
 
-    def tasks(self):
+    def tasks(self) -> "Iterator[Task[_FitResult | _TrialResult] | None]":
         """Yield the pass's tasks, a generator the pool reads.
 
         Each one is the first ready one of the first family, in the order of the
@@ -730,7 +892,7 @@ class _Run:
                 return
             yield task
 
-    def _next(self):
+    def _next(self) -> "Task[_FitResult | _TrialResult] | None":
         """Return the next task of `tasks`, or `None` if none is ready."""
         for family, seed in self._seeds_of(self.busy):
             task = self._ready(family, seed)
@@ -738,7 +900,9 @@ class _Run:
                 return task
         return None
 
-    def _ready(self, family, seed):
+    def _ready(
+        self, family: str, seed: int
+    ) -> "Task[_FitResult | _TrialResult] | None":
         """Return the next task of a family's seed, or `None` if it has none ready."""
         if self.block.stopped(family, seed):
             return None
@@ -764,7 +928,7 @@ class _Run:
             ),
         )
 
-    def returned(self, label, result) -> None:
+    def returned(self, label: TaskLabel, result: "_FitResult | _TrialResult") -> None:
         """Save what a task returns, a fit or a trial.
 
         Of a fit, the seconds, the code that made it, when it began and the machine's
@@ -772,8 +936,10 @@ class _Run:
         with the trial the seed's search is finished, it plans each chosen family that
         reads it, and puts its fits in the queue.
         """
-        family, seed, kind, rank = label
-        if kind == "fit":
+        from epf.outside import os
+
+        family, seed, _, rank = label
+        if isinstance(result, _FitResult):
             seconds, said, started = result
             _timed(
                 self.records[family],
@@ -798,15 +964,17 @@ class _Run:
             self.block.stop(family, seed, why)
             return
         for other in self.chosen:
-            if self.reads.get(other) == family and seed not in completion.recorded(
+            if self.reads.get(other) != family or seed in completion.recorded(
                 self.records[other]
             ):
-                configured = self.planned(other, seed)
+                continue
+            configured = self.planned(other, seed)
+            if configured is not None:
                 self.block.plan(other, seed, len(configured))
                 # A list of its own, as the queue empties it and the record keeps its.
                 self.queue[other, seed] = list(configured)
 
-    def failed(self, label) -> None:
+    def failed(self, label: TaskLabel) -> None:
         """Mark a trial that returned no result as failed in the search."""
         if label[2] == "trial":
             self.searching.failed(label)
@@ -836,7 +1004,7 @@ def main(
     fit.
     """
     from epf.parameters import THREADS, WORKERS
-    from epf.run import matrix, pool
+    from epf.run import day_files, matrix, pool
     from epf.shared import figures, tables
     from epf.shared.information_sets import resolved_set
 
@@ -844,10 +1012,14 @@ def main(
     information_set = resolved_set.resolved(set_name)
     series, dataset = day_files.series(door)
     matrices = matrix.matrices(series, information_set)
-    chosen, skipped = _readable(_named(named), matrices)
+    (X, _), (rows, _) = matrices.daily, matrices.hourly
+    columns, deleted = {"daily": X.columns, "hourly": rows.columns}, matrices.deleted
+    chosen, skipped = _readable(_named(named), rows.columns)
     if not chosen:
         raise Refusal(f"no chosen family can be fitted with {information_set.name}")
-    fingerprints = pass_fingerprints.fingerprints(door, matrices, dataset)
+    fingerprints = pass_fingerprints.fingerprints(
+        door, matrices.tables(), deleted, dataset
+    )
     planned = _plans(chosen, values)
     where = _where(
         door,
@@ -855,15 +1027,43 @@ def main(
         values,
         chosen,
         planned.searched,
-        matrices,
+        columns,
+        deleted,
+        information_set,
         fingerprints,
         answer,
     )
-    said = (_said(matrices.deleted) if matrices.deleted else []) + skipped
+    said = (_said(deleted) if deleted else []) + skipped
     if said:
         sys.tell("\n".join(said) + "\n")
-    run = _Run(door, where, lean, values, planned, fingerprints, matrices)
-    bugs = []
+    # The search refuses before anything of the pass is written.
+    searching = _Search(
+        door,
+        lean,
+        planned.searched,
+        values["SEEDS"],
+        values["TRIALS"],
+        columns,
+        deleted,
+        information_set,
+        fingerprints,
+        where / _WORKERS_LOG,
+    )
+    continued = door.exists(where)
+    day_files.write(door, X, rows, matrices.actual, matrices.reference, where)
+    run = _Run(
+        door,
+        where,
+        lean,
+        values,
+        planned,
+        fingerprints,
+        deleted,
+        information_set,
+        searching,
+        continued=continued,
+    )
+    bugs: list[BaseException] = []
     pool.done(
         door,
         run.tasks(),
@@ -902,7 +1102,7 @@ def main(
     figures.draw(door, where, records, files, complete)
 
 
-def _named(names):
+def _named(names: list[str] | None) -> list[str]:
     """Return the families `names` says, in order.
 
     All if `names` is `None`, and none if none is there. A model says all its families,
@@ -925,31 +1125,7 @@ def _named(names):
     return in_order({family for name in names for family in MODELS.get(name, (name,))})
 
 
-def _cut(line, columns):
-    """Return the first row of `line` cut at `columns` columns.
-
-    If it takes anything out, it ends with `_MORE`. With 0 columns, which is how a
-    terminal that does not say its width answers, it does not cut it for length.
-    """
-    first, newline, _ = line.partition("\n")
-    # A column of margin: some terminals break the line that reaches it.
-    room = columns - 1 if columns else len(first) + len(_MORE)
-    if len(first) <= room and not newline:
-        return first
-    return first[: max(room - len(_MORE), 0)] + _MORE
-
-
-def _word(word, total):
-    """Return `word` in singular for a single unit, and in plural for the rest."""
-    return word if total == 1 else f"{word}s"
-
-
-def _tally(done, total, word, digits=0) -> str:
-    """Return `3/10 seeds`, with the digits of each number at `digits`."""
-    return f"{done:>{digits}}/{total:<{digits}} {_word(word, total)}"
-
-
-def _counted_failed(failed, order):
+def _counted_failed(failed: list[tuple[str, int]], order: Sequence[str]) -> str:
     """Return `2 seeds failed, the first lightgbm seed 3`.
 
     `failed` are the failed seeds, `(family, seed)`, and the first is in the order of
@@ -961,210 +1137,7 @@ def _counted_failed(failed, order):
     )
 
 
-def _aligned(columns):
-    """Return the line of counts of each family, aligned with the others, by the name.
-
-    `columns` gives of each family, in order, the count of its seeds and that of each
-    kind of `_KINDS`, `(done, total, word)`, or `None` that of a kind it does not do:
-    `floor  2/2 seeds    2/2 fits`.
-    """
-    width = max(len(family) for family in columns)
-    # Each column some family has.
-    shown = [
-        _column(counts) for counts in zip(*columns.values(), strict=True) if any(counts)
-    ]
-    return {
-        family: f"{family:<{width}}  {'    '.join(texts)}".rstrip()
-        for family, texts in zip(columns, zip(*shown, strict=True), strict=True)
-    }
-
-
-def _column(counts):
-    """Return the text of each count of a column, all as wide and their digits aligned.
-
-    The text of a count that is `None` is blank.
-    """
-    digits = max(len(str(count[1])) for count in counts if count)
-    texts = [_tally(*count, digits) if count else "" for count in counts]
-    width = max(map(len, texts))
-    return [f"{text:<{width}}" for text in texts]
-
-
-class _Block:
-    """The block of a pass, which writes to stderr.
-
-    `title` goes on the first line, and below it, each seed that fails, whole; the block
-    that is written again is the families' lines. `planned` are the seeds of each
-    family, each with a pair `(units, done)` per kind of `_KINDS`, without what the
-    family does not do: the trials of a family that is searched, the fits of one that is
-    fitted. `failed` are the failed seeds, `(family, seed)`, in the order in which they
-    failed.
-    """
-
-    def __init__(self, title, planned) -> None:
-        from epf.shared.terminal import live
-
-        self.title = title
-        self.units = {
-            family: {
-                seed: {kind: units for kind, (units, _) in kinds.items()}
-                for seed, kinds in seeds.items()
-            }
-            for family, seeds in planned.items()
-        }
-        self.done = {
-            family: {
-                seed: {kind: done for kind, (_, done) in kinds.items()}
-                for seed, kinds in seeds.items()
-            }
-            for family, seeds in planned.items()
-        }
-        self.working = dict.fromkeys(planned, 0)
-        self.failed = []
-        self.live = live()
-        self.shown = 0
-        sys.write(f"{title}\n\n")
-        self._draw()
-
-    def start(self, family) -> None:
-        """Count a process that begins a unit of a family."""
-        self.working[family] += 1
-        self._draw()
-
-    def advance(self, family, seed, kind) -> None:
-        """Count a finished unit of a seed, and the seed when it is its last.
-
-        `kind` is the unit's kind, from `_KINDS`. Outside a terminal, only the finished
-        seed is seen.
-        """
-        self.working[family] -= 1
-        self.done[family][seed][kind] += 1
-        self._draw()
-        last = kind == self._last(family, seed) and self._finished(family, seed)
-        if last and not self.live:
-            sys.write(f"{family}: {self._count(family)}\n")
-
-    def plan(self, family, seed, units) -> None:
-        """Put a seed's fits when its plan is made, `units`."""
-        self.units[family][seed]["fit"] = units
-        self._draw()
-
-    def fail(self, family, seed, message) -> None:
-        """Count a failed unit and, the first time, the seed and its message.
-
-        The units of the seed that were already being done can fail too.
-        """
-        self.working[family] -= 1
-        self.stop(family, seed, message)
-
-    def stop(self, family, seed, message) -> None:
-        """Count a failed seed, the first time, with its message."""
-        if not self.stopped(family, seed):
-            self.failed.append((family, seed))
-            # Above the families, and no longer written again: it can take as many rows
-            # there as it needs.
-            line = f"error: {family} seed {seed} failed: {message}\n"
-            sys.write(self._erased() + line)
-            self.shown = 0
-        self._draw()
-
-    def stopped(self, family, seed):
-        """Say whether a seed has failed, and no other unit of it is to be done."""
-        return (family, seed) in self.failed
-
-    def close(self) -> None:
-        """Leave the final state, with the lines whole in a terminal.
-
-        No process does anything in it: either they have finished, or a Ctrl+C has
-        stopped them.
-        """
-        self.working = dict.fromkeys(self.working, 0)
-        if self.live:
-            # Whole, as they are not written again.
-            self._put(self._lines())
-
-    def _last(self, family, seed) -> str:
-        """Return the kind of the unit a seed ends with.
-
-        They are the fits, and the trials of a family that is searched only for another.
-        """
-        return "fit" if "fit" in self.units[family][seed] else "trial"
-
-    def _finished(self, family, seed):
-        last = self._last(family, seed)
-        return self.done[family][seed][last] >= self.units[family][seed][last]
-
-    def _columns(self, family):
-        """Return the count of a family's seeds and that of each kind of `_KINDS`.
-
-        Each one is `(done, total, word)`, and that of a kind the family does not do,
-        `None`.
-        """
-        seeds = self.units[family]
-        finished = sum(self._finished(family, seed) for seed in seeds)
-        return [
-            (finished, len(seeds), "seed"),
-            *(self._made(family, kind) for kind in _KINDS),
-        ]
-
-    def _made(self, family, kind):
-        """Return the count of a family's units of a kind, as `_columns` says."""
-        seeds = self.units[family]
-        if not any(kind in units for units in seeds.values()):
-            return None
-        done = sum(self.done[family][seed][kind] for seed in seeds)
-        return done, sum(units[kind] for units in seeds.values()), kind
-
-    def _count(self, family):
-        """Return `3/10 seeds    212/500 trials    3/10 fits` of a family."""
-        return "    ".join(
-            _tally(*column) for column in self._columns(family) if column
-        )
-
-    def _lines(self):
-        counts = _aligned({family: self._columns(family) for family in self.units})
-        # The lines are not the same width.
-        longest = max(len(count) for count in counts.values())
-        # Apart from the failures above.
-        return ([""] if self.failed else []) + [
-            self._line(family, count, longest) for family, count in counts.items()
-        ]
-
-    def _line(self, family, count, longest):
-        """Return the line of a family: its count, who works on it and what failed.
-
-        The processes stand in one column, past the `longest` count.
-        """
-        working = _WORKER * self.working[family]
-        line = f"{count:<{longest}}    {working}" if working else count
-        failed = sum(one == family for one, _ in self.failed)
-        return f"{line}, {failed} failed" if failed else line
-
-    def _draw(self) -> None:
-        """Write the block again in its place, each line cut at one row.
-
-        Outside a terminal it writes nothing.
-        """
-        if not self.live:
-            return
-        # A line that broke into two rows would make the cursor go up too little, and a
-        # block taller than the screen cannot be written again.
-        columns = sys.stderr_measured(os.terminal_columns)
-        self._put([_cut(line, columns) for line in self._lines()])
-
-    def _put(self, lines: list[str]) -> None:
-        """Write `lines` in the place of the written block."""
-        sys.write(self._erased() + "\n".join(lines) + "\n")
-        self.shown = len(lines)
-
-    def _erased(self):
-        """Return what raises the cursor to the written block's start and erases it."""
-        from epf.shared.terminal import ERASE_BELOW, UP
-
-        return UP.format(self.shown) + "\r" + ERASE_BELOW if self.shown else ""
-
-
-def _searcher_of(family):
+def _searcher_of(family: str) -> Searcher:
     """Return the `SEARCH` of the model of a searched family."""
     if family == "dnn":
         from epf.run.dnn_search import SEARCH
@@ -1177,17 +1150,50 @@ def _searcher_of(family):
     return SEARCH
 
 
-def _trial(family, seed, drawn, fingerprints, set_name):
-    """Fit the values of a trial of a family in a seed, a task of `pool`.
+class _TrialResult(NamedTuple):
+    """What the task of a trial returns.
 
-    It returns the numbers, the score and where the fit stopped. It refuses code,
-    matrices or libraries that are not those of `fingerprints`, the fingerprints the
-    pass was begun or continued with, the matrices those of the information set
-    `set_name`.
+    The numbers, the values it drew in the form in which the fit takes them, the score
+    and where the fit stopped, `stop`, what the study saves of it.
+    """
+
+    numbers: dict[str, Any]
+    score: float
+    stop: dict[str, Any]
+
+
+def _trial(
+    family: str,
+    seed: int,
+    drawn: dict[str, Any],
+    fingerprints: dict[str, str],
+    set_name: str,
+) -> _TrialResult:
+    """Fit the values of a trial, `drawn`, of a family in a seed, a task of `pool`.
+
+    It is fitted with the training rows and scored on the validation ones, and the
+    matrix gives it no other. It refuses code, matrices or libraries that are not those
+    of `fingerprints`, the fingerprints the pass was begun or continued with, the
+    matrices those of the information set `set_name`.
     """
     built = task_matrices.built_for(Door(), set_name, fingerprints)
     X, y = getattr(built, _searcher_of(family).matrix)
-    return _tried(family, drawn, X, y, partition.partition(built, seed), seed)
+    parts = partition.partition(seed, built.deleted, built.information.gap)
+    training, validating = X.index.isin(parts.training), X.index.isin(parts.validation)
+    train, validate = (X[training], y[training]), (X[validating], y[validating])
+    if family == "dnn":
+        from epf.run import dnn_search
+
+        return _TrialResult(*dnn_search.tried(drawn, train, validate, seed))
+    if family == "elastic_net":
+        from epf.run import elastic_net_search
+
+        return _TrialResult(*elastic_net_search.tried(drawn, train, validate))
+    if family == "lightgbm":
+        from epf.run import lightgbm_search
+
+        return _TrialResult(*lightgbm_search.tried(drawn, train, validate, seed))
+    raise KeyError(family)
 
 
 class _Search:
@@ -1200,35 +1206,39 @@ class _Search:
     def __init__(
         self,
         door: Door,
-        lean,
-        searched,
-        seeds,
-        trials,
-        built,
-        fingerprints,
+        lean: Lean,
+        searched: list[str],
+        seeds: Sequence[int],
+        trials: int | None,
+        columns: dict[str, pd.Index],
+        deleted: Collection[dt.date],
+        information_set: Resolved,
+        fingerprints: dict[str, str],
         log: Path,
     ) -> None:
         """Open the study of each family of `searched` at each seed of `seeds`.
 
         The trials of each seed are the family's, and at most `trials`, if it is not
-        `None`. `built` and `fingerprints` are the pass's matrices and fingerprints, and
-        `log`, the file of its processes, where each trial that diverges and each search
-        finished go. The studies are those of the matrices' information set. It refuses
-        a study made otherwise before saving any record, and saves that of each seed
-        that already has all its trials.
+        `None`. `columns`, those of each matrix, by its name, `deleted`, the days the
+        matrices lack, and `fingerprints` are the pass's, and `log`, the file of its
+        processes, where each trial that diverges and each search finished go. The
+        studies are those of `information_set`. It refuses a study made otherwise before
+        saving any record, and saves that of each seed that already has all its trials.
         """
         # In the parent, each study it creates would be a line of Optuna's above the
         # block.
         optuna.quiet()
         self.door = door
         self.lean, self.fingerprints = lean, fingerprints
-        self.set_name = built.information.name
+        self.set_name = information_set.name
         self.log = log
         self.trials = {
-            family: _trials(_searcher_of(family), trials) for family in searched
+            family: _trials(_searcher_of(family).trials, trials) for family in searched
         }
         self.studies = {
-            (family, seed): self._opened(family, seed, built)
+            (family, seed): self._opened(
+                family, seed, columns, deleted, information_set
+            )
             for family in searched
             for seed in seeds
         }
@@ -1240,32 +1250,43 @@ class _Search:
             key: len(study.completed()) + len(study.diverged())
             for key, study in self.studies.items()
         }
-        self.pending = {}
+        self.pending: dict[TaskLabel, optuna.Trial] = {}
         # The trials of a wave requested from Optuna that have not been given yet. They
         # do not count as pending: those of a failed seed are never given, and the pass
         # would not end.
-        self.queued = {key: [] for key in self.studies}
-        self.records = {}
+        self.queued: dict[
+            tuple[str, int], list[tuple[optuna.Trial, dict[str, Any]]]
+        ] = {key: [] for key in self.studies}
+        self.records: dict[tuple[str, int], dict[str, Any]] = {}
         for family, seed in self.studies:
             if self.done[family, seed] >= self.trials[family]:
                 self._saved(family, seed)
 
-    def _opened(self, family, seed, built):
-        """Return the study of a family in a seed, opened with the matrices `built`."""
+    def _opened(
+        self,
+        family: str,
+        seed: int,
+        columns: dict[str, pd.Index],
+        deleted: Collection[dt.date],
+        information_set: Resolved,
+    ) -> optuna.Study:
+        """Return the study of a family in a seed, opened with the pass's matrices."""
         searcher = _searcher_of(family)
-        X, _ = getattr(built, searcher.matrix)
         return searches.opened(
             self.door,
             self.store(family, seed),
             family,
-            searcher,
             seed,
-            X.columns,
-            built,
+            searcher.grid,
+            searcher.space,
+            searcher.fixed,
+            columns[searcher.matrix],
+            deleted,
+            information_set,
             self.fingerprints["matrices"],
         )
 
-    def ask(self, family, seed):
+    def ask(self, family: str, seed: int) -> Task[_TrialResult] | None:
         """Return the task of the next trial of a family in a seed, or `None`.
 
         A family that is searched in waves, with `TRIALS_PER_WAVE`, requests each one
@@ -1281,24 +1302,25 @@ class _Search:
             if left <= 0 or (out and wave > 1):
                 return None
             study = self.studies[family, seed]
-            queued += [_asked(study, searcher) for _ in range(min(wave, left))]
+            for _ in range(min(wave, left)):
+                trial = study.ask()
+                queued.append((trial, searcher.drawn(trial)))
         trial, drawn = queued.pop(0)
         label = (family, seed, "trial", trial.number)
         self.pending[label] = trial
         return label, _trial, (family, seed, drawn, self.fingerprints, self.set_name)
 
-    def store(self, family, seed) -> Path:
+    def store(self, family: str, seed: int) -> Path:
         """Return the file of a family's study in a seed."""
         return _study(_folder(self.lean, self.set_name, family), seed)
 
-    def in_flight(self):
+    def in_flight(self) -> bool:
         """Say whether some requested trial has not returned yet."""
         return bool(self.pending)
 
-    def returned(self, label, result):
+    def returned(self, label: TaskLabel, result: _TrialResult) -> dict[str, Any] | None:
         """Save in its study what a trial returns.
 
-        `result` is what it returns, the numbers, the score and where the fit stopped.
         It returns the seed's record if with this trial it has them all, and says so in
         the file of the processes, and if not, `None`.
         """
@@ -1324,15 +1346,15 @@ class _Search:
         )
         return self._saved(family, seed)
 
-    def failed(self, label) -> None:
+    def failed(self, label: TaskLabel) -> None:
         """Mark a trial that returned no result as failed in its study."""
         _abandoned(self.pending.pop(label))
 
-    def found(self, family, seed):
+    def found(self, family: str, seed: int) -> dict[str, Any] | None:
         """Return the record of a seed that already has all its trials, or `None`."""
         return self.records.get((family, seed))
 
-    def unscored(self, family, seed) -> str | None:
+    def unscored(self, family: str, seed: int) -> str | None:
         """Return why a seed with all its trials has none that scores.
 
         It returns `None` if it has some, or if it does not have them all yet.
@@ -1345,11 +1367,11 @@ class _Search:
             return "its trial diverged"
         return f"its {count} trials diverged"
 
-    def counts(self, family, seed):
+    def counts(self, family: str, seed: int) -> tuple[int, int]:
         """Return the trials of a seed and those it already has, `(trials, done)`."""
         return self.trials[family], min(self.done[family, seed], self.trials[family])
 
-    def _saved(self, family, seed):
+    def _saved(self, family: str, seed: int) -> dict[str, Any]:
         """Save the record of a seed that already has all its trials, and return it."""
         found = searches.record(self.studies[family, seed], family, seed, self.lean)
         _save(self.door, found, self.lean, self.set_name)
@@ -1357,7 +1379,7 @@ class _Search:
         return found
 
 
-def _folder(lean, set_name, family) -> Path:
+def _folder(lean: Lean, set_name: str, family: str) -> Path:
     """Return the folder of a family's search in an information set.
 
     The lean one if `lean`.
@@ -1365,68 +1387,27 @@ def _folder(lean, set_name, family) -> Path:
     return paths.searches(lean, set_name) / family
 
 
-def _study(folder: Path, seed) -> Path:
+def _study(folder: Path, seed: int) -> Path:
     """Return the file of a seed's study, in a family's folder of a search or a pass."""
     return folder / _STUDY.format(seed=seed)
 
 
-def _record(folder: Path, seed) -> Path:
+def _record(folder: Path, seed: int) -> Path:
     """Return the file of what a seed's search chose, in its family's `_folder`."""
     return folder / _RECORD.format(seed=seed)
 
 
-def _trials(searcher, cap):
-    """Return the trials of a searcher's search at each seed.
-
-    They are all the points of its grid, `grid`, or, without one, its `trials`; and at
-    most `cap`, if it is not `None`.
-    """
-    import math
-
-    if searcher.grid is None:
-        own = searcher.trials
-    else:
-        own = math.prod(len(values) for values in searcher.grid.values())
+def _trials(own: int, cap: int | None) -> int:
+    """Return the trials of a search at each seed: its `own`, and at most `cap`."""
     return own if cap is None else min(own, cap)
 
 
-def _asked(study, searcher):
-    """Return a trial asked of the study, with the values the searcher draws from it."""
-    trial = study.ask()
-    return trial, searcher.drawn(trial)
-
-
-def _tried(family, drawn, X, y, parts, seed):
-    """Fit the values of a trial, `drawn`, and return its numbers and the score.
-
-    It is fitted with the training rows of `parts` and scored on the validation ones,
-    and the matrix gives it no other. The numbers are the values in the form in which
-    the fit takes them. It also returns where the fit stopped, what the study saves of
-    it.
-    """
-    training, validating = X.index.isin(parts.training), X.index.isin(parts.validation)
-    train, validate = (X[training], y[training]), (X[validating], y[validating])
-    if family == "dnn":
-        from epf.run import dnn_search
-
-        return dnn_search.tried(drawn, train, validate, seed)
-    if family == "elastic_net":
-        from epf.run import elastic_net_search
-
-        return elastic_net_search.tried(drawn, train, validate)
-    if family == "lightgbm":
-        from epf.run import lightgbm_search
-
-        return lightgbm_search.tried(drawn, train, validate, seed)
-    raise KeyError(family)
-
-
-def _abandoned(trial) -> None:
+def _abandoned(trial: optuna.Trial) -> None:
     """Mark a trial that returned no result as failed in its study."""
     trial.abandon()
 
 
-def _save(door: Door, found, lean, set_name) -> None:
+def _save(door: Door, found: dict[str, Any], lean: Lean, set_name: str) -> None:
     """Save the record of a finished search, `found`, whole or not at all."""
     from epf.outside import json
 
@@ -1434,14 +1415,14 @@ def _save(door: Door, found, lean, set_name) -> None:
     json.write(door, _record(folder, found["seed"]), found)
 
 
-def _configurations(found, kept):
+def _configurations(found: dict[str, Any] | None, kept: int) -> list[dict[str, Any]]:
     """Return the configurations fitted at a seed, from the best to the worst.
 
     Each one carries its rank among those fitted. They are the `kept` best different
-    ones of the record of the seed's search, `found`, or, with `kept` zero, a single one
+    ones of the record of the seed's search, `found`, or, with `None`, a single one
     without numbers, that of a family that is not searched.
     """
-    if not kept:
+    if found is None:
         return [{"rank": 0}]
     scores = [one["score"] for one in found["ranked"]]
     # Another point that scores to the last digit like one before it is the same model,
@@ -1463,7 +1444,7 @@ def _configurations(found, kept):
     ]
 
 
-def _yes_or_no(question):
+def _yes_or_no(question: str) -> bool | None:
     """Ask a yes-or-no question on stderr, and return true for `y` and false for `n`.
 
     It reads the answer from stdin, in upper or lower case, and asks the question again

@@ -3,7 +3,11 @@
 And which of them a pass is compared by, with the words that tell each one that differs.
 """
 
+import datetime as dt
+from collections.abc import Iterable
 from pathlib import Path
+
+import pandas as pd
 
 from epf.door import Door
 from epf.outside import hashlib
@@ -18,7 +22,7 @@ DIFFERENT = {
 }
 
 
-def _code(door: Door, package: Path):
+def _code(door: Door, package: Path) -> str:
     """Return the fingerprint of a package, the SHA-256 of all its `.py` files.
 
     Each file enters it in the order of its path inside the package, written with `/`,
@@ -40,7 +44,7 @@ def _code(door: Door, package: Path):
     )
 
 
-def _environment(door: Door, lock: Path):
+def _environment(door: Door, lock: Path) -> str:
     """Return the fingerprint of the libraries, the SHA-256 of `uv.lock`.
 
     Windows line endings enter it as Linux ones.
@@ -48,10 +52,16 @@ def _environment(door: Door, lock: Path):
     return hashlib.hexdigest([door.read_once(lock).replace(b"\r\n", b"\n")])
 
 
-def fingerprints(door: Door, built, dataset):
+def fingerprints(
+    door: Door,
+    tables: Iterable[pd.DataFrame | pd.Series | None],
+    deleted: dict[dt.date, str | list[str]],
+    dataset: str,
+) -> dict[str, str]:
     """Return the fingerprints of the code, the dataset, the matrices and the libraries.
 
-    The dataset's is `dataset`, and the matrices', that of `built`.
+    The dataset's is `dataset`, and the matrices', that of their `tables` and of their
+    `deleted` days.
     """
     from epf.run.pass_fingerprints import matrices_fingerprint
     from epf.shared import paths
@@ -59,6 +69,6 @@ def fingerprints(door: Door, built, dataset):
     return {
         "code": _code(door, paths.PACKAGE),
         "dataset": dataset,
-        "matrices": matrices_fingerprint.fingerprint(built),
+        "matrices": matrices_fingerprint.fingerprint(tables, deleted),
         "environment": _environment(door, paths.LOCK),
     }

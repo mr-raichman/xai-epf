@@ -4,9 +4,17 @@ The article does not publish its search, and its code, which carries it, is nowh
 grid is that of the code of two of its authors for another problem, with LightGBM.
 """
 
+import math
+from typing import TYPE_CHECKING, Any
+
+import pandas as pd
+
 from epf.run.lightgbm_name import NAME
 from epf.run.lightgbm_plan import FAMILIES
 from epf.run.searcher import Searcher
+
+if TYPE_CHECKING:
+    from epf.outside.optuna import Trial
 
 # The search's matrix, the hourly one, as the pass's.
 _MATRIX = "hourly"
@@ -29,12 +37,17 @@ _SPACE = _GRID
 _FIXED = FAMILIES[NAME]["fixed"]
 
 
-def _drawn(trial):
+def _drawn(trial: "Trial") -> dict[str, Any]:
     """Return the point of the grid a trial proposes."""
     return {name: trial.categorical(name, values) for name, values in _GRID.items()}
 
 
-def tried(drawn, train, validate, seed):
+def tried(
+    drawn: dict[str, Any],
+    train: tuple[pd.DataFrame, pd.Series],
+    validate: tuple[pd.DataFrame, pd.Series],
+    seed: int,
+) -> tuple[dict[str, Any], float, dict[str, Any]]:
     """Fit the point of a trial, `drawn`, and score it by the validation MAE.
 
     It is fitted with the training rows, `train`, and early stopping stops it when the
@@ -60,4 +73,11 @@ def tried(drawn, train, validate, seed):
 
 
 # What the runner reads of this search.
-SEARCH = Searcher(matrix=_MATRIX, grid=_GRID, space=_SPACE, fixed=_FIXED, drawn=_drawn)
+SEARCH = Searcher(
+    matrix=_MATRIX,
+    grid=_GRID,
+    space=_SPACE,
+    fixed=_FIXED,
+    drawn=_drawn,
+    trials=math.prod(map(len, _GRID.values())),
+)

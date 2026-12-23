@@ -20,6 +20,7 @@ if TYPE_CHECKING:
 
     import numpy as np
     import pandas as pd
+    from numpy.typing import ArrayLike
 
 # what start returns: the process, for the caller to wait on and end
 type Started = subprocess.Popen[str]
@@ -338,7 +339,7 @@ class Door:
                     del self._held[key]
 
 
-def packed(arrays: "Mapping[str, np.ndarray]") -> bytes:
+def packed(arrays: "Mapping[str, ArrayLike]") -> bytes:
     """Return what a file of arrays holds, each by its name."""
     from io import BytesIO
 

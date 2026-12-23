@@ -1,15 +1,28 @@
 """The network's attribution of the rows explained, DeepExplainer's."""
 
-import collections
+from typing import NamedTuple
 
-# The attribution of each hour's prediction, in EUR/MWh: `base` is `(24,)`, `values`
-# `(rows, columns, 24)`, and `inputs` the explained inputs, a column for each one of
-# `columns`.
-_Explanation = collections.namedtuple("_Explanation", "columns inputs values base")
+import numpy as np
+import pandas as pd
 
 
-def explained(X, found):
-    """Return the network's attribution of the rows of `X`, in an `_Explanation`.
+class NetworkAttribution(NamedTuple):
+    """The attribution of each hour's prediction, in EUR/MWh.
+
+    `inputs` are the explained inputs, a column for each one of `columns`; `values`, the
+    contributions, `(rows, columns, 24)`; and `base` is `(24,)`.
+    """
+
+    columns: list[str]
+    inputs: np.ndarray
+    values: np.ndarray
+    base: np.ndarray
+
+
+def explained(
+    X: pd.DataFrame, found: tuple[np.ndarray, np.ndarray]
+) -> NetworkAttribution:
+    """Return the network's attribution of the rows of `X`.
 
     `found` is what `network.fit_rows` returns of the attribution: the contributions and
     the base, against the mean prediction of the background rows. As the network does
@@ -19,4 +32,4 @@ def explained(X, found):
 
     shown = inputs(X)
     values, base = found
-    return _Explanation(list(shown.columns), shown.to_numpy(), values, base)
+    return NetworkAttribution(list(shown.columns), shown.to_numpy(), values, base)

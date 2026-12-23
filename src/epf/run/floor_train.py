@@ -4,6 +4,12 @@ A cubic polynomial of the forecast residual load at the hour. It is scored and n
 explained.
 """
 
+from typing import Any
+
+import pandas as pd
+
+from epf.run.shared.fitted_model import Fitted
+
 # Name of the model and of its family.
 _NAME = "floor"
 
@@ -14,7 +20,7 @@ _FLOOR_DEGREE = 3
 _READS = ("demand_fcst", "wind_fcst", "solar_fcst")
 
 # The family, as a pass plans it: the degree, no search, and what it reads.
-FAMILIES = {
+FAMILIES: dict[str, dict[str, Any]] = {
     _NAME: {
         "fixed": {"degree": _FLOOR_DEGREE},
         "kept": 0,
@@ -27,7 +33,12 @@ FAMILIES = {
 }
 
 
-def fitted(X, actual, parts):
+def fitted(
+    X: pd.DataFrame,
+    actual: pd.DataFrame,
+    training_days: pd.DatetimeIndex,
+    test_days: pd.DatetimeIndex,
+) -> Fitted:
     """Fit the cubic with the training rows and predict the test ones from it.
 
     `actual` is the price in days by hours, which the floor predicts also where the
@@ -36,9 +47,7 @@ def fitted(X, actual, parts):
     """
     import numpy as np
 
-    from epf.run.shared.fitted_model import Fitted
-
-    training, test = X.index.isin(parts.training), X.index.isin(parts.test)
+    training, test = X.index.isin(training_days), X.index.isin(test_days)
     demand, wind, solar = _READS
     load = (X[demand] - X[wind] - X[solar]).to_numpy()
     y = actual.to_numpy().ravel()
