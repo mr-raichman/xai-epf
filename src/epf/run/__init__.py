@@ -324,7 +324,7 @@ def _where(lean, values, chosen, searched, matrices, fingerprints, answer):
     set_name = matrices.information.name
     found = _on_disk(lean, values, searched, matrices, fingerprints)
     if not found:
-        return pass_names.next_run(lean, set_name, dt.datetime.now())
+        return pass_names.next_run(lean, set_name, dt.datetime.now().astimezone())
     sys.tell("\n\n".join(line for _, line in found) + "\n")
     flag = f"--{answer}" if answer else None
     if flag is None and not sys.interactive():
@@ -334,7 +334,7 @@ def _where(lean, values, chosen, searched, matrices, fingerprints, answer):
     replaced = _answered("Replace what is on disk? [y/n] ", flag, answer == "replace")
     if replaced:
         _replaced(found, lean, set_name)
-        return pass_names.next_run(lean, set_name, dt.datetime.now())
+        return pass_names.next_run(lean, set_name, dt.datetime.now().astimezone())
     latest = _continuable(lean, set_name, chosen, fingerprints)
     if latest is None:
         raise Declined
