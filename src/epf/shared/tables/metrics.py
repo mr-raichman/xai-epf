@@ -77,10 +77,8 @@ def part_i_main(scores, denominator, complete):
     from epf.shared.tables.sample_spread import sample_spread
 
     base = scores.get(denominator, {})
-    found = {name: {} for name in _MAIN}
+    found = {name: {family: {} for family in scores} for name in _MAIN}
     for family, fits in scores.items():
-        for name in found:
-            found[name][family] = {}
         for (seed, rank), scored in fits.items():
             found["r2"][family][seed, rank] = scored["r2"]
             found["mae"][family][seed, rank] = scored["mae"]
