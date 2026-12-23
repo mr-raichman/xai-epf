@@ -5,16 +5,9 @@ go. What it hands up are arrays and numbers, never the network.
 """
 
 import collections
-import os
 from collections.abc import Sequence
 
 import numpy as np
-
-# Without the lines of information that TensorFlow writes as it loads, before Keras
-# loads it; the warnings and the errors stay.
-os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "1")
-
-import keras
 
 # What a network fitted tells: the epoch it keeps, counted from 1, its loss on the
 # validation rows if it was asked, the prediction on each rows asked, and its
@@ -50,6 +43,14 @@ def fitted(
     `scoring`, the validation loss, the mean absolute error, of the kept network.
     `MemoryError` is raised where the machine has no memory left for it.
     """
+    import os
+
+    # Without the lines of information that TensorFlow writes as it loads, before Keras
+    # loads it; the warnings and the errors stay.
+    os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "1")
+
+    import keras
+
     from epf.outside import shap, tensorflow
 
     values, targets = train
@@ -86,6 +87,8 @@ def fitted(
 
 def _network(columns, outputs, hidden, activations, learning_rate):
     """Return the network compiled, of `columns` inputs and `outputs` outputs."""
+    import keras
+
     entry = keras.Input(shape=(columns,))
     # The only scaler, as in the paper's code; what is predicted is not scaled.
     tensor = keras.layers.BatchNormalization()(entry)
