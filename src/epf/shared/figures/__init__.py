@@ -138,8 +138,7 @@ def _breakdowns(where, secondary, complete, colours):
         total = drawing.panels[len(shown)]
         for panel, family in zip(drawing.panels, shown, strict=False):
             rows = found[family].assign(place=found[family][key].astype(int))
-            for seed, one in rows.groupby("seed", dropna=False):
-                one = one.sort_values("place")
+            for seed, one in rows.sort_values("place").groupby("seed", dropna=False):
                 x = one["place"] + (key == "hour")
                 values = one["value"].astype(float)
                 if pd.isna(seed):

@@ -1042,9 +1042,9 @@ class _Block:
         longest = max(len(count) for count in counts.values())
         # Apart from the failures above.
         lines = [""] if self.failed else []
-        for family, line in counts.items():
-            if self.working[family]:
-                line = f"{line:<{longest}}    {_WORKER * self.working[family]}"
+        for family, counted in counts.items():
+            working = _WORKER * self.working[family]
+            line = f"{counted:<{longest}}    {working}" if working else counted
             count = sum(failed == family for failed, _ in self.failed)
             if count:
                 line += f", {count} failed"

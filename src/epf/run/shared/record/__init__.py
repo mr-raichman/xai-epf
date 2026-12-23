@@ -39,8 +39,8 @@ def save_model(path, parts, explained, fitted, rank):
         "gap": fitted.gap,
         **scores,
     }
-    for name, value in fitted.arrays.items():
-        value = np.asarray(value)
+    for name, computed in fitted.arrays.items():
+        value = np.asarray(computed)
         arrays[name] = (
             value.astype(np.float32)
             if value.dtype.kind == "f" and value.ndim > 1

@@ -20,8 +20,8 @@ def read_back(path, stored, tolerance):
     """
     worst = []
     with np.load(path) as found:
-        for total, magnitude, target in stored(found):
-            target = np.asarray(target, dtype=np.float64)
+        for total, magnitude, predicted in stored(found):
+            target = np.asarray(predicted, dtype=np.float64)
             distance = np.abs(total - target).ravel()
             margin = (tolerance + _ROUNDING * (magnitude + np.abs(target))).ravel()
             # `argmax` and not `nanargmax`: a sum that is not a number must win.
