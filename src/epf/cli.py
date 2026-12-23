@@ -261,21 +261,28 @@ _COMMAND = Command(
 def main():
     """Run the words typed and return the exit status.
 
-    It is 0 where they ran, 2 where refused, 1 where the person answered no and 130
-    where stopped with Ctrl+C. A subject writes the elapsed time while it runs and at
-    its end, then `Finished`; a refusal or a stop is told instead.
+    It is 0 where they ran, 2 where refused, the machine running out of memory or of
+    disk among it, 1 where the person answered no and 130 where stopped with Ctrl+C. A
+    subject writes the elapsed time while it runs and at its end, then `Finished`; a
+    refusal or a stop is told instead.
     """
     import sys
 
     from epf import Declined
     from epf.grammar import run
-    from epf.outside import signal
+    from epf.outside import errno, signal
 
     signal.stop_at_interrupt()
     try:
         run(_COMMAND, sys.argv[1:])
     except Refusal as refusal:
         tell(f"error: {refusal}")
+        return 2
+    except (MemoryError, OSError) as error:
+        spent = errno.exhausted(error)
+        if spent is None:
+            raise
+        tell(f"error: {spent}")
         return 2
     except Declined:
         tell("Stopped")

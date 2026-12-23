@@ -44,34 +44,40 @@ def fitted(
     order; with `explaining`, a pair `(background, rows)` of arrays, the attribution
     of the prediction of `rows`, its base the mean prediction on `background`; with
     `scoring`, the validation loss, the mean absolute error, of the kept network.
+    `MemoryError` is raised where the machine has no memory left for it.
     """
-    from epf.outside import shap
+    from epf.outside import shap, tensorflow
 
     values, targets = train
     keras.utils.set_random_seed(seed)
-    model = _network(
-        values.shape[1], targets.shape[1], hidden, activations, learning_rate
-    )
-    stop = keras.callbacks.EarlyStopping(
-        monitor="val_loss", patience=patience, restore_best_weights=True
-    )
-    model.fit(
-        values,
-        targets,
-        batch_size=batch,
-        epochs=epochs,
-        validation_data=validate,
-        callbacks=[stop],
-        verbose=0,
-    )
-    loss = float(model.evaluate(*validate, verbose=0)) if scoring else None
-    explanation = None if explaining is None else shap.deep(model, *explaining)
-    return _Fit(
-        stop.best_epoch + 1,
-        loss,
-        [model.predict(rows, verbose=0) for rows in predicting],
-        explanation,
-    )
+    try:
+        model = _network(
+            values.shape[1], targets.shape[1], hidden, activations, learning_rate
+        )
+        stop = keras.callbacks.EarlyStopping(
+            monitor="val_loss", patience=patience, restore_best_weights=True
+        )
+        model.fit(
+            values,
+            targets,
+            batch_size=batch,
+            epochs=epochs,
+            validation_data=validate,
+            callbacks=[stop],
+            verbose=0,
+        )
+        loss = float(model.evaluate(*validate, verbose=0)) if scoring else None
+        explanation = None if explaining is None else shap.deep(model, *explaining)
+        return _Fit(
+            stop.best_epoch + 1,
+            loss,
+            [model.predict(rows, verbose=0) for rows in predicting],
+            explanation,
+        )
+    except Exception as error:
+        if tensorflow.out_of_memory(error):
+            raise MemoryError from error
+        raise
 
 
 def _network(columns, outputs, hidden, activations, learning_rate):

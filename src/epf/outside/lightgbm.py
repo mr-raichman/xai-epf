@@ -11,6 +11,10 @@ import collections
 # prediction, the contributions and the base, and the interactions.
 _Fit = collections.namedtuple("Fit", "trees predictions attribution interactions")
 
+# All that LightGBM says of memory it could not have: the error of its C++, as the
+# libraries of Linux and macOS name it, and that of Windows.
+_NO_MEMORY = ("std::bad_alloc", "bad allocation")
+
 
 def fitted(
     X,
@@ -38,9 +42,10 @@ def fitted(
     prediction of each rows in `predicting` is returned in order; with `explaining`,
     the attribution of the prediction of those rows, the contributions and the base,
     which is the same for every row; and with `interacting`, the interaction values of
-    those.
+    those. `MemoryError` is raised where the machine has no memory left for it.
     """
     from lightgbm import LGBMRegressor, early_stopping
+    from lightgbm.basic import LightGBMError
 
     from epf.outside import shap
 
@@ -64,22 +69,27 @@ def fitted(
         deterministic=True,
         force_row_wise=True,
     )
-    if validation is None:
-        model.fit(X, y)
-        kept = None
-    else:
-        X_validate, y_validate = validation
-        model.fit(
-            X,
-            y,
-            eval_X=X_validate,
-            eval_y=y_validate,
-            callbacks=[early_stopping(patience, verbose=False)],
+    try:
+        if validation is None:
+            model.fit(X, y)
+            kept = None
+        else:
+            X_validate, y_validate = validation
+            model.fit(
+                X,
+                y,
+                eval_X=X_validate,
+                eval_y=y_validate,
+                callbacks=[early_stopping(patience, verbose=False)],
+            )
+            kept = model.best_iteration_
+        return _Fit(
+            kept,
+            [model.predict(rows) for rows in predicting],
+            None if explaining is None else shap.trees(model, explaining),
+            None if interacting is None else shap.tree_interactions(model, interacting),
         )
-        kept = model.best_iteration_
-    return _Fit(
-        kept,
-        [model.predict(rows) for rows in predicting],
-        None if explaining is None else shap.trees(model, explaining),
-        None if interacting is None else shap.tree_interactions(model, interacting),
-    )
+    except LightGBMError as error:
+        if str(error) in _NO_MEMORY:
+            raise MemoryError from error
+        raise

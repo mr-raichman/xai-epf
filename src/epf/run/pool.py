@@ -72,13 +72,19 @@ def _task(function, *arguments):
     """Run a task; a failure that is not a refusal comes out of it as a `_Failure`.
 
     As text it always reaches the parent: an exception that cannot be made again there,
-    as one whose class takes other arguments than its message, breaks the pool.
+    as one whose class takes other arguments than its message, breaks the pool. The
+    machine running out of memory or of disk is a refusal, whoever raises it.
     """
+    from epf.outside import errno
+
     try:
         return function(*arguments)
     except Refusal:
         raise
     except Exception as error:
+        spent = errno.exhausted(error)
+        if spent is not None:
+            raise Refusal(spent) from error
         trace = traceback.told(error)
         raise _Failure(f"{type(error).__name__}: {error}", trace) from error
 

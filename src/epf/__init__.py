@@ -5,9 +5,10 @@ class Refusal(ValueError):
     """The refusal of a command that cannot continue, or that ends with failed tasks.
 
     The reason goes in the message, and it is caused by the data, the parameters, what
-    was typed or the failures, which have already been shown. The command line writes it
-    as `error: <message>`; any other exception is an error of the code, that of a failed
-    task among them, and it shows its traceback.
+    was typed, the machine running out of memory or of disk, or the failures, which have
+    already been shown. The command line writes it as `error: <message>`; any other
+    exception is an error of the code, that of a failed task among them, and it shows
+    its traceback.
     """
 
 
