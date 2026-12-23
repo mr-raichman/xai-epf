@@ -12,9 +12,9 @@ KEYS = _ROOT / "api-keys"
 # The exact version of each library, which `uv run` installs before each command.
 LOCK = _ROOT / "uv.lock"
 
-# All that the commands write, and apart, the pass and the searches of a smoke.
+# All that the commands write, and apart, a lean pass and its searches.
 _OUTPUT = _ROOT / "output"
-_SMOKE_OUTPUT = _ROOT / "smoke_output"
+_LEAN_OUTPUT = _ROOT / "lean_output"
 
 # The files as ESIOS serves them, where only the download writes: a folder per
 # indicator, `output/downloads/<series>_<number>/<year>.json`.
@@ -28,17 +28,17 @@ DATASET_RECORD = DATA / "dataset.json"
 DATA_FIGURES = DATA / "figures"
 
 
-def runs(smoke, set_name):
-    """Return the folder of the smoke or measurement passes of an information set."""
-    return (_SMOKE_OUTPUT if smoke else _OUTPUT) / "runs" / set_name.lower()
+def runs(lean, set_name):
+    """Return the folder of the lean or measurement passes of an information set."""
+    return (_LEAN_OUTPUT if lean else _OUTPUT) / "runs" / set_name.lower()
 
 
-def searches(smoke, set_name):
-    """Return the folder of the smoke or measurement searches of an information set.
+def searches(lean, set_name):
+    """Return the folder of the lean or measurement searches of an information set.
 
     There is a folder per family.
     """
-    return (_SMOKE_OUTPUT if smoke else _OUTPUT) / "searches" / set_name.lower()
+    return (_LEAN_OUTPUT if lean else _OUTPUT) / "searches" / set_name.lower()
 
 
 def relative(path):

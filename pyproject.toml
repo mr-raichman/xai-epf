@@ -139,7 +139,7 @@ declarations = [
     "SHARES",  # the percentages of the weeks that train, validate and test, those of the article the partition follows
     "SEEDS",  # one partition a seed, twice the ten of that article so that the test weeks cover nearly the whole period
     "PROJECT_SEED",  # the seed every random choice of the project is drawn from
-    "TRIALS",  # the trials of each family's search at each seed, a trial pass's number limiting them all
+    "TRIALS",  # the trials of each family's search at each seed, a lean pass's number limiting them all
     "BEST",  # the best different configurations of each seed that are explained, the ten that article keeps
     "EXPLAINED_DAYS",  # the test days of each seed that are explained, all of them in a measurement
     "INTERACTION_ROWS",  # the explained rows of each seed the tree's interactions are computed on, enough for the strongest partners to hold

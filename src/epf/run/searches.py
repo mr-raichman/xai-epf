@@ -135,7 +135,7 @@ def told(trial, numbers, score, stop, fingerprints):
     return True
 
 
-def record(study, family, seed, smoke):
+def record(study, family, seed, lean):
     """Return the record of a finished search, with all its trials, from the best.
 
     Its `trials` also count those that have diverged, as the search does.
@@ -144,7 +144,7 @@ def record(study, family, seed, smoke):
     kept = study.attributes()
     return {
         "family": family,
-        "smoke": smoke,
+        "lean": lean,
         "seed": seed,
         "trials": len(done) + len(study.diverged()),
         "made_on": kept["made_on"],

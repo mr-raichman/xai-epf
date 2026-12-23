@@ -12,7 +12,7 @@ from epf.shared import families, pass_names, paths
 from epf.run import day_files, pass_fingerprints, searches, task_matrices
 from epf.outside import json, optuna, os, sys
 
-# The values a pass reads from `parameters.chosen`, the only ones a smoke variant can
+# The values a pass reads from `parameters.chosen`, the only ones a lean variant can
 # change; the rest are imported where they are used.
 _READ = ("SEEDS", "TRIALS", "BEST", "EXPLAINED_DAYS")
 
@@ -137,12 +137,12 @@ def _plans(chosen, values):
     return plans, kept, searched
 
 
-def _otherwise(where, smoke, fingerprints):
+def _otherwise(where, lean, fingerprints):
     """Return how a pass that cannot be continued was begun, or `None`.
 
     It cannot be continued if other matrices or other libraries began it, because its
-    families could not be compared, nor a smoke one begun with a variant other than the
-    current one, `smoke`, which would mix the values of two in it. Different code does
+    families could not be compared, nor a lean one begun with a variant other than the
+    current one, `lean`, which would mix the values of two in it. Different code does
     not prevent it: if the change is one of method, and not a comment, a figure or a
     flow already made, whoever continues it must know it.
     """
@@ -154,7 +154,7 @@ def _otherwise(where, smoke, fingerprints):
             for name in pass_fingerprints.DIFFERENT
             if name != "code" and made.get(name) != fingerprints[name]
         }
-        begun.add(made.get("smoke"))
+        begun.add(made.get("lean"))
     if differ:
         then = [
             pass_fingerprints.DIFFERENT[name]
@@ -162,7 +162,7 @@ def _otherwise(where, smoke, fingerprints):
             if name in differ
         ]
         return f"was begun with {' and '.join(then)}"
-    variants = sorted(map(str, begun - {smoke}))
+    variants = sorted(map(str, begun - {lean}))
     if variants:
         return f'was begun with "{parameters.flag(variants[0])}"'
     return None
@@ -216,7 +216,7 @@ def _progress(where, values, readable):
     return list(_aligned(columns).values())
 
 
-def _on_disk(smoke, values, searched, matrices, fingerprints):
+def _on_disk(lean, values, searched, matrices, fingerprints):
     """Return what a new pass would replace: of each thing, the paths and a line.
 
     It is everything in the folder of the passes of the kind, and each study the pass
@@ -230,8 +230,8 @@ def _on_disk(smoke, values, searched, matrices, fingerprints):
     found = []
     set_name = matrices.information.name
     readable, _ = _readable(families.EVERY, matrices)
-    named = pass_names.named_runs(smoke, set_name)
-    runs = paths.runs(smoke, set_name)
+    named = pass_names.named_runs(lean, set_name)
+    runs = paths.runs(lean, set_name)
     for path in sorted(runs.iterdir()) if runs.exists() else []:
         shown = paths.relative(path) + ("/" if path.is_dir() else "")
         if path not in named:
@@ -241,7 +241,7 @@ def _on_disk(smoke, values, searched, matrices, fingerprints):
                 count = _counted(files, "file", "files") + ", "
             found.append(([path], f"{shown}: {count}is not a pass"))
             continue
-        otherwise = _otherwise(path, smoke, fingerprints)
+        otherwise = _otherwise(path, lean, fingerprints)
         if otherwise is not None:
             found.append(([path], f"The pass {path.name} {otherwise}"))
             continue
@@ -251,7 +251,7 @@ def _on_disk(smoke, values, searched, matrices, fingerprints):
     for family in searched:
         searcher = _searcher_of(family)
         X, _ = getattr(matrices, searcher.matrix)
-        folder = _folder(smoke, set_name, family)
+        folder = _folder(lean, set_name, family)
         for seed in values["SEEDS"]:
             store = folder / _STUDY.format(seed=seed)
             study = _stored(store, family, seed)
@@ -279,16 +279,16 @@ def _on_disk(smoke, values, searched, matrices, fingerprints):
     return found
 
 
-def _replaced(found, smoke, set_name):
+def _replaced(found, lean, set_name):
     """Delete each path of `found`, once seen to be all of the kind and of the set.
 
-    The kind is `smoke`, and the set, the information set `set_name`. Before deleting
+    The kind is `lean`, and the set, the information set `set_name`. Before deleting
     any, it fails if one is not there or is not in the folder of the passes or of the
     searches of the kind and of the set: it never deletes anything from outside.
     """
     import shutil
 
-    roots = (paths.runs(smoke, set_name), paths.searches(smoke, set_name))
+    roots = (paths.runs(lean, set_name), paths.searches(lean, set_name))
     every = [path for held, _ in found for path in held]
     for path in every:
         if not path.exists() or not any(path.is_relative_to(root) for root in roots):
@@ -303,7 +303,7 @@ def _replaced(found, smoke, set_name):
             path.unlink()
 
 
-def _where(smoke, values, chosen, searched, matrices, fingerprints, answer):
+def _where(lean, values, chosen, searched, matrices, fingerprints, answer):
     """Return where the pass is made: a new one of today, or the kind's one continued.
 
     The passes and the studies are those of the information set of `matrices`. With
@@ -320,9 +320,9 @@ def _where(smoke, values, chosen, searched, matrices, fingerprints, answer):
     from epf import Declined
 
     set_name = matrices.information.name
-    found = _on_disk(smoke, values, searched, matrices, fingerprints)
+    found = _on_disk(lean, values, searched, matrices, fingerprints)
     if not found:
-        return pass_names.next_run(smoke, set_name, datetime.datetime.now())
+        return pass_names.next_run(lean, set_name, datetime.datetime.now())
     sys.tell("\n\n".join(line for _, line in found) + "\n")
     flag = f"--{answer}" if answer else None
     if flag is None and not sys.interactive():
@@ -331,9 +331,9 @@ def _where(smoke, values, chosen, searched, matrices, fingerprints, answer):
         )
     replaced = _answered("Replace what is on disk? [y/n] ", flag, answer == "replace")
     if replaced:
-        _replaced(found, smoke, set_name)
-        return pass_names.next_run(smoke, set_name, datetime.datetime.now())
-    latest = _continuable(smoke, set_name, chosen, fingerprints)
+        _replaced(found, lean, set_name)
+        return pass_names.next_run(lean, set_name, datetime.datetime.now())
+    latest = _continuable(lean, set_name, chosen, fingerprints)
     if latest is None:
         raise Declined
     other = " with different code" if _other_code(latest, fingerprints) else ""
@@ -362,20 +362,20 @@ def _answered(question, flag, given):
     return answer
 
 
-def _continuable(smoke, set_name, chosen, fingerprints):
+def _continuable(lean, set_name, chosen, fingerprints):
     """Return the kind's and the information set's last pass if it can be continued.
 
     If not, `None`. It cannot be continued if there is none, if all the families of
     `chosen`, the chosen ones, are complete in it, or if it was begun otherwise, as
     `_otherwise` says.
     """
-    named = pass_names.named_runs(smoke, set_name)
+    named = pass_names.named_runs(lean, set_name)
     if not named:
         return None
     latest = named[-1]
     if all(completion.complete(latest / family) for family in chosen):
         return None
-    if _otherwise(latest, smoke, fingerprints):
+    if _otherwise(latest, lean, fingerprints):
         return None
     return latest
 
@@ -502,10 +502,10 @@ class _Run:
     family when its search has all the trials.
     """
 
-    def __init__(self, where, smoke, values, chosen, fingerprints, matrices):
+    def __init__(self, where, lean, values, chosen, fingerprints, matrices):
         """Open the search, write the pass to `where` and make each plan it already can.
 
-        `smoke` is the smoke variant, `values` the values of `parameters.chosen`,
+        `lean` is the lean variant, `values` the values of `parameters.chosen`,
         `chosen` the chosen families, and `fingerprints` and `matrices` the pass's. The
         search refuses before anything of the pass is written. It writes the record of
         each family that has none yet, and the block is shown from here.
@@ -518,7 +518,7 @@ class _Run:
         continued = where.exists()
         self.plans, self.kept, self.searched = _plans(chosen, values)
         self.searching = _Search(
-            smoke,
+            lean,
             self.searched,
             values["SEEDS"],
             values["TRIALS"],
@@ -536,7 +536,7 @@ class _Run:
                     where / family / family_files.FAMILY_RECORD,
                     {
                         "family": family,
-                        "smoke": smoke,
+                        "lean": lean,
                         **fingerprints,
                         "fixed": self.plans[family]["fixed"],
                         **{
@@ -758,7 +758,7 @@ def main(arguments):
     from epf.run import matrix, pool
     from epf.parameters import THREADS, WORKERS
 
-    values = parameters.chosen(arguments.smoke, _READ)
+    values = parameters.chosen(arguments.lean, _READ)
     information_set = resolved_set.resolved(arguments.set_name)
     matrices = matrix.matrices(day_files.series(), information_set)
     chosen, skipped = _readable(_named(arguments.family), matrices)
@@ -767,7 +767,7 @@ def main(arguments):
     fingerprints = pass_fingerprints.fingerprints(matrices)
     searched = _plans(chosen, values)[2]
     where = _where(
-        arguments.smoke,
+        arguments.lean,
         values,
         chosen,
         searched,
@@ -778,7 +778,7 @@ def main(arguments):
     said = (_said(matrices.deleted) if matrices.deleted else []) + skipped
     if said:
         sys.tell("\n".join(said) + "\n")
-    run = _Run(where, arguments.smoke, values, chosen, fingerprints, matrices)
+    run = _Run(where, arguments.lean, values, chosen, fingerprints, matrices)
     pool.done(
         run.tasks(),
         WORKERS,
@@ -1105,7 +1105,7 @@ class _Search:
     seed that already has all its trials.
     """
 
-    def __init__(self, smoke, searched, seeds, trials, built, fingerprints, log):
+    def __init__(self, lean, searched, seeds, trials, built, fingerprints, log):
         """Open the study of each family of `searched` at each seed of `seeds`.
 
         The trials of each seed are the family's, and at most `trials`, if it is not
@@ -1118,7 +1118,7 @@ class _Search:
         # In the parent, each study it creates would be a line of Optuna's above the
         # block.
         optuna.quiet()
-        self.smoke, self.fingerprints = smoke, fingerprints
+        self.lean, self.fingerprints = lean, fingerprints
         self.set_name = built.information.name
         self.log = log
         self.trials, self.studies = {}, {}
@@ -1126,7 +1126,7 @@ class _Search:
             searcher = _searcher_of(family)
             self.trials[family] = _trials(searcher, trials)
             X, _ = getattr(built, searcher.matrix)
-            _folder(smoke, self.set_name, family).mkdir(parents=True, exist_ok=True)
+            _folder(lean, self.set_name, family).mkdir(parents=True, exist_ok=True)
             for seed in seeds:
                 self.studies[family, seed] = searches.opened(
                     self.store(family, seed),
@@ -1179,7 +1179,7 @@ class _Search:
 
     def store(self, family, seed):
         """Return the file of a family's study in a seed."""
-        folder = _folder(self.smoke, self.set_name, family)
+        folder = _folder(self.lean, self.set_name, family)
         return folder / _STUDY.format(seed=seed)
 
     def in_flight(self):
@@ -1245,18 +1245,18 @@ class _Search:
 
     def _saved(self, family, seed):
         """Save the record of a seed that already has all its trials, and return it."""
-        found = searches.record(self.studies[family, seed], family, seed, self.smoke)
-        _save(found, self.smoke, self.set_name)
+        found = searches.record(self.studies[family, seed], family, seed, self.lean)
+        _save(found, self.lean, self.set_name)
         self.records[family, seed] = found
         return found
 
 
-def _folder(smoke, set_name, family):
+def _folder(lean, set_name, family):
     """Return the folder of a family's search in an information set.
 
-    The smoke one if `smoke`.
+    The lean one if `lean`.
     """
-    return paths.searches(smoke, set_name) / family
+    return paths.searches(lean, set_name) / family
 
 
 def _trials(searcher, cap):
@@ -1309,10 +1309,10 @@ def _abandoned(trial):
     trial.fail()
 
 
-def _save(found, smoke, set_name):
+def _save(found, lean, set_name):
     """Save the record of a finished search, `found`, whole or not at all."""
     json.write(
-        _folder(smoke, set_name, found["family"]) / _RECORD.format(seed=found["seed"]),
+        _folder(lean, set_name, found["family"]) / _RECORD.format(seed=found["seed"]),
         found,
     )
 

@@ -42,7 +42,7 @@ def _do_run(arguments):
 def _do_figures(arguments):
     """Draw the figures of the pass of its kind again, the command `epf figures`.
 
-    Of measurement, or smoke with `--smoke`, of the information set `--set`, and of
+    Of measurement, or lean with `--lean`, of the information set `--set`, and of
     its complete families. It refuses an information set that does not exist, and that
     there is no pass.
     """
@@ -51,10 +51,10 @@ def _do_figures(arguments):
     from epf.shared.figures import draw
 
     set_name = resolved_set.resolved(arguments.set_name).name
-    found = pass_names.named_runs(arguments.smoke, set_name)
+    found = pass_names.named_runs(arguments.lean, set_name)
     if not found:
-        kind = "smoke" if arguments.smoke else "measurement"
-        runs = paths.relative(paths.runs(arguments.smoke, set_name))
+        kind = "lean" if arguments.lean else "measurement"
+        runs = paths.relative(paths.runs(arguments.lean, set_name))
         raise Refusal(f"no {kind} pass in {runs}/")
     where = found[-1]
     tell(f"Pass {where.name}\n")
@@ -122,7 +122,7 @@ class _Arguments(NamedTuple):
     """What the options typed ask of a subject: a field each, as `_read` says."""
 
     set_name: str
-    smoke: str | bool
+    lean: str | bool
     family: list[str] | None
     answer: str | None
 
@@ -130,15 +130,15 @@ class _Arguments(NamedTuple):
 def _read(typed, action):
     """Return what the options typed after the subject ask of it, each by its field.
 
-    `set_name` is the information set's name, `smoke` the name of the trial variant or
+    `set_name` is the information set's name, `lean` the name of the lean variant or
     false for a measurement, `family` the names of the families chosen or none for every
     one, and `answer` `replace`, `continue` or none. An option the subject does not
     declare is never typed, and its field keeps its default. `epf figures` declares
-    `--smoke` with no value, as its trial pass is one for every variant.
+    `--lean` with no value, as its lean pass is one for every variant.
     """
     from epf import parameters
 
-    smoke = parameters.variant(*typed.option(action, "--smoke"))
+    lean = parameters.variant(*typed.option(action, "--lean"))
     replace = typed.given(action, "--replace")
     if replace and typed.given(action, "--continue"):
         raise Refusal("--replace and --continue are typed together")
@@ -147,7 +147,7 @@ def _read(typed, action):
         raise Refusal("--set takes the name of an information set, and none was typed")
     return _Arguments(
         set_name=set_name[0],
-        smoke=smoke if typed.given(action, "--smoke") else False,
+        lean=lean if typed.given(action, "--lean") else False,
         family=list(typed.option(action, "--family")) or None,
         answer="replace"
         if replace
@@ -182,8 +182,8 @@ _COMMAND = Command(
                             value="name",
                         ),
                         Option(
-                            "--smoke",
-                            "the values of SMOKE in parameters.py, or of SMOKE_N with a "
+                            "--lean",
+                            "the values of LEAN in parameters.py, or of LEAN_N with a "
                             "number, in place of the measurement's",
                             value="variant",
                             optional=True,
@@ -217,8 +217,8 @@ _COMMAND = Command(
                             value="name",
                         ),
                         Option(
-                            "--smoke",
-                            "the smoke pass, in smoke_output/, in place of the "
+                            "--lean",
+                            "the lean pass, in lean_output/, in place of the "
                             "measurement's",
                         ),
                     ),
@@ -239,8 +239,8 @@ _COMMAND = Command(
                             value="name",
                         ),
                         Option(
-                            "--smoke",
-                            "the values of SMOKE in parameters.py, or of SMOKE_N with a "
+                            "--lean",
+                            "the values of LEAN in parameters.py, or of LEAN_N with a "
                             "number, in place of the measurement's",
                             value="variant",
                             optional=True,

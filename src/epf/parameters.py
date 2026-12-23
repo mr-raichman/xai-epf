@@ -1,6 +1,6 @@
-"""The values chosen for the whole project, and the trial variants that replace some.
+"""The values chosen for the whole project, and the lean variants that replace some.
 
-They are a measurement's, and a trial pass changes those of its variant. Each is a name
+They are a measurement's, and a lean pass changes those of its variant. Each is a name
 of this module in capitals with no underscore before it, which is how `chosen` finds
 them all for a pass to save in each family's record.
 """
@@ -31,8 +31,8 @@ SEEDS = tuple(range(20))
 PROJECT_SEED = 0
 
 # Trials of the search of each family at each seed: with `None`, its own, the whole grid
-# of the tree and of the elastic net and 100 of the network; a number, that of a smoke,
-# limits them all.
+# of the tree and of the elastic net and 100 of the network; a number, that of a lean
+# pass, limits them all.
 TRIALS = None
 
 # The best different configurations of each seed that are explained: Trebbien et al.
@@ -62,49 +62,49 @@ WORKERS = 4
 THREADS = 4
 
 
-### Smoke ###
+### Lean variants ###
 
-# What a trial pass puts in place of the measurement's values, and nothing more, in
-# variants: each dictionary named `_SMOKE`, or `_SMOKE_` and a number, and listed in
-# `_SMOKES` by its name without the underscore, is chosen by the option `--smoke`, or
-# `--smoke 1` with its number. The seeds of each are among those that make the neural
+# What a lean pass puts in place of the measurement's values, and nothing more, in
+# variants: each dictionary named `_LEAN`, or `_LEAN_` and a number, and listed in
+# `_LEANS` by its name without the underscore, is chosen by the option `--lean`, or
+# `--lean 1` with its number. The seeds of each are among those that make the neural
 # network's first trials cheap, as long as they do not change its space or the sampler's
-# seed, and the three sets share none, because a pass extends any trial study it finds.
+# seed, and the three sets share none, because a pass extends any lean study it finds.
 
 # The fastest, to compare two passes byte by byte and see that the code does not fail:
 # two seeds of two configurations, the least that makes each number between seeds and
 # within one.
-_SMOKE = {"SEEDS": (3, 11), "TRIALS": 2, "EXPLAINED_DAYS": 7}
+_LEAN = {"SEEDS": (3, 11), "TRIALS": 2, "EXPLAINED_DAYS": 7}
 # Enough to judge whether a figure is worth it.
-_SMOKE_1 = {"SEEDS": (2, 16, 18), "TRIALS": 6, "BEST": 3, "EXPLAINED_DAYS": 30}
+_LEAN_1 = {"SEEDS": (2, 16, 18), "TRIALS": 6, "BEST": 3, "EXPLAINED_DAYS": 30}
 # Enough to see the direction and the evident relations, without being a measurement.
-_SMOKE_2 = {"SEEDS": (1, 4, 17), "TRIALS": 20, "BEST": 5}
+_LEAN_2 = {"SEEDS": (1, 4, 17), "TRIALS": 20, "BEST": 5}
 
-# Each variant by its name, the one `--smoke` chooses.
-_SMOKES = {"SMOKE": _SMOKE, "SMOKE_1": _SMOKE_1, "SMOKE_2": _SMOKE_2}
+# Each variant by its name, the one `--lean` chooses.
+_LEANS = {"LEAN": _LEAN, "LEAN_1": _LEAN_1, "LEAN_2": _LEAN_2}
 
 
 def flag(variant):
-    """Return what is typed to choose a trial variant: `--smoke 1` for `SMOKE_1`."""
-    return f"--smoke {variant.removeprefix('SMOKE').removeprefix('_')}".strip()
+    """Return what is typed to choose a lean variant: `--lean 1` for `LEAN_1`."""
+    return f"--lean {variant.removeprefix('LEAN').removeprefix('_')}".strip()
 
 
 def variant(number=""):
-    """Return the name of the trial variant a number chooses, `SMOKE` with none.
+    """Return the name of the lean variant a number chooses, `LEAN` with none.
 
     Refuse what is not a number.
     """
     if not number:
-        return "SMOKE"
+        return "LEAN"
     if not number.isdigit():
-        raise Refusal(f"a trial variant is chosen by its number, and {number} is none")
-    return f"SMOKE_{number}"
+        raise Refusal(f"a lean variant is chosen by its number, and {number} is none")
+    return f"LEAN_{number}"
 
 
-def chosen(smoke, read):
-    """Return each value of this file by its name, those of the smoke variant `smoke`.
+def chosen(lean, read):
+    """Return each value of this file by its name, those of the lean variant `lean`.
 
-    `smoke` is the name of a variant, `SMOKE_1`, or false for a measurement, and `read`
+    `lean` is the name of a variant, `LEAN_1`, or false for a measurement, and `read`
     the names that whoever calls it reads of what it returns. It refuses a variant that
     is not there, and one that changes another value: it would change nothing, and the
     record of the pass would say it changed.
@@ -114,11 +114,11 @@ def chosen(smoke, read):
         for name, value in globals().items()
         if name.isupper() and not name.startswith("_")
     }
-    if not smoke:
+    if not lean:
         return found
-    if smoke not in _SMOKES:
-        raise Refusal(f"{smoke} does not exist")
-    unread = [name for name in _SMOKES[smoke] if name not in read]
+    if lean not in _LEANS:
+        raise Refusal(f"{lean} does not exist")
+    unread = [name for name in _LEANS[lean] if name not in read]
     if unread:
         changed = (
             f"{unread[0]}, which no command reads from a variant"
@@ -127,6 +127,6 @@ def chosen(smoke, read):
             f"{unread[0]}"
         )
         raise Refusal(
-            f"{smoke} changes {changed}; those read from one: {', '.join(read)}"
+            f"{lean} changes {changed}; those read from one: {', '.join(read)}"
         )
-    return found | _SMOKES[smoke]
+    return found | _LEANS[lean]
