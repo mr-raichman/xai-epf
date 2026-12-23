@@ -41,9 +41,9 @@ def fitted(X, y, groups, parts, explained, seed, numbers, with_interactions):
     """
     import numpy as np
 
-    from epf.contract.record import Fitted
     from epf.contract.units import PRICE_UNITS
     from epf.models.additivity_tolerance import TOLERANCE
+    from epf.models.fitted_model import Fitted
     from epf.models.hyperparameters import MOST_TREES
     from epf.models.lightgbm.tree import fit_rows
     from epf.parameters import INTERACTION_ROWS, seeded

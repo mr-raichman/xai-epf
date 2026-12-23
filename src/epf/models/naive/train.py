@@ -76,7 +76,7 @@ def _fitted(family, price, y, parts):
     dies d'entrenament de la matriu, `training_mae` i `training_mse`, en EUR/MWh i en
     (EUR/MWh)².
     """
-    from epf.contract.record import Fitted
+    from epf.models.fitted_model import Fitted
 
     forecast, _, denominator = _FORECASTS[family]
     arrays = {}

@@ -12,11 +12,11 @@ def _fitted(X, y, parts, explained, seed, numbers, information_set):
     """
     import numpy as np
 
-    from epf.contract.record import Fitted
     from epf.contract.units import PRICE_UNITS
     from epf.models.additivity_tolerance import TOLERANCE
     from epf.models.column_group import group
     from epf.models.dnn import attribution
+    from epf.models.fitted_model import Fitted
 
     training, validation, test, shown = (
         X.index.isin(days) for days in (*parts, explained)
@@ -69,7 +69,9 @@ def train(family, folder, seed, configuration, explained_days, built):
     """
     from epf import paths
     from epf.contract import matrix
-    from epf.contract.record import STOPPED, priced, save_model
+    from epf.contract.record import save_model
+    from epf.models.priced import priced
+    from epf.models.stop_reasons import STOPPED
 
     X, y = built.daily
     parts = matrix.partition(built, seed)

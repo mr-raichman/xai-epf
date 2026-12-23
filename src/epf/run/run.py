@@ -7,9 +7,9 @@ cerca té tots els trials, mentre les altres seeds encara es cerquen.
 import datetime
 
 from epf import Refusal, information, parameters, paths
-from epf.contract import matrix, record, searches
+from epf.contract import matrix, searches
 from epf.outside import json, optuna, os, sys
-from epf.run import completion, families
+from epf.run import completion, families, pass_fingerprints, task_matrices
 
 # Els valors que una passada llegeix de `parameters.chosen`, els únics que una variant
 # d'assaig pot canviar; la resta s'importen on es fan servir.
@@ -107,12 +107,16 @@ def _otherwise(where, smoke, fingerprints):
         made = json.read(path)
         differ |= {
             name
-            for name in record.DIFFERENT
+            for name in pass_fingerprints.DIFFERENT
             if name != "code" and made.get(name) != fingerprints[name]
         }
         begun.add(made.get("smoke"))
     if differ:
-        then = [record.DIFFERENT[name] for name in record.DIFFERENT if name in differ]
+        then = [
+            pass_fingerprints.DIFFERENT[name]
+            for name in pass_fingerprints.DIFFERENT
+            if name in differ
+        ]
         return f"es va començar amb {' i '.join(then)}"
     variants = sorted(map(str, begun - {smoke}))
     if variants:
@@ -399,7 +403,7 @@ def _train(family, folder, seed, configuration, explained_days, fingerprints, se
     """
     import time
 
-    built = record.built_for(set_name, fingerprints)
+    built = task_matrices.built_for(set_name, fingerprints)
     train = _trainer(family)[1]
     # Amb la diferència d'UTC, perquè l'hora local sola es repeteix quan s'endarrereix
     # el rellotge a l'octubre.
@@ -721,7 +725,7 @@ def main(arguments):
         raise Refusal(
             f"cap família triada no es pot ajustar amb {information_set.name}"
         )
-    fingerprints = record.fingerprints(matrices)
+    fingerprints = pass_fingerprints.fingerprints(matrices)
     searched = _plans(chosen, values)[2]
     where = _where(
         arguments.smoke,
@@ -1045,7 +1049,7 @@ def _trial(family, seed, drawn, fingerprints, set_name):
     es va començar o continuar la passada, les matrius les de l'information set
     `set_name`.
     """
-    built = record.built_for(set_name, fingerprints)
+    built = task_matrices.built_for(set_name, fingerprints)
     searcher = _searcher_of(family)
     X, y = getattr(built, searcher.matrix)
     parts = matrix.partition(built, seed)

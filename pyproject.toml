@@ -200,6 +200,7 @@ seriesless_groups = ["CALENDAR", "DATE"]
 additivity_tolerance = ["TOLERANCE", "TRANSFORMED_TOLERANCE"]
 deletion_reasons = ["WEEK", "NO_WHOLE_WEEK"]
 searches = ["opened", "made_otherwise", "told", "record"]
+pass_fingerprints = ["fingerprints", "DIFFERENT"]
 
 [tool.python-praxis.set-aside]
 "src/**" = ["body", "defines", "door", "inner", "loop", "missing", "unrecorded"]  # Only the structure checks, the other ones for after them

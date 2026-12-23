@@ -1,4 +1,4 @@
-from epf.contract import record
+from epf.run import pass_fingerprints
 
 
 def test_the_code_fingerprint_ignores_line_endings_and_sees_any_other_edit(tmp_path):
@@ -6,22 +6,23 @@ def test_the_code_fingerprint_ignores_line_endings_and_sees_any_other_edit(tmp_p
     (package / "contract").mkdir(parents=True)
     (package / "cli.py").write_bytes(b"import os\n\nprint(os.sep)\n")
     (package / "contract" / "record.py").write_bytes(b"# un comentari\nx = 1\n")
-    linux = record._code(package)
+    linux = pass_fingerprints._code(package)
     (package / "cli.py").write_bytes(b"import os\r\n\r\nprint(os.sep)\r\n")
-    assert record._code(package) == linux
+    assert pass_fingerprints._code(package) == linux
     (package / "contract" / "record.py").write_bytes(b"# un altre comentari\nx = 1\n")
-    assert record._code(package) != linux
+    assert pass_fingerprints._code(package) != linux
 
 
 def test_the_environment_fingerprint_ignores_line_endings_and_sees_a_version_change(
     tmp_path,
 ):
     # L'entrada de LightGBM del `uv.lock` del projecte.
+
     entry = '[[package]]\nname = "lightgbm"\nversion = "{}"\n'
     lock = tmp_path / "uv.lock"
     lock.write_bytes(entry.format("4.7.0").encode())
-    linux = record._environment(lock)
+    linux = pass_fingerprints._environment(lock)
     lock.write_bytes(entry.format("4.7.0").replace("\n", "\r\n").encode())
-    assert record._environment(lock) == linux
+    assert pass_fingerprints._environment(lock) == linux
     lock.write_bytes(entry.format("4.6.0").encode())
-    assert record._environment(lock) != linux
+    assert pass_fingerprints._environment(lock) != linux

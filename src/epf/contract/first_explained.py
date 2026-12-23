@@ -9,7 +9,7 @@ def first_explained(folder):
     """
     import numpy as np
 
-    from epf.contract.record import fitted_files
+    from epf.contract.fitted_files import fitted_files
 
     for (seed, _), path in fitted_files(folder).items():
         with np.load(path) as model:

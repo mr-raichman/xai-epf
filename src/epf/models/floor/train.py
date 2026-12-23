@@ -33,7 +33,7 @@ def _fitted(X, y, parts):
     """
     import numpy as np
 
-    from epf.contract.record import Fitted
+    from epf.models.fitted_model import Fitted
 
     training, test = X.index.isin(parts.training), X.index.isin(parts.test)
     demand, wind, solar = _READS

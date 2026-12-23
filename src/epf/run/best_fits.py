@@ -11,7 +11,7 @@ def best_fits(where, complete):
     import numpy as np
 
     from epf import paths
-    from epf.contract.record import fitted_files
+    from epf.contract.fitted_files import fitted_files
     from epf.parameters import HOURS_PER_DAY
 
     found = {}

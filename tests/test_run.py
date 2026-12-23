@@ -38,9 +38,9 @@ def fake(tmp_path, monkeypatch):
     import numpy as np
 
     from epf import information, parameters
-    from epf.contract import matrix, record, searches
+    from epf.contract import matrix, searches
     from epf.parameters import DEVELOPMENT
-    from epf.run import families, pool
+    from epf.run import families, pass_fingerprints, pool
 
     state = types.SimpleNamespace(
         calls=[],
@@ -139,7 +139,9 @@ def fake(tmp_path, monkeypatch):
         ),
     )
     monkeypatch.setattr(matrix, "write", lambda found, folder: None)
-    monkeypatch.setattr(record, "fingerprints", lambda built: dict(state.fingerprints))
+    monkeypatch.setattr(
+        pass_fingerprints, "fingerprints", lambda built: dict(state.fingerprints)
+    )
     monkeypatch.setattr(figures, "draw", lambda where: None)
     opened = searches.opened
 

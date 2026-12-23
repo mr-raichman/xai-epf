@@ -3,9 +3,10 @@ import pandas as pd
 import pytest
 
 from epf import Refusal
-from epf.contract.record import Fitted, save_model
+from epf.contract.record import save_model
 from epf.contract.split import _Split
 from epf.models.additivity_tolerance import TOLERANCE
+from epf.models.fitted_model import Fitted
 from epf.models.lightgbm import attribution as tree
 from epf.parameters import HOURS_PER_DAY
 
@@ -164,7 +165,7 @@ def test_a_file_with_a_reference_adds_up_once_the_reference_is_taken_away(tmp_pa
     """El fitxer desa la predicció en preu, i explica la distància a la referència."""
     import types
 
-    from epf.contract.record import priced
+    from epf.models.priced import priced
 
     values = np.random.default_rng(0).normal(0, 10, (2 * HOURS_PER_DAY, 20))
     built = types.SimpleNamespace(

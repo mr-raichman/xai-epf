@@ -43,11 +43,12 @@ def train(family, folder, seed, configuration, explained_days, built):
 
     from epf import paths
     from epf.contract import matrix
-    from epf.contract.record import priced, save_model
+    from epf.contract.record import save_model
     from epf.contract.seriesless_groups import DATE
     from epf.models.column_group import group
     from epf.models.lightgbm.attribution import fitted
     from epf.models.lightgbm.stop import said
+    from epf.models.priced import priced
     from epf.parameters import DEVELOPMENT
 
     rows, y = built.hourly

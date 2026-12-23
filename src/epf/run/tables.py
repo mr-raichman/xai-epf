@@ -6,7 +6,7 @@ Es fan dels fitxers que la passada va desar, i van al costat de les figures.
 import numpy as np
 
 from epf import paths
-from epf.contract.record import fitted_files
+from epf.contract.fitted_files import fitted_files
 from epf.run import families
 
 # Les columnes de tots els fitxers, i les que són enters, que amb una casella buida

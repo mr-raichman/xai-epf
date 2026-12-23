@@ -16,7 +16,7 @@ def _stopped(trees):
 
 def said(trees):
     """Torna com s'ha aturat un ajust que es queda `trees` arbres, en una línia."""
-    from epf.contract.record import STOPPED
+    from epf.models.stop_reasons import STOPPED
 
     why, grown = _stopped(trees)
     return f"{grown} arbres, el millor el {trees}; {STOPPED[why]}"
