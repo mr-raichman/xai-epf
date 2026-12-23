@@ -1,10 +1,9 @@
-from epf.contract import figure
-
-
 def test_a_number_is_written_with_the_memorias_separators():
     # Xifres que les figures escriuen: la demanda en MW, una diferència amb signe, el
     # menys que matplotlib ja hi posa, una R², un pendent minúscul i un nom de mes, que
     # no és cap nombre.
+    from epf.contract import figure
+
     assert figure.catalan("30000") == "30.000"
     assert figure.catalan("1234567.5") == "1.234.567,5"
     assert figure.catalan("-12.3") == "\N{MINUS SIGN}12,3"
