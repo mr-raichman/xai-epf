@@ -1,24 +1,9 @@
 """La xarxa neuronal, la xarxa de punt de Marcjasz et al. (2023).
 
-Les entrades i l'ajust, sobre la matriu diària; la xarxa es construeix com al codi de
-l'article.
+L'ajust, sobre la matriu diària; la xarxa es construeix com al codi de l'article.
 """
 
 from epf.models.hyperparameters import EPOCHS
-
-
-def inputs(X):
-    """Torna les entrades de la xarxa, `X` amb `DAY_OF_WEEK` per les set dummies."""
-    from epf.contract.matrix import DAY_OF_WEEK, DAY_OF_WEEK_COLUMNS
-
-    found = X.drop(columns=DAY_OF_WEEK_COLUMNS).astype(float)
-    # El dia de la setmana del dia que es prediu, de dilluns 0 a diumenge 6, en una sola
-    # columna com al codi de l'article, que per error hi posa una funció del número de
-    # fila.
-    found.insert(
-        0, DAY_OF_WEEK, X[DAY_OF_WEEK_COLUMNS].to_numpy().argmax(axis=1).astype(float)
-    )
-    return found
 
 
 def _patience_at(batch):
@@ -64,6 +49,7 @@ def fit_rows(
     predicció de `X` contra la mitjana de la de `background`, i, amb `scoring`, la
     pèrdua de validació de Keras.
     """
+    from epf.models.dnn.inputs import inputs
     from epf.outside import keras
     from epf.parameters import seeded
 

@@ -1,4 +1,4 @@
-"""L'atribució de la xarxa neuronal, DeepExplainer, i la seva suma sobre el fitxer."""
+"""The network's attribution of the rows explained, DeepExplainer's."""
 
 import collections
 
@@ -15,28 +15,8 @@ def explained(X, found):
     base, contra la predicció mitjana de les files de fons. Com que la xarxa no escala
     el que prediu, l'atribució surt ja en EUR/MWh.
     """
-    from epf.models.dnn.network import inputs
+    from epf.models.dnn.inputs import inputs
 
     shown = inputs(X)
     values, base = found
     return _Explanation(list(shown.columns), shown.to_numpy(), values, base)
-
-
-def sums(found):
-    """Torna la suma de la xarxa neuronal sobre el seu fitxer, `found`.
-
-    La base més les contribucions, contra la predicció de prova dels dies explicats. La
-    de la base contra la mitjana dels dies d'entrenament només es fa a la passada: el
-    fitxer no en desa la predicció.
-    """
-    from epf.contract.explanation import explained_prediction, summed
-    from epf.parameters import HOURS_PER_DAY
-
-    total, magnitude = summed(found["base"], found["values"], 1)
-    return [
-        (
-            total.ravel(),
-            magnitude.ravel(),
-            explained_prediction(found, HOURS_PER_DAY),
-        )
-    ]

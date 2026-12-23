@@ -63,7 +63,7 @@ def test_the_base_and_contributions_add_up_to_the_prediction():
 def test_a_trial_and_the_run_hand_the_networks_fit_the_same_seed(monkeypatch):
     """Amb una altra seed, la passada no ajustaria el que la cerca va puntuar."""
     from epf.contract.split import split
-    from epf.models.dnn import search
+    from epf.models.dnn import plan, search
     from epf.models.dnn import train as dnn
     from epf.parameters import DEVELOPMENT
 
@@ -80,7 +80,7 @@ def test_a_trial_and_the_run_hand_the_networks_fit_the_same_seed(monkeypatch):
     X, y = rows(10)
     parts = split(3, DEVELOPMENT, {}, 1)
     for fit in (
-        lambda: search._trial(dnn._NAME, TUNED, (X, y), (X, y), 3),
+        lambda: search._trial(plan._NAME, TUNED, (X, y), (X, y), 3),
         lambda: dnn._fitted(X, y, parts, parts.test, 3, TUNED, None),
     ):
         with pytest.raises(Stopped):
@@ -114,13 +114,16 @@ def test_a_fit_waits_as_many_weight_updates_at_any_batch(monkeypatch):
 
 
 @pytest.mark.parametrize(
-    "changed, why", [("EPOCHS", "ceiling"), ("PATIENCE", "patience")]
+    "changed, why", [("EPOCHS", "ceiling"), ("PATIENCE_EPOCHS", "patience")]
 )
 def test_a_fits_stop_follows_from_the_epoch_it_keeps(monkeypatch, changed, why):
     """Es desa la millor època: les que es fan, i per què, se'n dedueixen."""
     # Un sostre de 3 èpoques atura abans que la paciència a batch 32; una paciència de
     # 2, abans que el sostre.
-    monkeypatch.setattr(network, changed, {"EPOCHS": 3, "PATIENCE": 2}[changed])
+    from epf.models import hyperparameters
+
+    holder = network if changed == "EPOCHS" else hyperparameters
+    monkeypatch.setattr(holder, changed, {"EPOCHS": 3, "PATIENCE_EPOCHS": 2}[changed])
     X, y = rows(150)
     tuned = TUNED | {"batch": 32}
     fitted, epochs = network.fit_rows(

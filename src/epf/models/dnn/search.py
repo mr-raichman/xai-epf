@@ -1,7 +1,7 @@
 """La cerca de la xarxa neuronal, sobre l'espai del codi de Marcjasz et al. (2023)."""
 
 from epf.contract.searches import Searcher
-from epf.models.dnn import hyperparameters
+from epf.models.dnn import fixed
 
 # La matriu de la cerca, la diària, com la de la passada.
 _MATRIX = "daily"
@@ -36,7 +36,7 @@ _BATCHES = (32, 64, 128, 256)
 # Com es cerca, que el study desa i compara amb el d'ara: l'espai, el sampler i les
 # onades, que decideixen quines configuracions té un study, i els números fixos de la
 # xarxa.
-_FIXED = hyperparameters.FIXED
+_FIXED = fixed.FIXED
 _SPACE = {
     "layers": _LAYERS,
     "neurons": _NEURONS,

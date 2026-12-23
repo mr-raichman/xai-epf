@@ -1,9 +1,8 @@
-"""Els números de la xarxa neuronal."""
+"""The fixed numbers every trial and fit of the network reads, by their names."""
 
 from epf.models.hyperparameters import EPOCHS, PATIENCE_BATCH, PATIENCE_EPOCHS
 from epf.parameters import THREADS
 
-# Tots els números fixos que llegeixen els trials i els ajustos.
 FIXED = {
     "epochs": EPOCHS,
     "patience": PATIENCE_EPOCHS,

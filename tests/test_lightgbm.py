@@ -76,7 +76,6 @@ def test_a_trial_and_the_run_hand_the_fit_the_same_seed(monkeypatch):
         seen.append(seed)
         raise Stopped
 
-    monkeypatch.setattr(search, "fit_rows", recorded)
     monkeypatch.setattr(tree, "fit_rows", recorded)
     days = pd.date_range(DEVELOPMENT[0], periods=14, freq="D")
     X = pd.DataFrame({"x": np.arange(len(days), dtype=float)}, index=days)

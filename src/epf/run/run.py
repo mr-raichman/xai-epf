@@ -47,7 +47,8 @@ def _trainer(family):
     family is asked for, so that a run loads only the models it uses.
     """
     if family == "dnn":
-        from epf.models.dnn.train import FAMILIES, train
+        from epf.models.dnn.plan import FAMILIES
+        from epf.models.dnn.train import train
     elif family == "elastic_net":
         from epf.models.elastic_net.plan import FAMILIES
         from epf.models.elastic_net.train import train

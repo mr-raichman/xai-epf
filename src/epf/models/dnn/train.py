@@ -1,24 +1,7 @@
 """La passada de la xarxa neuronal."""
 
+from epf.contract.explanation import summed
 from epf.models.dnn import network
-from epf.models.dnn.hyperparameters import FIXED
-
-# Nom del model i de la seva família.
-_NAME = "dnn"
-
-# La família, com la planifica una passada: tots els números fixos que llegeixen els
-# seus trials i els seus ajustos, i les `BEST` millors diferents de cada seed de la seva
-# pròpia cerca.
-FAMILIES = {
-    _NAME: {
-        "fixed": FIXED,
-        "kept": "BEST",
-        "searched_as": _NAME,
-        "ljung_box_tested": True,
-        "interpreted": True,
-        "benchmark": False,
-    }
-}
 
 
 def _fitted(X, y, parts, explained, seed, numbers, information_set):
@@ -29,7 +12,7 @@ def _fitted(X, y, parts, explained, seed, numbers, information_set):
     """
     import numpy as np
 
-    from epf.contract.explanation import PRICE_UNITS, TOLERANCE, group, summed
+    from epf.contract.explanation import PRICE_UNITS, TOLERANCE, group
     from epf.contract.record import Fitted
     from epf.models.dnn import attribution
 
@@ -72,7 +55,7 @@ def _fitted(X, y, parts, explained, seed, numbers, information_set):
         },
         gap,
         TOLERANCE,
-        stored=attribution.sums,
+        stored=_sums,
     )
 
 
@@ -102,3 +85,23 @@ def train(family, folder, seed, configuration, explained_days, built):
     epochs = int(fitted.arrays["epochs"])
     why, ran = network.stopped(epochs, configuration["numbers"]["batch"])
     return f"{ran} èpoques, la millor la {epochs}; {STOPPED[why]}"
+
+
+def _sums(found):
+    """Torna la suma de la xarxa neuronal sobre el seu fitxer, `found`.
+
+    La base més les contribucions, contra la predicció de prova dels dies explicats. La
+    de la base contra la mitjana dels dies d'entrenament només es fa a la passada: el
+    fitxer no en desa la predicció.
+    """
+    from epf.contract.explanation import explained_prediction
+    from epf.parameters import HOURS_PER_DAY
+
+    total, magnitude = summed(found["base"], found["values"], 1)
+    return [
+        (
+            total.ravel(),
+            magnitude.ravel(),
+            explained_prediction(found, HOURS_PER_DAY),
+        )
+    ]

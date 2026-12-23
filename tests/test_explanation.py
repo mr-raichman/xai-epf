@@ -118,7 +118,7 @@ def test_explained_days_other_than_the_first_test_days_fail(tmp_path):
 
 
 def test_each_explained_familys_sums_read_its_own_arrays(tmp_path):
-    from epf.models.dnn import attribution as network
+    from epf.models.dnn import train as network
     from epf.models.elastic_net import train as net
 
     rng = np.random.default_rng(0)
@@ -147,7 +147,7 @@ def test_each_explained_familys_sums_read_its_own_arrays(tmp_path):
         [(base + values.sum(axis=1)).ravel(), np.zeros(HOURS_PER_DAY)]
     )
     assert _saved(
-        tmp_path, {"values": values, "base": base}, predicted, network.sums
+        tmp_path, {"values": values, "base": base}, predicted, network._sums
     ).exists()
     # L'elastic net, a l'espai transformat.
     values = rng.normal(0, 1, (2 * HOURS_PER_DAY, 6))
