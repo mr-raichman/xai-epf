@@ -222,4 +222,3 @@ calendar_columns = ["HOUR", "DAY_OF_WEEK", "DAY_OF_WEEK_COLUMNS"]
 "tests/**" = ["body", "expected", "inner", "loop", "undocumented"]  # Only the structure checks, the other ones for after them
 "tests/smoke" = ["absent"]  # Only the structure checks, the other ones for after them
 "src/epf/**" = ["lodged"]  # Until the cycle that places each module answers them
-"src/epf/models/elastic_net/plan.py" = ["housed"]  # FAMILIES is read as used by the search alone: the runner imports it too, under a local name it binds once a family, and the check reads the last import under one name
