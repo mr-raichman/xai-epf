@@ -187,12 +187,12 @@ sh = "decision"  # the shell's syntax, which the notifying program's words are s
 Searcher = "vocabulary"  # a record of what a model's search says, crossing the modules of the models and the one that runs the search
 Declined = "vocabulary"  # the stop a person answers, crossing the module that asks and the one that tells it
 Clock = "decision"  # the elapsed time as the last line of stderr: the module that builds it hides it
-Scaler = "decision"  # the asinh scaling the model fits on: the module that builds it hides it
 
 [tool.python-praxis.guide.modules]
 families = ["MODEL_OF", "EVERY", "MODELS"]
 completion = ["recorded", "missing", "complete"]
 number_files = ["PART_I_MAIN", "PART_I_SECONDARY", "PART_II_MAIN", "PART_II_SECONDARY"]
+regression = ["fit_rows", "iterations", "predict_rows", "attribute_rows"]
 
 [tool.python-praxis.set-aside]
 "src/**" = ["body", "defines", "door", "inner", "loop", "missing", "unrecorded"]  # Only the structure checks, the other ones for after them
@@ -214,7 +214,8 @@ number_files = ["PART_I_MAIN", "PART_I_SECONDARY", "PART_II_MAIN", "PART_II_SECO
 "src/epf/models/dnn/network.py" = ["housed"]  # Until the cycle that places each definition answers them
 "src/epf/models/dnn/train.py" = ["housed"]  # Until the cycle that places each definition answers them
 "src/epf/models/elastic_net/attribution.py" = ["housed"]  # Until the cycle that places each definition answers them
-"src/epf/models/elastic_net/hyperparameters.py" = ["housed"]  # Until the cycle that places each definition answers them
+"src/epf/models/elastic_net/name.py" = ["housed"]  # Until the cycle that places each definition answers them
+"src/epf/models/elastic_net/plan.py" = ["housed"]  # Until the cycle that places each definition answers them
 "src/epf/models/elastic_net/regression.py" = ["housed"]  # Until the cycle that places each definition answers them
 "src/epf/models/elastic_net/scaling.py" = ["housed"]  # Until the cycle that places each definition answers them
 "src/epf/models/elastic_net/train.py" = ["housed"]  # Until the cycle that places each definition answers them

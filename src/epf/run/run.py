@@ -49,7 +49,8 @@ def _trainer(family):
     if family == "dnn":
         from epf.models.dnn.train import FAMILIES, train
     elif family == "elastic_net":
-        from epf.models.elastic_net.train import FAMILIES, train
+        from epf.models.elastic_net.plan import FAMILIES
+        from epf.models.elastic_net.train import train
     elif family == "lightgbm":
         from epf.models.lightgbm.plan import FAMILIES
         from epf.models.lightgbm.train import train

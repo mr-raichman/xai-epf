@@ -3,9 +3,13 @@ import pytest
 
 from epf import Refusal
 from epf.contract.matrix import HOUR
-from epf.models.elastic_net.attribution import attribute_rows
-from epf.models.elastic_net.regression import _prepared, by_hour, fit_rows
-from epf.models.elastic_net.scaling import Scaler
+from epf.models.elastic_net.regression import (
+    _prepared,
+    _Scaler,
+    attribute_rows,
+    _by_hour,
+    fit_rows,
+)
 
 PENALTY, MIXING = 0.01, 0.5
 
@@ -141,7 +145,7 @@ def test_each_sequence_starts_at_the_smallest_penalty_that_empties_every_hour():
         theirs = [
             ElasticNetCV(l1_ratio=mixing, alphas=2, cv=2).fit(design, target).alphas_[0]
             for design, target in (
-                _prepared(X.iloc[rows], y.iloc[rows])[1:] for rows in by_hour(X)
+                _prepared(X.iloc[rows], y.iloc[rows])[1:] for rows in _by_hour(X)
             )
         ]
         assert np.isclose(steps[0], max(theirs), rtol=1e-9)
@@ -155,7 +159,7 @@ def test_each_hours_design_is_standardized_over_its_fitting_rows():
     Com fa `lasso.m` amb les d'Uniejewski et al. (2016), les dummies també.
     """
     X, y = per_hour_table()
-    for rows in by_hour(X):
+    for rows in _by_hour(X):
         _, design, _ = _prepared(X.iloc[rows], y.iloc[rows])
         assert np.allclose(design.mean(axis=0), 0, atol=1e-12)
         assert np.allclose(design.std(axis=0), 1)
@@ -168,7 +172,7 @@ EVENING_SOLAR = np.array([0.0] * 6 + [900.0, 2500.0, 4641.0, 1200.0])
 
 def test_the_scaler_round_trips():
     values = np.array([[0.0, 5.0], [100.0, -3.0]])
-    scaler = Scaler(values, ["a", "b"])
+    scaler = _Scaler(values, ["a", "b"])
     assert np.allclose(scaler.back(scaler.forward(values)), values)
 
 
@@ -176,7 +180,7 @@ def test_each_column_gets_its_own_median_and_spread():
     # Una columna al voltant de 0 i una altra al voltant de 1000. Amb una mediana
     # compartida, la primera columna quedaria tota desplaçada cap avall.
     values = np.array([[0.0, 1000.0], [1.0, 1002.0], [2.0, 1004.0], [3.0, 1006.0]])
-    scaler = Scaler(values, ["a", "b"])
+    scaler = _Scaler(values, ["a", "b"])
     assert list(scaler.median) == [1.5, 1003.0]
     transformed = scaler.forward(values)
     assert abs(transformed[:, 0].mean()) < 1e-9
@@ -187,8 +191,8 @@ def test_each_column_gets_its_own_median_and_spread():
 def test_a_column_without_mad_is_refused_unless_the_caller_declares_the_fallback():
     values = np.column_stack([np.arange(10.0), EVENING_SOLAR])
     with pytest.raises(Refusal):
-        Scaler(values, ["a", "b"])
-    scaler = Scaler(values, ["a", "b"], std_where_flat=True)
+        _Scaler(values, ["a", "b"])
+    scaler = _Scaler(values, ["a", "b"], std_where_flat=True)
     assert scaler.scale[1] == np.std(EVENING_SOLAR)
     assert np.allclose(scaler.back(scaler.forward(values)), values)
 
@@ -196,17 +200,16 @@ def test_a_column_without_mad_is_refused_unless_the_caller_declares_the_fallback
 def test_the_fallback_still_refuses_a_column_that_never_moves():
     flat = np.column_stack([np.arange(10.0), np.zeros(10)])
     with pytest.raises(Refusal, match="1 columna no té dispersió .*, b$"):
-        Scaler(flat, ["a", "b"], std_where_flat=True)
+        _Scaler(flat, ["a", "b"], std_where_flat=True)
 
 
 @pytest.mark.parametrize("ceiling, why", [(1, "ceiling"), (None, "tolerance")])
 def test_a_fits_stop_follows_from_its_hours_iterations(monkeypatch, ceiling, why):
-    from epf.models.elastic_net import regression
+    from epf.models import hyperparameters
+    from epf.models.elastic_net import regression, train
 
     if ceiling is not None:
-        monkeypatch.setattr(regression, "MAX_ITER", ceiling)
+        monkeypatch.setattr(hyperparameters, "MAX_ITER", ceiling)
     X, y = per_hour_table()
-    found, _ = regression.stopped(
-        regression.iterations(fit_rows(X, y, PENALTY, MIXING))
-    )
+    found, _ = train._stopped(regression.iterations(fit_rows(X, y, PENALTY, MIXING)))
     assert found == why

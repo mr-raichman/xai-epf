@@ -2,8 +2,8 @@
 
 from epf.contract.searches import Searcher
 from epf.models.elastic_net import regression
-from epf.models.elastic_net.hyperparameters import NAME
-from epf.models.elastic_net.train import FAMILIES
+from epf.models.elastic_net.name import NAME
+from epf.models.elastic_net.plan import FAMILIES
 
 # La matriu de la cerca, la per hora, com la de la passada.
 _MATRIX = "hourly"

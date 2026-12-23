@@ -119,7 +119,7 @@ def test_explained_days_other_than_the_first_test_days_fail(tmp_path):
 
 def test_each_explained_familys_sums_read_its_own_arrays(tmp_path):
     from epf.models.dnn import attribution as network
-    from epf.models.elastic_net import attribution as net
+    from epf.models.elastic_net import train as net
 
     rng = np.random.default_rng(0)
     # L'arbre a la seva millor configuració: cada fila d'interaccions suma la
@@ -156,7 +156,7 @@ def test_each_explained_familys_sums_read_its_own_arrays(tmp_path):
         tmp_path,
         {"values": values, "base": base, "transformed": base + values.sum(axis=1)},
         np.zeros(3 * HOURS_PER_DAY),
-        net.sums,
+        net._sums,
     ).exists()
 
 

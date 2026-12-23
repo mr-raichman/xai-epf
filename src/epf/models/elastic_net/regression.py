@@ -1,4 +1,10 @@
-"""Els models de l'elastic net d'Uniejewski et al. (2016): un model lineal per hora.
+"""The elastic net's linear model of each hour, and all that reads what one holds.
+
+The elastic net is the one of Uniejewski et al. (2016). Beside the fit stand its
+prediction, its iterations and its attribution, the exact SHAP value of a linear model,
+and under them the two robust scalings of Lago et al. (2021), the median's and the asinh
+over it: each column's median and scale come from the fitting rows, never from the rows
+predicted.
 
 Cada hora té el seu model, ajustat només amb les files de la seva hora de la matriu per
 hora, que porten les previsions i el programa a aquella hora, com l'article hi porta la
@@ -13,9 +19,9 @@ Tot és sobre files donades, les d'entrenament d'una seed.
 import collections
 
 import numpy as np
+import pandas as pd
 
 from epf.contract.matrix import HOUR
-from epf.models.hyperparameters import MAX_ITER
 
 # El model d'una hora i el que cal per llegir-lo. `model` són els coeficients, el terme
 # constant i les iteracions de la recta ajustada, `sklearn.Fit`, i `columns` les de la
@@ -31,6 +37,11 @@ _Hour = collections.namedtuple(
 # La mitjana i la desviació típica de cada columna de la matriu sobre les files d'ajust.
 _Standard = collections.namedtuple("_Standard", "mean scale")
 
+# L'atribució de cada fila, a l'espai transformat: les contribucions per columna, la
+# base de l'hora de la fila i la predicció de la fila al mateix espai, que és la que
+# base més contribucions ha de tornar.
+_Explanation = collections.namedtuple("_Explanation", "values base transformed")
+
 
 def _unstandardized(rows, fitted):
     """Torna les files com la matriu d'una hora, `fitted`, abans d'estandarditzar."""
@@ -39,7 +50,7 @@ def _unstandardized(rows, fitted):
     return np.hstack([fitted.inputs.forward(values[:, :scaled]), values[:, scaled:]])
 
 
-def design(rows, fitted):
+def _design(rows, fitted):
     """Torna les files com la matriu del model d'una hora, `fitted`.
 
     Les entrades, transformades, i les dummies del dia de la setmana, estandarditzades.
@@ -59,7 +70,6 @@ def _prepared(rows, target):
     la refusaria.
     """
     from epf.contract.matrix import DAY_OF_WEEK_COLUMNS
-    from epf.models.elastic_net.scaling import Scaler
 
     moving = [
         column
@@ -68,8 +78,8 @@ def _prepared(rows, target):
     ]
     scaled = [column for column in moving if column not in DAY_OF_WEEK_COLUMNS]
     dummies = [column for column in moving if column in DAY_OF_WEEK_COLUMNS]
-    inputs = Scaler(rows[scaled].to_numpy(dtype=float), scaled, std_where_flat=True)
-    output = Scaler(target.to_numpy(dtype=float)[:, np.newaxis], [target.name])
+    inputs = _Scaler(rows[scaled].to_numpy(dtype=float), scaled, std_where_flat=True)
+    output = _Scaler(target.to_numpy(dtype=float)[:, np.newaxis], [target.name])
     fitted = _Hour(None, scaled + dummies, inputs, None, output, None)
     unstandardized = _unstandardized(rows, fitted)
     # Cada columna, les dummies també, a mitjana zero i variància u sobre les files
@@ -80,11 +90,13 @@ def _prepared(rows, target):
         standard=_Standard(unstandardized.mean(axis=0), unstandardized.std(axis=0))
     )
     scaled_target = output.forward(target.to_numpy(dtype=float)[:, np.newaxis]).ravel()
-    return fitted, design(rows, fitted), scaled_target
+    return fitted, _design(rows, fitted), scaled_target
 
 
 def _fit_hour(rows, target, penalty, mixing):
     """Ajusta el model d'una hora amb les seves files i prou."""
+    from epf.models.hyperparameters import MAX_ITER
+
     fitted, matrix, scaled_target = _prepared(rows, target)
     from epf.outside import sklearn
 
@@ -92,7 +104,7 @@ def _fit_hour(rows, target, penalty, mixing):
     return fitted._replace(model=model, background=matrix.mean(axis=0))
 
 
-def by_hour(X):
+def _by_hour(X):
     """Torna les posicions de les files de cada hora."""
     from epf.parameters import HOURS_PER_DAY
 
@@ -103,23 +115,13 @@ def by_hour(X):
 def fit_rows(X, y, penalty, mixing):
     """Ajusta els 24 models, cada un amb les files de la seva hora i cap més."""
     return tuple(
-        _fit_hour(X.iloc[rows], y.iloc[rows], penalty, mixing) for rows in by_hour(X)
+        _fit_hour(X.iloc[rows], y.iloc[rows], penalty, mixing) for rows in _by_hour(X)
     )
 
 
 def iterations(model):
     """Torna les iteracions del descens de coordenades del model de cada hora."""
     return [fitted.model.iterations for fitted in model]
-
-
-def stopped(iterations):
-    """Torna per què s'aturen els models de les hores, i les iteracions del més llarg.
-
-    `iterations` són les de cada hora. Per `"ceiling"`, `MAX_ITER`, si alguna hi arriba,
-    i si no per `"tolerance"`, la del descens de coordenades.
-    """
-    most = max(iterations)
-    return ("ceiling" if most >= MAX_ITER else "tolerance"), most
 
 
 def largest_penalty(X, y, mixing):
@@ -132,14 +134,14 @@ def largest_penalty(X, y, mixing):
     gran dels 24.
     """
     found = []
-    for rows in by_hour(X):
+    for rows in _by_hour(X):
         _, matrix, target = _prepared(X.iloc[rows], y.iloc[rows])
         product = (matrix - matrix.mean(axis=0)).T @ (target - target.mean())
         found.append(np.abs(product).max() / (len(target) * mixing))
     return max(found)
 
 
-def linear(model, matrix):
+def _linear(model, matrix):
     """Torna la predicció del model d'una hora, `model`, de cada fila de `matrix`.
 
     El producte de la fila pels coeficients, més el terme constant, a l'espai
@@ -150,13 +152,84 @@ def linear(model, matrix):
 
 def predict_rows(model, X):
     """Torna la predicció de cada fila en EUR/MWh, del model de la seva hora."""
-    import pandas as pd
-
-    from epf.models.elastic_net.hyperparameters import NAME
+    from epf.models.elastic_net.name import NAME
 
     predicted = np.empty(len(X))
-    for fitted, rows in zip(model, by_hour(X), strict=True):
+    for fitted, rows in zip(model, _by_hour(X), strict=True):
         if len(rows):
-            transformed = linear(fitted.model, design(X.iloc[rows], fitted))
+            transformed = _linear(fitted.model, _design(X.iloc[rows], fitted))
             predicted[rows] = fitted.target.back(transformed[:, np.newaxis]).ravel()
     return pd.Series(predicted, index=X.index, name=NAME)
+
+
+class _Median:
+    """El valor centrat en la mediana de cada columna i dividit per la seva MAD.
+
+    Una columna sense MAD es refusa, on el codi de l'article divideix per zero sense dir
+    res. Qui declara `std_where_flat` hi posa en canvi la desviació típica: és el cas
+    d'una previsió solar que val zero més de la meitat dels dies a una hora del vespre i
+    que l'altra meitat arriba a milers de MW. Una columna que no es mou gens no té
+    escala de cap mena, i qui la vulgui ajustar l'ha de treure abans. `names` són els
+    noms de les columnes, que diuen quina es refusa.
+    """
+
+    def __init__(self, values, names, std_where_flat=False):
+        from epf import Refusal
+        from epf.models.elastic_net.normal_consistency import NORMAL_CONSISTENCY
+
+        self.median = np.median(values, axis=0)
+        scale = np.median(np.abs(values - self.median), axis=0) / NORMAL_CONSISTENCY
+        if std_where_flat:
+            scale = np.where(scale > 0, scale, np.std(values, axis=0))
+        flat = [name for name, spread in zip(names, scale, strict=True) if not spread]
+        if len(flat) == 1:
+            raise Refusal(f"1 columna no té dispersió a les files d'ajust, {flat[0]}")
+        if flat:
+            raise Refusal(
+                f"{len(flat)} columnes no tenen dispersió a les files d'ajust, la "
+                f"primera {flat[0]}"
+            )
+        self.scale = scale
+
+    def forward(self, values):
+        return (values - self.median) / self.scale
+
+    def back(self, values):
+        return values * self.scale + self.median
+
+
+class _Scaler(_Median):
+    """La transformació que estabilitza la variància: l'asinh del valor de `_Median`."""
+
+    def forward(self, values):
+        return np.arcsinh(super().forward(values))
+
+    def back(self, values):
+        return super().back(np.sinh(values))
+
+
+def attribute_rows(model, X):
+    """Torna l'atribució de cada fila: les contribucions, la base i la predicció.
+
+    La contribució d'una columna és el seu coeficient per la distància a la mitjana de
+    les files d'ajust de la seva hora. Són a l'espai transformat de Lago et al. (2021) i
+    no en EUR/MWh: `sinh` no és lineal i no en surt cap versió exacta. Una columna que
+    el model d'una hora no porta hi té zero.
+    """
+    columns = [column for column in X.columns if column != HOUR]
+    values = np.zeros((len(X), len(columns)))
+    base, transformed = np.empty(len(X)), np.empty(len(X))
+    for fitted, rows in zip(model, _by_hour(X), strict=True):
+        if not len(rows):
+            continue
+        matrix = _design(X.iloc[rows], fitted)
+        coefficients = fitted.model.coefficients
+        positions = [columns.index(column) for column in fitted.columns]
+        values[np.ix_(rows, positions)] = coefficients * (matrix - fitted.background)
+        base[rows] = fitted.model.intercept + coefficients @ fitted.background
+        transformed[rows] = _linear(fitted.model, matrix)
+    return _Explanation(
+        pd.DataFrame(values, index=X.index, columns=columns),
+        pd.Series(base, index=X.index),
+        pd.Series(transformed, index=X.index),
+    )

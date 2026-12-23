@@ -1,30 +1,5 @@
 """La passada de l'elastic net d'Uniejewski et al. (2016)."""
 
-from epf.models.elastic_net import regression
-from epf.models.elastic_net.hyperparameters import NAME
-from epf.models.elastic_net.scaling import NORMAL_CONSISTENCY
-from epf.models.hyperparameters import MAX_ITER
-from epf.parameters import THREADS
-
-# La família, com la planifica una passada: tots els números fixos que llegeixen els
-# seus trials i els seus ajustos, i les `BEST` millors diferents de cada seed de la seva
-# pròpia cerca.
-FAMILIES = {
-    NAME: {
-        "fixed": {
-            "max_iter": MAX_ITER,
-            "normal_consistency": NORMAL_CONSISTENCY,
-            "threads": THREADS,
-        },
-        "kept": "BEST",
-        "searched_as": NAME,
-        "ljung_box_tested": True,
-        "interpreted": True,
-        "benchmark": False,
-        "selection": True,
-    }
-}
-
 
 def _fitted(X, y, parts, explained, numbers, information_set):
     """Ajusta els 24 models d'una configuració i n'explica les files explicades.
@@ -36,7 +11,7 @@ def _fitted(X, y, parts, explained, numbers, information_set):
 
     from epf.contract.explanation import TRANSFORMED_TOLERANCE, TRANSFORMED_UNITS, group
     from epf.contract.record import Fitted
-    from epf.models.elastic_net import attribution
+    from epf.models.elastic_net import regression
 
     training, test, shown = (
         X.index.isin(days) for days in (parts.training, parts.test, explained)
@@ -44,7 +19,7 @@ def _fitted(X, y, parts, explained, numbers, information_set):
     model = regression.fit_rows(
         X[training], y[training], numbers["penalty"], numbers["mixing"]
     )
-    explanation = attribution.attribute_rows(model, X[shown])
+    explanation = regression.attribute_rows(model, X[shown])
     gap = np.abs(
         explanation.base + explanation.values.sum(axis=1) - explanation.transformed
     ).max()
@@ -68,7 +43,7 @@ def _fitted(X, y, parts, explained, numbers, information_set):
         },
         gap,
         TRANSFORMED_TOLERANCE,
-        stored=attribution.sums,
+        stored=_sums,
     )
 
 
@@ -93,6 +68,25 @@ def train(family, folder, seed, configuration, explained_days, built):
     )
     path = folder / paths.MODEL.format(seed=seed, rank=rank)
     save_model(path, parts, explained, fitted, rank)
-    why, most = regression.stopped(fitted.arrays["iterations"])
+    why, most = _stopped(fitted.arrays["iterations"])
     counted = "1 iteració" if most == 1 else f"{most} iteracions"
     return f"com a molt {counted} en una hora; {STOPPED[why]}"
+
+
+def _sums(found):
+    """Torna la suma de l'elastic net sobre el seu fitxer, a l'espai transformat."""
+    from epf.contract.explanation import summed
+
+    return [(*summed(found["base"], found["values"], 1), found["transformed"])]
+
+
+def _stopped(iterations):
+    """Torna per què s'aturen els models de les hores, i les iteracions del més llarg.
+
+    `iterations` són les de cada hora. Per `"ceiling"`, `MAX_ITER`, si alguna hi arriba,
+    i si no per `"tolerance"`, la del descens de coordenades.
+    """
+    from epf.models.hyperparameters import MAX_ITER
+
+    most = max(iterations)
+    return ("ceiling" if most >= MAX_ITER else "tolerance"), most
