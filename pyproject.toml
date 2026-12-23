@@ -177,6 +177,11 @@ Declined = "vocabulary"  # the stop a person answers, crossing the module that a
 Clock = "decision"  # the elapsed time as the last line of stderr: the module that builds it hides it
 Scaler = "decision"  # the asinh scaling the model fits on: the module that builds it hides it
 
+[tool.python-praxis.guide.modules]
+families = ["MODEL_OF", "EVERY", "MODELS"]
+completion = ["recorded", "missing", "complete"]
+number_files = ["PART_I_MAIN", "PART_I_SECONDARY", "PART_II_MAIN", "PART_II_SECONDARY"]
+
 [tool.python-praxis.set-aside]
 "src/**" = ["body", "defines", "door", "inner", "loop", "missing", "unrecorded"]  # Only the structure checks, the other ones for after them
 "tests/**" = ["body", "expected", "inner", "loop", "undocumented"]  # Only the structure checks, the other ones for after them

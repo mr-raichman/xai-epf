@@ -26,7 +26,7 @@ def report(where, numbers, colours):
     from epf.outside import json
     from epf.parameters import DAYS_PER_WEEK
     from epf.run import families
-    from epf.run.tables import PART_I_SECONDARY
+    from epf.run.number_files import PART_I_SECONDARY
 
     found = numbers[PART_I_SECONDARY]
     stitched = found[found["seed"].isna()]

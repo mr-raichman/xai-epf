@@ -10,11 +10,6 @@ from epf.contract import measures
 from epf.contract.record import fitted_files
 from epf.run import families
 
-PART_I_MAIN = "part_i_main.csv"
-PART_I_SECONDARY = "part_i_secondary.csv"
-PART_II_MAIN = "part_ii_main.csv"
-PART_II_SECONDARY = "part_ii_secondary.csv"
-
 # Les columnes de tots els fitxers, i les que són enters, que amb una casella buida
 # pandas escriuria com a decimals, `3.0`.
 _COLUMNS = (
@@ -46,42 +41,6 @@ def _scores(where):
                 fits[key] = {name: model[name].item() for name in ("r2", "mae")}
         if fits:
             found[family] = fits
-    return found
-
-
-def best_fits(where, complete):
-    """Torna la millor configuració de cada seed de les famílies completes, `complete`.
-
-    De cada una, els dies de prova, `days`, i la predicció i el preu de cada un,
-    `predicted` i `actual`, `(dies, 24)`, i el que el fitxer porti de `training_mae` i
-    `training_mse`. Falla si les files d'un fitxer no són les dels dies que diu.
-    """
-    from epf.parameters import HOURS_PER_DAY
-
-    found = {}
-    for family in complete:
-        found[family] = {}
-        for (seed, rank), path in fitted_files(where / family).items():
-            if rank:
-                continue
-            with np.load(path) as model:
-                days = model["days_test"]
-                if model["predicted"].size != len(days) * HOURS_PER_DAY:
-                    raise ValueError(
-                        f"{paths.relative(path)}: {model['predicted'].size} files per "
-                        f"a {len(days)} dies de prova"
-                    )
-                found[family][seed] = {
-                    "days": days,
-                    "days_training": model["days_training"],
-                    "days_validation": model["days_validation"],
-                    "predicted": model["predicted"].reshape(len(days), -1),
-                    "actual": model["actual"].reshape(len(days), -1),
-                } | {
-                    name: model[name].item()
-                    for name in ("training_mae", "training_mse")
-                    if name in model.files
-                }
     return found
 
 
@@ -227,9 +186,17 @@ def write(where, main_only=False):
     """
     from epf.contract import metrics
     from epf.outside import json
+    from epf.run import completion
+    from epf.run.best_fits import best_fits
+    from epf.run.number_files import (
+        PART_I_MAIN,
+        PART_I_SECONDARY,
+        PART_II_MAIN,
+        PART_II_SECONDARY,
+    )
 
     scores = _scores(where)
-    complete = [family for family in scores if families.complete(where / family)]
+    complete = [family for family in scores if completion.complete(where / family)]
     records = {
         family: json.read(where / family / paths.FAMILY_RECORD) for family in scores
     }

@@ -9,7 +9,7 @@ import datetime
 from epf import Refusal, information, parameters, paths
 from epf.contract import matrix, record, searches
 from epf.outside import json, os, sys
-from epf.run import families
+from epf.run import completion, families
 
 # Els valors que una passada llegeix de `parameters.chosen`, els únics que una variant
 # d'assaig pot canviar; la resta s'importen on es fan servir.
@@ -137,8 +137,8 @@ def _progress(where, values, readable):
     plans, kept, _ = _plans(families.EVERY, values)
     columns = {}
     for family in readable:
-        recorded = families.recorded(where / family) or {}
-        absent = families.missing(where / family) if recorded else {}
+        recorded = completion.recorded(where / family) or {}
+        absent = completion.missing(where / family) if recorded else {}
         # Una família que no es cerca n'ajusta una sola, sense números.
         planned = 1
         if kept[family]:
@@ -321,7 +321,7 @@ def _continuable(smoke, set_name, chosen, fingerprints):
     if not named:
         return None
     latest = named[-1]
-    if all(families.complete(latest / family) for family in chosen):
+    if all(completion.complete(latest / family) for family in chosen):
         return None
     if _otherwise(latest, smoke, fingerprints):
         return None
@@ -481,7 +481,7 @@ class _Run:
             name: value for name, value in values.items() if name not in left_out
         }
         for family in chosen:
-            if families.recorded(where / family) is None:
+            if completion.recorded(where / family) is None:
                 json.write(
                     where / family / paths.FAMILY_RECORD,
                     {
@@ -506,12 +506,12 @@ class _Run:
                     },
                 )
         for family in chosen:
-            recorded = families.recorded(where / family)
+            recorded = completion.recorded(where / family)
             for seed in values["SEEDS"]:
                 if seed not in recorded:
                     self.planned(family, seed)
-        recorded = {family: families.recorded(where / family) for family in chosen}
-        missing = {family: families.missing(where / family) for family in chosen}
+        recorded = {family: completion.recorded(where / family) for family in chosen}
+        missing = {family: completion.missing(where / family) for family in chosen}
         self.block = _Block(
             f"{'Continuant passada' if continued else 'Passada'} {where.name}",
             {
@@ -567,7 +567,7 @@ class _Run:
         """Torna les unitats de cada tipus d'una seed d'una família, i les que ja té.
 
         `recorded` i `missing` són el pla de cada família i els seus ajustos que falten,
-        com diu `families.missing`.
+        com diu `completion.missing`.
         """
         found = {}
         if family in self.searched:
@@ -665,7 +665,7 @@ class _Run:
             if (
                 self.kept[other]
                 and self.plans[other]["searched_as"] == family
-                and seed not in families.recorded(self.where / other)
+                and seed not in completion.recorded(self.where / other)
             ):
                 configured = self.planned(other, seed)
                 self.block.plan(other, seed, len(configured))
@@ -681,7 +681,7 @@ class _Run:
         return [
             family
             for family in self.chosen
-            if not families.complete(self.where / family)
+            if not completion.complete(self.where / family)
         ]
 
 
@@ -692,7 +692,7 @@ def main(arguments):
     com diu `_where`, també una passada començada amb un altre codi, i diu els dies
     suprimits del període i les famílies triades que les matrius de l'information set no
     deixen ajustar, que en surten. Cerca el que falta i, amb els mateixos processos,
-    ajusta cada configuració planificada que falta, com diu `families.missing`, i en
+    ajusta cada configuració planificada que falta, com diu `completion.missing`, i en
     desa al registre de la família el codi que l'ha fet. Una seed d'una família que no
     es cerca rep el pla de seguida, i una d'una que es cerca, les millors configuracions
     de la seva cerca quan la té acabada; el pla queda al registre de la família i ja no

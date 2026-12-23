@@ -8,7 +8,7 @@ import pytest
 from epf import Declined, Refusal, paths
 from epf.contract import searches
 from epf.outside import sys as outside_sys
-from epf.run import figures, run, tables
+from epf.run import figures, number_files, run
 
 # La graella de la cerca falsa, amb més punts que trials: cap trial continuat no en
 # torna a fer cap.
@@ -584,7 +584,7 @@ def test_a_family_reading_a_search_none_makes_ends_in_an_error(fake, monkeypatch
     with pytest.raises(RuntimeError, match="1 família no és completa, second$"):
         fake.main()
     assert not drawn
-    assert (paths.next_run(True, SET, MINUTE) / tables.PART_I_MAIN).exists()
+    assert (paths.next_run(True, SET, MINUTE) / number_files.PART_I_MAIN).exists()
 
 
 def test_a_fit_that_saves_no_file_is_not_taken_for_done(fake, monkeypatch):
@@ -720,7 +720,7 @@ def test_a_run_with_a_failed_seed_leaves_the_others_numbers(fake):
     fake.failing = {("second", 0, "fit"): RuntimeError}
     with pytest.raises(Refusal, match="no és acabada"):
         fake.main()
-    path = paths.next_run(True, SET, MINUTE) / tables.PART_I_MAIN
+    path = paths.next_run(True, SET, MINUTE) / number_files.PART_I_MAIN
     rows = [row.split(",") for row in path.read_text(encoding="utf-8").splitlines()]
     assert [[row[1], row[3], row[4]] for row in rows if row[0] == "r2"] == [
         ["first", "0", "0"],

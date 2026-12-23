@@ -35,7 +35,7 @@ def _family(where, family, fits, **fields):
 
 def test_the_numbers_go_by_measure_and_family_their_keys_integers(tmp_path):
     """pandas escriu una columna d'enters amb alguna casella buida com a decimals."""
-    from epf.run import tables
+    from epf.run import number_files, tables
 
     # Desades en un altre ordre que el del fitxer.
     _family(
@@ -51,7 +51,9 @@ def test_the_numbers_go_by_measure_and_family_their_keys_integers(tmp_path):
         {(1, 0): (0.75, 9.0), (0, 1): (0.25, 12.0), (0, 0): (0.5, 10.0)},
     )
     tables.write(tmp_path, main_only=True)
-    lines = (tmp_path / tables.PART_I_MAIN).read_text(encoding="utf-8").splitlines()
+    lines = (
+        (tmp_path / number_files.PART_I_MAIN).read_text(encoding="utf-8").splitlines()
+    )
     assert lines[0] == ",".join(tables._COLUMNS)
     assert [line for line in lines if line.startswith("r2,")] == [
         "r2,lightgbm,,0,0,,,,0.5,sense unitats",

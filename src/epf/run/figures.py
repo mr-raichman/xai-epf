@@ -8,7 +8,7 @@ import numpy as np
 
 from epf.contract import figure, measures
 from epf.contract.explanation import PRICE_UNITS
-from epf.run import families, tables
+from epf.run import families
 
 # Els panells per fila de l'rMAE per franges, i l'alçada de cada un entre la seva
 # amplada.
@@ -62,10 +62,12 @@ def _complete(where):
     La carpeta d'una família que el codi ja no té, d'una passada començada amb un altre
     codi, en queda fora.
     """
+    from epf.run import completion
+
     return [
         family
         for family in families.EVERY
-        if (where / family).is_dir() and families.complete(where / family)
+        if (where / family).is_dir() and completion.complete(where / family)
     ]
 
 
@@ -183,7 +185,9 @@ def _density(where, complete):
     mateixa escala de colors, de manera que una sola barra val per a tots; la
     diagonal, on la previsió encerta.
     """
-    best = tables.best_fits(where, complete)
+    from epf.run import best_fits
+
+    best = best_fits.best_fits(where, complete)
     pairs = {
         family: [
             np.concatenate([fit[kind].ravel() for fit in fits.values()])
@@ -400,9 +404,12 @@ def _drawn(where, numbers, complete, colours):
     """
     from epf import paths
     from epf.outside import json
-    from epf.run import ljung_box
+    from epf.run import ljung_box, number_files
 
-    explained = numbers[tables.PART_II_MAIN], numbers[tables.PART_II_SECONDARY]
+    explained = (
+        numbers[number_files.PART_II_MAIN],
+        numbers[number_files.PART_II_SECONDARY],
+    )
     interpreted = [
         family
         for family in complete
@@ -410,8 +417,8 @@ def _drawn(where, numbers, complete, colours):
     ]
     for family in complete:
         _model_figures(where, family, explained, colours[family])
-    _performance(where, numbers[tables.PART_I_MAIN], complete, colours)
-    _breakdowns(where, numbers[tables.PART_I_SECONDARY], complete, colours)
+    _performance(where, numbers[number_files.PART_I_MAIN], complete, colours)
+    _breakdowns(where, numbers[number_files.PART_I_SECONDARY], complete, colours)
     _density(where, complete)
     ljung_box.report(where, numbers, colours)
     if interpreted:
@@ -429,6 +436,7 @@ def draw(where):
     cap família completa.
     """
     from epf import Refusal
+    from epf.run import tables
 
     complete = _complete(where)
     if not complete:
