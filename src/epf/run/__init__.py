@@ -360,7 +360,7 @@ def _answered(question, flag, given):
         answer = _yes_or_no(question)
         if answer is None:
             raise Refusal("no answer, what is on disk is kept")
-    sys.tell()
+    sys.tell("")
     return answer
 
 
@@ -1006,7 +1006,8 @@ class _Block:
         """
         self.working = dict.fromkeys(self.working, 0)
         if self.live:
-            self._draw(whole=True)
+            # Whole, as they are not written again.
+            self._put(self._lines())
 
     def _last(self, family, seed):
         """Return the kind of the unit a seed ends with.
@@ -1059,17 +1060,15 @@ class _Block:
             lines.append(line)
         return lines
 
-    def _draw(self, whole=False):
-        """Write the block again in its place, each line cut at one row.
+    def _draw(self) -> None:
+        """Write the block again in its place, each line cut at one row."""
+        # A line that broke into two rows would make the cursor go up too little, and a
+        # block taller than the screen cannot be written again.
+        columns = sys.stderr_measured(os.terminal_columns)
+        self._put([_cut(line, columns) for line in self._lines()])
 
-        With `whole`, when it no longer has to be written again, the lines go whole.
-        """
-        lines = self._lines()
-        if not whole:
-            # A line that broke into two rows would make the cursor go up too little,
-            # and a block taller than the screen cannot be written again.
-            columns = sys.stderr_measured(os.terminal_columns)
-            lines = [_cut(line, columns) for line in lines]
+    def _put(self, lines: list[str]) -> None:
+        """Write `lines` in the place of the written block."""
         sys.write(self._erased() + "\n".join(lines) + "\n")
         self.shown = len(lines)
 

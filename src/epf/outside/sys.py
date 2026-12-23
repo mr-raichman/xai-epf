@@ -42,7 +42,7 @@ def make_stderr(taker):
     return _Stderr(taker)
 
 
-def tell(text=""):
+def tell(text: str) -> None:
     """Write `text` and a line break to the standard error."""
     print(text, file=sys.stderr)
 

@@ -127,8 +127,7 @@ def download():
         )
         return
     key = _api_key("ESIOS_KEY")
-    sys.tell("Downloading the data from ESIOS")
-    sys.tell()
+    sys.tell("Downloading the data from ESIOS\n")
     refused = []
     for name, indicator in _INDICATORS.items():
         written, failed = _fetch(indicator, paths.DOWNLOADS / name, _SPAN, key)
