@@ -6,24 +6,27 @@ from epf.shared import paths
 
 REFERENCES = paths._ROOT / "references.bib"
 
-# Una cita per autor i any: el primer cognom, els altres darrere de comes i d'una «i», o
-# «et al.», i l'any entre parèntesis o, dins d'un parèntesi, darrere d'una coma. Un
-# cognom pot dur un apòstrof darrere la inicial, O'Sullivan, que sense es llegiria com
-# un altre cognom. Qualsevol altra forma no es veu.
+# A citation by author and year: the first surname, the others behind commas and an
+# «and», or «et al.», and the year between parentheses or, inside a parenthesis, behind
+# a comma. A surname can carry an apostrophe behind the initial, O'Sullivan, which
+# without it would be read as another surname. Any other form is not seen.
 SURNAME = r"[A-ZÀ-Ý](?:'[A-ZÀ-Ý])?[a-zà-ÿ]+"
-AUTHORS = rf"({SURNAME})(?:, {SURNAME})*(?: i {SURNAME})?(?: et al\.)?"
+AUTHORS = rf"({SURNAME})(?:, {SURNAME})*(?: and {SURNAME})?(?: et al\.)?"
 CITATIONS = (
     re.compile(rf"\b{AUTHORS} \((\d{{4}}[a-z]?)\)"),
     re.compile(rf"\({AUTHORS}, (\d{{4}}[a-z]?)\)"),
 )
 
-# Un salt de línia dins d'un comentari o d'un docstring, amb el sagnat i el `#` de la
-# línia següent, perquè una cita partida entre dues línies es llegeixi sencera.
+# A line break inside a comment or a docstring, with the indentation and the `#` of the
+# next line, so that a citation split between two lines is read whole.
 LINE_BREAK = re.compile(r"\s*\n\s*(?:#\s*)?")
 
 
 def keys(text):
-    """Torna la clau de cada cita del text, el primer cognom sense accents i l'any."""
+    """Return the key of each citation of the text.
+
+    The key is the first surname without accents and the year.
+    """
     import unicodedata
 
     flat = LINE_BREAK.sub(" ", text)
@@ -43,30 +46,27 @@ def keys(text):
     "text, key",
     [
         (
-            "el test que Bergmeir, Hyndman i Koo (2018) fan a la validació creuada",
+            "the test Bergmeir, Hyndman and Koo (2018) make on the cross-validation",
             "bergmeir2018",
         ),
         (
-            "la fracció d'encerts (Nowotarski i Weron,\n    2018). Es fa hora a hora",
+            "the fraction of hits (Nowotarski and Weron,\n    2018). Made hour by hour",
             "nowotarski2018",
         ),
         (
-            "la de Trebbien et al.\n    (2023): la mitjana del valor absolut",
+            "that of Trebbien et al.\n    (2023): the mean of the absolute value",
             "trebbien2023",
         ),
         (
-            "al codi de Marcjasz et al.\n# (2023): `FLOOR + STRETCH * softplus`",
+            "in the code of Marcjasz et al.\n# (2023): `FLOOR + STRETCH * softplus`",
             "marcjasz2023",
         ),
         (
-            (
-                "com aconsellen Hyndman i\n# Athanasopoulos (2021) per a una sèrie "
-                "estacional"
-            ),
+            "as Hyndman and\n# Athanasopoulos (2021) advise for a seasonal series",
             "hyndman2021",
         ),
         (
-            "el test de cobertura incondicional de Kupiec (1995) a cada hora",
+            "the unconditional coverage test of Kupiec (1995) at each hour",
             "kupiec1995",
         ),
     ],

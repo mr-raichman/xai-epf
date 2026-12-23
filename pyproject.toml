@@ -1,8 +1,8 @@
 [project]
 name = "epf"
 version = "0.1.0"
-# La frase del docstring del paquet, `epf/__init__.py`, copiada a propòsit: s'han de
-# mantenir iguals.
+# The sentence of the package's docstring, `epf/__init__.py`, copied on purpose: they
+# must be kept the same.
 description = "Contribution to the learned heuristic in the prediction of the price of the Spanish day-ahead electricity market by machine learning."
 requires-python = "==3.13.*"
 license = "MIT"
@@ -15,17 +15,17 @@ dependencies = [
     "lightgbm==4.7.0",
     "shap==0.52.0",
     "matplotlib==3.11.2",
-    # La xarxa neuronal i la cerca dels seus hiperparàmetres. `tensorflow-cpu`, la
-    # compilació només per a CPU, perquè la xarxa s'ajusta a la CPU i aquesta no busca
-    # CUDA en arrencar; no es publica per a macOS ni per a Linux ARM, on hi va
-    # `tensorflow`.
+    # The neural network and the search of its hyperparameters. `tensorflow-cpu`, the
+    # build for CPU only, because the network is fitted on the CPU and this one does not
+    # look for CUDA at startup; it is not published for macOS or for Linux ARM, where
+    # `tensorflow` goes.
     "tensorflow-cpu==2.21.0 ; platform_machine != 'aarch64' and sys_platform != 'darwin'",
     "tensorflow==2.21.0 ; platform_machine == 'aarch64' or sys_platform == 'darwin'",
     "optuna==5.0.0",
     "scipy==1.18.1",
 ]
 
-# Tot el que es tecleja a mà, en una sola comanda: `epf --help` és la llista.
+# Everything that is typed by hand, in a single command: `epf --help` is the list.
 [project.scripts]
 epf = "epf.cli:main"
 
@@ -36,8 +36,8 @@ dev = [
     "hypothesis==6.177.1",
     "pytest==9.2.0",
     "ruff==0.17.8",
-    # Només per a una prova: el Ljung-Box dels errors contra una implementació que no és
-    # la del projecte.
+    # Only for one test: the Ljung-Box of the errors against an implementation that is
+    # not the project's.
     "statsmodels==0.15.0",
     "ty==1.5.0",
 ]
@@ -120,16 +120,16 @@ include = ["tests/**"]
 rules = { missing-attribute = "ignore"}  # Only the structure checks, the other ones for after them
 
 [tool.pytest.ini_options]
-# Només les proves de tests/.
+# Only the tests of tests/.
 testpaths = ["tests"]
 addopts = "-q"
-# Tot avís és un error, llevat dels coneguts de les biblioteques.
+# Every warning is an error, except the known ones of the libraries.
 filterwarnings = [
     "error",
-    "ignore:.*got an unexpected keyword argument '___pyct_anno':DeprecationWarning",  # Com a error, AutoGraph l'atrapa i deixa sense convertir el gradient de DeepExplainer, sense que cap prova falli.
-    "ignore::sklearn.exceptions.ConvergenceWarning",  # Només amb les dades petites de les proves.
+    "ignore:.*got an unexpected keyword argument '___pyct_anno':DeprecationWarning",  # As an error, AutoGraph catches it and leaves the gradient of DeepExplainer unconverted, without any test failing.
+    "ignore::sklearn.exceptions.ConvergenceWarning",  # Only with the small data of the tests.
     "ignore:The set_(bad|over|under) function will be deprecated:PendingDeprecationWarning",  # shap calls them on its own colormaps: a known warning of a library.
-    "ignore:unclosed database:ResourceWarning",  # Les connexions d'SQLite dels studies d'Optuna, que tanca el recol·lector.
+    "ignore:unclosed database:ResourceWarning",  # The SQLite connections of Optuna's studies, which the collector closes.
 ]
 markers = ["audit: a test of the audit's, which no cycle runs", "door(of): the function a property is at, run at a cycle that made or changed it"]
 
