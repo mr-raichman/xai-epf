@@ -8,6 +8,7 @@ def test_without_a_terminal_the_time_comes_once_after_a_blank_line(capsys):
     # Com `epf dataset`, que no escriu res; `epf figures`, que acaba amb una línia en
     # blanc; i un bloc, que acaba amb la línia d'una família.
     import sys
+
     from epf import cli
 
     with cli._Clock():
