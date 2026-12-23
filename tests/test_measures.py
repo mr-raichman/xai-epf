@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 
 from epf.shared.tables.measures import summarised
-from epf.shared.hour_columns import HOUR_COLUMNS
+from epf.shared.calendar.hour_columns import HOUR_COLUMNS
 from epf.shared.tables.part_ii_main import part_ii_main
 from epf.shared.tables.part_ii_secondary import part_ii_secondary
 
@@ -18,8 +18,8 @@ def test_a_group_sums_its_columns_before_the_absolute_value():
 
 
 def test_the_networks_forecast_is_paired_with_its_own_hour():
-    from epf.shared.shared.contribution_pairs import pairs
-    from epf.shared.shared.contributions import contributions
+    from epf.shared.shared.saved_explanations.contribution_pairs import pairs
+    from epf.shared.shared.saved_explanations.contributions import contributions
 
     # La contribució de la columna de l'hora k a la sortida de l'hora h val 100 k + h:
     # la parella a l'hora només ha de prendre les de k igual a h. Una altra columna al

@@ -23,7 +23,7 @@ def fetched(key, indicator, aggregation, queries):
     """
     import requests
 
-    from epf.shared.write_whole import write_whole
+    from epf.shared.whole_files.write_whole import write_whole
 
     refused = []
     with requests.Session() as session:

@@ -6,7 +6,8 @@ import pandas as pd
 import pytest
 
 from epf import Declined, Refusal, run
-from epf.shared import family_files, figures, pass_names, paths
+from epf.shared.family_folders import family_files
+from epf.shared import figures, pass_names, paths
 from epf.outside import sys as outside_sys
 from epf.shared.shared import number_files
 
@@ -39,7 +40,8 @@ def fake(tmp_path, monkeypatch):
     import numpy as np
 
     from epf import parameters
-    from epf.shared import families, resolved_set
+    from epf.shared import families
+    from epf.shared.information_sets import resolved_set
     from epf.run import day_files, matrix, pass_fingerprints, pool, searches
     from epf.parameters import DEVELOPMENT
 

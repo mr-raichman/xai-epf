@@ -6,7 +6,7 @@ def title(name):
 
     Com a les dels models, amb la primera lletra en majúscula.
     """
-    from epf.shared import information
+    from epf.shared.information_sets import information
 
     label = information.SERIES[name].label
     return label[0].upper() + label[1:]

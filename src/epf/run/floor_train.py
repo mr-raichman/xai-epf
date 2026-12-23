@@ -58,7 +58,7 @@ def train(family, folder, seed, configuration, explained_days, built):
     """
     import pandas as pd
 
-    from epf.shared import family_files
+    from epf.shared.family_folders import family_files
     from epf.run.shared import partition
     from epf.run.shared.record import save_model
 

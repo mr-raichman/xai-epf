@@ -5,8 +5,8 @@ import pytest
 from epf import Refusal
 from epf.run.shared.record import save_model
 from epf.run.shared.partition.split import _Split
-from epf.shared.hours_per_day import HOURS_PER_DAY
-from epf.run.shared.additivity_tolerance import TOLERANCE
+from epf.shared.calendar.hours_per_day import HOURS_PER_DAY
+from epf.run.shared.additivity.additivity_tolerance import TOLERANCE
 from epf.run.shared.fitted_model import Fitted
 from epf.run import attribution as tree
 
@@ -196,9 +196,9 @@ def test_a_file_with_a_reference_adds_up_once_the_reference_is_taken_away(tmp_pa
 
 def test_a_column_s_group_is_its_series_at_its_lag_and_no_other():
     """La demanda del dia abans començava pel nom de la del dia, i n'entrava al grup."""
-    from epf.shared import information, resolved_set
-    from epf.shared.seriesless_groups import CALENDAR
-    from epf.run.shared.column_group import group
+    from epf.shared.information_sets import information, resolved_set
+    from epf.shared.groups.seriesless_groups import CALENDAR
+    from epf.shared.groups.column_group import group
 
     with_price = resolved_set.resolved("WITH_PRICE")
     assert group("demand_fcst_lag1_h05", with_price) == "demand_fcst_lag1"

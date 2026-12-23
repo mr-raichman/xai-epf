@@ -5,7 +5,7 @@ Es fan dels fitxers que la passada va desar, i van al costat de les figures.
 
 import numpy as np
 
-from epf.shared.shared.fitted_files import fitted_files
+from epf.shared.family_folders.fitted_files import fitted_files
 from epf.shared import families
 
 # Les columnes de tots els fitxers, i les que són enters, que amb una casella buida
@@ -108,7 +108,7 @@ def _written(path, rows):
     """Escriu les files d'un fitxer de números, sencer o gens, i en torna la taula."""
     import pandas as pd
 
-    from epf.shared import write_whole
+    from epf.shared.whole_files import write_whole
 
     rows = _ordered(rows)
     frame = pd.DataFrame(rows, columns=_COLUMNS)
@@ -186,10 +186,10 @@ def write(where, main_only=False):
     Torna la taula de cada fitxer pel seu nom. Amb `main_only`, el d'una passada que
     s'atura abans de les figures, només escriu `part_i_main.csv`.
     """
-    from epf.shared import completion, family_files
+    from epf.shared.family_folders import completion, family_files
     from epf.shared.tables import metrics, part_ii_main, part_ii_secondary
     from epf.outside import json
-    from epf.shared.shared.best_fits import best_fits
+    from epf.shared.family_folders.best_fits import best_fits
     from epf.shared.shared.number_files import (
         PART_I_MAIN,
         PART_I_SECONDARY,

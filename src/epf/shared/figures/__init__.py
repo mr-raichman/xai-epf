@@ -6,7 +6,8 @@ hi surten són els dels seus fitxers.
 
 import numpy as np
 
-from epf.shared import families, figure, figure_labels, unit_label
+from epf.shared import families
+from epf.shared.look import figure, figure_labels, unit_label
 from epf.shared.figures import measure_number, measure_rows
 from epf.shared.units import PRICE_UNITS
 
@@ -62,7 +63,7 @@ def _complete(where):
     La carpeta d'una família que el codi ja no té, d'una passada començada amb un altre
     codi, en queda fora.
     """
-    from epf.shared import completion
+    from epf.shared.family_folders import completion
 
     return [
         family
@@ -187,7 +188,7 @@ def _density(where, complete):
     mateixa escala de colors, de manera que una sola barra val per a tots; la
     diagonal, on la previsió encerta.
     """
-    from epf.shared.shared import best_fits
+    from epf.shared.family_folders import best_fits
 
     best = best_fits.best_fits(where, complete)
     pairs = {
@@ -262,7 +263,8 @@ def _beeswarm(where, interpreted):
     dalt, com el resum per grups de Pesenti i O'Sullivan (2026).
     """
     from epf.shared import seeded
-    from epf.shared.shared import contributions, group_order
+    from epf.shared.shared.saved_explanations import contributions
+    from epf.shared.groups import group_order
     from epf.shared.figures import first_explained, group_values
 
     drawing = figure.panel_grid(len(interpreted), 1, _BEESWARM_ASPECT)
@@ -352,7 +354,7 @@ def _late_against_own(where, secondary, interpreted):
     llegenda, en grisos, perquè travessa famílies. Sense el preu del dia abans, no la
     dibuixa.
     """
-    from epf.shared.hours_per_day import HOURS_PER_DAY
+    from epf.shared.calendar.hours_per_day import HOURS_PER_DAY
 
     shown = [
         family
@@ -427,7 +429,7 @@ def _drawn(where, numbers, complete, colours):
 
     Les de les famílies completes, `complete`, del color de cada una de `colours`.
     """
-    from epf.shared import family_files
+    from epf.shared.family_folders import family_files
     from epf.outside import json
     from epf.shared.figures import ljung_box
     from epf.shared.shared import number_files

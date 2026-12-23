@@ -20,7 +20,7 @@ def save_model(path, parts, explained, fitted, rank):
     """
     import numpy as np
 
-    from epf.shared import partial_file
+    from epf.shared.whole_files import partial_file
     from epf.run.shared.record.explanation import read_back
     from epf.run.shared.record.scored import scored
 

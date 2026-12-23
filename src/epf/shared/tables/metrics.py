@@ -5,7 +5,7 @@ import math
 import numpy as np
 
 from epf.shared.units import PRICE_UNITS, UNITLESS
-from epf.shared.days_per_week import DAYS_PER_WEEK
+from epf.shared.calendar.days_per_week import DAYS_PER_WEEK
 from epf.outside import scipy
 from epf.parameters import DEVELOPMENT
 
@@ -294,7 +294,7 @@ def part_i_secondary(best, roles):
     val NaN. Cada fila és un diccionari amb les claus que s'hi apliquen. Falla si una
     família i la còpia que la divideix no tenen els mateixos dies de prova a una seed.
     """
-    from epf.shared.hours_per_day import HOURS_PER_DAY
+    from epf.shared.calendar.hours_per_day import HOURS_PER_DAY
 
     main = next(
         (family for family in best if roles[family].get("denominator") == "main"), None

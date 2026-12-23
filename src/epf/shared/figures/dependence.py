@@ -20,13 +20,13 @@ def dependence(folder, seed, model, main, secondary, colour):
     """
     import numpy as np
 
-    from epf.shared.shared import (
+    from epf.shared.shared.saved_explanations import (
         contribution_line,
         contribution_pairs,
         contributions,
-        dependence_groups,
     )
-    from epf.shared.figure import (
+    from epf.shared.shared import dependence_groups
+    from epf.shared.look.figure import (
         AXIS_TEXT_SIZE,
         REFERENCE_LINE,
         catalan,
@@ -34,10 +34,10 @@ def dependence(folder, seed, model, main, secondary, colour):
         point_style,
         save,
     )
-    from epf.shared.figure_labels import GROUP_LABELS
+    from epf.shared.look.figure_labels import GROUP_LABELS
     from epf.shared.figures.measure_number import number
     from epf.shared.shared.per_gw import PER_GW
-    from epf.shared.unit_label import unit_label
+    from epf.shared.look.unit_label import unit_label
 
     family = folder.name
     present = dependence_groups.present(model)

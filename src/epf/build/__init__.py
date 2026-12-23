@@ -6,10 +6,11 @@ import numpy as np
 import pandas as pd
 
 from epf import Refusal
-from epf.shared import information, paths
+from epf.shared.information_sets import information
+from epf.shared import paths
 from epf.build import esios
-from epf.shared.hours_per_day import HOURS_PER_DAY
-from epf.shared.information import KINDS
+from epf.shared.calendar.hours_per_day import HOURS_PER_DAY
+from epf.shared.information_sets.information import KINDS
 from epf.outside import json
 from epf.shared.paths import KEYS
 
@@ -48,8 +49,8 @@ def _span(sets):
     """
     import datetime
 
-    from epf.shared.days_per_week import DAYS_PER_WEEK
-    from epf.shared.information import REFERENCE_LAG
+    from epf.shared.calendar.days_per_week import DAYS_PER_WEEK
+    from epf.shared.information_sets.information import REFERENCE_LAG
     from epf.parameters import DEVELOPMENT
 
     lags = [
@@ -69,7 +70,7 @@ def _in_dataset():
     Són el preu, cada sèrie que llegeix algun information set i la que pesa la
     referència, si algun en té.
     """
-    from epf.shared.information import PRICE, SERIES, every
+    from epf.shared.information_sets.information import PRICE, SERIES, every
 
     sets = every().values()
     read = {PRICE} | {name for one in sets for name in one.series}
@@ -234,7 +235,8 @@ def _write(rows, read):
     porta l'empremta de cada fitxer de `read`, pel seu camí sota `output/downloads/`, i
     la del dataset.
     """
-    from epf.shared import file_digest, partial_file
+    from epf.shared import file_digest
+    from epf.shared.whole_files import partial_file
 
     paths.DATA.mkdir(parents=True, exist_ok=True)
     partial = partial_file.partial(paths.DATASET)

@@ -9,7 +9,7 @@ DAYS = pd.date_range("2024-03-04", periods=3, freq="D", name="day")
 
 def test_each_series_is_the_sum_of_its_indicators():
     """Una sèrie que perdés un indicador seguiria tenint la forma d'una sèrie."""
-    from epf.shared.hour_columns import HOUR_COLUMNS
+    from epf.shared.calendar.hour_columns import HOUR_COLUMNS
 
     # Cada indicador val el seu número d'ESIOS a totes les hores.
     frames = {

@@ -10,8 +10,8 @@ def _fitted(X, y, parts, explained, numbers, information_set):
     import numpy as np
 
     from epf.shared.units import TRANSFORMED_UNITS
-    from epf.run.shared.additivity_tolerance import TRANSFORMED_TOLERANCE
-    from epf.run.shared.column_group import group
+    from epf.run.shared.additivity.additivity_tolerance import TRANSFORMED_TOLERANCE
+    from epf.shared.groups.column_group import group
     from epf.run import regression
     from epf.run.shared.fitted_model import Fitted
 
@@ -55,7 +55,7 @@ def train(family, folder, seed, configuration, explained_days, built):
     `explained_days` són els dies de prova que s'expliquen, tots amb `None`, i `built`
     les matrius de la passada. Torna com s'ha aturat l'ajust, en una línia.
     """
-    from epf.shared import family_files
+    from epf.shared.family_folders import family_files
     from epf.run.shared import partition
     from epf.run.shared.record import save_model
     from epf.run.shared.priced import priced
@@ -79,7 +79,7 @@ def train(family, folder, seed, configuration, explained_days, built):
 
 def _sums(found):
     """Torna la suma de l'elastic net sobre el seu fitxer, a l'espai transformat."""
-    from epf.run.shared.explanation_sum import summed
+    from epf.run.shared.additivity.explanation_sum import summed
 
     return [(*summed(found["base"], found["values"], 1), found["transformed"])]
 

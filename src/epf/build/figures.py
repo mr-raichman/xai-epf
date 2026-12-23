@@ -16,7 +16,9 @@ def histograms(name, frame):
     """
     import numpy as np
 
-    from epf.shared import figure, information, paths, unit_label
+    from epf.shared.look import figure, unit_label
+    from epf.shared.information_sets import information
+    from epf.shared import paths
 
     shown = (
         ("totes les hores", frame.to_numpy().ravel()),

@@ -57,8 +57,8 @@ def series():
     """
     import pandas as pd
 
-    from epf.shared.calendar_columns import HOUR
-    from epf.shared.hour_columns import HOUR_COLUMNS
+    from epf.shared.calendar.calendar_columns import HOUR
+    from epf.shared.calendar.hour_columns import HOUR_COLUMNS
 
     _refuse_stale()
     # `round_trip`, l'únic lector de pandas que torna exactament el que es va escriure:
@@ -84,9 +84,9 @@ def write(found, folder):
     """
     import numpy as np
 
-    from epf.shared import write_whole
-    from epf.shared.hours_per_day import HOURS_PER_DAY
-    from epf.shared.information import PRICE
+    from epf.shared.whole_files import write_whole
+    from epf.shared.calendar.hours_per_day import HOURS_PER_DAY
+    from epf.shared.information_sets.information import PRICE
 
     X, rows = found.daily[0], found.hourly[0]
     daily = X.join(found.actual.add_prefix(f"{PRICE}_"))

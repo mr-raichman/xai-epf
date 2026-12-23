@@ -46,7 +46,8 @@ def _do_figures(arguments):
     seves famílies completes. Refusa un information set que no existeix i que no hi
     hagi cap passada.
     """
-    from epf.shared import pass_names, paths, resolved_set
+    from epf.shared import pass_names, paths
+    from epf.shared.information_sets import resolved_set
     from epf.shared.figures import draw
 
     set_name = resolved_set.resolved(arguments.set_name).name

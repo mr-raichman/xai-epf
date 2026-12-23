@@ -6,7 +6,7 @@ def ordered(names):
 
     Les matrius barregen el calendari amb les sèries.
     """
-    from epf.shared.seriesless_groups import CALENDAR, DATE
+    from epf.shared.groups.seriesless_groups import CALENDAR, DATE
 
     names = [str(name) for name in names]
     last = [name for name in (CALENDAR, DATE) if name in names]

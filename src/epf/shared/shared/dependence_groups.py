@@ -1,7 +1,7 @@
 """Which groups of a fitted model have dependence panels: those read at a row's hour."""
 
-from epf.shared.shared import series_groups
-from epf.shared.information import KINDS, SERIES
+from epf.shared.groups import series_groups
+from epf.shared.information_sets.information import KINDS, SERIES
 
 # Els grups que tenen panells de dependència: els de les sèries que l'arbre llegeix a
 # l'hora de la fila, un valor per fila, les previsions com a Trebbien et al. (2023) i

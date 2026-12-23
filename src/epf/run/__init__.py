@@ -7,7 +7,8 @@ cerca té tots els trials, mentre les altres seeds encara es cerquen.
 import datetime
 
 from epf import Refusal, parameters
-from epf.shared import completion, families, family_files, pass_names, paths
+from epf.shared.family_folders import completion, family_files
+from epf.shared import families, pass_names, paths
 from epf.run import day_files, pass_fingerprints, searches, task_matrices
 from epf.outside import json, optuna, os, sys
 
@@ -86,7 +87,7 @@ def _train_tree(family, folder, seed, configuration, explained_days, built):
 
     from epf.run.shared import partition
     from epf.run.shared.record import save_model
-    from epf.run.shared.column_group import group
+    from epf.shared.groups.column_group import group
     from epf.run.attribution import fitted
     from epf.run.stop import said
     from epf.run.shared.priced import priced
@@ -405,7 +406,7 @@ def _said(deleted):
     dies seguits amb el mateix motiu.
     """
     from epf.run.deletion_reasons import NO_WHOLE_WEEK, WEEK
-    from epf.shared.days_per_week import DAYS_PER_WEEK
+    from epf.shared.calendar.days_per_week import DAYS_PER_WEEK
     from epf.parameters import DEVELOPMENT
 
     days = (DEVELOPMENT[1] - DEVELOPMENT[0]).days + 1
@@ -510,7 +511,7 @@ class _Run:
         La cerca refusa abans que s'escrigui res de la passada. Escriu el registre de
         cada família que encara no en té, i el bloc es mostra des d'aquí.
         """
-        from epf.shared import information
+        from epf.shared.information_sets import information
 
         self.where, self.values, self.chosen = where, values, chosen
         self.fingerprints = fingerprints
@@ -753,7 +754,8 @@ def main(arguments):
     refús si alguna seed ha fallat, i amb un `RuntimeError` si, sense cap fallada, a
     alguna família li falta el pla d'una seed o un ajust.
     """
-    from epf.shared import figures, resolved_set, tables
+    from epf.shared import figures, tables
+    from epf.shared.information_sets import resolved_set
     from epf.run import matrix, pool
     from epf.parameters import THREADS, WORKERS
 

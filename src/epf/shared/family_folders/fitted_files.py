@@ -6,7 +6,7 @@ def fitted_files(folder):
 
     En ordre de seed i de configuració, del primer de la primera seed, la seva millor.
     """
-    from epf.shared import family_files
+    from epf.shared.family_folders import family_files
 
     found = {
         tuple(int(part) for part in path.stem.split("_")[1:]): path

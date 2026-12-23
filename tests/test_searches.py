@@ -10,7 +10,7 @@ from epf import Refusal
 from epf.run.searches import opened, told
 from epf.run.shared.partition.split import split
 from epf.run.searcher import Searcher
-from epf.shared.resolved_set import resolved
+from epf.shared.information_sets.resolved_set import resolved
 from epf.run import _abandoned, _asked, _configurations, _folder, _tried
 
 # Un període curt de setmanes senceres, de dimarts a dilluns, amb una setmana suprimida.
@@ -365,7 +365,7 @@ def test_a_wave_told_in_any_order_gives_the_same_next_wave(tmp_path):
 
 def test_a_copy_holds_every_trial_and_is_not_taken_again(tmp_path):
     """El pla de la sonda de datació ve després del de l'arbre, a la mateixa seed."""
-    from epf.shared import partial_file
+    from epf.shared.whole_files import partial_file
     from epf.run.study_copy import copied
 
     X, y = _table()

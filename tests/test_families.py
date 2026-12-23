@@ -1,4 +1,4 @@
-from epf.shared import completion, family_files
+from epf.shared.family_folders import completion, family_files
 from epf.outside import json
 
 

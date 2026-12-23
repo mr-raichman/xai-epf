@@ -10,7 +10,7 @@ import collections
 
 import numpy as np
 
-from epf.shared.days_per_week import DAYS_PER_WEEK
+from epf.shared.calendar.days_per_week import DAYS_PER_WEEK
 from epf.parameters import SHARES
 
 # Els dies de cada part d'una partició, en l'ordre en què es reparteixen les setmanes.

@@ -49,7 +49,7 @@ def fit_rows(
     predicció de `X` contra la mitjana de la de `background`, i, amb `scoring`, la
     pèrdua de validació de Keras.
     """
-    from epf.run.shared.inputs import inputs
+    from epf.run.shared.dnn.inputs import inputs
     from epf.outside import keras
     from epf.shared.seeded import seeded
 

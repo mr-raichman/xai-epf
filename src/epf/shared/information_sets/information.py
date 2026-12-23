@@ -118,7 +118,7 @@ def _refused(found):
     el seu ordre.
     """
     from epf import Refusal
-    from epf.shared.series_column import column
+    from epf.shared.information_sets.series_column import column
 
     for name, row in SERIES.items():
         if row.kind not in KINDS:

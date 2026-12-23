@@ -2,11 +2,11 @@
 
 import numpy as np
 
-from epf.shared import information, series_column
-from epf.shared.shared.contributions import contributions
+from epf.shared.information_sets import information, series_column
+from epf.shared.shared.saved_explanations.contributions import contributions
 from epf.shared.shared.dependence_groups import present
-from epf.shared.shared.group_members import members
-from epf.shared.shared.group_order import ordered
+from epf.shared.shared.saved_explanations.group_members import members
+from epf.shared.groups.group_order import ordered
 
 # El grup del preu del dia abans, i les seves hores 22 a 24, 21 a 23 comptades des de
 # 0: el vespre que Uniejewski et al. (2016) troben més triat que l'hora mateixa.
@@ -35,7 +35,7 @@ def _importances(values, groups):
 
 def _slope(model, values, name):
     """Torna el pendent per GW de la contribució del grup `name` contra el seu valor."""
-    from epf.shared.shared.contribution_line import line
+    from epf.shared.shared.saved_explanations.contribution_line import line
 
     return line(model, values, name)[0]
 
@@ -75,7 +75,7 @@ def summarised(model, selection=False):
     contribució absoluta mitjana a cada hora prevista, a la mateixa hora, `own_hour`, i
     de mitjana a les de `_LATE_HOURS`, `late_evening`.
     """
-    from epf.shared.hours_per_day import HOURS_PER_DAY
+    from epf.shared.calendar.hours_per_day import HOURS_PER_DAY
 
     values = contributions(model)
     if not np.any(values):

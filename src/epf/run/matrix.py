@@ -10,10 +10,10 @@ import collections
 import numpy as np
 import pandas as pd
 
-from epf.shared.days_per_week import DAYS_PER_WEEK
-from epf.shared.hour_columns import HOUR_COLUMNS
-from epf.shared.information import PRICE, REFERENCE_LAG
-from epf.shared.series_column import column
+from epf.shared.calendar.days_per_week import DAYS_PER_WEEK
+from epf.shared.calendar.hour_columns import HOUR_COLUMNS
+from epf.shared.information_sets.information import PRICE, REFERENCE_LAG
+from epf.shared.information_sets.series_column import column
 
 # Les dues matrius d'un information set i el que en llegeixen les famílies a més de
 # les entrades. `daily` i `hourly` són les parelles `(X, y)` que una família pren, el
@@ -35,7 +35,7 @@ def _build(series, information):
     quines entren i a quins retards, els de cada sèrie pel seu nom. Falla si el preu no
     té les columnes `HOUR_COLUMNS`.
     """
-    from epf.shared.calendar_columns import DAY_OF_WEEK_COLUMNS
+    from epf.shared.calendar.calendar_columns import DAY_OF_WEEK_COLUMNS
 
     price = series[PRICE]
     if list(price.columns) != HOUR_COLUMNS:
@@ -74,8 +74,8 @@ def _per_hour(X, y, at_the_hour=()):
     Una sèrie d'`at_the_hour` hi deixa les seves 24 columnes per una de sola, el valor
     de l'hora de la fila, com Trebbien et al. (2023) prenen les previsions.
     """
-    from epf.shared.calendar_columns import HOUR
-    from epf.shared.hours_per_day import HOURS_PER_DAY
+    from epf.shared.calendar.calendar_columns import HOUR
+    from epf.shared.calendar.hours_per_day import HOURS_PER_DAY
 
     rows = X.loc[X.index.repeat(HOURS_PER_DAY)]
     rows[HOUR] = np.tile(np.arange(HOURS_PER_DAY), len(X))
@@ -122,7 +122,7 @@ def matrices(series, information_set):
     un information set que en té, no hi és. Els dies suprimits són els de `DEVELOPMENT`
     que no es reparteixen, com diu `_deleted`.
     """
-    from epf.shared.information import KINDS, SERIES
+    from epf.shared.information_sets.information import KINDS, SERIES
     from epf.parameters import DEVELOPMENT
 
     lags, weights = information_set.series, information_set.reference

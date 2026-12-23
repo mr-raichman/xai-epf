@@ -7,11 +7,11 @@ import pytest
 from epf import Refusal
 from epf.shared import paths
 from epf.run import day_files, deletion_reasons, matrix
-from epf.shared.calendar_columns import HOUR
+from epf.shared.calendar.calendar_columns import HOUR
 from epf.run.matrix import _build, _lacking, matrices
-from epf.shared.hour_columns import HOUR_COLUMNS
-from epf.shared.information import _WITH_PRICE, PRICE
-from epf.shared.resolved_set import resolved
+from epf.shared.calendar.hour_columns import HOUR_COLUMNS
+from epf.shared.information_sets.information import _WITH_PRICE, PRICE
+from epf.shared.information_sets.resolved_set import resolved
 
 # Només el preu, als seus retards.
 PREVIOUS_DAY = _WITH_PRICE.series[PRICE]
@@ -74,7 +74,7 @@ def test_a_gap_removes_the_rows_that_need_it_instead_of_shifting_them():
 
 
 def test_the_day_of_week_is_seven_indicators_on_the_delivery_day():
-    from epf.shared.calendar_columns import DAY_OF_WEEK_COLUMNS
+    from epf.shared.calendar.calendar_columns import DAY_OF_WEEK_COLUMNS
 
     X, _ = _build({PRICE: frame_of(range(30))}, PRICE_ONLY)
     day = X.index[5]
@@ -222,7 +222,7 @@ def test_the_blackout_deletes_its_week_by_the_two_days_that_read_its_schedule():
 
     El dia abans, el llegeixen el 29 i el 30, de la setmana del 29 al 5 de maig.
     """
-    from epf.shared.information import SERIES
+    from epf.shared.information_sets.information import SERIES
 
     period = (datetime.date(2025, 4, 22), datetime.date(2025, 5, 12))
     needed = [(PRICE, 0)] + [

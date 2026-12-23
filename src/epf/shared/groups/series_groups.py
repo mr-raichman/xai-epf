@@ -6,8 +6,8 @@ def groups():
 
     Un grup es diu com la columna d'una sèrie a un retard, com la diu `column`.
     """
-    from epf.shared.information import every
-    from epf.shared.series_column import column
+    from epf.shared.information_sets.information import every
+    from epf.shared.information_sets.series_column import column
 
     return {
         column(name, lag): (name, lag)

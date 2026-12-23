@@ -17,14 +17,9 @@ def _interactions(folder, seed, model, main, colour):
     `main`: la suma de les de les columnes del grup, el doble, amb el color del valor
     del grup a l'hora de la fila.
     """
-    from epf.shared.shared import (
-        contributions,
-        dependence_groups,
-        group_members,
-        interaction_partners,
-        per_gw,
-    )
-    from epf.shared import figure, figure_labels, unit_label
+    from epf.shared.shared.saved_explanations import contributions, group_members
+    from epf.shared.shared import dependence_groups, interaction_partners, per_gw
+    from epf.shared.look import figure, figure_labels, unit_label
     from epf.shared.figures import group_values, measure_rows
 
     family = folder.name

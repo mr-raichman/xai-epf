@@ -34,7 +34,7 @@ def _made_on(columns, built, seed):
     Són l'information set de les matrius `built`, les columnes de la matriu, `columns`,
     la partició, sense els seus dies suprimits, i els dies que la seed hi reparteix.
     """
-    from epf.shared.information import recorded
+    from epf.shared.information_sets.information import recorded
     from epf.parameters import DEVELOPMENT, SHARES
 
     return writable.plain(

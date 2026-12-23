@@ -1,13 +1,13 @@
 import pytest
 
 from epf import Refusal
-from epf.shared import information, resolved_set
-from epf.shared.information import PRICE, SERIES
+from epf.shared.information_sets import information, resolved_set
+from epf.shared.information_sets.information import PRICE, SERIES
 
 
 def _other(monkeypatch, series, reference=False):
     """Posa a `information` un information set més, `OTHER`, de `series`."""
-    from epf.shared.information import _InformationSet
+    from epf.shared.information_sets.information import _InformationSet
 
     monkeypatch.setitem(information._SETS, "OTHER", _InformationSet(series, reference))
 
@@ -47,7 +47,7 @@ def _other(monkeypatch, series, reference=False):
 def test_a_set_that_cannot_be_used_is_refused_whichever_set_is_asked_for(
     monkeypatch, series, why
 ):
-    from epf.shared.information import _Series
+    from epf.shared.information_sets.information import _Series
 
     # Les sèries d'un sol cas, a la llista de totes.
     added = {
@@ -99,7 +99,7 @@ def test_the_gap_is_the_price_s_longest_lag_in_its_set_the_reference_s_among_the
     monkeypatch,
 ):
     """Sense el preu, la referència el llegeix el dia abans: el gap no pot ser zero."""
-    from epf.shared.information import _WITH_PRICE
+    from epf.shared.information_sets.information import _WITH_PRICE
 
     assert resolved_set.resolved("WITH_PRICE").gap == 1
     assert resolved_set.resolved("WITHOUT_PRICE").gap == 1

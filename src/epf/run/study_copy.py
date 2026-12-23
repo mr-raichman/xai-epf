@@ -7,7 +7,7 @@ def copied(store, path):
     La còpia la fa SQLite, que llegeix el study com qualsevol connexió seva, sencer o
     gens; i s'escriu a `<nom>.part` abans de portar el seu nom.
     """
-    from epf.shared import partial_file
+    from epf.shared.whole_files import partial_file
 
     if path.exists():
         return

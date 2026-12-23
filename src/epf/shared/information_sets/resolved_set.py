@@ -7,7 +7,7 @@ def resolved(name):
     Refusa també un nom que no és de cap information set.
     """
     from epf import Refusal
-    from epf.shared.information import every
+    from epf.shared.information_sets.information import every
 
     found = every()
     if name not in found:

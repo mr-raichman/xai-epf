@@ -6,8 +6,9 @@ L'informe no refusa res i no porta cap llindar.
 import numpy as np
 import pandas as pd
 
-from epf.shared import figure, paths
-from epf.shared.hours_per_day import HOURS_PER_DAY
+from epf.shared.look import figure
+from epf.shared import paths
+from epf.shared.calendar.hours_per_day import HOURS_PER_DAY
 
 # Veïns d'un valor, a cada costat: les hores adjacents de la sèrie cronològica, un dia
 # centrat en l'hora, i la mateixa hora dels dies del voltant, cada dia de la setmana un
@@ -145,8 +146,8 @@ def draw(name, title, frame, by_hours, by_days):
     del voltant, `by_days`, en el temps, amb les `_HIGHEST` més altes de cada
     neighbourhood en vermell.
     """
-    from epf.shared import figure_labels, unit_label
-    from epf.shared.calendar_columns import HOUR
+    from epf.shared.look import figure_labels, unit_label
+    from epf.shared.calendar.calendar_columns import HOUR
 
     drawing = figure.canvas(2, 1, _HEIGHT)
     top, bottom = drawing.panels

@@ -5,7 +5,7 @@ def line(model, values, name):
     """Torna el pendent per GW i l'ordenada de la recta de la contribució de `name`."""
     import numpy as np
 
-    from epf.shared.shared.contribution_pairs import pairs
+    from epf.shared.shared.saved_explanations.contribution_pairs import pairs
     from epf.shared.shared.per_gw import PER_GW
 
     x, y = (np.asarray(one, dtype=np.float64) for one in pairs(model, values, name))

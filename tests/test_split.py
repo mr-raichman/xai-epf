@@ -2,7 +2,7 @@ import pandas as pd
 
 from epf.run.shared.partition.split import _deal, split
 from epf.parameters import DEVELOPMENT, SEEDS, SHARES
-from epf.shared.resolved_set import resolved
+from epf.shared.information_sets.resolved_set import resolved
 
 ONE_DAY = pd.Timedelta(days=1)
 

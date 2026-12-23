@@ -9,7 +9,7 @@ def first_explained(folder):
     """
     import numpy as np
 
-    from epf.shared.shared.fitted_files import fitted_files
+    from epf.shared.family_folders.fitted_files import fitted_files
 
     for (seed, _), path in fitted_files(folder).items():
         with np.load(path) as model:

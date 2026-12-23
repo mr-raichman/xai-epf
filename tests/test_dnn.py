@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from epf.run.shared import network
+from epf.run.shared.dnn import network
 
 # Una xarxa petita i un entrenament curt: el que es comprova és la suma, que no depèn de
 # com d'ajustada estigui.
@@ -20,8 +20,8 @@ def rows(count, seed=0):
     """
     import pandas as pd
 
-    from epf.shared.calendar_columns import DAY_OF_WEEK_COLUMNS
-    from epf.shared.hour_columns import HOUR_COLUMNS
+    from epf.shared.calendar.calendar_columns import DAY_OF_WEEK_COLUMNS
+    from epf.shared.calendar.hour_columns import HOUR_COLUMNS
 
     rng = np.random.default_rng(seed)
     X = pd.DataFrame(

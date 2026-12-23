@@ -44,7 +44,7 @@ def _family(where, name, saved):
     """Desa a `where` una família de dues seeds, amb els fitxers de les de `saved`."""
     import numpy as np
 
-    from epf.shared import family_files
+    from epf.shared.family_folders import family_files
     from epf.outside import json
 
     folder = where / name

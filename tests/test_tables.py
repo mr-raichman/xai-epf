@@ -6,7 +6,7 @@ def _family(where, family, fits, **fields):
     """
     import numpy as np
 
-    from epf.shared import family_files
+    from epf.shared.family_folders import family_files
     from epf.outside import json
 
     seeds = sorted({seed for seed, _ in fits})

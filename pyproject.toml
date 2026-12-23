@@ -217,6 +217,17 @@ information = ["KINDS", "SERIES", "REFERENCE_LAG"]
 terminal = ["UP", "ERASE_BELOW", "live"]
 calendar_columns = ["HOUR", "DAY_OF_WEEK", "DAY_OF_WEEK_COLUMNS"]
 
+[tool.python-praxis.guide.shared]
+additivity = ["additivity_tolerance", "explanation_sum", "explained_prediction"]
+calendar = ["calendar_columns", "days_per_week", "hours_per_day", "hour_columns"]
+dnn = ["network", "inputs"]
+family_folders = ["family_files", "fitted_files", "completion", "best_fits"]
+groups = ["series_groups", "seriesless_groups", "column_group", "group_order"]
+information_sets = ["information", "resolved_set", "series_column"]
+look = ["figure", "figure_labels", "unit_label"]
+saved_explanations = ["contributions", "group_members", "contribution_pairs", "contribution_line"]
+whole_files = ["partial_file", "write_whole"]
+
 [tool.python-praxis.set-aside]
 "src/**" = ["body", "defines", "door", "inner", "loop", "missing", "unrecorded"]  # Only the structure checks, the other ones for after them
 "tests/**" = ["body", "expected", "inner", "loop", "undocumented"]  # Only the structure checks, the other ones for after them

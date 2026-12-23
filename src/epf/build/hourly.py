@@ -11,7 +11,7 @@ def _repair_dst(hours):
     fusiona les dues hores repetides en la seva mitjana. Falla amb un dia de qualsevol
     altre nombre d'hores.
     """
-    from epf.shared.hours_per_day import HOURS_PER_DAY
+    from epf.shared.calendar.hours_per_day import HOURS_PER_DAY
     from epf.outside import statistics
 
     if len(hours) == HOURS_PER_DAY:
@@ -49,7 +49,7 @@ def hourly(values, anchor=None):
     import pandas as pd
 
     from epf import Refusal
-    from epf.shared.hour_columns import HOUR_COLUMNS
+    from epf.shared.calendar.hour_columns import HOUR_COLUMNS
     from epf.outside import zoneinfo
 
     if not values:

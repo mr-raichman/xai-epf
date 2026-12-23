@@ -9,7 +9,7 @@ def members(model, name):
     """
     import numpy as np
 
-    from epf.shared.hour_columns import HOUR_COLUMNS
+    from epf.shared.calendar.hour_columns import HOUR_COLUMNS
 
     members = np.flatnonzero(model["groups"] == name)
     if len(members) == 1:

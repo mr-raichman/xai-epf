@@ -11,8 +11,8 @@ def best_fits(where, complete):
     import numpy as np
 
     from epf.shared import paths
-    from epf.shared.shared.fitted_files import fitted_files
-    from epf.shared.hours_per_day import HOURS_PER_DAY
+    from epf.shared.family_folders.fitted_files import fitted_files
+    from epf.shared.calendar.hours_per_day import HOURS_PER_DAY
 
     found = {}
     for family in complete:
