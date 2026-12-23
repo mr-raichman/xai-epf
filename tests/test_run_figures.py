@@ -78,7 +78,7 @@ def test_a_run_is_drawn_without_its_incomplete_family(tmp_path, monkeypatch):
 
 
 def test_a_folder_of_no_family_is_left_out_of_the_figures(tmp_path, monkeypatch):
-    """The measurement pass has the DDNN's folders, which the code no longer has."""
+    """The measurement pass has the DDNNs' folders, which the code no longer has."""
     drawn = []
     monkeypatch.setattr(
         figures,

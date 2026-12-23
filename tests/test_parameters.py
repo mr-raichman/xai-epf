@@ -46,7 +46,7 @@ def test_a_seed_is_the_same_in_a_fresh_interpreter_whatever_its_hash_seed():
 
 def test_another_label_part_or_project_seed_gives_another_seed(monkeypatch):
     # One more part that is worth zero too: `SeedSequence` fills a short list with
-    # zeros, and the two give the same there.
+    # zeros, and in it the two give the same seed.
     first = seeded.seeded("fit", 3)
     others = [
         seeded.seeded("split", 3),

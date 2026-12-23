@@ -6,9 +6,9 @@ from epf.shared import paths
 
 REFERENCES = paths._ROOT / "references.bib"
 
-# A citation by author and year: the first surname, the others behind commas and an
-# «and», or «et al.», and the year between parentheses or, inside a parenthesis, behind
-# a comma. A surname can carry an apostrophe behind the initial, O'Sullivan, which
+# A citation by author and year: the first surname, the others after commas and an
+# «and», or «et al.», and the year between parentheses or, inside a parenthesis, after
+# a comma. A surname can carry an apostrophe after the initial, O'Sullivan, which
 # without it would be read as another surname. Any other form is not seen.
 SURNAME = r"[A-ZÀ-Ý](?:'[A-ZÀ-Ý])?[a-zà-ÿ]+"
 AUTHORS = rf"({SURNAME})(?:, {SURNAME})*(?: and {SURNAME})?(?: et al\.)?"

@@ -108,7 +108,7 @@ def test_the_per_hour_row_carries_its_day_and_its_own_hour():
 
 
 def test_day_d_forecasts_sit_on_day_d_in_both_matrices():
-    """A D+1 forecast is of the day that is delivered, and is published the day before.
+    """A D+1 forecast is of the day of delivery, and is published the day before.
 
     Shifted one day, each row would read yesterday's, plausible and wrong.
     """
@@ -153,7 +153,7 @@ def test_d_minus_one_schedule_sits_on_day_d_in_both_matrices():
 def downloaded(tmp_path, monkeypatch):
     """Write a dataset as `epf dataset` does, and return the downloaded file.
 
-    The set is a price of three days that is worth `0.1 + 0.2` at the first hour.
+    The dataset is a price of three days that is worth `0.1 + 0.2` at the first hour.
     """
     from epf import build as dataset
 

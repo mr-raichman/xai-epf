@@ -81,7 +81,7 @@ def test_the_same_seed_gives_the_same_split_and_another_seed_another():
 
 
 def test_a_seeds_deal_changes_with_PROJECT_SEED(monkeypatch):
-    """The partition was shuffled with the seed alone, equal with any `PROJECT_SEED`."""
+    """The partition was shuffled with the seed alone, alike with any `PROJECT_SEED`."""
     import numpy as np
 
     from epf import parameters

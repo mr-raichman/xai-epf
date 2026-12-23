@@ -95,7 +95,7 @@ def _values(store, seed=0):
 
 
 def test_a_trial_sees_the_training_and_validation_days_and_no_test_day():
-    """A trial that saw the test would choose the numbers from it."""
+    """A trial that saw the test would choose the numbers by it."""
     X, y = _table()
     parts = split(0, PERIOD, DELETED, 1)
     seen = []
