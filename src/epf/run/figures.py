@@ -6,7 +6,14 @@ hi surten són els dels seus fitxers.
 
 import numpy as np
 
-from epf.contract import figure, measures
+from epf.contract import (
+    figure,
+    figure_labels,
+    measure_number,
+    measure_rows,
+    measures,
+    unit_label,
+)
 from epf.contract.explanation import PRICE_UNITS
 from epf.run import families
 
@@ -23,7 +30,7 @@ _BREAKDOWNS = {
     "rmae_by_decile": (
         "rmae_decile",
         "subject",
-        figure.unit_label("límit superior del decil del preu real", PRICE_UNITS),
+        unit_label.unit_label("límit superior del decil del preu real", PRICE_UNITS),
     ),
 }
 
@@ -80,7 +87,7 @@ def _performance(where, main, complete, colours):
     si la passada té la còpia que el divideix. La primera família, a dalt.
     """
     # Tres títols llargs no hi caben l'un al costat de l'altre.
-    metrics = [("r2", "R²"), ("mae", figure.unit_label("MAE", PRICE_UNITS))]
+    metrics = [("r2", "R²"), ("mae", unit_label.unit_label("MAE", PRICE_UNITS))]
     if (main["measure"] == "rmae").any():
         metrics.append(("rmae", "rMAE"))
     drawing = figure.canvas(
@@ -89,7 +96,7 @@ def _performance(where, main, complete, colours):
     positions = np.arange(len(complete))[::-1]
     for panel, (metric, label) in zip(drawing.panels, metrics, strict=True):
         for position, family in zip(positions, complete, strict=True):
-            found = figure.rows(main, metric, family)
+            found = measure_rows.rows(main, metric, family)
             for best, marker, opacity in (
                 (False, figure.MARKER_SIZE / 2, figure.POINT_OPACITY),
                 (True, figure.MARKER_SIZE, 1),
@@ -107,7 +114,7 @@ def _performance(where, main, complete, colours):
             panel.vertical(1, **figure.REFERENCE_LINE)
         panel.xlabel(label)
     drawing.panels[0].yticks(
-        positions, [figure.FAMILY_LABELS[family] for family in complete]
+        positions, [figure_labels.FAMILY_LABELS[family] for family in complete]
     )
     figure.save(drawing, where, "performance")
 
@@ -125,7 +132,7 @@ def _breakdowns(where, secondary, complete, colours):
 
     for name, (measure, key, xlabel) in _BREAKDOWNS.items():
         found = {
-            family: figure.rows(secondary, measure, family).dropna(subset=[key])
+            family: measure_rows.rows(secondary, measure, family).dropna(subset=[key])
             for family in complete
         }
         shown = [family for family in complete if not found[family].empty]
@@ -154,7 +161,7 @@ def _breakdowns(where, secondary, complete, colours):
                         opacity=figure.BAND_OPACITY,
                         dots=figure.MARKER_SIZE,
                     )
-            panel.title(figure.FAMILY_LABELS[family])
+            panel.title(figure_labels.FAMILY_LABELS[family])
         total.title("totes les famílies")
         places = sorted(set(found[shown[0]][key].astype(int)))
         if key == "hour":
@@ -163,7 +170,9 @@ def _breakdowns(where, secondary, complete, colours):
         elif measure == "rmae_decile":
             ticks = places
             tops = [
-                figure.number(secondary, "price_decile_top", None, subject=str(place))
+                measure_number.number(
+                    secondary, "price_decile_top", None, subject=str(place)
+                )
                 for place in places
             ]
             labels = [figure.catalan(f"{top:.0f}") for top in tops]
@@ -204,11 +213,11 @@ def _density(where, complete):
     for panel, family in zip(drawing.panels, complete, strict=False):
         panel.density(*pairs[family], edges=edges, least=1, most=top)
         panel.line(edges[[0, -1]], edges[[0, -1]], **figure.REFERENCE_LINE)
-        panel.title(figure.FAMILY_LABELS[family])
+        panel.title(figure_labels.FAMILY_LABELS[family])
     figure.label_once(
         drawing,
-        figure.unit_label("preu real", PRICE_UNITS),
-        figure.unit_label("previsió", PRICE_UNITS),
+        unit_label.unit_label("preu real", PRICE_UNITS),
+        unit_label.unit_label("previsió", PRICE_UNITS),
     )
     figure.colorbar(drawing, panel, drawing.panels, "hores a la casella")
     figure.save(drawing, where, "actual_against_forecast")
@@ -224,7 +233,7 @@ def _groups(where, main, secondary, interpreted, colours):
         len(interpreted), 1, _FAMILY_ASPECT, shared_x=True, shared_y=True
     )
     for panel, family in zip(drawing.panels, interpreted, strict=True):
-        means = figure.rows(main, "share_mean", family, seed=None)
+        means = measure_rows.rows(main, "share_mean", family, seed=None)
         names = list(means["subject"])
         positions = np.arange(len(names))
         panel.bars(
@@ -233,7 +242,7 @@ def _groups(where, main, secondary, interpreted, colours):
             colour=colours[family],
             width=figure.BAR_WIDTH,
         )
-        models = figure.rows(secondary, "model_share", family)
+        models = measure_rows.rows(secondary, "model_share", family)
         for _, one in models.groupby(["seed", "rank"]):
             panel.line(
                 positions,
@@ -243,9 +252,9 @@ def _groups(where, main, secondary, interpreted, colours):
                 dots=figure.MARKER_SIZE,
                 joined=False,
             )
-        panel.title(figure.FAMILY_LABELS[family])
+        panel.title(figure_labels.FAMILY_LABELS[family])
     drawing.panels[len(interpreted) - 1].xticks(
-        positions, [figure.GROUP_LABELS[name] for name in names], turned=90
+        positions, [figure_labels.GROUP_LABELS[name] for name in names], turned=90
     )
     figure.label_once(drawing, ylabel="part de la importància")
     figure.save(drawing, where, "groups")
@@ -260,11 +269,12 @@ def _beeswarm(where, interpreted):
     dalt, com el resum per grups de Pesenti i O'Sullivan (2026).
     """
     from epf import parameters
+    from epf.contract import first_explained, group_values
 
     drawing = figure.panel_grid(len(interpreted), 1, _BEESWARM_ASPECT)
     rng = np.random.default_rng(parameters.seeded("beeswarm"))
     for panel, family in zip(drawing.panels, interpreted, strict=True):
-        _, path = figure.first_explained(where / family)
+        _, path = first_explained.first_explained(where / family)
         with np.load(path) as model:
             values = np.asarray(measures.contributions(model), dtype=np.float64)
             groups = np.array([str(group) for group in model["groups"]])
@@ -272,7 +282,7 @@ def _beeswarm(where, interpreted):
             by_group = np.stack(
                 [values[:, groups == name].sum(axis=1) for name in names], axis=1
             )
-            coloured = figure.group_values(model, len(values))
+            coloured = group_values.group_values(model, len(values))
             unit = str(model["unit"])
         order = np.argsort(np.abs(by_group).mean(axis=0), kind="stable")
         for place, number in enumerate(order):
@@ -288,10 +298,10 @@ def _beeswarm(where, interpreted):
                 as_image=True,
             )
         panel.yticks(
-            np.arange(len(order)), [figure.GROUP_LABELS[names[j]] for j in order]
+            np.arange(len(order)), [figure_labels.GROUP_LABELS[names[j]] for j in order]
         )
         panel.vertical(0, **figure.REFERENCE_LINE)
-        panel.title(f"{figure.FAMILY_LABELS[family]}, en {unit}")
+        panel.title(f"{figure_labels.FAMILY_LABELS[family]}, en {unit}")
     figure.label_once(drawing, xlabel="contribució del grup")
     figure.save(drawing, where, "beeswarm")
 
@@ -305,7 +315,7 @@ def _spearman(where, secondary, interpreted, colours):
     """
     pairs = {}
     for family in interpreted:
-        models = figure.rows(secondary, "model_share", family)
+        models = measure_rows.rows(secondary, "model_share", family)
         names = list(dict.fromkeys(models["subject"]))
         table = models.pivot(index=["seed", "rank"], columns="subject", values="value")[
             names
@@ -328,9 +338,11 @@ def _spearman(where, secondary, interpreted, colours):
         )
     half = figure.BAR_WIDTH / 2
     for position, family in zip(positions, interpreted, strict=True):
-        mean = figure.number(secondary, "spearman_mean", family)
+        mean = measure_number.number(secondary, "spearman_mean", family)
         panel.segment(mean, position - half, position + half, figure.TEXT_COLOUR)
-    panel.xticks(positions, [figure.FAMILY_LABELS[family] for family in interpreted])
+    panel.xticks(
+        positions, [figure_labels.FAMILY_LABELS[family] for family in interpreted]
+    )
     panel.ylabel("correlació de Spearman d'un parell de models")
     figure.save(drawing, where, "spearman")
 
@@ -349,7 +361,7 @@ def _late_against_own(where, secondary, interpreted):
     shown = [
         family
         for family in interpreted
-        if not figure.rows(secondary, "own_hour", family, seed=None).empty
+        if not measure_rows.rows(secondary, "own_hour", family, seed=None).empty
     ]
     if not shown:
         return
@@ -358,14 +370,18 @@ def _late_against_own(where, secondary, interpreted):
     for panel, family in zip(drawing.panels, shown, strict=True):
         model = families.MODEL_OF[family]
         for kind, number in shades.items():
-            found = figure.rows(secondary, kind, family, seed=None).sort_values("hour")
+            found = measure_rows.rows(secondary, kind, family, seed=None).sort_values(
+                "hour"
+            )
             panel.line(
                 found["hour"].astype(int) + 1,
                 found["value"].astype(float),
                 colour=figure.shade(model, number),
             )
-        unit = figure.rows(secondary, "own_hour", family, seed=None)["unit"].iloc[0]
-        panel.title(f"{figure.FAMILY_LABELS[family]}, en {unit}")
+        unit = measure_rows.rows(secondary, "own_hour", family, seed=None)["unit"].iloc[
+            0
+        ]
+        panel.title(f"{figure_labels.FAMILY_LABELS[family]}, en {unit}")
         panel.xticks(np.arange(1, HOURS_PER_DAY + 1)[::_HOUR_STEP])
     figure.label_once(drawing, "hora prevista", "contribució absoluta mitjana")
     drawing.legend(

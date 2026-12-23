@@ -22,10 +22,10 @@ def report(where, numbers, colours):
     import numpy as np
 
     from epf import paths
-    from epf.contract import figure
+    from epf.contract import figure, figure_labels, unit_label
     from epf.outside import json
     from epf.parameters import DAYS_PER_WEEK
-    from epf.run import families
+    from epf.run import families, p_value
     from epf.run.number_files import PART_I_SECONDARY
 
     found = numbers[PART_I_SECONDARY]
@@ -62,6 +62,8 @@ def report(where, numbers, colours):
         for lag in (gap, DAYS_PER_WEEK):
             panel.vertical(lag, **figure.REFERENCE_LINE)
         panel.horizontal(0, **figure.REFERENCE_LINE)
-        panel.title(f"{figure.FAMILY_LABELS[family]}\n{figure.p_value(value)}")
-    figure.label_once(drawing, figure.unit_label("retard", "dies"), "autocorrelació")
+        panel.title(f"{figure_labels.FAMILY_LABELS[family]}\n{p_value.p_value(value)}")
+    figure.label_once(
+        drawing, unit_label.unit_label("retard", "dies"), "autocorrelació"
+    )
     figure.save(drawing, where, "autocorrelation")

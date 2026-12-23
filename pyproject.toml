@@ -193,6 +193,8 @@ families = ["MODEL_OF", "EVERY", "MODELS"]
 completion = ["recorded", "missing", "complete"]
 number_files = ["PART_I_MAIN", "PART_I_SECONDARY", "PART_II_MAIN", "PART_II_SECONDARY"]
 regression = ["fit_rows", "iterations", "predict_rows", "attribute_rows"]
+figure = ["canvas", "save", "label_once", "catalan", "rows_height", "REFERENCE_LINE", "MARKER_SIZE", "POINT_OPACITY", "BAND_OPACITY", "BAR_WIDTH"]
+figure_labels = ["GROUP_LABELS", "CALENDAR_LABELS", "FAMILY_LABELS"]
 
 [tool.python-praxis.set-aside]
 "src/**" = ["body", "defines", "door", "inner", "loop", "missing", "unrecorded"]  # Only the structure checks, the other ones for after them

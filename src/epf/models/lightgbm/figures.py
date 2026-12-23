@@ -2,8 +2,6 @@
 
 import numpy as np
 
-from epf.contract import figure
-
 # Panells de les interaccions per fila, i l'alçada de cada un entre la seva amplada.
 _INTERACTIONS_PER_ROW = 2
 _INTERACTIONS_ASPECT = 3 / 4
@@ -19,7 +17,14 @@ def _interactions(folder, seed, model, main, colour):
     `main`: la suma de les de les columnes del grup, el doble, amb el color del valor
     del grup a l'hora de la fila.
     """
-    from epf.contract import measures
+    from epf.contract import (
+        figure,
+        figure_labels,
+        group_values,
+        measure_rows,
+        measures,
+        unit_label,
+    )
 
     family = folder.name
     groups = np.array([str(group) for group in model["groups"]])
@@ -29,11 +34,13 @@ def _interactions(folder, seed, model, main, colour):
     interactions = np.asarray(model["interactions"], dtype=np.float64)
     coloured = {
         name: value[rows]
-        for name, value in figure.group_values(model, len(model["inputs"])).items()
+        for name, value in group_values.group_values(
+            model, len(model["inputs"])
+        ).items()
     }
     for name in measures.present(model):
         (j,) = measures.members(model, name)
-        strengths = figure.rows(
+        strengths = measure_rows.rows(
             main, "partner_strength", family, seed=seed, rank=0, subject=name
         )
         partners = list(
@@ -48,7 +55,7 @@ def _interactions(folder, seed, model, main, colour):
             (
                 2 * interactions[:, j, groups == partner].sum(axis=1),
                 partner,
-                f"amb {figure.GROUP_LABELS[partner]}",
+                f"amb {figure_labels.GROUP_LABELS[partner]}",
             )
             for partner in partners
         ]
@@ -71,13 +78,15 @@ def _interactions(folder, seed, model, main, colour):
                     drawing,
                     panel,
                     panel,
-                    figure.unit_label("valor del grup", figure.GROUP_UNITS[partner]),
+                    unit_label.unit_label(
+                        "valor del grup", figure_labels.GROUP_UNITS[partner]
+                    ),
                 )
             panel.title(title)
         figure.label_once(
             drawing,
-            figure.unit_label(figure.GROUP_LABELS[name], "GW"),
-            figure.unit_label("contribució", str(model["unit"])),
+            unit_label.unit_label(figure_labels.GROUP_LABELS[name], "GW"),
+            unit_label.unit_label("contribució", str(model["unit"])),
         )
         figure.save(drawing, folder, f"interactions_{name}")
 
@@ -88,11 +97,14 @@ def draw(folder, main, secondary, colour):
     De `colour`, el seu color, i dels números de la Part II de la passada, `main` i
     `secondary`. Les interaccions, si el model que dibuixa les porta.
     """
-    found = figure.first_explained(folder)
+    from epf.contract import first_explained
+    from epf.models import dependence
+
+    found = first_explained.first_explained(folder)
     if found is None:
         return
     seed, path = found
     with np.load(path) as model:
-        figure.dependence(folder, seed, model, main, secondary, colour)
+        dependence.dependence(folder, seed, model, main, secondary, colour)
         if "interactions" in model:
             _interactions(folder, seed, model, main, colour)

@@ -14,7 +14,7 @@ def draw(name, frame):
     import pandas as pd
 
     from epf import information, paths
-    from epf.contract import figure
+    from epf.contract import figure, unit_label
     from epf.dataset.title import title
     from epf.parameters import HOURS_PER_DAY
 
@@ -34,6 +34,6 @@ def draw(name, frame):
 
     unit = information.KINDS[information.SERIES[name].kind].unit
     panel.title(f"{title(name)}, de {frame.index[0].year} a {frame.index[-1].year}")
-    panel.ylabel(figure.unit_label("valor horari", unit))
+    panel.ylabel(unit_label.unit_label("valor horari", unit))
     panel.xlimits(instants[0], instants[-1])
     figure.save(drawing, paths.DATA_FIGURES / name, name)

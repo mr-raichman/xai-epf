@@ -11,11 +11,12 @@ def draw(folder, main, secondary, colour):
     """
     import numpy as np
 
-    from epf.contract import figure
+    from epf.contract import first_explained
+    from epf.models import dependence
 
-    found = figure.first_explained(folder)
+    found = first_explained.first_explained(folder)
     if found is None:
         return
     seed, path = found
     with np.load(path) as model:
-        figure.dependence(folder, seed, model, main, secondary, colour)
+        dependence.dependence(folder, seed, model, main, secondary, colour)

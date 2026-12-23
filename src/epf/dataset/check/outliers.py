@@ -146,6 +146,7 @@ def draw(name, title, frame, by_hours, by_days):
     del voltant, `by_days`, en el temps, amb les `_HIGHEST` més altes de cada
     neighbourhood en vermell.
     """
+    from epf.contract import figure_labels, unit_label
     from epf.contract.matrix import HOUR
 
     drawing = figure.canvas(2, 1, _HEIGHT)
@@ -169,7 +170,7 @@ def draw(name, title, frame, by_hours, by_days):
     top.ylimits(0, np.nanmax(by_hours) * _AXIS_TOP)
     # Les hores d'1 a 24, com les numera l'OMIE.
     top.xticks(hours, [str(hour + 1) for hour in hours])
-    top.xlabel(figure.CALENDAR_LABELS[HOUR])
+    top.xlabel(figure_labels.CALENDAR_LABELS[HOUR])
     _style(
         top,
         f"Respecte de les hores adjacents (±{_HOUR_HALF_WIDTH} h), un dia per línia, "
@@ -206,6 +207,6 @@ def draw(name, title, frame, by_hours, by_days):
         f"{frame.index[0].year} a {frame.index[-1].year}"
     )
     drawing.ylabel(
-        figure.unit_label("distància a la mediana", "MAD"), figure.AXIS_TEXT_SIZE
+        unit_label.unit_label("distància a la mediana", "MAD"), figure.AXIS_TEXT_SIZE
     )
     figure.save(drawing, paths.DATA_FIGURES / name, _OUTLIERS.format(series=name))
