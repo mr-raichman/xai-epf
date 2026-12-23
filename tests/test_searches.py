@@ -42,7 +42,7 @@ def _table():
 
 
 def _searcher(grid, seen):
-    """Torna un cercador com el `search.py` d'un model, que no ajusta res.
+    """Torna un cercador com el `*_search.py` d'un model, que no ajusta res.
 
     Desa a `seen` els dies que veu cada trial, i la puntuació és el valor proposat.
     """
