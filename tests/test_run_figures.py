@@ -15,7 +15,7 @@ def kinds(tmp_path, monkeypatch):
     from epf.shared import paths
 
     monkeypatch.setattr(paths, "_OUTPUT", tmp_path / "output")
-    monkeypatch.setattr(paths, "_SMOKE_OUTPUT", tmp_path / "assaig_output")
+    monkeypatch.setattr(paths, "_SMOKE_OUTPUT", tmp_path / "smoke_output")
     drawn = []
     monkeypatch.setattr(figures, "draw", drawn.append)
     return drawn

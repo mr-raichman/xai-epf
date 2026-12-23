@@ -119,7 +119,7 @@ def fake(tmp_path, monkeypatch):
     monkeypatch.setattr(run, "_searcher_of", lambda family: searcher)
     monkeypatch.setattr(families, "EVERY", tuple(trainer.FAMILIES))
     monkeypatch.setattr(paths, "_OUTPUT", tmp_path / "output")
-    monkeypatch.setattr(paths, "_SMOKE_OUTPUT", tmp_path / "assaig_output")
+    monkeypatch.setattr(paths, "_SMOKE_OUTPUT", tmp_path / "smoke_output")
     clock = types.SimpleNamespace(now=lambda: MINUTE)
     monkeypatch.setattr(run, "datetime", types.SimpleNamespace(datetime=clock))
     days = pd.date_range(DEVELOPMENT[0], periods=14, freq="D")

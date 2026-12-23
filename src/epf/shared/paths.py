@@ -14,7 +14,7 @@ LOCK = _ROOT / "uv.lock"
 
 # All that the commands write, and apart, the pass and the searches of a smoke.
 _OUTPUT = _ROOT / "output"
-_SMOKE_OUTPUT = _ROOT / "assaig_output"
+_SMOKE_OUTPUT = _ROOT / "smoke_output"
 
 # The files as ESIOS serves them, where only the download writes: a folder per
 # indicator, `output/downloads/<series>_<number>/<year>.json`.

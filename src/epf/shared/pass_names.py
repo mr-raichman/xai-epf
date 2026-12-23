@@ -4,7 +4,7 @@ from epf.shared.paths import runs
 
 # A pass is named by its information set, in lower case, and the local day and month on
 # which it began, `with_price_27-10`, and a smoke one carries `_SMOKE_PREFIX` in front.
-_SMOKE_PREFIX = "assaig_"
+_SMOKE_PREFIX = "smoke_"
 
 
 def named_runs(smoke, set_name):

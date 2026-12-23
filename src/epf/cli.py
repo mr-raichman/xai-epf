@@ -218,7 +218,7 @@ _COMMAND = Command(
                         ),
                         Option(
                             "--smoke",
-                            "the smoke pass, in assaig_output/, in place of the "
+                            "the smoke pass, in smoke_output/, in place of the "
                             "measurement's",
                         ),
                     ),
