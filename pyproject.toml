@@ -229,6 +229,6 @@ saved_explanations = ["contributions", "group_members", "contribution_pairs", "c
 whole_files = ["partial_file", "write_whole"]
 
 [tool.python-praxis.set-aside]
-"src/**" = ["body", "defines", "door", "inner", "loop", "missing", "unrecorded"]  # Only the structure checks, the other ones for after them
+"src/**" = ["body", "defines", "door", "inner", "loop", "missing"]  # Only the structure checks, the other ones for after them
 "tests/**" = ["body", "expected", "inner", "loop", "undocumented"]  # Only the structure checks, the other ones for after them
 "tests/smoke" = ["absent"]  # Only the structure checks, the other ones for after them
