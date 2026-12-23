@@ -29,7 +29,7 @@ def per_hour_table(days=120, seed=0):
     index = pd.date_range("2021-01-01", periods=days, freq="D", name="day")
 
     def frame(values):
-        from epf.parameters import HOUR_COLUMNS
+        from epf.hour_columns import HOUR_COLUMNS
 
         return pd.DataFrame(values, index=index, columns=HOUR_COLUMNS)
 

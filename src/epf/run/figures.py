@@ -261,11 +261,11 @@ def _beeswarm(where, interpreted):
     l'hora de la fila entre els quantils de `_BEESWARM_RANGE`, i el grup que més pesa, a
     dalt, com el resum per grups de Pesenti i O'Sullivan (2026).
     """
-    from epf import parameters
+    from epf import seeded
     from epf.contract import contributions, first_explained, group_order, group_values
 
     drawing = figure.panel_grid(len(interpreted), 1, _BEESWARM_ASPECT)
-    rng = np.random.default_rng(parameters.seeded("beeswarm"))
+    rng = np.random.default_rng(seeded.seeded("beeswarm"))
     for panel, family in zip(drawing.panels, interpreted, strict=True):
         _, path = first_explained.first_explained(where / family)
         with np.load(path) as model:
@@ -351,7 +351,7 @@ def _late_against_own(where, secondary, interpreted):
     llegenda, en grisos, perquè travessa famílies. Sense el preu del dia abans, no la
     dibuixa.
     """
-    from epf.parameters import HOURS_PER_DAY
+    from epf.hours_per_day import HOURS_PER_DAY
 
     shown = [
         family

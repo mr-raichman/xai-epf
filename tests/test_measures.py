@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 
 from epf.contract.measures import summarised
-from epf.parameters import HOUR_COLUMNS
+from epf.hour_columns import HOUR_COLUMNS
 from epf.run.part_ii_main import part_ii_main
 from epf.run.part_ii_secondary import part_ii_secondary
 

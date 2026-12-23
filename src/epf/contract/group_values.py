@@ -12,7 +12,7 @@ def group_values(model, count):
 
     from epf.contract.calendar_columns import DAY_OF_WEEK
     from epf.contract.seriesless_groups import CALENDAR
-    from epf.parameters import HOUR_COLUMNS
+    from epf.hour_columns import HOUR_COLUMNS
 
     inputs = np.asarray(model["inputs"], dtype=np.float64)
     if len(inputs) < count:

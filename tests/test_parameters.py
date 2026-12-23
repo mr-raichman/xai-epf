@@ -1,6 +1,6 @@
 import pytest
 
-from epf import parameters
+from epf import parameters, seeded
 from epf.run import run
 
 
@@ -30,7 +30,7 @@ def test_a_seed_is_the_same_in_a_fresh_interpreter_whatever_its_hash_seed():
     import subprocess
     import sys
 
-    code = "from epf.parameters import seeded; print(seeded('sampler', 'dnn', 3, 7))"
+    code = "from epf.seeded import seeded; print(seeded('sampler', 'dnn', 3, 7))"
     found = {
         subprocess.run(
             [sys.executable, "-c", code],
@@ -41,23 +41,23 @@ def test_a_seed_is_the_same_in_a_fresh_interpreter_whatever_its_hash_seed():
         ).stdout.strip()
         for hash_seed in (1, 2)
     }
-    assert found == {str(parameters.seeded("sampler", "dnn", 3, 7))}
+    assert found == {str(seeded.seeded("sampler", "dnn", 3, 7))}
 
 
 def test_another_label_part_or_project_seed_gives_another_seed(monkeypatch):
     # Una part de més que val zero també: `SeedSequence` omple amb zeros una llista
     # curta, i les dues hi donen la mateixa.
-    first = parameters.seeded("fit", 3)
+    first = seeded.seeded("fit", 3)
     others = [
-        parameters.seeded("split", 3),
-        parameters.seeded("fit", 4),
-        parameters.seeded("fit", 3, 0),
+        seeded.seeded("split", 3),
+        seeded.seeded("fit", 4),
+        seeded.seeded("fit", 3, 0),
     ]
     monkeypatch.setattr(parameters, "PROJECT_SEED", 1)
-    others.append(parameters.seeded("fit", 3))
+    others.append(seeded.seeded("fit", 3))
     assert first not in others and len(set(others)) == len(others)
 
 
 def test_every_seed_fits_in_32_bits():
     """Keras passa la seed d'un ajust a `numpy.random.seed`, que la vol sota 2^32."""
-    assert all(0 <= parameters.seeded("fit", seed) < 2**32 for seed in range(1000))
+    assert all(0 <= seeded.seeded("fit", seed) < 2**32 for seed in range(1000))

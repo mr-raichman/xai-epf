@@ -23,8 +23,8 @@ def report(where, numbers, colours):
 
     from epf import paths
     from epf.contract import figure, figure_labels, unit_label
+    from epf.days_per_week import DAYS_PER_WEEK
     from epf.outside import json
-    from epf.parameters import DAYS_PER_WEEK
     from epf.run import families, p_value
     from epf.run.number_files import PART_I_SECONDARY
 

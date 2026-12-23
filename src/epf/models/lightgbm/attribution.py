@@ -11,9 +11,9 @@ def _sums(found, with_interactions):
     `with_interactions`, cada fila d'interaccions contra la contribució de la seva
     columna.
     """
+    from epf.hours_per_day import HOURS_PER_DAY
     from epf.models.explained_prediction import explained_prediction
     from epf.models.explanation_sum import summed
-    from epf.parameters import HOURS_PER_DAY
 
     found_sums = [
         (
@@ -46,7 +46,8 @@ def fitted(X, y, groups, parts, explained, seed, numbers, with_interactions):
     from epf.models.fitted_model import Fitted
     from epf.models.hyperparameters import MOST_TREES
     from epf.models.lightgbm.tree import fit_rows
-    from epf.parameters import INTERACTION_ROWS, seeded
+    from epf.parameters import INTERACTION_ROWS
+    from epf.seeded import seeded
 
     training, validation, test, shown = (
         X.index.isin(days) for days in (*parts, explained)

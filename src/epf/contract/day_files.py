@@ -53,7 +53,7 @@ def series():
     import pandas as pd
 
     from epf.contract.calendar_columns import HOUR
-    from epf.parameters import HOUR_COLUMNS
+    from epf.hour_columns import HOUR_COLUMNS
 
     _refuse_stale()
     # `round_trip`, l'únic lector de pandas que torna exactament el que es va escriure:
@@ -79,8 +79,8 @@ def write(found, folder):
     """
     import numpy as np
 
+    from epf.hours_per_day import HOURS_PER_DAY
     from epf.information import PRICE
-    from epf.parameters import HOURS_PER_DAY
 
     X, rows = found.daily[0], found.hourly[0]
     daily = X.join(found.actual.add_prefix(f"{PRICE}_"))

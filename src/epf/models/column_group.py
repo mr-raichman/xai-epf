@@ -11,7 +11,7 @@ def group(column, information_set):
     """
     from epf import information
     from epf.contract.seriesless_groups import CALENDAR
-    from epf.parameters import HOUR_COLUMNS
+    from epf.hour_columns import HOUR_COLUMNS
 
     for name, lags in information_set.series.items():
         for lag in lags:

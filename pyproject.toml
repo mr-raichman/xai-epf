@@ -135,6 +135,16 @@ markers = ["audit: a test of the audit's, which no cycle runs", "door(of): the f
 
 [tool.python-praxis.guide]
 declarations = [
+    "DEVELOPMENT",  # the period the study describes, every choice made inside it
+    "SHARES",  # the percentages of the weeks that train, validate and test, those of the article the partition follows
+    "SEEDS",  # one partition a seed, twice the ten of that article so that the test weeks cover nearly the whole period
+    "PROJECT_SEED",  # the seed every random choice of the project is drawn from
+    "TRIALS",  # the trials of each family's search at each seed, a trial pass's number limiting them all
+    "BEST",  # the best different configurations of each seed that are explained, the ten that article keeps
+    "EXPLAINED_DAYS",  # the test days of each seed that are explained, all of them in a measurement
+    "INTERACTION_ROWS",  # the explained rows of each seed the tree's interactions are computed on, enough for the strongest partners to hold
+    "WORKERS",  # how many processes run a pass's trials and fits at once
+    "THREADS",  # the threads of each process, always the same so that a fit gives the same numbers
     "MOST_TREES",  # the ceiling of trees of a fit of the tree, chosen so high that only its patience stops it
     "PATIENCE_TREES",  # how many trees a fit of the tree waits for a better validation before it stops
     "SUBSAMPLE_FREQ",  # how often the tree samples its rows, the choice of the code its grid comes from
@@ -201,6 +211,7 @@ additivity_tolerance = ["TOLERANCE", "TRANSFORMED_TOLERANCE"]
 deletion_reasons = ["WEEK", "NO_WHOLE_WEEK"]
 searches = ["opened", "made_otherwise", "told", "record"]
 pass_fingerprints = ["fingerprints", "DIFFERENT"]
+parameters = ["DEVELOPMENT", "SHARES", "SEEDS", "PROJECT_SEED", "TRIALS", "BEST", "EXPLAINED_DAYS", "INTERACTION_ROWS", "WORKERS", "THREADS", "chosen", "variant", "flag"]
 calendar_columns = ["HOUR", "DAY_OF_WEEK", "DAY_OF_WEEK_COLUMNS"]
 
 [tool.python-praxis.set-aside]

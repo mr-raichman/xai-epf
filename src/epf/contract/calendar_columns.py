@@ -1,6 +1,6 @@
 """The columns a matrix carries of the calendar, by name: the hour and the weekday."""
 
-from epf.parameters import DAYS_PER_WEEK
+from epf.days_per_week import DAYS_PER_WEEK
 
 HOUR = "hour"
 

@@ -5,10 +5,10 @@ import pytest
 from epf import Refusal
 from epf.contract.record import save_model
 from epf.contract.split import _Split
+from epf.hours_per_day import HOURS_PER_DAY
 from epf.models.additivity_tolerance import TOLERANCE
 from epf.models.fitted_model import Fitted
 from epf.models.lightgbm import attribution as tree
-from epf.parameters import HOURS_PER_DAY
 
 # Tres dies de prova, dels quals s'expliquen els dos primers.
 TEST_DAYS = pd.date_range("2019-01-01", periods=3, freq="D")

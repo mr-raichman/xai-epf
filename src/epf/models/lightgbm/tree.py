@@ -32,7 +32,8 @@ def fit_rows(
         SUBSAMPLE_FREQ,
     )
     from epf.outside import lightgbm
-    from epf.parameters import THREADS, seeded
+    from epf.parameters import THREADS
+    from epf.seeded import seeded
 
     return lightgbm.fitted(
         X,

@@ -31,7 +31,7 @@ def test_two_fits_on_the_same_rows_make_the_same_trees():
 
 def test_a_fit_seed_of_2_31_or_more_reaches_lightgbm_as_itself_less_2_32():
     """Retallada a 2^31 - 1, la seed de l'ajust seria la mateixa a dues particions."""
-    from epf.parameters import seeded
+    from epf.seeded import seeded
 
     seed = next(one for one in range(100) if seeded("fit", one) >= 2**31)
     rng = np.random.default_rng(0)

@@ -5,8 +5,9 @@ import math
 import numpy as np
 
 from epf.contract.units import PRICE_UNITS, UNITLESS
+from epf.days_per_week import DAYS_PER_WEEK
 from epf.outside import scipy
-from epf.parameters import DAYS_PER_WEEK, DEVELOPMENT
+from epf.parameters import DEVELOPMENT
 
 # Les mètriques principals de la Part I.
 _MAIN = ("r2", "mae", "rmae")
@@ -293,7 +294,7 @@ def part_i_secondary(best, roles):
     val NaN. Cada fila és un diccionari amb les claus que s'hi apliquen. Falla si una
     família i la còpia que la divideix no tenen els mateixos dies de prova a una seed.
     """
-    from epf.parameters import HOURS_PER_DAY
+    from epf.hours_per_day import HOURS_PER_DAY
 
     main = next(
         (family for family in best if roles[family].get("denominator") == "main"), None

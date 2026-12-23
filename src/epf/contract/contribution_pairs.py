@@ -6,7 +6,7 @@ def pairs(model, values, name):
     import numpy as np
 
     from epf.contract.group_members import members
-    from epf.parameters import HOUR_COLUMNS
+    from epf.hour_columns import HOUR_COLUMNS
 
     inputs = model["inputs"]
     found = members(model, name)

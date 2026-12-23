@@ -10,8 +10,9 @@ import collections
 import numpy as np
 import pandas as pd
 
+from epf.days_per_week import DAYS_PER_WEEK
+from epf.hour_columns import HOUR_COLUMNS
 from epf.information import PRICE, REFERENCE_LAG, column
-from epf.parameters import DAYS_PER_WEEK, HOUR_COLUMNS
 
 # Les dues matrius d'un information set i el que en llegeixen les famílies a més de
 # les entrades. `daily` i `hourly` són les parelles `(X, y)` que una família pren, el
@@ -73,7 +74,7 @@ def _per_hour(X, y, at_the_hour=()):
     de l'hora de la fila, com Trebbien et al. (2023) prenen les previsions.
     """
     from epf.contract.calendar_columns import HOUR
-    from epf.parameters import HOURS_PER_DAY
+    from epf.hours_per_day import HOURS_PER_DAY
 
     rows = X.loc[X.index.repeat(HOURS_PER_DAY)]
     rows[HOUR] = np.tile(np.arange(HOURS_PER_DAY), len(X))

@@ -21,7 +21,7 @@ def part_ii_main(models, roles):
     from epf.contract.interaction_partners import PARTNERS
     from epf.contract.sample_spread import sample_spread
     from epf.contract.units import UNITLESS
-    from epf.parameters import HOURS_PER_DAY
+    from epf.hours_per_day import HOURS_PER_DAY
 
     rows = []
 

@@ -1,22 +1,13 @@
-"""Els valors fixos de tot el projecte.
+"""The values chosen for the whole project, and the trial variants that replace some.
 
-Són els d'una mesura, i un assaig en canvia els de la seva variant. Una passada els desa
-tots al registre de cada família.
+They are a measurement's, and a trial pass changes those of its variant. Each is a name
+of this module in capitals with no underscore before it, which is how `chosen` finds
+them all for a pass to save in each family's record.
 """
 
 import datetime
 
 from epf import Refusal
-
-
-### Calendari ###
-
-DAYS_PER_WEEK = 7
-
-# Les hores d'un dia local i el nom de la columna de cada una.
-HOURS_PER_DAY = 24
-HOUR_COLUMNS = [f"h{hour:02d}" for hour in range(HOURS_PER_DAY)]
-
 
 ### Període i partició ###
 
@@ -91,22 +82,6 @@ _SMOKE_2 = {"SEEDS": (1, 4, 17), "TRIALS": 20, "BEST": 5}
 
 # Each variant by its name, the one `--smoke` chooses.
 _SMOKES = {"SMOKE": _SMOKE, "SMOKE_1": _SMOKE_1, "SMOKE_2": _SMOKE_2}
-
-
-def seeded(label, *parts):
-    """Torna la seed d'una tria a l'atzar, feta de `PROJECT_SEED`, `label` i `parts`.
-
-    `label` diu què es tria, i `parts` són els seus números, com la seed de la
-    partició. Dues llistes diferents donen seeds independents, i la mateixa llista la
-    mateixa seed a cada procés, com no faria el `hash` d'un text. Llegeix
-    `PROJECT_SEED` en cridar-la. La seed és de 32 bits, els que admet
-    `numpy.random.seed`.
-    """
-    from epf.outside import hashlib, json
-
-    # La SHA-256 de la llista sencera, i no `SeedSequence`, que omple amb zeros una
-    # llista de menys de quatre paraules: `[a, b, c]` i `[a, b, c, 0]` en donarien una.
-    return hashlib.number([json.encoded([PROJECT_SEED, label, *parts])], 4)
 
 
 def flag(variant):

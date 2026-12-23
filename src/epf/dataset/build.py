@@ -7,9 +7,9 @@ import pandas as pd
 
 from epf import Refusal, information, paths
 from epf.dataset import esios
+from epf.hours_per_day import HOURS_PER_DAY
 from epf.information import KINDS
 from epf.outside import json
-from epf.parameters import HOURS_PER_DAY
 from epf.paths import KEYS
 
 # Les dues columnes que diuen de quin dia local i de quina hora és cada fila.
@@ -47,8 +47,9 @@ def _span(sets):
     """
     import datetime
 
+    from epf.days_per_week import DAYS_PER_WEEK
     from epf.information import REFERENCE_LAG
-    from epf.parameters import DAYS_PER_WEEK, DEVELOPMENT
+    from epf.parameters import DEVELOPMENT
 
     lags = [
         lag for one in sets.values() for read in one.series.values() for lag in read

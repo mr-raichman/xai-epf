@@ -365,7 +365,8 @@ def _said(deleted):
     dies seguits amb el mateix motiu.
     """
     from epf.contract.deletion_reasons import NO_WHOLE_WEEK, WEEK
-    from epf.parameters import DAYS_PER_WEEK, DEVELOPMENT
+    from epf.days_per_week import DAYS_PER_WEEK
+    from epf.parameters import DEVELOPMENT
 
     days = (DEVELOPMENT[1] - DEVELOPMENT[0]).days + 1
     weeks = sum(why != NO_WHOLE_WEEK for why in deleted.values()) // DAYS_PER_WEEK
@@ -485,12 +486,8 @@ class _Run:
         )
         where.mkdir(parents=True, exist_ok=True)
         day_files.write(matrices, where)
-        # Els trials són els de la cerca, que porta cada configuració, i el calendari no
-        # canvia mai.
-        left_out = {"TRIALS", "DAYS_PER_WEEK", "HOURS_PER_DAY", "HOUR_COLUMNS"}
-        written = {
-            name: value for name, value in values.items() if name not in left_out
-        }
+        # Els trials són els de la cerca, que porta cada configuració.
+        written = {name: value for name, value in values.items() if name != "TRIALS"}
         for family in chosen:
             if completion.recorded(where / family) is None:
                 json.write(

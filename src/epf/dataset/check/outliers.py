@@ -8,7 +8,7 @@ import pandas as pd
 
 from epf import paths
 from epf.contract import figure
-from epf.parameters import HOURS_PER_DAY
+from epf.hours_per_day import HOURS_PER_DAY
 
 # Veïns d'un valor, a cada costat: les hores adjacents de la sèrie cronològica, un dia
 # centrat en l'hora, i la mateixa hora dels dies del voltant, cada dia de la setmana un

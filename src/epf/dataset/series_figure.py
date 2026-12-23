@@ -16,7 +16,7 @@ def draw(name, frame):
     from epf import information, paths
     from epf.contract import figure, unit_label
     from epf.dataset.title import title
-    from epf.parameters import HOURS_PER_DAY
+    from epf.hours_per_day import HOURS_PER_DAY
 
     instants = frame.index.repeat(HOURS_PER_DAY) + pd.to_timedelta(
         np.tile(np.arange(HOURS_PER_DAY), len(frame)), unit="h"

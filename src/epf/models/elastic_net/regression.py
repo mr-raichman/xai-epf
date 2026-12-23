@@ -106,7 +106,7 @@ def _fit_hour(rows, target, penalty, mixing):
 
 def _by_hour(X):
     """Torna les posicions de les files de cada hora."""
-    from epf.parameters import HOURS_PER_DAY
+    from epf.hours_per_day import HOURS_PER_DAY
 
     hours = X[HOUR].to_numpy()
     return [np.flatnonzero(hours == hour) for hour in range(HOURS_PER_DAY)]

@@ -12,7 +12,7 @@ def best_fits(where, complete):
 
     from epf import paths
     from epf.contract.fitted_files import fitted_files
-    from epf.parameters import HOURS_PER_DAY
+    from epf.hours_per_day import HOURS_PER_DAY
 
     found = {}
     for family in complete:

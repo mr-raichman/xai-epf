@@ -75,7 +75,7 @@ def summarised(model, selection=False):
     contribució absoluta mitjana a cada hora prevista, a la mateixa hora, `own_hour`, i
     de mitjana a les de `_LATE_HOURS`, `late_evening`.
     """
-    from epf.parameters import HOURS_PER_DAY
+    from epf.hours_per_day import HOURS_PER_DAY
 
     values = contributions(model)
     if not np.any(values):

@@ -11,7 +11,7 @@ def priced(fitted, built, days):
     """
     import numpy as np
 
-    from epf.parameters import HOURS_PER_DAY
+    from epf.hours_per_day import HOURS_PER_DAY
 
     if built.reference is None:
         return fitted

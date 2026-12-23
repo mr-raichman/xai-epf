@@ -98,8 +98,8 @@ def _sums(found):
     de la base contra la mitjana dels dies d'entrenament només es fa a la passada: el
     fitxer no en desa la predicció.
     """
+    from epf.hours_per_day import HOURS_PER_DAY
     from epf.models.explained_prediction import explained_prediction
-    from epf.parameters import HOURS_PER_DAY
 
     total, magnitude = summed(found["base"], found["values"], 1)
     return [
