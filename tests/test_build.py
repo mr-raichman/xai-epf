@@ -1,8 +1,7 @@
 import pandas as pd
 import pytest
 
-from epf import Refusal
-from epf import build
+from epf import Refusal, build
 from epf.build import esios
 
 DAYS = pd.date_range("2024-03-04", periods=3, freq="D", name="day")
