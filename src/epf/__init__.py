@@ -1,5 +1,4 @@
-"""Contribution to the learned heuristic in the prediction of the price of the Spanish
-day-ahead electricity market by machine learning."""
+"""How the Spanish day-ahead price is predicted and explained, from data to figures."""
 
 
 class Refusal(ValueError):

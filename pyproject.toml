@@ -1,8 +1,7 @@
 [project]
 name = "epf"
 version = "0.1.0"
-# The sentence of the package's docstring, `epf/__init__.py`, copied on purpose: they
-# must be kept the same.
+# The memoria's title, in English.
 description = "Contribution to the learned heuristic in the prediction of the price of the Spanish day-ahead electricity market by machine learning."
 requires-python = "==3.13.*"
 license = "MIT"
@@ -108,7 +107,7 @@ ignore = [
     "PLR2004", # an expected answer is another kind of thing than a value of the code
     "SLF001", # a test reaching a private name is one of the two ways the praxis contemplates as correct
 ]
-"src/**" = ["ANN001", "ANN002", "ANN003", "ANN201", "ANN202", "ANN204", "ARG001", "BLE001", "D205", "D209", "DTZ005", "E501", "FBT002", "FBT003", "N803", "N806", "PLC0206", "PLR2004", "PLW2901", "PTH123", "PYI024", "RUF003"]  # Only the structure checks, the other ones for after them
+"src/**" = ["ANN001", "ANN002", "ANN003", "ANN201", "ANN202", "ANN204", "ARG001", "BLE001", "DTZ005", "FBT002", "FBT003", "N803", "N806", "PLC0206", "PLR2004", "PLW2901", "PTH123", "PYI024", "RUF003"]  # Only the structure checks, the other ones for after them
 "tests/*" = ["ANN001", "ANN002", "ANN003", "ANN201", "ANN202", "ANN204", "ARG001", "ARG005", "B905", "C420", "D100", "D403", "DTZ001", "FBT002", "FBT003", "I001", "ICN001", "INP001", "N802", "N803", "N806", "PT006", "PT011", "PT018", "RUF005", "RUF043", "RUF059"]  # Only the structure checks, the other ones for after them
 
 [[tool.ty.overrides]]
