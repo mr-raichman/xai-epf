@@ -51,7 +51,8 @@ def _trainer(family):
     elif family == "elastic_net":
         from epf.models.elastic_net.train import FAMILIES, train
     elif family == "lightgbm":
-        from epf.models.lightgbm.train import FAMILIES, train
+        from epf.models.lightgbm.plan import FAMILIES
+        from epf.models.lightgbm.train import train
     elif family == "date_probe":
         from epf.models.lightgbm.date_probe import FAMILIES, train
     elif family == "floor":

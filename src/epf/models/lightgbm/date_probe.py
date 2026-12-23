@@ -9,22 +9,24 @@ fa. S'ajusta amb la millor configuració de cada seed de la cerca de l'arbre, de
 que només el comptador la separa de l'arbre amb què es compara.
 """
 
-from epf.models.lightgbm import hyperparameters
-from epf.models.lightgbm.hyperparameters import DAY_COUNTER
-from epf.models.lightgbm.train import FAMILIES as TREE
+from epf.models.lightgbm import name
+from epf.models.lightgbm.plan import FAMILIES as TREE
 
 # Nom de la família.
 _NAME = "date_probe"
+
+# La columna del comptador de la sonda de datació, els dies des del primer del període.
+_DAY_COUNTER = "day_counter"
 
 # La família, com la planifica una passada: els números de l'arbre, i la millor
 # configuració de cada seed de la cerca de l'arbre; la columna del seu comptador; i que,
 # a diferència de l'arbre, no s'interpreta.
 FAMILIES = {
-    _NAME: TREE[hyperparameters.NAME]
+    _NAME: TREE[name.NAME]
     | {
         "kept": 1,
-        "searched_as": hyperparameters.NAME,
-        "counter": DAY_COUNTER,
+        "searched_as": name.NAME,
+        "counter": _DAY_COUNTER,
         "interpreted": False,
     }
 }
@@ -43,15 +45,16 @@ def train(family, folder, seed, configuration, explained_days, built):
     from epf.contract import matrix
     from epf.contract.explanation import DATE, group
     from epf.contract.record import priced, save_model
-    from epf.models.lightgbm.train import fitted, said
+    from epf.models.lightgbm.attribution import fitted
+    from epf.models.lightgbm.stop import said
     from epf.parameters import DEVELOPMENT
 
     rows, y = built.hourly
     counter = (rows.index - pd.Timestamp(DEVELOPMENT[0])).days
-    X = rows.assign(**{DAY_COUNTER: counter.to_numpy()})
+    X = rows.assign(**{_DAY_COUNTER: counter.to_numpy()})
     groups = np.array(
         [
-            DATE if column == DAY_COUNTER else group(column, built.information)
+            DATE if column == _DAY_COUNTER else group(column, built.information)
             for column in X.columns
         ]
     )

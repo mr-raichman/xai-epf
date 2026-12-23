@@ -1,8 +1,7 @@
 import numpy as np
 import pytest
 
-from epf.models.lightgbm import train
-from epf.models.lightgbm.train import fit_rows
+from epf.models.lightgbm.tree import fit_rows
 
 # Les files i les columnes de la matriu on dos ajustos van donar arbres diferents, 1085
 # dies de 24 hores i 98 columnes: una matriu petita no ho destapa mai.
@@ -65,7 +64,7 @@ def test_a_trial_and_the_run_hand_the_fit_the_same_seed(monkeypatch):
     import pandas as pd
 
     from epf.contract.split import split
-    from epf.models.lightgbm import search
+    from epf.models.lightgbm import attribution, search, tree
     from epf.parameters import DEVELOPMENT
 
     class Stopped(Exception):
@@ -78,7 +77,7 @@ def test_a_trial_and_the_run_hand_the_fit_the_same_seed(monkeypatch):
         raise Stopped
 
     monkeypatch.setattr(search, "fit_rows", recorded)
-    monkeypatch.setattr(train, "fit_rows", recorded)
+    monkeypatch.setattr(tree, "fit_rows", recorded)
     days = pd.date_range(DEVELOPMENT[0], periods=14, freq="D")
     X = pd.DataFrame({"x": np.arange(len(days), dtype=float)}, index=days)
     y = pd.Series(np.zeros(len(days)), index=days)
@@ -86,21 +85,29 @@ def test_a_trial_and_the_run_hand_the_fit_the_same_seed(monkeypatch):
     with pytest.raises(Stopped):
         search._trial("lightgbm", POINT, (X, y), (X, y), 3)
     with pytest.raises(Stopped):
-        train.fitted(X, y, np.array(["x"]), parts, parts.test, 3, POINT, False)
+        attribution.fitted(X, y, np.array(["x"]), parts, parts.test, 3, POINT, False)
     assert seen == [3, 3]
 
 
 @pytest.mark.parametrize("ceiling, why", [(5, "ceiling"), (None, "patience")])
 def test_a_fits_stop_follows_from_the_trees_it_keeps(monkeypatch, ceiling, why):
     """Es desa el millor arbre: els que es fan, i per què, se'n dedueixen."""
+    from epf.models import hyperparameters
+    from epf.models.lightgbm import stop
+
     if ceiling is not None:
-        monkeypatch.setattr(train, "MOST_TREES", ceiling)
+        monkeypatch.setattr(hyperparameters, "MOST_TREES", ceiling)
     rng = np.random.default_rng(0)
     X = rng.normal(size=(2000, 5))
     y = X.sum(axis=1) + rng.normal(size=2000)
     model = fit_rows(
-        X[:1500], y[:1500], POINT, train.MOST_TREES, 0, validation=(X[1500:], y[1500:])
+        X[:1500],
+        y[:1500],
+        POINT,
+        hyperparameters.MOST_TREES,
+        0,
+        validation=(X[1500:], y[1500:]),
     )
-    found, grown = train._stopped(model.best_iteration_)
+    found, grown = stop._stopped(model.best_iteration_)
     assert found == why
     assert grown == len(model.evals_result_["valid_0"]["l2"])

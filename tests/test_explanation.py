@@ -9,7 +9,6 @@ from epf.contract.split import _Split
 from epf.models.lightgbm import attribution as tree
 from epf.parameters import HOURS_PER_DAY
 
-
 # Tres dies de prova, dels quals s'expliquen els dos primers.
 TEST_DAYS = pd.date_range("2019-01-01", periods=3, freq="D")
 EXPLAINED = TEST_DAYS[:2]
@@ -51,7 +50,7 @@ def test_a_file_off_only_by_float32_rounding_takes_its_name(tmp_path):
         tmp_path,
         {"values": values, "base": 50.0},
         _tree(values),
-        lambda found: tree.sums(found, with_interactions=False),
+        lambda found: tree._sums(found, with_interactions=False),
     )
     assert path.exists()
 
@@ -68,7 +67,7 @@ def test_a_fit_whose_explanation_misses_its_margin_is_refused_before_any_file(
             tmp_path,
             {"values": values, "base": 50.0},
             _tree(values),
-            lambda found: tree.sums(found, with_interactions=False),
+            lambda found: tree._sums(found, with_interactions=False),
             gap=0.0011,
             margin=0.001,
         )
@@ -84,7 +83,7 @@ def test_a_file_that_does_not_add_up_is_refused_and_takes_no_name(tmp_path):
             tmp_path,
             {"values": values, "base": 50.0},
             _tree(values)[::-1],
-            lambda found: tree.sums(found, with_interactions=False),
+            lambda found: tree._sums(found, with_interactions=False),
         )
     assert not (tmp_path / "seed_0_0.npz").exists()
 
@@ -99,7 +98,7 @@ def test_a_file_holding_a_nan_is_refused(tmp_path):
             tmp_path,
             {"values": values, "base": 50.0},
             predicted,
-            lambda found: tree.sums(found, with_interactions=False),
+            lambda found: tree._sums(found, with_interactions=False),
         )
 
 
@@ -112,7 +111,7 @@ def test_explained_days_other_than_the_first_test_days_fail(tmp_path):
             tmp_path,
             {"values": values, "base": 50.0},
             np.full(3 * HOURS_PER_DAY, 50.0),
-            lambda found: tree.sums(found, with_interactions=False),
+            lambda found: tree._sums(found, with_interactions=False),
             TEST_DAYS[1:],
         )
     assert not isinstance(raised.value, Refusal)
@@ -138,7 +137,7 @@ def test_each_explained_familys_sums_read_its_own_arrays(tmp_path):
             "interactions": interactions,
         },
         _tree(values),
-        lambda found: tree.sums(found, with_interactions=True),
+        lambda found: tree._sums(found, with_interactions=True),
     ).exists()
     # La xarxa neuronal: contribucions per dia, columna i hora, i la predicció de tots
     # els dies de prova.
@@ -181,7 +180,7 @@ def test_a_file_with_a_reference_adds_up_once_the_reference_is_taken_away(tmp_pa
         {"values": values, "base": 50.0},
         0.0,
         TOLERANCE,
-        stored=lambda found: tree.sums(found, with_interactions=False),
+        stored=lambda found: tree._sums(found, with_interactions=False),
     )
     with_reference = priced(fitted, built, TEST_DAYS)
     path = tmp_path / "seed_0_0.npz"
