@@ -210,5 +210,4 @@ number_files = ["PART_I_MAIN", "PART_I_SECONDARY", "PART_II_MAIN", "PART_II_SECO
 "src/epf/models/lightgbm/hyperparameters.py" = ["housed"]  # Until the cycle that places each definition answers them
 "src/epf/models/lightgbm/train.py" = ["housed"]  # Until the cycle that places each definition answers them
 "src/epf/paths.py" = ["housed"]  # Until the cycle that places each definition answers them
-"src/epf/run/figures.py" = ["displaced"]  # Until the cycle that places each definition answers them
 "src/epf/terminal.py" = ["housed"]  # Until the cycle that places each definition answers them
