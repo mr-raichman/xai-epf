@@ -40,11 +40,11 @@ def _do_run(arguments):
 
 
 def _do_figures(arguments):
-    """Dibuixa de nou les figures de la passada del seu tipus, la comanda `epf figures`.
+    """Draw the figures of the pass of its kind again, the command `epf figures`.
 
-    De mesura, o d'assaig amb `--smoke`, de l'information set `--set`, i de les
-    seves famílies completes. Refusa un information set que no existeix i que no hi
-    hagi cap passada.
+    Of measurement, or smoke with `--smoke`, of the information set `--set`, and of
+    its complete families. It refuses an information set that does not exist, and that
+    there is no pass.
     """
     from epf.shared import pass_names, paths
     from epf.shared.information_sets import resolved_set
@@ -287,18 +287,18 @@ def main():
 
 
 def _elapsed(seconds):
-    """Torna una durada com `h:mm:ss`."""
+    """Return a duration as `h:mm:ss`."""
     hours, rest = divmod(int(seconds), 3600)
     return f"{hours}:{rest // 60:02d}:{rest % 60:02d}"
 
 
 class _Clock:
-    """El temps transcorregut d'una comanda, l'última línia de stderr dins d'un `with`.
+    """The elapsed time of a command, the last line of stderr inside a `with`.
 
-    Mentre dura, stderr és el rellotge, que treu el temps abans de cada escriptura
-    i el torna a posar a sota quan una línia s'acaba. En sortir, per bé o per una
-    excepció, deixa el temps final i una línia en blanc. Fora d'un terminal només
-    escriu el final.
+    While it lasts, stderr is the clock, which takes the time out before each write
+    and puts it back below when a line ends. On leaving, well or by an exception, it
+    leaves the final time and a blank line. Outside a terminal it writes only the
+    final one.
     """
 
     def __init__(self):
@@ -310,9 +310,9 @@ class _Clock:
         self.live = live()
         self.lock = threading.make_lock()
         self.ticker = threading.make_ticker(self.lock, self._beat)
-        # Els dos últims caràcters escrits, al principi com després d'una línia buida.
+        # The last two characters written, at the start as after an empty line.
         self.tail = "\n\n"
-        # Les files que el temps té per sobre de la seva, o `None` si no hi és.
+        # The rows that the time has above its own, or `None` if it is not there.
         self.shown = None
 
     def __enter__(self):
@@ -340,30 +340,30 @@ class _Clock:
         return len(text)
 
     def echoed(self, text):
-        """Compta `text`, que el terminal ja ha escrit, com escrit a la sortida."""
+        """Count `text`, which the terminal has already written, as written to the output."""
         with self.lock:
             self.tail = (self.tail + text)[-2:]
             self._show()
 
     def _line(self):
-        """Torna el temps, separat per una línia en blanc del que hi ha a sobre."""
+        """Return the time, separated by a blank line from what is above."""
         newlines = len(self.tail) - len(self.tail.rstrip("\n"))
         seconds = time.monotonic() - self.started
         return "\n" * (2 - newlines) + f"Elapsed time: {_elapsed(seconds)}"
 
     def _show(self):
-        """Escriu el temps a sota, en un terminal i a l'inici d'una línia."""
+        """Write the time below, on a terminal and at the start of a line."""
         if self.live and not self.ticker.stopped() and self.tail.endswith("\n"):
             line = self._line()
             self._raw(line)
             self.shown = line.count("\n")
 
     def _hide(self):
-        """Esborra el temps i torna el cursor on era abans d'escriure'l."""
+        """Erase the time and put the cursor back where it was before writing it."""
         from epf.shared.terminal import ERASE_BELOW, UP
 
         if self.shown is not None:
-            # Amb 0, el codi per pujar el cursor en puja una.
+            # With 0, the code to move the cursor up moves it up one.
             up = UP.format(self.shown) if self.shown else ""
             self._raw("\r" + up + ERASE_BELOW)
             self.shown = None

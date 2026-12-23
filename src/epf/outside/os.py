@@ -4,9 +4,9 @@ import os
 
 
 def machine_load():
-    """Torna les tres càrregues mitjanes de la màquina, o `None` a Windows.
+    """Return the three load averages of the machine, or `None` on Windows.
 
-    Windows no en dona cap.
+    Windows gives none.
     """
     return os.getloadavg() if hasattr(os, "getloadavg") else None
 

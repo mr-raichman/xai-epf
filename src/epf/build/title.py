@@ -2,9 +2,9 @@
 
 
 def title(name):
-    """Torna com es diu una sèrie a les figures del dataset.
+    """Return what a series is called in the figures of the dataset.
 
-    Com a les dels models, amb la primera lletra en majúscula.
+    As in those of the models, with the first letter in capitals.
     """
     from epf.shared.information_sets import information
 

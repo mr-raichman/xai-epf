@@ -14,5 +14,6 @@ def enabled_codes():
     mode = ctypes.c_uint32()
     if not kernel32.GetConsoleMode(handle, ctypes.byref(mode)):
         return False
-    # ENABLE_VIRTUAL_TERMINAL_PROCESSING; zero vol dir que la consola no l'admet.
+    # ENABLE_VIRTUAL_TERMINAL_PROCESSING; zero means that the console does not support
+    # it.
     return bool(kernel32.SetConsoleMode(handle, mode.value | 0x0004))

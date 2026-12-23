@@ -1,20 +1,20 @@
-"""Aportació a l'heurística apresa en la predicció del preu del mercat elèctric diari
-espanyol mitjançant aprenentatge automàtic."""
+"""Contribution to the learned heuristic in the prediction of the price of the Spanish
+day-ahead electricity market by machine learning."""
 
 
 class Refusal(ValueError):
-    """El refús d'una comanda que no pot continuar, o que acaba amb tasques fallades.
+    """The refusal of a command that cannot continue, or that ends with failed tasks.
 
-    El motiu va al missatge, i el causen les dades, els paràmetres, el que s'ha teclejat
-    o les fallades, que ja s'han mostrat. La línia de comandes l'escriu com a `error:
-    <missatge>`; qualsevol altra excepció és un error del codi, i en mostra el
+    The reason goes in the message, and it is caused by the data, the parameters, what
+    was typed or the failures, which have already been shown. The command line writes it
+    as `error: <message>`; any other exception is an error of the code, and it shows its
     traceback.
     """
 
 
 class Declined(Exception):
-    """L'aturada d'una comanda perquè qui la fa ha respost que no.
+    """The stop of a command because whoever runs it answered no.
 
-    La línia de comandes l'escriu com `Stopped`, com un Ctrl+C, però hi acaba com un
-    refús.
+    The command line writes it as `Stopped`, like a Ctrl+C, but ends there as a
+    refusal.
     """

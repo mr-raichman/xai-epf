@@ -1,15 +1,16 @@
 """The values ESIOS serves of an indicator as days by hours, a clock change repaired."""
 
-# Hora local que falta l'últim diumenge de març i es repeteix l'últim d'octubre.
+# Local hour that is missing on the last Sunday of March and repeated on the last of
+# October.
 _DST_HOUR = 2
 
 
 def _repair_dst(hours):
-    """Torna sempre 24 hores, corregint els dies de canvi d'hora amb mitjanes.
+    """Return 24 hours always, correcting the days of the clock change with means.
 
-    El dia de 23 hores rep la mitjana de les dues veïnes a l'hora que falta, i el de 25
-    fusiona les dues hores repetides en la seva mitjana. Falla amb un dia de qualsevol
-    altre nombre d'hores.
+    The day of 23 hours gets the mean of the two neighbouring ones at the hour that is
+    missing, and that of 25 merges the two repeated hours into their mean. It fails with
+    a day of any other number of hours.
     """
     from epf.shared.calendar.hours_per_day import HOURS_PER_DAY
     from epf.outside import statistics
@@ -26,9 +27,10 @@ def _repair_dst(hours):
 
 
 def _counted(instants, one, many):
-    """Torna `3 values off the hour, the first at 2019-05-01 08:15 UTC`.
+    """Return `3 values off the hour, the first at 2019-05-01 08:15 UTC`.
 
-    `instants` són en UTC, i `one` i `many` el nom en singular i en plural.
+    `instants` are in UTC, and `one` and `many` the name in the singular and in the
+    plural.
     """
     first = f"{instants[0]:%Y-%m-%d %H:%M} UTC"
     if len(instants) == 1:
@@ -37,14 +39,15 @@ def _counted(instants, one, many):
 
 
 def hourly(values, anchor=None):
-    """Torna uns valors d'ESIOS com a dies per hores.
+    """Return values of ESIOS as days by hours.
 
-    `anchor` són els instants que va publicar l'àncora de l'indicador: una hora absent
-    que l'àncora va publicar hi val zero, també abans del primer dia publicat de
-    l'indicador i passat l'últim. Sense cap valor, torna buit. Refusa un valor fora de
-    l'hora en punt, que la graella deixaria fora sense dir-ho, com tres de cada quatre
-    d'un indicador servit per quarts d'hora; i dos valors al mateix instant, que d'una
-    sola geografia són una hora repetida i sumats la doblarien.
+    `anchor` are the instants that the anchor of the indicator published: an absent hour
+    that the anchor published is zero in it, also before the first published day of the
+    indicator and past its last. Without any value, it returns empty. It refuses a value
+    off the hour, which the grid of hours would leave out without saying so, like three
+    of each four of an indicator served by quarters of an hour; and two values at the
+    same instant, which of a single geography are a repeated hour and summed would
+    double it.
     """
     import pandas as pd
 
@@ -56,8 +59,8 @@ def hourly(values, anchor=None):
         return pd.DataFrame(
             columns=HOUR_COLUMNS, index=pd.DatetimeIndex([], name="day")
         )
-    # `datetime` i no `datetime_utc`, que etiqueta malament la primera 02:00 del canvi
-    # d'hora d'octubre.
+    # `datetime` and not `datetime_utc`, which mislabels the first 02:00 of the clock
+    # change of October.
     instants = pd.to_datetime(
         [value["datetime"] for value in values], format="ISO8601", utc=True
     )

@@ -7,8 +7,8 @@ go. What it hands up are arrays and numbers, never the network.
 import collections
 import os
 
-# Sense les línies d'informació que TensorFlow escriu en carregar-se, abans que Keras el
-# carregui; els avisos i els errors hi queden.
+# Without the lines of information that TensorFlow writes as it loads, before Keras
+# loads it; the warnings and the errors stay.
 os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "1")
 
 import keras

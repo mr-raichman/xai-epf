@@ -9,7 +9,7 @@ def read(path):
 
 
 def write(path, content):
-    """Escriu el registre `content` a JSON, sencer o gens."""
+    """Write the record `content` to JSON, whole or not at all."""
     from epf.shared import writable
     from epf.shared.whole_files import write_whole
 

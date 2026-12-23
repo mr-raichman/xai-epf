@@ -3,21 +3,21 @@
 import datetime
 import pathlib
 
-# Temps després de l'últim dia que es llegeix d'un any a partir del qual el seu fitxer
-# es dona per complet.
+# Time after the last day that is read of a year, from which on its file is taken as
+# complete.
 _PUBLICATION_MARGIN = datetime.timedelta(days=2)
 
 
 def _years(span):
-    """Torna els anys que toca `span`, el primer i l'últim dia que es llegeixen."""
+    """Return the years that `span` touches, the first and the last day that are read."""
     return range(span[0].year, span[1].year + 1)
 
 
 def _periods(span):
-    """Dona, de cada any de `span`, el nom del fitxer, el primer dia i l'últim.
+    """Yield, of each year of `span`, the name of the file, the first day and the last.
 
-    Dona també l'últim dia que se'n llegeix, el de l'any o el de `span`. Cada any es
-    demana sencer.
+    It also yields the last day that is read of it, the year's or `span`'s. Each year is
+    asked for whole.
     """
     for year in _years(span):
         last = datetime.date(year, 12, 31)
@@ -25,7 +25,7 @@ def _periods(span):
 
 
 def _is_complete(path, last):
-    """Diu si `path` es va baixar prou després de l'últim dia que es llegeix, `last`."""
+    """Say whether `path` was downloaded long enough after the last day that is read, `last`."""
     from epf.outside import zoneinfo
 
     if not path.exists():
@@ -38,10 +38,10 @@ def _is_complete(path, last):
 
 
 def missing(folder, span):
-    """Torna cada any de `span` que `folder` no té complet, sense demanar res a ESIOS.
+    """Return each year of `span` that `folder` does not have complete, without asking ESIOS anything.
 
-    De cada un, el nom del fitxer, el primer dia i l'últim. `span` és el primer i
-    l'últim dia que es llegeixen.
+    Of each one, the name of the file, the first day and the last. `span` is the first
+    and the last day that are read.
     """
     return [
         (name, first, last)
@@ -51,17 +51,17 @@ def missing(folder, span):
 
 
 def files(folder, span):
-    """Torna els fitxers baixats d'un indicador, un per any de `span`, en ordre.
+    """Return the downloaded files of an indicator, one per year of `span`, in order.
 
-    Només els `<any>.json`, i no el `.part` que hi hagi deixat una baixada interrompuda.
-    Refusa una carpeta a la qual falta algun any de `span`.
+    Only the `<year>.json`, and not the `.part` that an interrupted download may have
+    left there. It refuses a folder that lacks some year of `span`.
     """
     from epf import Refusal
     from epf.shared.paths import relative
 
     found = {int(path.stem): path for path in pathlib.Path(folder).glob("????.json")}
     absent = [year for year in _years(span) if year not in found]
-    # L'any que falta d'un indicador ancorat es llegiria com a zeros de l'àncora.
+    # The missing year of an anchored indicator would be read as zeros of the anchor.
     if absent:
         where = f"{relative(folder)}/"
         said = (

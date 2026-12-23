@@ -1,4 +1,4 @@
-"""El dataset, `output/data/dataset.csv`, fet dels fitxers d'ESIOS baixats."""
+"""The dataset, `output/data/dataset.csv`, made of the downloaded files of ESIOS."""
 
 import collections
 
@@ -14,38 +14,38 @@ from epf.shared.information_sets.information import KINDS
 from epf.outside import json
 from epf.shared.paths import KEYS
 
-# Les dues columnes que diuen de quin dia local i de quina hora és cada fila.
+# The two columns that say which local day and which hour each row is.
 _DAY, _HOUR = "day", "hour"
 
-# La carpeta de cada indicador a `output/downloads/`, la de la seva sèrie i el seu
-# número.
+# The folder of each indicator in `output/downloads/`, that of its series and its
+# number.
 _FOLDER = "{series}_{id}"
 
-# L'eòlica programada, que no val mai zero, és l'àncora del programa: una hora que
-# l'àncora publica i un indicador del programa no, hi val zero, també abans del primer
-# dia de l'indicador i passat l'últim. No és cap sèrie.
+# The scheduled wind, which is never zero, is the schedule's anchor: an hour that the
+# anchor publishes and an indicator of the schedule does not is zero in it, also before
+# the indicator's first day and past its last. It is no series.
 _ANCHOR_ID = 12
 _ANCHOR = _FOLDER.format(series="wind_sched", id=_ANCHOR_ID)
 
-# Les hores de l'apagada, que ESIOS no publica en cap indicador del programa, l'àncora
-# inclosa. És l'única llacuna que es declara, i no s'omple.
+# The hours of the blackout, which ESIOS publishes in no indicator of the schedule, the
+# anchor included. It is the only gap that is declared, and it is not filled.
 _BLACKOUT = pd.date_range("2025-04-28 12:00", "2025-04-29 23:00", freq="h")
 
-# Com serveix ESIOS un indicador: el seu número; com n'agrega el servidor cada hora,
-# `average` o `sum`, el seu `time_agg`; la geografia que se'n pren i, amb `only`, si ha
-# de ser l'única del fitxer o, sense, si es tria entre les que porta; i el nom de
-# l'indicador que li fa d'àncora, o `None`.
+# How ESIOS serves an indicator: its number; how the server aggregates it each hour,
+# `average` or `sum`, its `time_agg`; the geography taken of it and, with `only`,
+# whether it must be the only one of the file or, without, whether it is chosen among
+# those it carries; and the name of the indicator that serves as its anchor, or `None`.
 _Indicator = collections.namedtuple(
     "_Indicator", "id aggregation geography only anchor"
 )
 
 
 def _span(sets):
-    """Torna el primer i l'últim dia que es baixen i que té el dataset.
+    """Return the first and the last day that are downloaded and that the dataset has.
 
-    És el període i, abans, el retard més llarg dels information sets resolts, `sets`,
-    els de la referència inclosos, o, si és més curt, la setmana que copia la predicció
-    ingènua de la setmana anterior.
+    It is the period and, before it, the longest lag of the resolved information sets,
+    `sets`, those of the reference included, or, if it is shorter, the week that the
+    naive forecast copies of the week before.
     """
     import datetime
 
@@ -65,10 +65,10 @@ _SPAN = _span(information.every())
 
 
 def _in_dataset():
-    """Torna cada sèrie del dataset, en l'ordre de `SERIES`.
+    """Return each series of the dataset, in the order of `SERIES`.
 
-    Són el preu, cada sèrie que llegeix algun information set i la que pesa la
-    referència, si algun en té.
+    They are the price, each series that some information set reads and the one that the
+    reference weighs, if some set has one.
     """
     from epf.shared.information_sets.information import PRICE, SERIES, every
 
@@ -78,15 +78,15 @@ def _in_dataset():
     return {name: row for name, row in SERIES.items() if name in read}
 
 
-# Cada sèrie del dataset, una columna.
+# Each series of the dataset, a column.
 _SERIES = _in_dataset()
 
 
 def _declared():
-    """Torna cada indicador, pel nom de la seva carpeta, com el serveix ESIOS.
+    """Return each indicator, by the name of its folder, as ESIOS serves it.
 
-    L'àncora és el primer, perquè `_indicators` l'ha de llegir abans que els que hi
-    estan ancorats.
+    The anchor is the first, because `_indicators` must read it before the ones anchored
+    to it.
     """
     schedule = KINDS["schedule"]
     found = {
@@ -111,11 +111,12 @@ _INDICATORS = _declared()
 
 
 def download():
-    """Baixa el que encara falta de cada indicador, la comanda `epf download`.
+    """Download what each indicator still lacks, the command `epf download`.
 
-    Si no falta res, ho diu en una línia sense llegir la clau ni demanar res a ESIOS. Si
-    no, escriu a stderr un encapçalament, quants fitxers ha baixat de cada indicador i
-    cada fitxer que ESIOS ha refusat. Si n'hi ha cap, acaba amb un refús que els compta.
+    If nothing is missing, it says so in a line without reading the key or asking ESIOS
+    anything. If not, it writes to stderr a heading, how many files it downloaded of
+    each indicator and each file that ESIOS refused. If there is any, it ends with a
+    refusal that counts them.
     """
     from epf.outside import sys
 
@@ -146,12 +147,12 @@ def download():
 
 
 def _indicators(directory):
-    """Llegeix cada indicador de `directory` en dies per hores, pel seu nom.
+    """Read each indicator of `directory` in days by hours, by its name.
 
-    Torna també els fitxers llegits. Una àncora ha de precedir a `_INDICATORS` els
-    indicadors que hi estan ancorats. Un indicador que el lector refusa es refusa amb el
-    seu nom, i també un sense cap valor de la seva geografia als anys llegits, sense
-    interpretar per què.
+    It also returns the files read. An anchor must precede in `_INDICATORS` the
+    indicators anchored to it. An indicator that the reader refuses is refused with its
+    name, and so is one without any value of its geography in the years read, without
+    interpreting why.
     """
     from epf.build import hourly
 
@@ -163,8 +164,8 @@ def _indicators(directory):
             values = _admissible(_values(found), indicator)
         except Refusal as refusal:
             raise Refusal(f"the indicator {name} has {refusal}") from None
-        # Sense cap valor, un indicador ancorat no tindria els zeros de l'àncora, i un
-        # que no ho és faria fallar `_series`.
+        # Without any value, an anchored indicator would not have the anchor's zeros,
+        # and one that is not would make `_series` fail.
         if not values:
             raise Refusal(f"the indicator {name} has no value")
         if name in anchors:
@@ -179,11 +180,11 @@ def _indicators(directory):
 
 
 def _series(frames):
-    """Torna cada sèrie, la suma dels seus indicadors, en dies per hores.
+    """Return each series, the sum of its indicators, in days by hours.
 
-    `frames` són els indicadors, pel nom de la seva carpeta. Cada sèrie va del seu
-    primer dia dins de `_SPAN` a l'últim sense cap dia que falti: un dia que cap dels
-    seus indicadors va publicar, com el de l'apagada, hi queda buit.
+    `frames` are the indicators, by the name of their folder. Each series goes from its
+    first day within `_SPAN` to the last without any day missing: a day that none of
+    its indicators published, like that of the blackout, is left empty in it.
     """
     found = {}
     for name, row in _SERIES.items():
@@ -197,17 +198,17 @@ def _series(frames):
 
 
 def _gaps(name):
-    """Torna les hores d'una sèrie que la font no va publicar."""
+    """Return the hours of a series that the source did not publish."""
     if KINDS[_SERIES[name].kind].anchored:
         return _BLACKOUT
     return pd.DatetimeIndex([])
 
 
 def _table(found):
-    """Torna el dataset, una fila per dia local i hora i una columna per sèrie.
+    """Return the dataset, a row per local day and hour and a column per series.
 
-    Va del primer dia que té alguna sèrie a l'últim, i cada columna és buida fora del
-    tram de la seva sèrie.
+    It goes from the first day that some series has to the last, and each column is
+    empty outside the stretch of its series.
     """
     days = pd.date_range(
         min(frame.index[0] for frame in found.values()),
@@ -226,12 +227,12 @@ def _table(found):
 
 
 def _write(rows, read):
-    """Escriu el dataset i el seu registre, si passa les comprovacions.
+    """Write the dataset and its record, if it passes the checks.
 
-    Es comprova el fitxer escrit, llegit com el llegeixen els models, abans que porti el
-    seu nom, de manera que un dataset refusat deixa l'anterior com era. El registre
-    porta l'empremta de cada fitxer de `read`, pel seu camí sota `output/downloads/`, i
-    la del dataset.
+    The written file is checked, read as the models read it, before it bears its name,
+    so that a refused dataset leaves the previous one as it was. The record carries the
+    fingerprint of each file of `read`, by its path under `output/downloads/`, and that
+    of the dataset.
     """
     from epf.shared import file_digest
     from epf.shared.whole_files import partial_file
@@ -260,10 +261,10 @@ def _write(rows, read):
 
 
 def main():
-    """Fa el dataset, la comanda `epf dataset`.
+    """Make the dataset, the command `epf dataset`.
 
-    El comprova i l'escriu, i en desa les figures i l'estudi d'outliers de cada sèrie.
-    Refusa el que refusen el lector d'ESIOS o les comprovacions.
+    It checks it and writes it, and saves its figures and the outlier study of each
+    series. It refuses what the reader of ESIOS or the checks refuse.
     """
     from epf.build import figures, outliers, series_figure, title
 
@@ -278,29 +279,28 @@ def main():
 
 
 def _check(table, gaps):
-    """Refusa el dataset si no és coherent.
+    """Refuse the dataset if it is not consistent.
 
-    `table` té una fila per dia i hora, amb el dia, `AAAA-MM-DD`, i l'hora, de 0 a 23,
-    com a índex, i una columna per sèrie. `gaps` són, per sèrie, les hores que la font
-    no va publicar: un valor absent només s'admet en una d'elles, i es busca dins del
-    tram de la sèrie, del primer al darrer dia amb algun valor, perquè fora d'ell la
-    sèrie no té res.
+    `table` has a row per day and hour, with the day, `YYYY-MM-DD`, and the hour, from 0
+    to 23, as index, and a column per series. `gaps` are, per series, the hours that the
+    source did not publish: an absent value is admitted only in one of them, and it is
+    looked for within the stretch of the series, from the first to the last day with
+    some value, because outside it the series has nothing.
 
-    L'error de cada comprovació donaria més endavant un número plausible en lloc de
-    fallar: un dia i una hora repetits doblarien el seu pes, unes files fora d'ordre o
-    un dia que falta desplaçarien els retards cap a un dia que no és el que toca, un dia
-    sense les seves 24 hores desalinearia les hores, i un valor absent es propagaria al
-    model.
+    The error of each check would later give a plausible number instead of failing: a
+    repeated day and hour would double its weight, rows out of order or a missing day
+    would shift the lags towards a day that is not the right one, a day without its 24
+    hours would misalign the hours, and an absent value would propagate to the model.
     """
 
     def refused(detail):
         return Refusal(f"the dataset is not consistent: {detail}")
 
     def counted(count, one, many, first=None):
-        """Torna `3 days without 24 hours, the first 2020-03-29`, en singular o en plural.
+        """Return `3 days without 24 hours, the first 2020-03-29`, in the singular or the plural.
 
-        `one` i `many` són el nom en singular i en plural, i sense `first` no en diu el
-        primer.
+        `one` and `many` are the name in the singular and in the plural, and without
+        `first` it does not say the first.
         """
         found = f"1 {one}" if count == 1 else f"{count} {many}"
         if first is None:
@@ -369,9 +369,9 @@ def _check(table, gaps):
 
 
 def _api_key(name, path=KEYS):
-    """Torna el valor de la línia `name=<valor>` del fitxer de claus, `path`.
+    """Return the value of the line `name=<value>` of the keys file, `path`.
 
-    Refusa un fitxer que no existeix o que no té la línia.
+    Refuse a file that does not exist or that does not have the line.
     """
     from epf.shared.paths import relative
 
@@ -389,12 +389,12 @@ def _api_key(name, path=KEYS):
 
 
 def _fetch(indicator, folder, span, key):
-    """Baixa a `folder` cada any d'un indicador que no hi té un fitxer complet.
+    """Download into `folder` each year of an indicator that does not have a complete file there.
 
-    Els anys són els de `span`, el primer i l'últim dia que es llegeixen, i `key` la
-    clau d'ESIOS. Desa la resposta tal com arriba, amb l'agregació de les hores que
-    l'indicador demana. Torna quants fitxers ha escrit i, de cada any que ESIOS ha
-    refusat, el camí i l'estat HTTP.
+    The years are those of `span`, the first and the last day that are read, and `key`
+    the key of ESIOS. It saves the answer as it arrives, with the aggregation of the
+    hours that the indicator asks for. It returns how many files it wrote and, of each
+    year that ESIOS refused, the path and the HTTP status.
     """
     import pathlib
 
@@ -402,7 +402,7 @@ def _fetch(indicator, folder, span, key):
     from epf.outside import requests
 
     folder = pathlib.Path(folder)
-    # ESIOS interpreta les dates en hora local.
+    # ESIOS interprets the dates in local time.
     queries = [
         (first, last, folder / f"{name}.json")
         for name, first, last in missing(folder, span)
@@ -412,17 +412,17 @@ def _fetch(indicator, folder, span, key):
 
 
 def _values(paths):
-    """Torna tots els valors dels fitxers baixats d'un indicador, `paths`."""
+    """Return all the values of the downloaded files of an indicator, `paths`."""
     return [value for path in paths for value in json.read(path)["indicator"]["values"]]
 
 
 def _admissible(values, indicator):
-    """Torna els valors de la geografia de l'indicador.
+    """Return the values of the indicator's geography.
 
-    Amb `only`, refusa uns valors que portin cap altra geografia: vol dir que ESIOS ja
-    no serveix l'indicador com diu la taula, i el que se'n triés podria ser una altra
-    cosa amb el mateix nom. Sense `only`, tria la geografia d'entre les que porten els
-    valors, com els del preu, que en porten sis.
+    With `only`, it refuses values that carry any other geography: it means that ESIOS
+    no longer serves the indicator as the table says, and what would be chosen of it
+    could be another thing with the same name. Without `only`, it chooses the geography
+    among those that the values carry, like those of the price, which carry six.
     """
     if indicator.only:
         others = {value["geo_name"] for value in values} - {indicator.geography}
@@ -435,7 +435,7 @@ def _admissible(values, indicator):
 
 
 def _published_instants(values):
-    """Torna els instants, en UTC, en què hi ha algun valor."""
+    """Return the instants, in UTC, at which there is some value."""
     return set(
         pd.to_datetime(
             [value["datetime"] for value in values], format="ISO8601", utc=True

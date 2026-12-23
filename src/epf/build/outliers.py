@@ -1,6 +1,6 @@
-"""L'estudi d'outliers d'una sèrie: com s'allunya cada valor dels seus veïns.
+"""The outlier study of a series: how far each value lies from its neighbours.
 
-L'informe no refusa res i no porta cap llindar.
+The report refuses nothing and carries no threshold.
 """
 
 import numpy as np
@@ -10,36 +10,37 @@ from epf.shared.look import figure
 from epf.shared import paths
 from epf.shared.calendar.hours_per_day import HOURS_PER_DAY
 
-# Veïns d'un valor, a cada costat: les hores adjacents de la sèrie cronològica, un dia
-# centrat en l'hora, i la mateixa hora dels dies del voltant, cada dia de la setmana un
-# cop a cada costat.
+# Neighbours of a value, on each side: the adjacent hours of the chronological series, a
+# day centred on the hour, and the same hour of the surrounding days, each day of the
+# week once on each side.
 _HOUR_HALF_WIDTH = 12
 _DAY_HALF_WIDTH = 7
 
-# Les puntuacions més altes que es desen de cada neighbourhood; no és cap llindar.
+# The highest scores that are saved of each neighbourhood; it is no threshold.
 _HIGHEST = 100
 
-# On l'eix de les puntuacions passa de lineal a logarítmic: la majoria són inferiors a
-# 10 i les més altes arriben als milers.
+# Where the axis of the scores goes from linear to logarithmic: most are below 10 and
+# the highest reach the thousands.
 _LINEAR_UP_TO = 1
 
-# La mida de les puntuacions marcades, la d'un punt d'una capa que no és densa.
+# The size of the marked scores, that of a point of a layer that is not dense.
 _MARK_SIZE = figure.MARKER_SIZE
 
-# L'alçada de la figura, en mm, i fins on arriba l'eix de les puntuacions de cada
-# panell, en vegades la seva puntuació més alta.
+# The height of the figure, in mm, and how far the axis of the scores of each panel
+# reaches, in times its highest score.
 _HEIGHT = 91
 _AXIS_TOP = 1.5
 
-# El nom de la taula i de la figura de l'estudi d'una sèrie, sense l'extensió.
+# The name of the table and of the figure of the study of a series, without the
+# extension.
 _OUTLIERS = "outliers_{series}"
 
 
 def _window_median_mad(values, half_width):
-    """Torna la mediana i la MAD de la finestra centrada en cada valor.
+    """Return the median and the MAD of the window centred on each value.
 
-    La finestra té `half_width` valors a cada costat, i els extrems, sense finestra
-    completa, valen NaN.
+    The window has `half_width` values on each side, and the ends, without a complete
+    window, are NaN.
     """
     from numpy.lib.stride_tricks import sliding_window_view
 
@@ -52,9 +53,9 @@ def _window_median_mad(values, half_width):
 
 
 def _hampel_score(values, half_width):
-    """Torna la distància de cada valor a la mediana de la seva finestra, en MADs.
+    """Return the distance of each value to the median of its window, in MADs.
 
-    Una finestra de MAD zero puntua 0, i els extrems sense finestra completa, NaN.
+    A window of zero MAD scores 0, and the ends without a complete window, NaN.
     """
     values = np.asarray(values, dtype=float)
     median, mad = _window_median_mad(values, half_width)
@@ -65,22 +66,22 @@ def _hampel_score(values, half_width):
 
 
 def _highest(scores):
-    """Torna les posicions de les `_HIGHEST` puntuacions més altes, sense les NaN.
+    """Return the positions of the `_HIGHEST` highest scores, without the NaN.
 
-    Són posicions de `scores` aplanat, de la puntuació més baixa a la més alta.
+    They are positions of `scores` flattened, from the lowest score to the highest.
     """
     flat = np.nan_to_num(scores.ravel(), nan=-np.inf)
     return np.argsort(flat)[-_HIGHEST:]
 
 
 def report(name, frame):
-    """Puntua cada valor d'una sèrie contra els seus veïns i en desa les més altes.
+    """Score each value of a series against its neighbours and save the highest.
 
-    De cada neighbourhood, les hores adjacents de la sèrie cronològica, `hours`, i la
-    mateixa hora dels dies del voltant, `days`, desa les `_HIGHEST` puntuacions més
-    altes a `outliers_<sèrie>.csv`, a la carpeta de la sèrie, que ja hi ha de ser, cada
-    una amb el valor i la mediana i la MAD de la seva finestra. Torna totes les
-    puntuacions de cada neighbourhood, en dies per hores, per dibuixar-les.
+    Of each neighbourhood, the adjacent hours of the chronological series, `hours`, and
+    the same hour of the surrounding days, `days`, it saves the `_HIGHEST` highest
+    scores in `outliers_<series>.csv`, in the folder of the series, which must already
+    be there, each with the value and the median and the MAD of its window. It returns
+    all the scores of each neighbourhood, in days by hours, to draw them.
     """
     values = frame.to_numpy().ravel()
     by_hours = _hampel_score(values, _HOUR_HALF_WIDTH).reshape(frame.shape)
@@ -133,18 +134,18 @@ def report(name, frame):
 
 
 def _style(panel, title):
-    """Dona a un panell el títol i l'escala vertical."""
+    """Give a panel the title and the vertical scale."""
     panel.title(title)
     panel.logarithmic(_LINEAR_UP_TO)
 
 
 def draw(name, title, frame, by_hours, by_days):
-    """Dibuixa les puntuacions d'outliers d'una sèrie a `outliers_<sèrie>.svg`.
+    """Draw the outlier scores of a series in `outliers_<series>.svg`.
 
-    `title` és el nom de la sèrie a les figures. A la carpeta de la sèrie: les de les
-    hores adjacents, `by_hours`, un dia per línia, i les de la mateixa hora dels dies
-    del voltant, `by_days`, en el temps, amb les `_HIGHEST` més altes de cada
-    neighbourhood en vermell.
+    `title` is the name of the series in the figures. In the folder of the series: those
+    of the adjacent hours, `by_hours`, a day per line, and those of the same hour of the
+    surrounding days, `by_days`, in time, with the `_HIGHEST` highest of each
+    neighbourhood in red.
     """
     from epf.shared.look import figure_labels, unit_label
     from epf.shared.calendar.calendar_columns import HOUR
@@ -168,7 +169,7 @@ def draw(name, title, frame, by_hours, by_days):
     )
     top.xlimits(0, HOURS_PER_DAY - 1)
     top.ylimits(0, np.nanmax(by_hours) * _AXIS_TOP)
-    # Les hores d'1 a 24, com les numera l'OMIE.
+    # The hours from 1 to 24, as OMIE numbers them.
     top.xticks(hours, [str(hour + 1) for hour in hours])
     top.xlabel(figure_labels.CALENDAR_LABELS[HOUR])
     _style(

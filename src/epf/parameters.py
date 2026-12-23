@@ -9,60 +9,60 @@ import datetime
 
 from epf import Refusal
 
-### Període i partició ###
+### Period and partition ###
 
-# El període que es descriu, del primer dia de les previsions D+1 a l'últim dilluns de
-# les dades baixades, en setmanes de dimarts a dilluns. Totes les tries s'hi fan.
+# The period that is described, from the first day of the D+1 forecasts to the last
+# Monday of the downloaded data, in weeks from Tuesday to Monday. Every choice is made
+# within it.
 DEVELOPMENT = (datetime.date(2019, 1, 1), datetime.date(2026, 9, 28))
 
-# Percentatges de les setmanes que van a entrenament, a validació i a prova, els de
+# Percentages of the weeks that go to training, to validation and to test, those of
 # Trebbien et al. (2023).
 SHARES = (48, 32, 20)
 
-# Una partició per seed: el doble de les deu de Trebbien et al. (2023), perquè les seves
-# setmanes de prova cobreixin gairebé tot el període.
+# One partition per seed: twice the ten of Trebbien et al. (2023), so that their test
+# weeks cover nearly the whole period.
 SEEDS = tuple(range(20))
 
 
-### Ajust i cerca ###
+### Fit and search ###
 
-# La seed d'on surt cada tria a l'atzar del projecte, per `seeded`.
+# The seed that every random choice of the project comes from, by `seeded`.
 PROJECT_SEED = 0
 
-# Trials de la cerca de cada família a cada seed: amb `None`, els seus, tota la graella
-# de l'arbre i de l'elastic net i 100 de la xarxa; un nombre, el d'un assaig, en limita
-# tots.
+# Trials of the search of each family at each seed: with `None`, its own, the whole grid
+# of the tree and of the elastic net and 100 of the network; a number, that of a smoke,
+# limits them all.
 TRIALS = None
 
-# Les millors configuracions diferents de cada seed que s'expliquen: Trebbien et al.
-# (2023) en guarden les deu millors.
+# The best different configurations of each seed that are explained: Trebbien et al.
+# (2023) keep the ten best.
 BEST = 10
 
 
-### Explicació ###
+### Explanation ###
 
-# Dies de prova que s'expliquen de cada seed, comptats des del primer. `None` vol dir
-# tots, el protocol sencer.
+# Test days of each seed that are explained, counted from the first. `None` means all
+# of them, the whole protocol.
 EXPLAINED_DAYS = None
 
-# Files explicades de cada seed sobre les quals es calculen les interaccions de l'arbre,
-# triades a l'atzar amb la seed: amb 2000, els tres socis més forts de cada sèrie són
-# els de totes les files en el 96.4 % de les mostres o més, en una seed.
+# Explained rows of each seed over which the interactions of the tree are computed,
+# chosen at random with the seed: with 2000, the three strongest partners of each series
+# are those of all the rows in 96.4 % of the samples or more, in one seed.
 INTERACTION_ROWS = 2000
 
 
-### Processos ###
+### Processes ###
 
-# Quants processos fan alhora els trials i els ajustos d'una passada.
+# How many processes do the trials and the fits of a pass at once.
 WORKERS = 4
 
-# Els fils de cada procés, sempre els mateixos: amb uns altres un ajust dona uns altres
-# números, i amb aquests una passada dona els mateixos siguin quants siguin els
-# processos.
+# The threads of each process, always the same: with others a fit gives other
+# numbers, and with these a pass gives the same ones however many the processes are.
 THREADS = 4
 
 
-### Assaig ###
+### Smoke ###
 
 # What a trial pass puts in place of the measurement's values, and nothing more, in
 # variants: each dictionary named `_SMOKE`, or `_SMOKE_` and a number, and listed in
@@ -71,13 +71,13 @@ THREADS = 4
 # network's first trials cheap, as long as they do not change its space or the sampler's
 # seed, and the three sets share none, because a pass extends any trial study it finds.
 
-# La més ràpida, per comparar dues passades byte a byte i veure que el codi no falla:
-# dues seeds de dues configuracions, el mínim que fa cada número entre seeds i dins
-# d'una.
+# The fastest, to compare two passes byte by byte and see that the code does not fail:
+# two seeds of two configurations, the least that makes each number between seeds and
+# within one.
 _SMOKE = {"SEEDS": (3, 11), "TRIALS": 2, "EXPLAINED_DAYS": 7}
-# Prou per jutjar si una figura val la pena.
+# Enough to judge whether a figure is worth it.
 _SMOKE_1 = {"SEEDS": (2, 16, 18), "TRIALS": 6, "BEST": 3, "EXPLAINED_DAYS": 30}
-# Prou per veure la direcció i les relacions evidents, sense ser una mesura.
+# Enough to see the direction and the evident relations, without being a measurement.
 _SMOKE_2 = {"SEEDS": (1, 4, 17), "TRIALS": 20, "BEST": 5}
 
 # Each variant by its name, the one `--smoke` chooses.
@@ -102,12 +102,12 @@ def variant(number=""):
 
 
 def chosen(smoke, read):
-    """Torna cada valor d'aquest fitxer pel seu nom, els de la variant d'assaig `smoke`.
+    """Return each value of this file by its name, those of the smoke variant `smoke`.
 
-    `smoke` és el nom d'una variant, `SMOKE_1`, o fals per a una mesura, i `read` els
-    noms que qui la crida llegeix del que torna. Refusa una variant que no hi és, i una
-    que canvia un altre valor: no canviaria res, i el registre de la passada el diria
-    canviat.
+    `smoke` is the name of a variant, `SMOKE_1`, or false for a measurement, and `read`
+    the names that whoever calls it reads of what it returns. It refuses a variant that
+    is not there, and one that changes another value: it would change nothing, and the
+    record of the pass would say it changed.
     """
     found = {
         name: value

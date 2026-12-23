@@ -1,14 +1,14 @@
 """The figure of a series of the dataset: each of its hourly values, in a line."""
 
-# L'alçada de la figura, en mm.
+# The height of the figure, in mm.
 _HEIGHT = 46
 
 
 def draw(name, frame):
-    """Dibuixa cada valor horari d'una sèrie, `frame` en dies per hores.
+    """Draw each hourly value of a series, `frame` in days by hours.
 
-    La figura va a la carpeta de la sèrie, `<sèrie>.svg`, i una hora absent, com les de
-    l'apagada, hi talla la línia en lloc d'unir-ne les veïnes.
+    The figure goes to the folder of the series, `<series>.svg`, and an absent hour,
+    like those of the blackout, cuts the line there instead of joining its neighbours.
     """
     import numpy as np
     import pandas as pd

@@ -1,18 +1,18 @@
 """The histograms of a series of the dataset: its values of every hour, and of one."""
 
-# Les caselles de cada histograma; l'hora, comptada des de 0, que en té un de sol, la
-# que comença a les 12:00; i l'alçada de cada panell entre la seva amplada.
+# The bins of each histogram; the hour, counted from 0, that has one of its own, the one
+# that starts at 12:00; and the height of each panel divided by its width.
 _HISTOGRAM_BINS = 80
 _HISTOGRAM_HOUR = 12
 _HISTOGRAM_ASPECT = 0.3
 
 
 def histograms(name, frame):
-    """Dibuixa l'histograma dels valors d'una sèrie, de totes les hores i de les 12:00.
+    """Draw the histogram of the values of a series, of all the hours and of 12:00.
 
-    `frame` és la sèrie en dies per hores, tot el seu tram. Dos panells que comparteixen
-    l'eix dels valors, a `histograms_<sèrie>.svg`, a la carpeta de la sèrie; una hora
-    absent, com les de l'apagada, no hi compta.
+    `frame` is the series in days by hours, all its stretch. Two panels that share the
+    axis of the values, in `histograms_<series>.svg`, in the folder of the series; an
+    absent hour, like those of the blackout, does not count in it.
     """
     import numpy as np
 
