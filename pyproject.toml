@@ -248,7 +248,7 @@ saved_explanations = ["contributions", "contribution_unit", "group_contributions
 whole_files = ["partial_file", "write_whole"]
 
 [tool.python-praxis.set-aside]
-"src/**" = ["defines", "door"]  # Only the structure checks, the other ones for after them
+"src/**" = ["door"]  # Only the structure checks, the other ones for after them
 "src/epf/build/hourly.py" = ["body"]  # runs that share a shape and, obviously, nothing of what they mean
 "src/epf/shared/tables/__init__.py" = ["body"]  # runs that share a shape and, obviously, nothing of what they mean
 "tests/**" = ["body", "expected", "inner", "loop", "undocumented"]  # Only the structure checks, the other ones for after them

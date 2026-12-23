@@ -1,6 +1,8 @@
 """The dataset, `output/data/dataset.csv`, made of the downloaded files of ESIOS."""
 
 import collections
+import datetime as dt
+from typing import NamedTuple
 
 import pandas as pd
 
@@ -41,17 +43,17 @@ def _span(sets):
     """Return the first and the last day that are downloaded and that the dataset has.
 
     It is the period and, before it, the longest lag of the resolved information sets,
-    `sets`, those of the reference included, or, if it is shorter, the week that the
-    naive forecast copies of the week before.
+    `sets` by their names, those of the reference included, or, if it is shorter, the
+    week that the naive forecast copies of the week before.
     """
-    import datetime as dt
-
     from epf.parameters import DEVELOPMENT
     from epf.shared.calendar.days_per_week import DAYS_PER_WEEK
     from epf.shared.information_sets.information import REFERENCE_LAG
 
-    lags = [lag for one in sets for read in one.series.values() for lag in read]
-    lags += [REFERENCE_LAG for one in sets if one.reference]
+    lags = [
+        lag for one in sets.values() for read in one.series.values() for lag in read
+    ]
+    lags += [REFERENCE_LAG for one in sets.values() if one.reference]
     before = dt.timedelta(days=max([*lags, DAYS_PER_WEEK]))
     return DEVELOPMENT[0] - before, DEVELOPMENT[1]
 
@@ -64,18 +66,9 @@ def _in_dataset(sets):
     """
     from epf.shared.information_sets.information import PRICE, SERIES
 
-    read = {PRICE} | {name for one in sets for name in one.series}
-    read |= {one.reference for one in sets if one.reference}
+    read = {PRICE} | {name for one in sets.values() for name in one.series}
+    read |= {one.reference for one in sets.values() if one.reference}
     return {name: row for name, row in SERIES.items() if name in read}
-
-
-# The information sets, which one dataset serves.
-_SETS = tuple(information.every().values())
-
-_SPAN = _span(_SETS)
-
-# Each series of the dataset, a column.
-_SERIES = _in_dataset(_SETS)
 
 
 def _served(number, kind, anchor):
@@ -83,20 +76,43 @@ def _served(number, kind, anchor):
     return _Indicator(number, kind.aggregation, kind.geography, kind.only, anchor)
 
 
-# Each indicator, by the name of its folder. The anchor is the first, because
-# `_indicators` must read it before the ones anchored to it.
-_INDICATORS = {
-    _ANCHOR: _served(_ANCHOR_ID, information.KINDS["schedule"], None),
-    **{
-        _FOLDER.format(series=name, id=number): _served(
-            number,
-            information.kind_of(name),
-            _ANCHOR if information.kind_of(name).anchored else None,
-        )
-        for name, row in _SERIES.items()
-        for number in row.ids
-    },
-}
+def _asked(series):
+    """Return each indicator of the dataset's `series`, by the name of its folder.
+
+    The anchor is the first, because `_indicators` must read it before the ones anchored
+    to it.
+    """
+    return {
+        _ANCHOR: _served(_ANCHOR_ID, information.KINDS["schedule"], None),
+        **{
+            _FOLDER.format(series=name, id=number): _served(
+                number,
+                information.kind_of(name),
+                _ANCHOR if information.kind_of(name).anchored else None,
+            )
+            for name, row in series.items()
+            for number in row.ids
+        },
+    }
+
+
+class _Contents(NamedTuple):
+    """What the dataset is made of, whatever information set reads it.
+
+    The first and the last day it has, `span`; each of its `series`, a column, with its
+    row of `SERIES`; and each of their `indicators`, by the name of its folder.
+    """
+
+    span: tuple[dt.date, dt.date]
+    series: dict
+    indicators: dict
+
+
+def _contents():
+    """Return what the dataset is made of: one serves every information set."""
+    sets = information.every()
+    series = _in_dataset(sets)
+    return _Contents(_span(sets), series, _asked(series))
 
 
 def download():
@@ -107,17 +123,18 @@ def download():
     each indicator and each file that ESIOS refused. If there is any, it ends with a
     refusal that counts them.
     """
-    if not any(esios.missing(paths.DOWNLOADS / name, _SPAN) for name in _INDICATORS):
+    span, _, indicators = _contents()
+    if not any(esios.missing(paths.DOWNLOADS / name, span) for name in indicators):
         sys.tell(
-            f"The {len(_INDICATORS)} indicators are already downloaded from {_SPAN[0]} "
-            f"to {_SPAN[1]}"
+            f"The {len(indicators)} indicators are already downloaded from {span[0]} "
+            f"to {span[1]}"
         )
         return
     key = _api_key("ESIOS_KEY")
     sys.tell("Downloading the data from ESIOS\n")
     refused = []
-    for name, indicator in _INDICATORS.items():
-        refused += _refused(name, indicator, key)
+    for name, indicator in indicators.items():
+        refused += _refused(name, indicator, span, key)
     if refused:
         files = counted.with_first(
             len(refused), "file", "files", paths.relative(refused[0])
@@ -125,12 +142,12 @@ def download():
         raise Refusal(f"could not download {files}")
 
 
-def _refused(name, indicator, key):
+def _refused(name, indicator, span, key):
     """Return the files ESIOS refused of what an indicator, `name`, still lacks.
 
-    It downloads the others, and says how many they are and each one refused.
+    It downloads the others of `span`, and says how many they are and each one refused.
     """
-    written, failed = _fetch(indicator, paths.DOWNLOADS / name, _SPAN, key)
+    written, failed = _fetch(indicator, paths.DOWNLOADS / name, span, key)
     for path, status in failed:
         sys.tell(f"error: could not download {paths.relative(path)}: HTTP {status}")
     files = counted.counted(written, "file downloaded", "files downloaded")
@@ -138,20 +155,20 @@ def _refused(name, indicator, key):
     return [path for path, _ in failed]
 
 
-def _indicators(directory):
-    """Read each indicator of `directory` in days by hours, by its name.
+def _indicators(directory, asked, span):
+    """Read each indicator `asked` of `directory` in days by hours, by its name.
 
-    It also returns the files read. An anchor must precede in `_INDICATORS` the
-    indicators anchored to it. An indicator that the reader refuses is refused with its
-    name, and so is one without any value of its geography in the years read, without
-    interpreting why.
+    It also returns the files read, a year of `span` each. An anchor must precede in
+    `asked` the indicators anchored to it. An indicator that the reader refuses is
+    refused with its name, and so is one without any value of its geography in the years
+    read, without interpreting why.
     """
     from epf.build import hourly
 
-    anchors = {indicator.anchor for indicator in _INDICATORS.values()} - {None}
+    anchors = {indicator.anchor for indicator in asked.values()} - {None}
     published, frames, read = {}, {}, []
-    for name, indicator in _INDICATORS.items():
-        found = esios.files(directory / name, _SPAN)
+    for name, indicator in asked.items():
+        found = esios.files(directory / name, span)
         try:
             values = _admissible(_values(found), indicator)
         except Refusal as refusal:
@@ -171,27 +188,27 @@ def _indicators(directory):
     return frames, read
 
 
-def _series(frames):
-    """Return each series in days by hours.
+def _series(frames, series, span):
+    """Return each of the dataset's `series` in days by hours, within `span`.
 
     `frames` are the indicators, by the name of their folder.
     """
     return {
         name: _summed(
-            [frames[_FOLDER.format(series=name, id=number)] for number in row.ids]
+            [frames[_FOLDER.format(series=name, id=number)] for number in row.ids], span
         )
-        for name, row in _SERIES.items()
+        for name, row in series.items()
     }
 
 
-def _summed(parts):
+def _summed(parts, span):
     """Return a series, the sum of its indicators, `parts`, in days by hours.
 
-    It goes from its first day within `_SPAN` to the last without any day missing: a day
+    It goes from its first day within `span` to the last without any day missing: a day
     that none of its indicators published, like that of the blackout, is left empty.
     """
     total = sum(parts[1:], parts[0])
-    total = total.loc[pd.Timestamp(_SPAN[0]) : pd.Timestamp(_SPAN[1])]
+    total = total.loc[pd.Timestamp(span[0]) : pd.Timestamp(span[1])]
     return total.reindex(
         pd.date_range(total.index[0], total.index[-1], freq="D", name="day")
     )
@@ -245,7 +262,7 @@ def _write(rows, read):
             float_precision="round_trip",
             encoding="utf-8",
         ),
-        {name: _gaps(name) for name in _SERIES},
+        {name: _gaps(name) for name in rows.columns.drop([_DAY, _HOUR])},
     )
     partial.replace(paths.DATASET)
     record = {
@@ -266,8 +283,9 @@ def main():
     """
     from epf.build import figures, outliers, series_figure, title
 
-    frames, read = _indicators(paths.DOWNLOADS)
-    found = _series(frames)
+    contents = _contents()
+    frames, read = _indicators(paths.DOWNLOADS, contents.indicators, contents.span)
+    found = _series(frames, contents.series, contents.span)
     _write(_table(found), read)
     for name, frame in found.items():
         (paths.DATA_FIGURES / name).mkdir(parents=True, exist_ok=True)
