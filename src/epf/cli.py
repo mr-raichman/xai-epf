@@ -20,13 +20,13 @@ def _timed(step, *handed):
 
 
 def _do_download():
-    from epf.dataset.build import download
+    from epf.build import download
 
     download()
 
 
 def _do_dataset():
-    from epf.dataset.build import main
+    from epf.build import main
 
     main()
 

@@ -4,7 +4,7 @@ import pandas as pd
 import pytest
 
 from epf import Refusal
-from epf.dataset.hourly import _repair_dst, hourly
+from epf.build.hourly import _repair_dst, hourly
 
 MARKET_TIMEZONE = "Europe/Madrid"
 
@@ -183,7 +183,7 @@ def test_an_unknown_length_fails_loudly():
 
 def test_a_year_missing_from_a_download_is_refused(tmp_path):
     """Un any que faltés d'un indicador del programa es llegia com un any de zeros."""
-    from epf.dataset.esios import files
+    from epf.build.esios import files
 
     for year in (2018, 2020):
         (tmp_path / f"{year}.json").write_text("{}", encoding="utf-8")

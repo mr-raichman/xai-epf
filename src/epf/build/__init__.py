@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 
 from epf import Refusal, information, paths
-from epf.dataset import esios
+from epf.build import esios
 from epf.hours_per_day import HOURS_PER_DAY
 from epf.information import KINDS
 from epf.outside import json
@@ -153,7 +153,7 @@ def _indicators(directory):
     seu nom, i també un sense cap valor de la seva geografia als anys llegits, sense
     interpretar per què.
     """
-    from epf.dataset import hourly
+    from epf.build import hourly
 
     anchors = {indicator.anchor for indicator in _INDICATORS.values()} - {None}
     published, frames, read = {}, {}, []
@@ -264,8 +264,7 @@ def main():
     El comprova i l'escriu, i en desa les figures i l'estudi d'outliers de cada sèrie.
     Refusa el que refusen el lector d'ESIOS o les comprovacions.
     """
-    from epf.dataset import figures, series_figure, title
-    from epf.dataset.check import outliers
+    from epf.build import figures, outliers, series_figure, title
 
     frames, read = _indicators(paths.DOWNLOADS)
     found = _series(frames)
@@ -398,7 +397,7 @@ def _fetch(indicator, folder, span, key):
     """
     import pathlib
 
-    from epf.dataset.esios import missing
+    from epf.build.esios import missing
     from epf.outside import requests
 
     folder = pathlib.Path(folder)

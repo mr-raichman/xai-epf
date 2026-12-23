@@ -154,7 +154,7 @@ def downloaded(tmp_path, monkeypatch):
 
     El conjunt és un preu de tres dies que val `0.1 + 0.2` a la primera hora.
     """
-    from epf.dataset import build as dataset
+    from epf import build as dataset
 
     monkeypatch.setattr(paths, "DOWNLOADS", tmp_path / "downloads")
     monkeypatch.setattr(paths, "DATA", tmp_path / "data")
