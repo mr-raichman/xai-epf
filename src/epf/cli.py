@@ -8,6 +8,7 @@ import time
 from typing import NamedTuple
 
 from epf import Refusal
+from epf.door import Door
 from epf.grammar import Action, Command, Option, Subject
 from epf.outside.sys import tell
 
@@ -19,27 +20,27 @@ def _timed(step, *handed):
     tell("Finished")
 
 
-def _do_download():
+def _do_download(door: Door):
     from epf.build import download
 
-    download()
+    download(door)
 
 
-def _do_dataset():
+def _do_dataset(door: Door):
     from epf.build import main
 
-    main()
+    main(door)
 
 
 # `import epf.run` rather than `from epf import run`: the subject's function is `_run`,
 # and `epf.run` is the unit that holds a pass.
-def _do_run(arguments):
+def _do_run(door: Door, arguments):
     import epf.run
 
-    epf.run.main(arguments)
+    epf.run.main(door, arguments)
 
 
-def _do_figures(arguments):
+def _do_figures(door: Door, arguments):
     """Draw the figures of the pass of its kind again, the command `epf figures`.
 
     Of measurement, or lean with `--lean`, of the information set `--set`, and of
@@ -47,33 +48,34 @@ def _do_figures(arguments):
     there is no pass.
     """
     from epf.shared import pass_names, paths
+    from epf.shared.family_folders import pass_files
     from epf.shared.figures import draw
     from epf.shared.information_sets import resolved_set
 
     set_name = resolved_set.resolved(arguments.set_name).name
-    found = pass_names.named_runs(arguments.lean, set_name)
+    found = pass_names.names(door, arguments.lean, set_name)
     if not found:
         kind = "lean" if arguments.lean else "measurement"
         runs = paths.relative(paths.runs(arguments.lean, set_name))
         raise Refusal(f"no {kind} pass in {runs}/")
-    where = found[-1]
-    tell(f"Pass {where.name}\n")
-    draw(where)
+    tell(f"Pass {found[-1]}\n")
+    where = paths.runs(arguments.lean, set_name) / found[-1]
+    draw(door, where, *pass_files.read(door, where))
 
 
-def _do_start(arguments):
+def _do_start(door: Door, arguments):
     steps = (
         ("download", _do_download),
         ("dataset", _do_dataset),
-        ("run", lambda: _do_run(arguments)),
+        ("run", lambda door: _do_run(door, arguments)),
     )
     for position, (name, step) in enumerate(steps):
-        step()
+        step(door)
         if position < len(steps) - 1:
-            _notify(name)
+            _notify(door, name)
 
 
-def _notify(name):
+def _notify(door: Door, name):
     """Run the program the environment names with the subject's name, if it names one.
 
     One that cannot be run is told.
@@ -81,49 +83,49 @@ def _notify(name):
     from epf.outside import epf_notify
 
     try:
-        epf_notify.called(name)
+        epf_notify.called(door, name)
     except OSError as error:
         tell(f"error: could not notify the end of {name}: {error}")
 
 
-def _download(typed):
-    typed.run(_fetch)
+def _download(door: Door, typed):
+    typed.run(_fetch, door)
 
 
-def _fetch():
-    _timed(_do_download)
+def _fetch(door: Door):
+    _timed(_do_download, door)
 
 
-def _dataset(typed):
-    typed.run(_build)
+def _dataset(door: Door, typed):
+    typed.run(_build, door)
 
 
-def _build():
-    _timed(_do_dataset)
+def _build(door: Door):
+    _timed(_do_dataset, door)
 
 
-def _run(typed):
-    typed.run(_train, typed)
+def _run(door: Door, typed):
+    typed.run(_train, door, typed)
 
 
-def _train(typed):
-    _timed(_do_run, _read(typed, _train))
+def _train(door: Door, typed):
+    _timed(_do_run, door, _read(typed, _train))
 
 
-def _figures(typed):
-    typed.run(_draw, typed)
+def _figures(door: Door, typed):
+    typed.run(_draw, door, typed)
 
 
-def _draw(typed):
-    _timed(_do_figures, _read(typed, _draw))
+def _draw(door: Door, typed):
+    _timed(_do_figures, door, _read(typed, _draw))
 
 
-def _start(typed):
-    typed.run(_chain, typed)
+def _start(door: Door, typed):
+    typed.run(_chain, door, typed)
 
 
-def _chain(typed):
-    _timed(_do_start, _read(typed, _chain))
+def _chain(door: Door, typed):
+    _timed(_do_start, door, _read(typed, _chain))
 
 
 class _Arguments(NamedTuple):
@@ -270,7 +272,7 @@ _COMMAND = Command(
 
 
 def main():
-    """Run the words typed and return the exit status.
+    """Run the words typed, with one door built here, and return the exit status.
 
     It is 0 where they ran, 2 where refused, the machine running out of memory or of
     disk among it, 1 where the person answered no and 130 where stopped with Ctrl+C. A
@@ -285,7 +287,7 @@ def main():
 
     signal.stop_at_interrupt()
     try:
-        run(_COMMAND, sys.argv[1:])
+        run(_COMMAND, sys.argv[1:], Door())
     except Refusal as refusal:
         tell(f"error: {refusal}")
         return 2

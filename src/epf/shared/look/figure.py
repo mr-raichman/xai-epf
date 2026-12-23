@@ -5,6 +5,10 @@ the rest is chosen here: each colour, width and opacity, what a dense layer beco
 size of a figure and of its panels, and the file a figure is saved to.
 """
 
+from pathlib import Path
+
+from epf.door import Door
+
 # The font of all the text of the figures, the thesis's, and the one that replaces it
 # where it is not there, which is meant to have its sizes: the text measured with it
 # fits the same when the thesis sets it in the first.
@@ -369,9 +373,9 @@ def panel_grid(
     return _drawing(rows, per_row, height, count, shared_x=shared_x, shared_y=shared_y)
 
 
-def save(drawing, folder, name):
+def save(door: Door, drawing, folder: Path, name):
     """Save a figure in `folder/<name>.svg`.
 
     It puts the thesis's separators on the digits of the axes.
     """
-    drawing.save(folder / f"{name}.svg", catalan)
+    door.write(folder / f"{name}.svg", drawing.svg(catalan))

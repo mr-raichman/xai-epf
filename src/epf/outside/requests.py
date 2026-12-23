@@ -4,6 +4,12 @@ The service answers each query with a file of values, which this module keeps wh
 where it is told. What it hands up is the answers it was refused.
 """
 
+import datetime as dt
+from collections.abc import Sequence
+from pathlib import Path
+
+from epf.door import Door
+
 _URL = "https://api.esios.ree.es/indicators/"
 _ACCEPT = "application/json; application/vnd.esios-api-v1+json"
 
@@ -11,7 +17,13 @@ _ACCEPT = "application/json; application/vnd.esios-api-v1+json"
 _TIMEOUT = 600
 
 
-def fetched(key, indicator, aggregation, queries):
+def fetched(
+    door: Door,
+    key: str,
+    indicator: int,
+    aggregation: str,
+    queries: Sequence[tuple[dt.date, dt.date, Path]],
+) -> list[tuple[Path, int]]:
     """Keep the service's answer to each query, and return those it did not answer.
 
     `key` is the person's key of the service, `indicator` the number of what is asked
@@ -22,8 +34,6 @@ def fetched(key, indicator, aggregation, queries):
     `path` and the HTTP status, in order.
     """
     import requests
-
-    from epf.shared.whole_files.write_whole import write_whole
 
     refused = []
     with requests.Session() as session:
@@ -45,8 +55,7 @@ def fetched(key, indicator, aggregation, queries):
             ):
                 refused.append((path, response.status_code))
                 continue
-            path.parent.mkdir(parents=True, exist_ok=True)
-            write_whole(path, response.text)
+            door.write(path, response.text)
     return refused
 
 

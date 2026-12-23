@@ -3,12 +3,16 @@
 Drawn from a fitted model the pass saved.
 """
 
+from pathlib import Path
+
+from epf.door import Door
+
 # Panels per row of the dependence, and the height of each one over its width.
 _DEPENDENCE_PER_ROW = 2
 _DEPENDENCE_ASPECT = 3.5 / 4.5
 
 
-def dependence(folder, seed, model, main, secondary, colour):
+def dependence(door: Door, folder: Path, seed, model, main, secondary, colour):
     """Draw the contribution of each series with a panel against its value.
 
     The points, of `colour`, the family's colour, and the fitted line are of the fitted
@@ -42,7 +46,7 @@ def dependence(folder, seed, model, main, secondary, colour):
     drawing.ylabel(
         unit_label("contribució", contribution_unit.unit(model)), AXIS_TEXT_SIZE
     )
-    save(drawing, folder, "dependence")
+    save(door, drawing, folder, "dependence")
 
 
 def _against_value(panel, model, values, name, colour):

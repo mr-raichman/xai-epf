@@ -1,5 +1,8 @@
 """The figures of the interactions a fitted model saved, one per series."""
 
+from pathlib import Path
+
+from epf.door import Door
 from epf.shared.look import figure, figure_labels
 
 # Panels of the interactions per row, and the height of each one over its width.
@@ -7,7 +10,7 @@ _INTERACTIONS_PER_ROW = 2
 _INTERACTIONS_ASPECT = 3 / 4
 
 
-def interaction_figures(folder, seed, model, main, colour):
+def interaction_figures(door: Door, folder: Path, seed, model, main, colour):
     """Draw the interactions of each series with a panel of a fitted model, `model`.
 
     It is that of the seed `seed` of the family in `folder`, at its rows of
@@ -36,7 +39,7 @@ def interaction_figures(folder, seed, model, main, colour):
         whole = values[rows, group_members.members(model, name).item()]
         partners = _partners(main, folder.name, seed, name)
         drawing = _of_series(name, whole, by_group, partners, coloured, colour, unit)
-        figure.save(drawing, folder, f"interactions_{name}")
+        figure.save(door, drawing, folder, f"interactions_{name}")
 
 
 def _partners(main, family, seed, name):

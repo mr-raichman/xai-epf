@@ -1,7 +1,9 @@
 """An ESIOS indicator's downloaded files, one a year: those a span misses or reads."""
 
 import datetime as dt
-import pathlib
+from pathlib import Path
+
+from epf.door import Door
 
 # Time after the last day that is read of a year, from which on its file is taken as
 # complete.
@@ -24,17 +26,17 @@ def _periods(span):
         yield str(year), dt.date(year, 1, 1), last, min(last, span[1])
 
 
-def _is_complete(path, last):
+def _is_complete(door: Door, path: Path, last):
     """Say whether `path` was downloaded long enough after `last`, its last day read."""
     from epf.outside import zoneinfo
 
-    if not path.exists():
+    if not door.exists(path):
         return False
     closed = zoneinfo.market_midnight(last + dt.timedelta(days=1)) + _PUBLICATION_MARGIN
-    return zoneinfo.market_time(path.stat().st_mtime) >= closed
+    return zoneinfo.market_time(door.modified(path)) >= closed
 
 
-def missing(folder, span):
+def missing(door: Door, folder: Path, span):
     """Return each year of `span` that `folder` does not hold complete.
 
     Of each one, the name of the file, the first day and the last. `span` is the first
@@ -43,11 +45,11 @@ def missing(folder, span):
     return [
         (name, first, last)
         for name, first, last, read in _periods(span)
-        if not _is_complete(pathlib.Path(folder) / f"{name}.json", read)
+        if not _is_complete(door, folder / f"{name}.json", read)
     ]
 
 
-def files(folder, span):
+def files(door: Door, folder: Path, span) -> list[Path]:
     """Return the downloaded files of an indicator, one per year of `span`, in order.
 
     Only the `<year>.json`, and not the `.part` that an interrupted download may have
@@ -57,7 +59,7 @@ def files(folder, span):
     from epf.shared.counted import with_first
     from epf.shared.paths import relative
 
-    found = {int(path.stem): path for path in pathlib.Path(folder).glob("????.json")}
+    found = {int(path.stem): path for path in door.glob(folder, "????.json")}
     absent = [year for year in _years(span) if year not in found]
     # The missing year of an anchored indicator would be read as zeros of the anchor.
     if absent:

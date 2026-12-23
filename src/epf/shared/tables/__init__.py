@@ -4,12 +4,12 @@ They are made from the files the pass saved, and go beside the figures.
 """
 
 import pathlib
+from typing import NamedTuple
 
 import numpy as np
 import pandas as pd
 
-from epf.shared import families
-from epf.shared.family_folders.fitted_files import fitted_files
+from epf.door import Door
 
 # The columns of every file, and those that are integers, which with an empty cell
 # pandas would write as decimals, `3.0`.
@@ -27,98 +27,109 @@ _COLUMNS = (
 )
 _INTEGERS = ("seed", "rank", "hour")
 
+# The scores each fitted model's file carries.
+_SCORES = ("r2", "mae")
 
-def _scores(where):
-    """Return the R² and the MAE of each fitted model of a pass.
 
-    By family, in the families' order, and by `(seed, configuration)`, of those that
-    have any.
+class _Family(NamedTuple):
+    """What the numbers and the figures read of the fitted models of a complete family.
+
+    By `(seed, configuration)`: the R² and the MAE, `scores`; of an interpreted family,
+    what `measures.summarised` returns, without the rows, `summaries`; and of the one
+    that has a day counter, the counter's share, `counters`. By seed: what `_best`
+    returns of its best configuration, `best`; what `_stability` returns of one with
+    some contribution, `stabilities`; and of the first of these alone, the arrays of its
+    first model with some, `first`, which the figures draw.
     """
-    found = {
-        family: {
-            key: _scored(path) for key, path in fitted_files(where / family).items()
-        }
-        for family in families.EVERY
-    }
-    return {family: fits for family, fits in found.items() if fits}
+
+    scores: dict[tuple[int, int], dict[str, float]]
+    summaries: dict[tuple[int, int], dict | None]
+    counters: dict[tuple[int, int], float]
+    best: dict[int, dict]
+    stabilities: dict[int, dict]
+    first: dict[int, dict[str, np.ndarray]]
 
 
-def _scored(path):
-    """Return the R² and the MAE of a fitted model, by its file."""
-    with np.load(path) as model:
-        return {name: model[name].item() for name in ("r2", "mae")}
+def _scored(model):
+    """Return the R² and the MAE of a fitted model, by its arrays."""
+    return {name: model[name].item() for name in _SCORES}
 
 
-def _explained(where, complete, records):
-    """Return what the measures of Part II read from the files of the families.
+def _of_family(door: Door, files, record):
+    """Return what is read of a complete family, each of its `files` read once.
 
-    Of each complete interpreted family, what `measures.summarised` returns of each
-    fitted model, without the rows, and what `_stability` returns of each seed; and of
-    the one that has a day counter, the counter's share of each model.
-    """
-    counters = {
-        family: {
-            key: _counted(path, records[family]["counter"])
-            for key, path in fitted_files(where / family).items()
-        }
-        for family in complete
-        if records[family].get("counter") is not None
-    }
-    models, stabilities = {}, {}
-    for family in complete:
-        if records[family].get("interpreted"):
-            models[family], stabilities[family] = _summaries(
-                where / family, records[family].get("selection", False)
-            )
-    return models, stabilities, counters
-
-
-def _counted(path, counter):
-    """Return the share of the day counter `counter` in a fitted model, by its file."""
-    from epf.shared.tables.measures import counter_share
-
-    with np.load(path) as model:
-        return counter_share(model, counter)
-
-
-def _summaries(folder, selection):
-    """Return the summary of each fitted model of a family, and each seed's stability.
-
-    It reads one file and then the other, and the rows of a seed are not there while
-    the next is read.
+    It reads one file and then the other, and the rows of a seed are not there while the
+    next is read. `record` is the family's.
     """
     import itertools
 
-    models, stabilities = {}, {}
-    files = fitted_files(folder)
+    found = _Family({}, {}, {}, {}, {}, {})
     for seed, fits in itertools.groupby(files.items(), key=lambda fit: fit[0][0]):
-        found, stability = _of_seed(fits, selection)
-        models |= found
-        if stability is not None:
-            stabilities[seed] = stability
-    return models, stabilities
+        _take_seed(door, seed, list(fits), record, found)
+    return found
 
 
-def _of_seed(fits, selection):
-    """Return the summary of each fitted model of a seed, and what `_stability` says.
+def _take_seed(door: Door, seed, fits, record, found):
+    """Put in `found` what is read of the fitted models of a seed, by their `fits`.
 
-    `fits` gives the file of each one. The rows of each model serve the stability alone,
-    and stay out of the summary; without any model with some contribution, it is `None`.
+    The rows of each model serve the seed's stability alone, and leave the summary.
     """
-    found = {key: _summarised(path, selection) for key, path in fits}
-    kept = [summary for summary in found.values() if summary]
-    stability = _stability(kept) if kept else None
+    for (_, rank), path in fits:
+        _take_model(door, path, seed, rank, record, found)
+    kept = [found.summaries[key] for key, _ in fits if found.summaries.get(key)]
+    if kept:
+        found.stabilities[seed] = _stability(kept)
     for summary in kept:
         del summary["rows"]
-    return found, stability
 
 
-def _summarised(path, selection):
-    """Return what `measures.summarised` returns of a fitted model, by its file."""
+def _take_model(door: Door, path: pathlib.Path, seed, rank, record, found):
+    """Put in `found` what is read of the fitted model of a seed and a rank, `path`."""
     from epf.shared.tables import measures
 
-    with np.load(path) as model:
-        return measures.summarised(model, selection=selection)
+    model = door.read_arrays(path)
+    found.scores[seed, rank] = _scored(model)
+    if not rank:
+        found.best[seed] = _best(path, model)
+    if record.get("counter") is not None:
+        share = measures.counter_share(model, record["counter"])
+        found.counters[seed, rank] = share
+    if record.get("interpreted"):
+        selection = record.get("selection", False)
+        summary = measures.summarised(model, selection=selection)
+        found.summaries[seed, rank] = summary
+        if summary and not found.first:
+            found.first[seed] = model
+
+
+def _best(path: pathlib.Path, model):
+    """Return what is read of the best configuration of a seed, by its arrays, `model`.
+
+    Its test days, `days`, and the prediction and the price of each one, `predicted` and
+    `actual`, `(days, 24)`; its training and validation days, `days_training` and
+    `days_validation`; and what it carries of `training_mae` and `training_mse`. It
+    fails if the rows of its file, `path`, are not those of the days it says.
+    """
+    from epf.shared import paths
+    from epf.shared.calendar.hours_per_day import HOURS_PER_DAY
+
+    days = model["days_test"]
+    if model["predicted"].size != len(days) * HOURS_PER_DAY:
+        raise ValueError(
+            f"{paths.relative(path)}: {model['predicted'].size} rows for "
+            f"{len(days)} test days"
+        )
+    return {
+        "days": days,
+        "days_training": model["days_training"],
+        "days_validation": model["days_validation"],
+        "predicted": model["predicted"].reshape(len(days), -1),
+        "actual": model["actual"].reshape(len(days), -1),
+    } | {
+        name: model[name].item()
+        for name in ("training_mae", "training_mse")
+        if name in model
+    }
 
 
 def _ordered(rows):
@@ -133,6 +144,8 @@ def _ordered(rows):
 
 def _keys(row):
     """Return the place of a row's family and its integer keys, -1 an empty one."""
+    from epf.shared import families
+
     family = row.get("family")
     return [
         -1 if family is None else families.EVERY.index(family),
@@ -140,37 +153,27 @@ def _keys(row):
     ]
 
 
-def _written(path, rows):
+def _written(door: Door, path: pathlib.Path, rows):
     """Write the rows of a numbers file, whole or not at all, and return its table."""
-    from epf.shared.whole_files import write_whole
-
     rows = _ordered(rows)
     frame = pd.DataFrame(rows, columns=_COLUMNS)
     for name in _INTEGERS:
         frame[name] = frame[name].astype("Int64")
     # A count, which with the decimals pandas would write as one of them, `3.0`.
     frame["value"] = pd.Series([row["value"] for row in rows], dtype=object)
-    write_whole.write_whole(path, frame.to_csv(index=False, lineterminator="\n"))
+    door.write(path, frame.to_csv(index=False, lineterminator="\n"))
     return frame
 
 
-def _saved(
-    where: pathlib.Path,
-) -> tuple[dict[str, dict], list[str], dict[str, dict]]:
-    """Return what the numbers of the pass `where` are made of.
-
-    The scores of its families, as `_scores` returns them, those that are complete, and
-    the record of each.
-    """
-    from epf.shared.family_folders import completion, family_record
-
-    scores = _scores(where)
-    complete = [family for family in scores if completion.complete(where / family)]
-    records = {family: family_record.read(where / family) for family in scores}
-    return scores, complete, records
+def _scores(door: Door, files):
+    """Return the R² and the MAE of each fitted model of a family, by its `files`."""
+    return {
+        key: _scored(door.read_arrays(path, _SCORES)) for key, path in files.items()
+    }
 
 
 def _main_written(
+    door: Door,
     where: pathlib.Path,
     scores: dict[str, dict],
     complete: list[str],
@@ -181,19 +184,37 @@ def _main_written(
     from epf.shared.tables import metrics
     from epf.shared.tables.dividing import dividing
 
-    denominator = next(iter(dividing(records, records, "main")), None)
+    denominator = next(iter(dividing(scores, records, "main")), None)
     return _written(
-        where / PART_I_MAIN, metrics.part_i_main(scores, denominator, complete)
+        door, where / PART_I_MAIN, metrics.part_i_main(scores, denominator, complete)
     )
 
 
-def write_main(where: pathlib.Path) -> None:
-    """Write of the pass `where` only the main metrics of Part I, `part_i_main.csv`."""
-    _main_written(where, *_saved(where))
+def write_main(
+    door: Door,
+    where: pathlib.Path,
+    records: dict[str, dict],
+    files: dict[str, dict[tuple[int, int], pathlib.Path]],
+    complete: list[str],
+) -> None:
+    """Write of the pass `where` only the main metrics of Part I, `part_i_main.csv`.
+
+    `records`, `files` and `complete` are what `pass_files.read` returns of it.
+    """
+    scores = {family: _scores(door, held) for family, held in files.items()}
+    _main_written(door, where, scores, complete, records)
 
 
-def write(where: pathlib.Path) -> dict[str, pd.DataFrame]:
+def write(
+    door: Door,
+    where: pathlib.Path,
+    records: dict[str, dict],
+    files: dict[str, dict[tuple[int, int], pathlib.Path]],
+    complete: list[str],
+) -> tuple[dict[str, pd.DataFrame], dict[str, dict], dict[str, dict]]:
     """Write the numbers of the pass `where` to its files, and return them.
+
+    `records`, `files` and `complete` are what `pass_files.read` returns of it.
 
     Each file has a row per number, with the columns of `_COLUMNS`: the measure; the
     family and, of a measure between two, the other; the seed and the configuration of
@@ -255,9 +276,11 @@ def write(where: pathlib.Path) -> dict[str, pd.DataFrame]:
     `seed` empty, over all; and `counter_share` of each model of the family that has a
     day counter.
 
-    It returns the table of each file by its name.
+    It returns the table of each file by its name; and what the figures read of the same
+    files, each read once: of each complete family, what `_best` returns of each seed,
+    and of each interpreted one, the arrays of its first model with some contribution,
+    by its seed.
     """
-    from epf.shared.family_folders.best_fits import best_fits
     from epf.shared.shared.number_files import (
         PART_I_MAIN,
         PART_I_SECONDARY,
@@ -266,22 +289,39 @@ def write(where: pathlib.Path) -> dict[str, pd.DataFrame]:
     )
     from epf.shared.tables import metrics, part_ii_main, part_ii_secondary
 
-    scores, complete, records = _saved(where)
-    numbers = {PART_I_MAIN: _main_written(where, scores, complete, records)}
-    best = best_fits(where, complete)
+    read = {
+        family: _of_family(door, files[family], records[family]) for family in complete
+    }
+    scores = {
+        family: read[family].scores if family in read else _scores(door, held)
+        for family, held in files.items()
+    }
+    numbers = {PART_I_MAIN: _main_written(door, where, scores, complete, records)}
+    best = {family: found.best for family, found in read.items()}
     numbers[PART_I_SECONDARY] = _written(
+        door,
         where / PART_I_SECONDARY,
         metrics.part_i_secondary(best, records) + metrics.part_i_tests(best),
     )
-    models, stabilities, counters = _explained(where, complete, records)
+    interpreted = {
+        family: found
+        for family, found in read.items()
+        if records[family].get("interpreted")
+    }
+    summaries = {family: found.summaries for family, found in interpreted.items()}
     numbers[PART_II_MAIN] = _written(
-        where / PART_II_MAIN, part_ii_main.part_ii_main(models, records)
+        door, where / PART_II_MAIN, part_ii_main.part_ii_main(summaries, records)
     )
+    stabilities = {family: found.stabilities for family, found in interpreted.items()}
+    counters = {
+        family: found.counters for family, found in read.items() if found.counters
+    }
     numbers[PART_II_SECONDARY] = _written(
+        door,
         where / PART_II_SECONDARY,
-        part_ii_secondary.part_ii_secondary(models, stabilities, counters),
+        part_ii_secondary.part_ii_secondary(summaries, stabilities, counters),
     )
-    return numbers
+    return numbers, best, {family: found.first for family, found in interpreted.items()}
 
 
 def _stability(models):

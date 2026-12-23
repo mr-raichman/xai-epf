@@ -1,6 +1,9 @@
 """The file of a fitted model: checked, scored and written whole or not at all."""
 
+from pathlib import Path
+
 from epf import Refusal
+from epf.door import Door
 
 
 def _days(index):
@@ -8,12 +11,12 @@ def _days(index):
     return index.to_numpy().astype("datetime64[D]")
 
 
-def save_model(path, parts, explained, fitted, rank):
+def save_model(door: Door, path: Path, parts, explained, fitted, rank):
     """Check, score and save a fitted model, `fitted`, with its partition.
 
-    A file with a name is always a whole fitted model and, of an explained family, one
-    that returns what it explains: the explanation must return the prediction before it
-    is written, and the sums are made again on what was written; one that does not is
+    The file is always a whole fitted model and, of an explained family, one that
+    returns what it explains: the explanation must return the prediction before it is
+    saved, and the sums are made again on what the file will hold; one that does not is
     refused. `explained` are the explained days, and `None` in a family that explains
     nothing, which saves none and is not checked. The scores are the R² and the MAE. The
     tables of more than one dimension are saved in `float32`. `rank` is the rank of the
@@ -21,9 +24,9 @@ def save_model(path, parts, explained, fitted, rank):
     """
     import numpy as np
 
+    from epf.door import packed
     from epf.run.record.explanation import read_back
     from epf.run.record.scored import scored
-    from epf.shared.whole_files import partial_file
 
     if explained is not None:
         _check(fitted, rank)
@@ -46,12 +49,9 @@ def save_model(path, parts, explained, fitted, rank):
             if value.dtype.kind == "f" and value.ndim > 1
             else value
         )
-    path.parent.mkdir(parents=True, exist_ok=True)
-    partial = partial_file.partial(path)
-    with open(partial, "wb") as handle:
-        np.savez(handle, **arrays)
+    content = packed(arrays)
     if fitted.stored is not None:
-        distance, margin = read_back(partial, fitted.stored, fitted.tolerance)
+        distance, margin = read_back(content, fitted.stored, fitted.tolerance)
         # `not ... <=` and not `>`, so that a NaN is refused too.
         if not distance <= margin:
             raise Refusal(
@@ -59,7 +59,7 @@ def save_model(path, parts, explained, fitted, rank):
                 f"the prediction: it strays {distance:.2g} from it, more than the "
                 f"margin of {margin:.2g}"
             )
-    partial.replace(path)
+    door.write(path, content)
 
 
 def _check(fitted, rank):

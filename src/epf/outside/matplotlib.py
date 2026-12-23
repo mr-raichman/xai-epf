@@ -274,17 +274,19 @@ class _Drawing:
             ncols=columns,
         )
 
-    def save(self, path, written):
-        """Save the drawing to the file `path`, as SVG.
+    def svg(self, written):
+        """Return the drawing as an SVG file holds it.
 
         The numbers of the axes of numbers are written as `written` does, as are those
         of a colour bar; an axis of dates or of names has its own format.
         """
+        from epf.outside import io
+
         every = self._figure.axes
         for axis in [axes.xaxis for axes in every] + [axes.yaxis for axes in every]:
             if type(axis.get_major_formatter()) is ScalarFormatter:
                 axis.set_major_formatter(_Numbers(written))
-        self._figure.savefig(path)
+        return io.written(lambda file: self._figure.savefig(file, format="svg"))
 
 
 class _Panel:

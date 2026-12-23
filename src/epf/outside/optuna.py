@@ -4,9 +4,12 @@ A study is the trials of one family on one seed. Its answers are numbers, texts 
 trials as plain answers, never an object of Optuna.
 """
 
+from pathlib import Path
 from typing import Any, NamedTuple, override
 
 import optuna
+
+from epf.door import Door
 
 
 class _Done(NamedTuple):
@@ -26,7 +29,7 @@ def quiet():
     optuna.logging.set_verbosity(optuna.logging.WARNING)
 
 
-def created(store, family, seed, grid):
+def created(door: Door, store: Path, family, seed, grid):
     """Return the study of `family` on `seed` kept in the file `store`, made if absent.
 
     `grid` is the points to try, `{name: values}`, each given once to a trial in an
@@ -37,12 +40,15 @@ def created(store, family, seed, grid):
     """
     from epf.shared.seeded import seeded
 
+    door.mkdir(store.parent)
     study = optuna.create_study(
         study_name=_name(family, seed),
         direction="minimize",
         storage=_storage(store),
         load_if_exists=True,
     )
+    # Optuna writes the file by itself, and not through the door.
+    door.end_moment()
     if grid is not None:
         study.sampler = _Grid(
             {name: list(values) for name, values in grid.items()},
@@ -57,7 +63,7 @@ def created(store, family, seed, grid):
     return _Study(study)
 
 
-def loaded(store, family, seed):
+def loaded(store: Path, family, seed):
     """Return the study of `family` on `seed` the file `store` must already hold."""
     return _Study(
         optuna.load_study(study_name=_name(family, seed), storage=_storage(store))
@@ -81,7 +87,7 @@ def _name(family, seed):
     return f"{family}_seed_{seed}"
 
 
-def _storage(store):
+def _storage(store: Path):
     """Return the address Optuna has of the file `store`."""
     # The path with `/`, which the URL of SQLite takes on Windows too.
     return f"sqlite:///{store.as_posix()}"

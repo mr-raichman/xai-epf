@@ -6,6 +6,7 @@ The report refuses nothing and carries no threshold.
 import numpy as np
 
 from epf.build import hourly_rows
+from epf.door import Door
 from epf.shared import paths
 from epf.shared.look import figure
 
@@ -73,14 +74,14 @@ def _highest(scores):
     return np.argsort(flat)[-_HIGHEST:]
 
 
-def report(name, frame):
+def report(door: Door, name, frame):
     """Score each value of a series against its neighbours and save the highest.
 
     Of each neighbourhood, the adjacent hours of the chronological series, `hours`, and
     the same hour of the surrounding days, `days`, it saves the `_HIGHEST` highest
-    scores in `outliers_<series>.csv`, in the folder of the series, which must already
-    be there, each with the value and the median and the MAD of its window. It returns
-    all the scores of each neighbourhood, in days by hours, to draw them.
+    scores in `outliers_<series>.csv`, in the folder of the series, each with the value
+    and the median and the MAD of its window. It returns all the scores of each
+    neighbourhood, in days by hours, to draw them.
     """
     import pandas as pd
 
@@ -124,11 +125,9 @@ def report(name, frame):
                 }
             )
         )
-    pd.concat(rows).to_csv(
+    door.write(
         paths.DATA_FIGURES / name / f"{_OUTLIERS.format(series=name)}.csv",
-        index=False,
-        lineterminator="\n",
-        encoding="utf-8",
+        pd.concat(rows).to_csv(index=False, lineterminator="\n").encode(),
     )
     return by_hours, by_days
 
@@ -139,7 +138,7 @@ def _style(panel, title):
     panel.logarithmic(_LINEAR_UP_TO)
 
 
-def draw(name, title, frame, by_hours, by_days):
+def draw(door: Door, name, title, frame, by_hours, by_days):
     """Draw the outlier scores of a series in `outliers_<series>.svg`.
 
     `title` is the name of the series in the figures. In the folder of the series: those
@@ -211,4 +210,5 @@ def draw(name, title, frame, by_hours, by_days):
     drawing.ylabel(
         unit_label.unit_label("distància a la mediana", "MAD"), figure.AXIS_TEXT_SIZE
     )
-    figure.save(drawing, paths.DATA_FIGURES / name, _OUTLIERS.format(series=name))
+    folder = paths.DATA_FIGURES / name
+    figure.save(door, drawing, folder, _OUTLIERS.format(series=name))

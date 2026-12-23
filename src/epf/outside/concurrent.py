@@ -2,8 +2,10 @@
 
 import concurrent.futures
 
+from epf.door import Door
 
-def make_pool(workers, started, argument, environment, broken):
+
+def make_pool(door: Door, workers, started, argument, environment, broken):
     """Return a pool of `workers` processes, each starting with `started(argument)`.
 
     Each process inherits the variables of `environment`, `{name: value}`, set in this
@@ -11,7 +13,7 @@ def make_pool(workers, started, argument, environment, broken):
     run or end for it is handed up as `broken(line, trace)`, `line` being the class and
     the message of the error and `trace` its traceback, both as text.
     """
-    return _Pool(workers, started, argument, environment, broken)
+    return _Pool(door, workers, started, argument, environment, broken)
 
 
 class _Pool:
@@ -22,31 +24,22 @@ class _Pool:
     label of its own, by which it is told.
     """
 
-    def __init__(self, workers, started, argument, environment, broken):
+    def __init__(self, door: Door, workers, started, argument, environment, broken):
         import os
 
         # Before any process starts: each, with `spawn`, is a new interpreter that reads
         # what its variables say as it loads NumPy, LightGBM and TensorFlow.
         os.environ.update(environment)
-        self._executor = concurrent.futures.ProcessPoolExecutor(
-            workers,
-            initializer=started,
-            initargs=(argument,),
-            # A new process for each task: for each training step it traces, TensorFlow
-            # registers a gradient that it never deletes and that keeps the network's
-            # variables. A pool with a limit of tasks per process starts them with
-            # `spawn`, each a new interpreter.
-            max_tasks_per_child=1,
-        )
+        self._opened = door.make_pool(workers, started, (argument,))
         self._broken = broken
         self._running = {}
 
     def __enter__(self):
-        self._executor.__enter__()
+        self._executor = self._opened.__enter__()
         return self
 
     def __exit__(self, *exception):
-        return self._executor.__exit__(*exception)
+        return self._opened.__exit__(*exception)
 
     def __len__(self):
         return len(self._running)

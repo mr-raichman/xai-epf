@@ -9,6 +9,9 @@ and the fingerprints of what made it. Once a seed has all its trials, its record
 them all, from the best, in the form a fit takes them.
 """
 
+from pathlib import Path
+
+from epf.door import Door
 from epf.parameters import PROJECT_SEED
 from epf.shared import writable
 
@@ -81,7 +84,7 @@ def made_otherwise(study, columns, built, seed, searcher, matrices):
     return None
 
 
-def opened(store, family, searcher, seed, columns, built, matrices):
+def opened(door: Door, store: Path, family, searcher, seed, columns, built, matrices):
     """Return the study of a family in a seed, and create it if it is not there yet.
 
     `searcher` is the `Searcher` of the family's model, `columns` the columns of the
@@ -93,7 +96,7 @@ def opened(store, family, searcher, seed, columns, built, matrices):
     from epf.outside import optuna
     from epf.shared import paths
 
-    study = optuna.created(store, family, seed, searcher.grid)
+    study = optuna.created(door, store, family, seed, searcher.grid)
     if not study.count():
         study.keep("made_on", _made_on(columns, built, seed))
         study.keep("space", writable.plain(searcher.space))

@@ -4,8 +4,11 @@ Only the parent writes to the terminal, where the block could not be written aga
 line of a process fell into it.
 """
 
+from pathlib import Path
+
 from epf import Refusal
-from epf.outside import multiprocessing, os, traceback
+from epf.door import Door
+from epf.outside import multiprocessing, traceback
 
 # Seconds the parent waits for some task to return before looking again. Where a wait
 # cannot be interrupted, as the acquiring of a lock outside POSIX according to the
@@ -47,7 +50,7 @@ def _environment(threads):
     }
 
 
-def _started(log):
+def _started(log: Path):
     """Prepare a process of the pool, with its output to `log`.
 
     The process takes no notice of a Ctrl+C, since the parent stops it, and ends when
@@ -59,11 +62,14 @@ def _started(log):
     # process would go on to the next one.
     signal.ignore_interrupt()
     threading.background(_orphaned)
-    os.append_output_to(log)
+    # The process has a door of its own, that of the pass being in the parent.
+    Door().append_output(log)
 
 
 def _orphaned():
     """End this process when its parent is gone: none would collect anything from it."""
+    from epf.outside import os
+
     multiprocessing.wait_for_parent()
     os.exit_now(1)
 
@@ -89,23 +95,21 @@ def _task(function, *arguments):
         raise _Failure(f"{type(error).__name__}: {error}", trace) from error
 
 
-def _logged(log, label, message, trace):
+def _logged(door: Door, log: Path, label, message, trace):
     """Add to `log` the failure of a task, `label`.
 
     A refusal, without `trace`, by its message, which the block cuts at the terminal's
     width; any other failure, by its traceback.
     """
-    from epf.run import workers_log
-
     family, seed, kind, number = label
-    workers_log.add(
-        log,
-        f"{family} seed {seed} {kind} {number} failed:"
-        + (f" {message}\n" if trace is None else f"\n{trace}"),
-    )
+    failed = f"{family} seed {seed} {kind} {number} failed:"
+    if trace is None:
+        door.append(log, [f"{failed} {message}"])
+    else:
+        door.append(log, [failed, trace.removesuffix("\n")])
 
 
-def _fed(pool, tasks, workers, block, log, on_failure):
+def _fed(door: Door, pool, tasks, workers, block, log: Path, on_failure):
     """Give the pool tasks from `tasks` until `workers` of them are running.
 
     It stops before if `tasks` runs out or gives `None`. It counts each task in `block`
@@ -121,7 +125,7 @@ def _fed(pool, tasks, workers, block, log, on_failure):
         label, function, arguments = task
         error = pool.submit(label, _task, function, *arguments)
         if error is not None:
-            _logged(log, label, error.line, error.trace)
+            _logged(door, log, label, error.line, error.trace)
             if on_failure is not None:
                 on_failure(label)
             block.stop(label[0], label[1], error.line)
@@ -137,7 +141,15 @@ def _settled(pool):
 
 
 def done(
-    tasks, workers, threads, log, block, on_return=None, on_failure=None, on_bug=None
+    door: Door,
+    tasks,
+    workers,
+    threads,
+    log: Path,
+    block,
+    on_return=None,
+    on_failure=None,
+    on_bug=None,
 ):
     """Run the tasks in `workers` processes of `threads` threads each.
 
@@ -162,14 +174,13 @@ def done(
     """
     from epf.outside import concurrent
 
-    log.parent.mkdir(parents=True, exist_ok=True)
     tasks = iter(tasks)
     results, broken = {}, False
     with concurrent.make_pool(
-        workers, _started, str(log), _environment(threads), _Undone
+        door, workers, _started, log, _environment(threads), _Undone
     ) as pool:
         try:
-            broken = _fed(pool, tasks, workers, block, log, on_failure)
+            broken = _fed(door, pool, tasks, workers, block, log, on_failure)
             for label, result, error in _settled(pool):
                 family, seed, kind, number = label
                 trace = None
@@ -179,7 +190,7 @@ def done(
                         on_return(label, result)
                     block.advance(family, seed, kind)
                     broken = broken or _fed(
-                        pool, tasks, workers, block, log, on_failure
+                        door, pool, tasks, workers, block, log, on_failure
                     )
                     continue
                 if isinstance(error, Refusal):
@@ -190,7 +201,7 @@ def done(
                     # The pool itself, not the task, as a result that cannot be sent.
                     message = f"{type(error).__name__}: {error}"
                     trace = traceback.told(error)
-                _logged(log, label, message, trace)
+                _logged(door, log, label, message, trace)
                 if on_failure is not None:
                     on_failure(label)
                 if on_bug is not None and not isinstance(error, (Refusal, _Undone)):
@@ -198,7 +209,9 @@ def done(
                     on_bug(error)
                 block.fail(family, seed, message)
                 # After counting the failure, so that the seed gives no more.
-                broken = broken or _fed(pool, tasks, workers, block, log, on_failure)
+                broken = broken or _fed(
+                    door, pool, tasks, workers, block, log, on_failure
+                )
         except BaseException:
             # Without it, leaving the `with` would wait for each process to finish its
             # task.

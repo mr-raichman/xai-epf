@@ -3,6 +3,9 @@
 And which of them a pass is compared by, with the words that tell each one that differs.
 """
 
+from pathlib import Path
+
+from epf.door import Door
 from epf.outside import hashlib
 
 # How each fingerprint that is not the current one is called, that which began the pass
@@ -15,7 +18,7 @@ DIFFERENT = {
 }
 
 
-def _code(package):
+def _code(door: Door, package: Path):
     """Return the fingerprint of a package, the SHA-256 of all its `.py` files.
 
     Each file enters it in the order of its path inside the package, written with `/`,
@@ -24,40 +27,38 @@ def _code(package):
     comment too, changes it.
     """
     found = {
-        path.relative_to(package).as_posix(): path for path in package.rglob("*.py")
+        path.relative_to(package).as_posix(): path
+        for path in door.glob(package, "**/*.py")
     }
     return hashlib.hexdigest(
         chunk
         for name in sorted(found)
         for chunk in (
             name.encode() + b"\n",
-            found[name].read_bytes().replace(b"\r\n", b"\n") + b"\n",
+            door.read_once(found[name]).replace(b"\r\n", b"\n") + b"\n",
         )
     )
 
 
-def _environment(lock):
+def _environment(door: Door, lock: Path):
     """Return the fingerprint of the libraries, the SHA-256 of `uv.lock`.
 
     Windows line endings enter it as Linux ones.
     """
-    return hashlib.hexdigest([lock.read_bytes().replace(b"\r\n", b"\n")])
+    return hashlib.hexdigest([door.read_once(lock).replace(b"\r\n", b"\n")])
 
 
-def fingerprints(built):
+def fingerprints(door: Door, built, dataset):
     """Return the fingerprints of the code, the dataset, the matrices and the libraries.
 
-    The dataset's is the one `output/data/dataset.json` saves, and the matrices', that
-    of `built`.
+    The dataset's is `dataset`, and the matrices', that of `built`.
     """
-    from epf.outside import json
     from epf.run.pass_fingerprints import matrices_fingerprint
     from epf.shared import paths
 
-    dataset = json.read(paths.DATASET_RECORD)["dataset"]
     return {
-        "code": _code(paths.PACKAGE),
+        "code": _code(door, paths.PACKAGE),
         "dataset": dataset,
         "matrices": matrices_fingerprint.fingerprint(built),
-        "environment": _environment(paths.LOCK),
+        "environment": _environment(door, paths.LOCK),
     }

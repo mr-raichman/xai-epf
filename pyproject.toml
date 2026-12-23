@@ -111,7 +111,7 @@ extend-ignore-names = ["X", "X_*"]  # the sector writes the matrix a model reads
     "PLR2004", # an expected answer is another kind of thing than a value of the code
     "SLF001", # a test reaching a private name is one of the two ways the praxis contemplates as correct
 ]
-"src/**" = ["ANN001", "ANN002", "ANN003", "ANN201", "ANN202", "ANN204", "FBT003", "PTH123", "PYI024"]  # Only the structure checks, the other ones for after them
+"src/**" = ["ANN001", "ANN002", "ANN003", "ANN201", "ANN202", "ANN204", "FBT003", "PYI024"]  # Only the structure checks, the other ones for after them
 "tests/*" = ["ANN001", "ANN002", "ANN003", "ANN201", "ANN202", "ANN204", "ARG001", "ARG005", "B905", "C420", "D100", "D403", "DTZ001", "FBT002", "FBT003", "I001", "ICN001", "INP001", "N802", "PT006", "PT011", "PT018", "RUF005", "RUF043", "RUF059"]  # Only the structure checks, the other ones for after them
 
 [[tool.ty.overrides]]
@@ -169,10 +169,10 @@ pandas = "vocabulary"  # its frames are what the dataset, the matrices and the t
 pathlib = "vocabulary"  # a Path crosses every interface, no module could be written without it
 typing = "vocabulary"  # the language of every annotation
 concurrent = "decision"  # how a pool of processes runs a task: another could replace it with the project doing the same
-contextlib = "decision"  # how a resource is closed on leaving a block: one module alone asks it
 ctypes = "decision"  # how the terminal's size is asked of the system: one module alone asks it
 errno = "decision"  # how the system numbers a disk that takes no more: one module alone asks it
 hashlib = "decision"  # how a matrix and a parameter set are fingerprinted: another hash could replace it with the project doing the same
+io = "decision"  # how what a library writes to a file is taken as bytes: one module alone asks it
 json = "decision"  # the format the records and the parameters are kept in: another format could replace it with the project doing the same
 keras = "decision"  # the neural network's layers and its fitting: another library could replace it with the project doing the same
 lightgbm = "decision"  # the gradient boosting the model fits: another library could replace it with the project doing the same
@@ -187,7 +187,6 @@ shap = "decision"  # how a model's attribution is computed: another could replac
 signal = "decision"  # how a running process is told to stop: another way could replace it with the project doing the same
 sklearn = "decision"  # the regression the model fits: another library could replace it with the project doing the same
 statistics = "decision"  # one module alone asks it
-subprocess = "decision"  # the program that starts programs: another could start them with the project doing the same
 sys = "decision"  # the interpreter's streams and exit: another way could reach them with the project doing the same
 tensorflow = "decision"  # what Keras computes on, and the error it gives without memory: another could compute it with the project doing the same
 threading = "decision"  # how a pool's threads wait: another could replace it with the project doing the same
@@ -230,7 +229,7 @@ pass_fingerprints = ["fingerprints", "DIFFERENT"]
 parameters = ["DEVELOPMENT", "SHARES", "SEEDS", "PROJECT_SEED", "TRIALS", "BEST", "EXPLAINED_DAYS", "INTERACTION_ROWS", "WORKERS", "THREADS", "chosen", "variant", "flag"]
 paths = ["PACKAGE", "DATA", "DATASET", "DATASET_RECORD", "DATA_FIGURES"]
 family_files = ["MODEL", "FAMILY_RECORD"]
-family_record = ["read", "write", "of_pass"]
+family_record = ["write", "of_pass"]
 fitted_files = ["fitted_file", "fitted_files"]
 information = ["KINDS", "SERIES", "REFERENCE_LAG", "kind_of"]
 terminal = ["UP", "ERASE_BELOW", "live"]
@@ -240,15 +239,13 @@ calendar_columns = ["HOUR", "DAY_OF_WEEK", "DAY_OF_WEEK_COLUMNS"]
 additivity = ["additivity_tolerance", "explanation_sum", "explained_prediction"]
 calendar = ["calendar_columns", "days_per_week", "hours_per_day", "hour_columns", "row_hours"]
 dnn = ["network", "inputs"]
-family_folders = ["family_files", "family_record", "fitted_files", "completion", "best_fits"]
+family_folders = ["family_files", "family_record", "fitted_files", "completion", "pass_files"]
 groups = ["series_groups", "seriesless_groups", "column_group"]
 information_sets = ["information", "resolved_set", "series_column"]
 look = ["figure", "figure_labels", "unit_label"]
 saved_explanations = ["contributions", "contribution_unit", "group_contributions", "group_members", "contribution_pairs", "contribution_line", "interactions"]
-whole_files = ["partial_file", "write_whole"]
 
 [tool.python-praxis.set-aside]
-"src/**" = ["door"]  # Only the structure checks, the other ones for after them
 "src/epf/build/hourly.py" = ["body"]  # runs that share a shape and, obviously, nothing of what they mean
 "src/epf/shared/tables/__init__.py" = ["body"]  # runs that share a shape and, obviously, nothing of what they mean
 "tests/**" = ["body", "expected", "inner", "loop", "undocumented"]  # Only the structure checks, the other ones for after them

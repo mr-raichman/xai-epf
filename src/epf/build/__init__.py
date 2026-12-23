@@ -2,13 +2,16 @@
 
 import collections
 import datetime as dt
+from collections.abc import Sequence
+from pathlib import Path
 from typing import NamedTuple
 
 import pandas as pd
 
 from epf import Refusal
 from epf.build import esios
-from epf.outside import json, sys
+from epf.door import Door
+from epf.outside import hashlib, json, sys
 from epf.shared import counted, paths
 from epf.shared.information_sets import information
 from epf.shared.paths import KEYS
@@ -115,7 +118,7 @@ def _contents():
     return _Contents(_span(sets), series, _asked(series))
 
 
-def download():
+def download(door: Door):
     """Download what each indicator still lacks, the command `epf download`.
 
     If nothing is missing, it says so in a line without reading the key or asking ESIOS
@@ -124,17 +127,20 @@ def download():
     refusal that counts them.
     """
     span, _, indicators = _contents()
-    if not any(esios.missing(paths.DOWNLOADS / name, span) for name in indicators):
+    lacking = {
+        name: esios.missing(door, paths.DOWNLOADS / name, span) for name in indicators
+    }
+    if not any(lacking.values()):
         sys.tell(
             f"The {len(indicators)} indicators are already downloaded from {span[0]} "
             f"to {span[1]}"
         )
         return
-    key = _api_key("ESIOS_KEY")
+    key = _api_key(door, "ESIOS_KEY")
     sys.tell("Downloading the data from ESIOS\n")
     refused = []
     for name, indicator in indicators.items():
-        refused += _refused(name, indicator, span, key)
+        refused += _refused(door, name, indicator, lacking[name], key)
     if refused:
         files = counted.with_first(
             len(refused), "file", "files", paths.relative(refused[0])
@@ -142,12 +148,13 @@ def download():
         raise Refusal(f"could not download {files}")
 
 
-def _refused(name, indicator, span, key):
+def _refused(door: Door, name, indicator, years, key):
     """Return the files ESIOS refused of what an indicator, `name`, still lacks.
 
-    It downloads the others of `span`, and says how many they are and each one refused.
+    It downloads the others of `years`, those it lacks, and says how many they are and
+    each one refused.
     """
-    written, failed = _fetch(indicator, paths.DOWNLOADS / name, span, key)
+    written, failed = _fetch(door, indicator, paths.DOWNLOADS / name, years, key)
     for path, status in failed:
         sys.tell(f"error: could not download {paths.relative(path)}: HTTP {status}")
     files = counted.counted(written, "file downloaded", "files downloaded")
@@ -155,22 +162,23 @@ def _refused(name, indicator, span, key):
     return [path for path, _ in failed]
 
 
-def _indicators(directory, asked, span):
+def _indicators(door: Door, directory: Path, asked, span):
     """Read each indicator `asked` of `directory` in days by hours, by its name.
 
-    It also returns the files read, a year of `span` each. An anchor must precede in
-    `asked` the indicators anchored to it. An indicator that the reader refuses is
-    refused with its name, and so is one without any value of its geography in the years
-    read, without interpreting why.
+    It also returns the digest of each file read, a year of `span` each. An anchor must
+    precede in `asked` the indicators anchored to it. An indicator that the reader
+    refuses is refused with its name, and so is one without any value of its geography
+    in the years read, without interpreting why.
     """
     from epf.build import hourly
 
     anchors = {indicator.anchor for indicator in asked.values()} - {None}
-    published, frames, read = {}, {}, []
+    published, frames, read = {}, {}, {}
     for name, indicator in asked.items():
-        found = esios.files(directory / name, span)
+        found, digests = _values(door, esios.files(door, directory / name, span))
+        read |= digests
         try:
-            values = _admissible(_values(found), indicator)
+            values = _admissible(found, indicator)
         except Refusal as refusal:
             raise Refusal(f"the indicator {name} has {refusal}") from None
         # Without any value, an anchored indicator would not have the anchor's zeros,
@@ -184,7 +192,6 @@ def _indicators(directory, asked, span):
             frames[name] = hourly.hourly(values, anchor)
         except Refusal as refusal:
             raise Refusal(f"the indicator {name} has {refusal}") from None
-        read += found
     return frames, read
 
 
@@ -241,41 +248,33 @@ def _table(found):
     return rows
 
 
-def _write(rows, read):
+def _write(door: Door, rows, read: dict[Path, str]):
     """Write the dataset and its record, if it passes the checks.
 
-    The written file is checked, read as the models read it, before it bears its name,
-    so that a refused dataset leaves the previous one as it was. The record carries the
-    fingerprint of each file of `read`, by its path under `output/downloads/`, and that
-    of the dataset.
+    What the file will hold is checked, read as the models read it, before it is
+    written, so that a refused dataset leaves the previous one as it was. The record
+    carries the digest of each file of `read`, by its path under `output/downloads/`,
+    and that of the dataset.
     """
-    from epf.shared import file_digest
-    from epf.shared.whole_files import partial_file
+    from epf.door import tabled
 
-    paths.DATA.mkdir(parents=True, exist_ok=True)
-    partial = partial_file.partial(paths.DATASET)
-    rows.to_csv(partial, index=False, lineterminator="\n", encoding="utf-8")
+    content = rows.to_csv(index=False, lineterminator="\n").encode()
     _check(
-        pd.read_csv(
-            partial,
-            index_col=[_DAY, _HOUR],
-            float_precision="round_trip",
-            encoding="utf-8",
-        ),
+        tabled(content).set_index([_DAY, _HOUR]),
         {name: _gaps(name) for name in rows.columns.drop([_DAY, _HOUR])},
     )
-    partial.replace(paths.DATASET)
+    door.write(paths.DATASET, content)
     record = {
         "files": {
-            path.relative_to(paths.DOWNLOADS).as_posix(): file_digest.digest(path)
-            for path in sorted(read)
+            path.relative_to(paths.DOWNLOADS).as_posix(): digest
+            for path, digest in sorted(read.items())
         },
-        "dataset": file_digest.digest(paths.DATASET),
+        "dataset": hashlib.hexdigest([content]),
     }
-    json.write(paths.DATASET_RECORD, record)
+    json.write(door, paths.DATASET_RECORD, record)
 
 
-def main():
+def main(door: Door):
     """Make the dataset, the command `epf dataset`.
 
     It checks it and writes it, and saves its figures and the outlier study of each
@@ -284,14 +283,16 @@ def main():
     from epf.build import figures, outliers, series_figure, title
 
     contents = _contents()
-    frames, read = _indicators(paths.DOWNLOADS, contents.indicators, contents.span)
+    frames, read = _indicators(
+        door, paths.DOWNLOADS, contents.indicators, contents.span
+    )
     found = _series(frames, contents.series, contents.span)
-    _write(_table(found), read)
+    _write(door, _table(found), read)
     for name, frame in found.items():
-        (paths.DATA_FIGURES / name).mkdir(parents=True, exist_ok=True)
-        series_figure.draw(name, frame)
-        figures.histograms(name, frame)
-        outliers.draw(name, title.title(name), frame, *outliers.report(name, frame))
+        series_figure.draw(door, name, frame)
+        figures.histograms(door, name, frame)
+        scores = outliers.report(door, name, frame)
+        outliers.draw(door, name, title.title(name), frame, *scores)
 
 
 def _inconsistent(detail):
@@ -380,7 +381,7 @@ def _check(table, gaps):
             raise _inconsistent(f"the series {name} has {values_absent}")
 
 
-def _api_key(name, path=KEYS):
+def _api_key(door: Door, name, path: Path = KEYS):
     """Return the value of the line `name=<value>` of the keys file, `path`.
 
     It refuses a file that does not exist or that does not have the line.
@@ -388,7 +389,7 @@ def _api_key(name, path=KEYS):
     from epf.shared.paths import relative
 
     try:
-        lines = path.read_text(encoding="utf-8").splitlines()
+        lines = door.read_text(path).splitlines()
     except FileNotFoundError:
         raise Refusal(
             f"{relative(path)} does not exist; create it with the line {name}=<key>"
@@ -400,32 +401,33 @@ def _api_key(name, path=KEYS):
     raise Refusal(f"{relative(path)} has no line {name}=<key>")
 
 
-def _fetch(indicator, folder, span, key):
+def _fetch(door: Door, indicator, folder: Path, years, key):
     """Download into `folder` each year of an indicator it does not hold complete.
 
-    The years are those of `span`, the first and the last day that are read, and `key`
-    the key of ESIOS. It saves the answer as it arrives, with the aggregation of the
-    hours that the indicator asks for. It returns how many files it wrote and, of each
-    year that ESIOS refused, the path and the HTTP status.
+    They are `years`, as `esios.missing` returns them, and `key` the key of ESIOS. It
+    saves the answer as it arrives, with the aggregation of the hours that the indicator
+    asks for. It returns how many files it wrote and, of each year that ESIOS refused,
+    the path and the HTTP status.
     """
-    import pathlib
-
-    from epf.build.esios import missing
     from epf.outside import requests
 
-    folder = pathlib.Path(folder)
     # ESIOS interprets the dates in local time.
-    queries = [
-        (first, last, folder / f"{name}.json")
-        for name, first, last in missing(folder, span)
-    ]
-    refused = requests.fetched(key, indicator.id, indicator.aggregation, queries)
+    queries = [(first, last, folder / f"{name}.json") for name, first, last in years]
+    refused = requests.fetched(door, key, indicator.id, indicator.aggregation, queries)
     return len(queries) - len(refused), refused
 
 
-def _values(paths):
-    """Return all the values of the downloaded files of an indicator, `paths`."""
-    return [value for path in paths for value in json.read(path)["indicator"]["values"]]
+def _values(door: Door, files: Sequence[Path]):
+    """Return all the values of the downloaded files of an indicator, `files`.
+
+    It also returns the digest of what each file held, by the file.
+    """
+    values, digests = [], {}
+    for path in files:
+        content = door.read_once(path)
+        values += json.decoded(content)["indicator"]["values"]
+        digests[path] = hashlib.hexdigest([content])
+    return values, digests
 
 
 def _admissible(values, indicator):

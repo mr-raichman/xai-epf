@@ -1,4 +1,4 @@
-"""The operating system: a process's descriptors, load and end."""
+"""The operating system: its name, its load, a terminal's width, a process's end."""
 
 import os
 
@@ -9,16 +9,6 @@ def machine_load():
     Windows gives none.
     """
     return os.getloadavg() if hasattr(os, "getloadavg") else None
-
-
-def append_output_to(log):
-    """Append what this process writes, output and errors, to the file `log`.
-
-    It is done at the descriptors, so that what a C library writes goes too.
-    """
-    with open(log, "a", encoding="utf-8") as handle:
-        os.dup2(handle.fileno(), 1)
-        os.dup2(handle.fileno(), 2)
 
 
 def terminal_columns(descriptor):

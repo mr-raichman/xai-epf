@@ -1,10 +1,12 @@
 """The figure of a series of the dataset: each of its hourly values, in a line."""
 
+from epf.door import Door
+
 # The height of the figure, in mm.
 _HEIGHT = 46
 
 
-def draw(name, frame):
+def draw(door: Door, name, frame):
     """Draw each hourly value of a series, `frame` in days by hours.
 
     The figure goes to the folder of the series, `<series>.svg`, and an absent hour,
@@ -31,4 +33,4 @@ def draw(name, frame):
     panel.title(f"{title(name)}, de {frame.index[0].year} a {frame.index[-1].year}")
     panel.ylabel(unit_label.unit_label("valor horari", unit))
     panel.xlimits(instants[0], instants[-1])
-    figure.save(drawing, paths.DATA_FIGURES / name, name)
+    figure.save(door, drawing, paths.DATA_FIGURES / name, name)

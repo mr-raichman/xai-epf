@@ -12,16 +12,16 @@ _AUTOCORRELATION_PER_ROW = 3
 _AUTOCORRELATION_ASPECT = 3 / 4
 
 
-def correlograms(where, secondary, complete, colours):
-    """Return the correlogram of the errors of each family with the test, in `where`.
+def correlograms(records, secondary, complete, colours):
+    """Return the correlogram of the errors of each family of a pass with the test.
 
     From the numbers of `part_i_secondary.csv`, `secondary`, of the complete families,
-    `complete`: of each family, the autocorrelations of the series stitched from all the
-    seeds, its p-value and its days, of its colour from `colours`; it marks the distance
-    of the partition and the week, and where 95 % of the autocorrelations would fall if
-    the error were white noise. `None` if no family has the test.
+    `complete`, and the `records` of all: of each family, the autocorrelations of the
+    series stitched from all the seeds, its p-value and its days, of its colour from
+    `colours`; it marks the distance of the partition and the week, and where 95 % of
+    the autocorrelations would fall if the error were white noise. `None` if no family
+    has the test.
     """
-    from epf.shared.family_folders import family_record
     from epf.shared.figures import measure_rows
     from epf.shared.look.figure_labels import FAMILY_LABELS
     from epf.shared.units import UNITLESS
@@ -30,7 +30,7 @@ def correlograms(where, secondary, complete, colours):
     if not checked:
         return None
     # The same for each family of a pass, that of its information set.
-    gap = family_record.read(where / checked[0])["gap"]
+    gap = records[checked[0]]["gap"]
     drawing = figure.panel_grid(
         len(checked),
         _AUTOCORRELATION_PER_ROW,

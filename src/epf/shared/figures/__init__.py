@@ -4,8 +4,11 @@ They are drawn from what the pass saved, without fitting anything again, and the
 numbers that appear in them are those of its files.
 """
 
+from pathlib import Path
+
 import numpy as np
 
+from epf.door import Door
 from epf.shared import families
 from epf.shared.figures import measure_rows
 from epf.shared.look import figure, figure_labels
@@ -59,21 +62,6 @@ _SPEARMAN_HEIGHT = 70
 # The shade of the model's colour each contribution of the day before's price takes: at
 # the same hour, and in the evening.
 _EVENING_SHADES = {"own_hour": 0, "late_evening": 2}
-
-
-def _complete(where):
-    """Return the complete families of a pass, in the families' order.
-
-    The folder of a family the code no longer has, from a pass begun with different
-    code, is left out.
-    """
-    from epf.shared.family_folders import completion
-
-    return [
-        family
-        for family in families.EVERY
-        if (where / family).is_dir() and completion.complete(where / family)
-    ]
 
 
 def _labels(named):
@@ -215,16 +203,14 @@ def _decile_top(secondary, decile):
     return figure.catalan(f"{top:.0f}")
 
 
-def _density(where, complete):
+def _density(best):
     """Return the actual price against the forecast of each family, as a density.
 
     All the test rows of the best configuration of each seed of the complete families,
-    `complete`, a panel per family with the same bins and the same colour scale, so that
-    a single bar serves for all; the diagonal, where the forecast is right.
+    `best` as `tables.write` returns it, a panel per family with the same bins and the
+    same colour scale, so that a single bar serves for all; the diagonal, where the
+    forecast is right.
     """
-    from epf.shared.family_folders import best_fits
-
-    best = best_fits.best_fits(where, complete)
     pairs = {
         family: [
             np.concatenate([fit[kind].ravel() for fit in fits.values()])
@@ -236,9 +222,9 @@ def _density(where, complete):
     edges = np.linspace(every.min(), every.max(), _DENSITY_BINS + 1)
     top = max(np.histogram2d(*found, bins=edges)[0].max() for found in pairs.values())
     drawing = figure.panel_grid(
-        len(complete), _DENSITY_PER_ROW, 1, shared_x=True, shared_y=True
+        len(pairs), _DENSITY_PER_ROW, 1, shared_x=True, shared_y=True
     )
-    for panel, family in zip(drawing.panels, complete, strict=False):
+    for panel, family in zip(drawing.panels, pairs, strict=False):
         panel.density(*pairs[family], edges=edges, least=1, most=top)
         panel.line(edges[[0, -1]], edges[[0, -1]], **figure.REFERENCE_LINE)
         _titled(panel, family, None)
@@ -285,37 +271,21 @@ def _models(panel, secondary, family, names):
         )
 
 
-def _first_explained(folder):
-    """Return the seed and the file of the first model of a family with contributions.
-
-    In order of seed and of configuration: the best configuration of the first seed, if
-    it has any. `None` if no model has any.
-    """
-    from epf.shared.family_folders.fitted_files import fitted_files
-
-    for (seed, _), path in fitted_files(folder).items():
-        with np.load(path) as model:
-            if np.any(model["values"]):
-                return seed, path
-    return None
-
-
-def _beeswarm(where, interpreted):
+def _beeswarm(first):
     """Return the contribution of each group to each row, one family per panel.
 
-    From the first fitted model of each family with some contribution, the best
-    configuration of the first seed.
+    From the first fitted model of each interpreted family with some contribution, the
+    best configuration of the first seed, `first` as `tables.write` returns it.
     """
     from epf.shared import seeded
 
     drawing = figure.panel_grid(
-        len(interpreted), 1, _BEESWARM_ASPECT, shared_x=False, shared_y=False
+        len(first), 1, _BEESWARM_ASPECT, shared_x=False, shared_y=False
     )
     rng = np.random.default_rng(seeded.seeded("beeswarm"))
-    for panel, family in zip(drawing.panels, interpreted, strict=True):
-        _, path = _first_explained(where / family)
-        with np.load(path) as model:
-            unit = _swarm(panel, model, rng)
+    for panel, (family, found) in zip(drawing.panels, first.items(), strict=True):
+        (model,) = found.values()
+        unit = _swarm(panel, model, rng)
         panel.vertical(0, **figure.REFERENCE_LINE)
         _titled(panel, family, unit)
     figure.label_once(drawing, xlabel=("contribució del grup", UNITLESS), ylabel=None)
@@ -453,57 +423,62 @@ def _evening(panel, secondary, family):
     return found["unit"].iloc[0]
 
 
-def _model_figures(folder, main, secondary, colour):
+def _model_figures(door: Door, folder: Path, first, main, secondary, colour):
     """Draw the dependence of an interpreted family in `folder`, and its interactions.
 
-    Of `colour`, its colour, and from the numbers of Part II of the pass, `main` and
-    `secondary`. The elastic net's is in the transformed space, and not in EUR/MWh. The
-    interactions, if the model it draws carries them, as the tree's.
+    Of `colour`, its colour, from the first of its fitted models with some contribution,
+    `first`, by its seed, if there is any, and from the numbers of Part II of the pass,
+    `main` and `secondary`. The elastic net's is in the transformed space, and not in
+    EUR/MWh. The interactions, if the model it draws carries them, as the tree's.
     """
     from epf.shared.figures import dependence, interaction_figures
 
-    found = _first_explained(folder)
-    if found is None:
-        return
-    seed, path = found
-    with np.load(path) as model:
-        dependence.dependence(folder, seed, model, main, secondary, colour)
+    for seed, model in first.items():
+        dependence.dependence(door, folder, seed, model, main, secondary, colour)
         if "interactions" in model:
-            interaction_figures.interaction_figures(folder, seed, model, main, colour)
+            interaction_figures.interaction_figures(
+                door, folder, seed, model, main, colour
+            )
 
 
-def _scored(where, main, secondary, complete, colours):
+def _scored(main, secondary, records, best, colours):
     """Yield the name and the drawing of each figure of Part I, or `None` without data.
 
-    From its numbers, `main` and `secondary`. Each one is made as it is asked for,
-    because it holds all that is drawn in it until it is saved.
+    From its numbers, `main` and `secondary`, the families' `records` and what `_best`
+    of the tables says of each seed of the complete ones, `best`. Each one is made as it
+    is asked for, because it holds all that is drawn in it until it is saved.
     """
     from epf.shared.figures import ljung_box
 
+    complete = list(best)
     yield "performance", _performance(main, complete, colours)
     for name in _BREAKDOWNS:
         yield name, _breakdown(name, secondary, complete, colours)
-    yield "actual_against_forecast", _density(where, complete)
-    correlograms = ljung_box.correlograms(where, secondary, complete, colours)
+    yield "actual_against_forecast", _density(best)
+    correlograms = ljung_box.correlograms(records, secondary, complete, colours)
     yield "autocorrelation", correlograms
 
 
-def _explained(where, main, secondary, interpreted, colours):
-    """Yield each figure of Part II that crosses its families, as `_scored` does."""
+def _explained(main, secondary, first, colours):
+    """Yield each figure of Part II that crosses its families, as `_scored` does.
+
+    The families are those of `first`, as `tables.write` returns it.
+    """
+    interpreted = list(first)
     yield "groups", _groups(main, secondary, interpreted, colours)
-    yield "beeswarm", _beeswarm(where, interpreted)
+    yield "beeswarm", _beeswarm(first)
     yield "spearman", _spearman(secondary, interpreted, colours)
     yield "late_against_own", _late_against_own(secondary, interpreted)
 
 
-def _drawn(where, numbers, complete, colours):
-    """Draw the figures of a pass from its numbers, `numbers`, and from the files.
+def _drawn(door: Door, where: Path, numbers, best, first, records, colours):
+    """Draw the figures of a pass from what `tables.write` returns of it.
 
-    Those of the complete families, `complete`, of each one's colour from `colours`.
+    Its `numbers`, and of its complete families, `best` and `first`; with the `records`
+    of its families, and each one's colour from `colours`.
     """
     import itertools
 
-    from epf.shared.family_folders import family_record
     from epf.shared.shared import number_files
 
     scored = numbers[number_files.PART_I_MAIN], numbers[number_files.PART_I_SECONDARY]
@@ -511,33 +486,28 @@ def _drawn(where, numbers, complete, colours):
         numbers[number_files.PART_II_MAIN],
         numbers[number_files.PART_II_SECONDARY],
     )
-    interpreted = [
-        family
-        for family in complete
-        if family_record.read(where / family).get("interpreted")
-    ]
-    for family in interpreted:
-        _model_figures(where / family, *explained, colours[family])
-    figures = _scored(where, *scored, complete, colours)
-    if interpreted:
-        crossing = _explained(where, *explained, interpreted, colours)
-        figures = itertools.chain(figures, crossing)
+    for family, found in first.items():
+        _model_figures(door, where / family, found, *explained, colours[family])
+    figures = _scored(*scored, records, best, colours)
+    if first:
+        figures = itertools.chain(figures, _explained(*explained, first, colours))
     for name, drawing in figures:
         if drawing is not None:
-            figure.save(drawing, where, name)
+            figure.save(door, drawing, where, name)
 
 
-def draw(where):
+def draw(door: Door, where: Path, records, files, complete):
     """Draw the figures of the complete families of a pass, `where`.
 
     A family is complete when each seed of its plan has its files; before, it writes the
     pass's numbers, as `tables.write` says. It refuses a pass with no complete family.
+    `records`, `files` and `complete` are what `pass_files.read` returns of it.
     """
     from epf import Refusal
     from epf.shared import tables
 
-    complete = _complete(where)
     if not complete:
         raise Refusal(f"the pass {where.name} has no complete family")
-    numbers = tables.write(where)
-    _drawn(where, numbers, complete, figure.family_colours(families.MODEL_OF))
+    numbers, best, first = tables.write(door, where, records, files, complete)
+    colours = figure.family_colours(families.MODEL_OF)
+    _drawn(door, where, numbers, best, first, records, colours)
