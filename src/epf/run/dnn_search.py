@@ -48,7 +48,7 @@ _SPACE = {
 }
 
 
-def _drawn(family, trial):
+def _drawn(trial):
     """Return the numbers of a trial, as `network.fit_rows` reads them."""
     layers = range(1, _LAYERS + 1)
     # The sampler draws them all from a single stream, and in another order it would
@@ -63,7 +63,7 @@ def _drawn(family, trial):
     }
 
 
-def _trial(family, drawn, train, validate, seed):
+def tried(drawn, train, validate, seed):
     """Fit the numbers of a trial, `drawn`, and score them by the validation loss.
 
     It is fitted with the training rows, `train`, with early stopping on the whole
@@ -86,7 +86,6 @@ SEARCH = Searcher(
     space=_SPACE,
     fixed=_FIXED,
     drawn=_drawn,
-    trial=_trial,
     trials=_TRIALS,
     per_wave=_TRIALS_PER_WAVE,
 )

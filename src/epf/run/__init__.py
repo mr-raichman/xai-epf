@@ -8,7 +8,13 @@ import datetime as dt
 
 from epf import Refusal, parameters
 from epf.outside import json, optuna, os, sys
-from epf.run import day_files, pass_fingerprints, searches, task_matrices
+from epf.run import (
+    day_files,
+    partition,
+    pass_fingerprints,
+    searches,
+    task_matrices,
+)
 from epf.shared import counted, families, pass_names, paths
 from epf.shared.family_folders import completion, family_files
 
@@ -51,67 +57,93 @@ _RECORD = "seed_{seed}.json"
 _WORKERS_LOG = "workers.log"
 
 
-def _trainer(family):
-    """Return the plan of a family and the `train` of its model.
-
-    The plan is its entry of `FAMILIES`, as a run plans it. Each model loads when its
-    family is asked for, so that a run loads only the models it uses.
-    """
+def _plan(family):
+    """Return how a pass plans a family, its entry of its model's `FAMILIES`."""
     if family == "dnn":
         from epf.run.dnn_plan import FAMILIES
-        from epf.run.dnn_train import train
     elif family == "elastic_net":
         from epf.run.elastic_net_plan import FAMILIES
-        from epf.run.elastic_net_train import train
     elif family == "lightgbm":
         from epf.run.lightgbm_plan import FAMILIES
-
-        return FAMILIES[family], _train_tree
     elif family == "date_probe":
-        from epf.run.date_probe import FAMILIES, train
+        from epf.run.date_probe import FAMILIES
     elif family == "floor":
-        from epf.run.floor_train import FAMILIES, train
+        from epf.run.floor_train import FAMILIES
     elif family in families.MODELS["naive"]:
-        from epf.run.naive_train import FAMILIES, train
+        from epf.run.naive_train import FAMILIES
     else:
         raise KeyError(family)
-    return FAMILIES[family], train
+    return FAMILIES[family]
 
 
-def _train_tree(family, folder, seed, configuration, explained_days, built):
-    """Fit, check, score and save a configuration of the tree of a seed's plan.
+def _benchmark(family, built, parts):
+    """Return the fitted model of a comparison benchmark, which explains nothing."""
+    if family == "floor":
+        from epf.run import floor_train
 
-    `explained_days` are the test days that are explained, all with `None`, and `built`
-    the pass's matrices. It returns how the fit stopped, as `said`.
+        return floor_train.fitted(built.hourly[0], built.actual, parts)
+    from epf.run import naive_train
+
+    return naive_train.fitted(family, built.price, built.actual, parts)
+
+
+def _explained(family, built, parts, explained, seed, configuration):
+    """Return the fitted model of a configuration, with the days `explained` explained.
+
+    It predicts in price. The interactions are those of the tree's best configuration
+    of the seed alone.
+    """
+    numbers, information_set = configuration["numbers"], built.information
+    X, y = built.hourly
+    if family == "dnn":
+        from epf.run import dnn_train
+
+        fitted = dnn_train.fitted(
+            *built.daily, parts, explained, seed, numbers, information_set
+        )
+    elif family == "elastic_net":
+        from epf.run import elastic_net_train
+
+        fitted = elastic_net_train.fitted(
+            X, y, parts, explained, numbers, information_set
+        )
+    else:
+        from epf.run import attribution
+        from epf.shared.groups.column_group import groups
+
+        named = groups(X.columns, information_set)
+        with_interactions = configuration["rank"] == 0
+        if family == "date_probe":
+            from epf.run.date_probe import with_counter
+
+            X, named = with_counter(X, named)
+            with_interactions = False
+        fitted = attribution.fitted(
+            X, y, named, parts, explained, seed, numbers, with_interactions
+        )
+    return _priced(fitted, built, parts.test)
+
+
+def _priced(fitted, built, days):
+    """Return a fitted model predicting in price, if the matrices have a reference.
+
+    `days` are the test days, each one with its 24 hours in order in the prediction of
+    `fitted`, the distance to the reference of its day. The prediction in price is the
+    sum, the actual price that of the matrices, `built`, and the fitted model saves the
+    reference of each row. Without a reference, it returns `fitted` as it is.
     """
     import numpy as np
 
-    from epf.run.attribution import fitted
-    from epf.run.shared import partition
-    from epf.run.shared.priced import priced
-    from epf.run.shared.record import save_model
-    from epf.run.stop import said
-    from epf.shared.groups.column_group import group
+    from epf.shared.calendar.hours_per_day import HOURS_PER_DAY
 
-    X, y = built.hourly
-    groups = np.array([group(column, built.information) for column in X.columns])
-    parts = partition.partition(built, seed)
-    explained = parts.test if explained_days is None else parts.test[:explained_days]
-    rank = configuration["rank"]
-    found = fitted(
-        X,
-        y,
-        groups,
-        parts,
-        explained,
-        seed,
-        configuration["numbers"],
-        with_interactions=rank == 0,
+    if built.reference is None:
+        return fitted
+    reference = np.repeat(built.reference.loc[days].to_numpy(), HOURS_PER_DAY)
+    return fitted._replace(
+        predicted=reference + np.asarray(fitted.predicted, dtype=np.float64),
+        actual=built.actual.loc[days].to_numpy().ravel(),
+        arrays=fitted.arrays | {"reference": reference},
     )
-    found = priced(found, built, parts.test)
-    path = folder / family_files.MODEL.format(seed=seed, rank=rank)
-    save_model(path, parts, explained, found, rank)
-    return said(int(found.arrays["trees"]))
 
 
 def _plans(chosen, values):
@@ -122,7 +154,7 @@ def _plans(chosen, values):
     the searches each family that keeps any reads, in the order of the searches: the
     date probe has the tree searched.
     """
-    plans = {family: _trainer(family)[0] for family in chosen}
+    plans = {family: _plan(family) for family in chosen}
     kept = {
         family: values["BEST"] if plan["kept"] == "BEST" else plan["kept"]
         for family, plan in plans.items()
@@ -385,15 +417,16 @@ def _readable(chosen, matrices):
     cannot, which says so.
     """
     columns = set(matrices.hourly[0].columns)
-    kept, said = [], []
-    for family in chosen:
-        plan = _trainer(family)[0]
-        missing = [one for one in plan.get("reads", ()) if one not in columns]
-        if missing:
-            said.append(f"{family}: not fitted, without {', '.join(missing)}")
-        else:
-            kept.append(family)
-    return kept, said
+    missing = {
+        family: [one for one in _plan(family).get("reads", ()) if one not in columns]
+        for family in chosen
+    }
+    said = [
+        f"{family}: not fitted, without {', '.join(lacking)}"
+        for family, lacking in missing.items()
+        if lacking
+    ]
+    return [family for family in chosen if not missing[family]], said
 
 
 def _said(deleted):
@@ -429,28 +462,35 @@ def _said(deleted):
     return lines
 
 
-def _train(family, folder, seed, configuration, explained_days, fingerprints, set_name):
-    """Fit a configuration of a family in a seed, a task of `pool`.
+def _fit(family, folder, seed, configuration, explained_days, fingerprints, set_name):
+    """Fit, score and save a configuration of a family in a seed, a task of `pool`.
 
-    It calls the `train` of the family's model with the matrices of the information set
-    `set_name`. It returns how many seconds it took, without importing it, how the fit
-    stopped, what `train` returns, `None` of one that does not stop, and when it began,
-    in local time with its difference from UTC. It refuses code, matrices or libraries
-    that are not those of `fingerprints`, the fingerprints the pass was begun or
-    continued with.
+    It fits it with the matrices of the information set `set_name`, and explains the
+    first `explained_days` test days, all with `None`, of a family that is no
+    benchmark. It returns how many seconds it took, how the fit stopped, `None` of one
+    that does not stop, and when it began, in local time with its difference from UTC.
+    It refuses code, matrices or libraries that are not those of `fingerprints`, the
+    fingerprints the pass was begun or continued with.
     """
     import time
 
+    from epf.run.record import save_model
+
     built = task_matrices.built_for(set_name, fingerprints)
-    train = _trainer(family)[1]
     # With the difference from UTC, because local time alone repeats when the clock goes
     # back in October.
     started = dt.datetime.now().astimezone().isoformat(timespec="seconds")
-    # Each task has a new process, which imports it before: the seconds are those of the
-    # fit alone.
     clock = time.time()
-    said = train(family, folder, seed, configuration, explained_days, built)
-    return time.time() - clock, said, started
+    parts = partition.partition(built, seed)
+    if _plan(family)["benchmark"]:
+        explained, fitted = None, _benchmark(family, built, parts)
+    else:
+        explained = parts.test[:explained_days]
+        fitted = _explained(family, built, parts, explained, seed, configuration)
+    rank = configuration["rank"]
+    path = folder / family_files.MODEL.format(seed=seed, rank=rank)
+    save_model(path, parts, explained, fitted, rank)
+    return time.time() - clock, fitted.said, started
 
 
 def _ordered(by_seed):
@@ -664,7 +704,7 @@ class _Run:
                         del self.queue[position]
                         return (
                             (family, seed, "fit", configuration["rank"]),
-                            _train,
+                            _fit,
                             (
                                 family,
                                 self.where / family,
@@ -1097,13 +1137,9 @@ def _trial(family, seed, drawn, fingerprints, set_name):
     pass was begun or continued with, the matrices those of the information set
     `set_name`.
     """
-    from epf.run.shared import partition
-
     built = task_matrices.built_for(set_name, fingerprints)
-    searcher = _searcher_of(family)
-    X, y = getattr(built, searcher.matrix)
-    parts = partition.partition(built, seed)
-    return _tried(searcher, family, drawn, X, y, parts, seed)
+    X, y = getattr(built, _searcher_of(family).matrix)
+    return _tried(family, drawn, X, y, partition.partition(built, seed), seed)
 
 
 class _Search:
@@ -1179,7 +1215,7 @@ class _Search:
             if left <= 0 or (out and wave > 1):
                 return None
             study = self.studies[family, seed]
-            queued += [_asked(study, searcher, family) for _ in range(min(wave, left))]
+            queued += [_asked(study, searcher) for _ in range(min(wave, left))]
         trial, drawn = queued.pop(0)
         label = (family, seed, "trial", trial.number)
         self.pending[label] = trial
@@ -1292,24 +1328,35 @@ def _stored(store, family, seed):
     return optuna.loaded(store, family, seed)
 
 
-def _asked(study, searcher, family):
+def _asked(study, searcher):
     """Return a trial asked of the study, with the values the searcher draws from it."""
     trial = study.ask()
-    return trial, searcher.drawn(family, trial)
+    return trial, searcher.drawn(trial)
 
 
-def _tried(searcher, family, drawn, X, y, parts, seed):
+def _tried(family, drawn, X, y, parts, seed):
     """Fit the values of a trial, `drawn`, and return its numbers and the score.
 
     It is fitted with the training rows of `parts` and scored on the validation ones,
     and the matrix gives it no other. The numbers are the values in the form in which
-    the fit takes them. It also returns where the fit stopped, what the searcher saves
-    of it.
+    the fit takes them. It also returns where the fit stopped, what the study saves of
+    it.
     """
-    train, validate = X.index.isin(parts.training), X.index.isin(parts.validation)
-    return searcher.trial(
-        family, drawn, (X[train], y[train]), (X[validate], y[validate]), seed
-    )
+    training, validating = X.index.isin(parts.training), X.index.isin(parts.validation)
+    train, validate = (X[training], y[training]), (X[validating], y[validating])
+    if family == "dnn":
+        from epf.run import dnn_search
+
+        return dnn_search.tried(drawn, train, validate, seed)
+    if family == "elastic_net":
+        from epf.run import elastic_net_search
+
+        return elastic_net_search.tried(drawn, train, validate)
+    if family == "lightgbm":
+        from epf.run import lightgbm_search
+
+        return lightgbm_search.tried(drawn, train, validate, seed)
+    raise KeyError(family)
 
 
 def _abandoned(trial):

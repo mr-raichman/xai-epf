@@ -20,7 +20,7 @@ def _dealt(seed, built):
     matrices `built`.
     """
     from epf.outside import hashlib, json
-    from epf.run.shared import partition
+    from epf.run import partition
 
     parts = partition.partition(built, seed)
     return hashlib.hexdigest(

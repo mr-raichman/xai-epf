@@ -13,6 +13,6 @@ def stop_at_interrupt():
     signal.signal(signal.SIGINT, _stopped)
 
 
-def _stopped(signum, frame):
+def _stopped(*_):
     ignore_interrupt()
     raise KeyboardInterrupt

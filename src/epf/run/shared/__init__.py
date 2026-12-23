@@ -1,1 +1,1 @@
-"""What a pass's folders share: the partition, a model's fit, explanation and file."""
+"""What a pass's folders share: the network, a fitted model and whether it adds up."""

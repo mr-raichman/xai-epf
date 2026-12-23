@@ -7,6 +7,6 @@ def partition(built, seed):
     Without its deleted days, and with the gap of its information set.
     """
     from epf.parameters import DEVELOPMENT
-    from epf.run.shared.partition import split
+    from epf.run.partition import split
 
     return split.split(seed, DEVELOPMENT, built.deleted, built.information.gap)

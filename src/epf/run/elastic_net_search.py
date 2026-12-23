@@ -39,12 +39,12 @@ def _penalties(X, y):
     return found
 
 
-def _drawn(family, trial):
+def _drawn(trial):
     """Return the point of the grid a trial proposes: the mixing and the step."""
     return tuple(trial.categorical(name, values) for name, values in _GRID.items())
 
 
-def _trial(family, drawn, train, validate, seed):
+def tried(drawn, train, validate):
     """Fit the point of a trial, `drawn`, and score it by the validation MAE.
 
     The penalty of its step is computed on the training rows, `train`. It returns the
@@ -64,6 +64,4 @@ def _trial(family, drawn, train, validate, seed):
 
 
 # What the runner reads of this search.
-SEARCH = Searcher(
-    matrix=_MATRIX, grid=_GRID, space=_SPACE, fixed=_FIXED, drawn=_drawn, trial=_trial
-)
+SEARCH = Searcher(matrix=_MATRIX, grid=_GRID, space=_SPACE, fixed=_FIXED, drawn=_drawn)

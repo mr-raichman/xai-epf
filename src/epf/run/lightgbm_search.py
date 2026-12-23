@@ -29,19 +29,18 @@ _SPACE = _GRID
 _FIXED = FAMILIES[NAME]["fixed"]
 
 
-def _drawn(family, trial):
+def _drawn(trial):
     """Return the point of the grid a trial proposes."""
     return {name: trial.categorical(name, values) for name, values in _GRID.items()}
 
 
-def _trial(family, drawn, train, validate, seed):
+def tried(drawn, train, validate, seed):
     """Fit the point of a trial, `drawn`, and score it by the validation MAE.
 
     It is fitted with the training rows, `train`, and early stopping stops it when the
     validation, `validate`, stops improving, as in the pass. It returns the point, the
     score and the trees it keeps.
     """
-    from epf.run.hyperparameters import MOST_TREES
     from epf.run.shared.mae import mae
     from epf.run.tree import fit_rows
 
@@ -50,7 +49,6 @@ def _trial(family, drawn, train, validate, seed):
         X,
         y,
         drawn,
-        MOST_TREES,
         seed,
         validation=validate,
         predicting=(X_validate,),
@@ -61,6 +59,4 @@ def _trial(family, drawn, train, validate, seed):
 
 
 # What the runner reads of this search.
-SEARCH = Searcher(
-    matrix=_MATRIX, grid=_GRID, space=_SPACE, fixed=_FIXED, drawn=_drawn, trial=_trial
-)
+SEARCH = Searcher(matrix=_MATRIX, grid=_GRID, space=_SPACE, fixed=_FIXED, drawn=_drawn)

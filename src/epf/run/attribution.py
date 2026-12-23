@@ -31,6 +31,27 @@ def _sums(found, with_interactions):
     return found_sums
 
 
+def _stopped(trees):
+    """Return why a fit that keeps `trees` trees stops, and how many it makes.
+
+    By `"ceiling"`, `MOST_TREES`, if with `PATIENCE_TREES` more trees it would pass it,
+    and if not by `"patience"`.
+    """
+    from epf.run.hyperparameters import MOST_TREES, PATIENCE_TREES
+
+    if trees + PATIENCE_TREES > MOST_TREES:
+        return "ceiling", MOST_TREES
+    return "patience", trees + PATIENCE_TREES
+
+
+def _said(trees):
+    """Return how a fit that keeps `trees` trees stopped, in a line."""
+    from epf.run.shared.stop_reasons import STOPPED
+
+    why, grown = _stopped(trees)
+    return f"{grown} trees, the best at {trees}; {STOPPED[why]}"
+
+
 def fitted(X, y, groups, parts, explained, seed, numbers, with_interactions):
     """Fit the tree of a configuration and explain the rows of the explained days.
 
@@ -42,8 +63,8 @@ def fitted(X, y, groups, parts, explained, seed, numbers, with_interactions):
     import numpy as np
 
     from epf.parameters import INTERACTION_ROWS
-    from epf.run.hyperparameters import MOST_TREES
     from epf.run.shared.additivity.additivity_tolerance import TOLERANCE
+    from epf.run.shared.additivity.explanation_sum import strayed
     from epf.run.shared.fitted_model import Fitted
     from epf.run.tree import fit_rows
     from epf.shared.seeded import seeded
@@ -63,7 +84,6 @@ def fitted(X, y, groups, parts, explained, seed, numbers, with_interactions):
         X[training],
         y[training],
         numbers,
-        MOST_TREES,
         seed,
         validation=(X[validation], y[validation]),
         predicting=(X[shown], X[test]),
@@ -73,7 +93,7 @@ def fitted(X, y, groups, parts, explained, seed, numbers, with_interactions):
     values, base = fit.attribution
     shown_predicted, test_predicted = fit.predictions
     # The base plus the contributions returns the prediction.
-    gap = np.abs(base + values.sum(axis=1) - shown_predicted).max()
+    gap = strayed(base, values, 1, shown_predicted)
     arrays = {
         "columns": np.array(X.columns, dtype=str),
         "groups": groups,
@@ -85,7 +105,7 @@ def fitted(X, y, groups, parts, explained, seed, numbers, with_interactions):
     }
     if with_interactions:
         # Each row of interactions returns the contribution of its column.
-        gap = max(gap, np.abs(fit.interactions.sum(axis=2) - values[sample]).max())
+        gap = max(gap, strayed(0.0, fit.interactions, 2, values[sample]))
         arrays |= {"interaction_rows": sample, "interactions": fit.interactions}
     return Fitted(
         test_predicted,
@@ -94,4 +114,5 @@ def fitted(X, y, groups, parts, explained, seed, numbers, with_interactions):
         gap,
         TOLERANCE,
         stored=lambda found: _sums(found, with_interactions),
+        said=_said(int(fit.trees)),
     )

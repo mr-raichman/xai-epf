@@ -32,48 +32,16 @@ FAMILIES = {
 }
 
 
-def train(family, folder, seed, configuration, explained_days, built):
-    """Fit, check, score and save a configuration of a seed's plan.
+def with_counter(X, groups):
+    """Return a matrix `X` with the day counter, and `groups` with the counter's.
 
-    `explained_days` are the test days that are explained, all with `None`, and `built`
-    the pass's matrices. It returns how the fit stopped, as the tree's does.
+    `groups` are those of the columns of `X`, and the counter is the last one.
     """
     import numpy as np
     import pandas as pd
 
     from epf.parameters import DEVELOPMENT
-    from epf.run.attribution import fitted
-    from epf.run.shared import partition
-    from epf.run.shared.priced import priced
-    from epf.run.shared.record import save_model
-    from epf.run.stop import said
-    from epf.shared.family_folders import family_files
-    from epf.shared.groups.column_group import group
     from epf.shared.groups.seriesless_groups import DATE
 
-    rows, y = built.hourly
-    counter = (rows.index - pd.Timestamp(DEVELOPMENT[0])).days
-    X = rows.assign(**{_DAY_COUNTER: counter.to_numpy()})
-    groups = np.array(
-        [
-            DATE if column == _DAY_COUNTER else group(column, built.information)
-            for column in X.columns
-        ]
-    )
-    parts = partition.partition(built, seed)
-    explained = parts.test if explained_days is None else parts.test[:explained_days]
-    rank = configuration["rank"]
-    found = fitted(
-        X,
-        y,
-        groups,
-        parts,
-        explained,
-        seed,
-        configuration["numbers"],
-        with_interactions=False,
-    )
-    found = priced(found, built, parts.test)
-    path = folder / family_files.MODEL.format(seed=seed, rank=rank)
-    save_model(path, parts, explained, found, rank)
-    return said(int(found.arrays["trees"]))
+    counter = (X.index - pd.Timestamp(DEVELOPMENT[0])).days
+    return X.assign(**{_DAY_COUNTER: counter.to_numpy()}), np.append(groups, DATE)

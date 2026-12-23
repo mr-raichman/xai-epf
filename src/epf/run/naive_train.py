@@ -1,4 +1,4 @@
-"""The three naive forecasts of Lago et al. (2021), and their pass.
+"""The three naive forecasts of Lago et al. (2021), and how each copies the price.
 
 Nothing is fitted: each one copies a day that was already known. They are scored and not
 explained.
@@ -72,12 +72,13 @@ FAMILIES = {
 }
 
 
-def _fitted(family, price, y, parts):
+def fitted(family, price, y, parts):
     """Copy the family's forecast to the test days of the matrix.
 
-    The one that divides the rMAE, `"main"`, also saves the MAE and the MSE of its copy
-    on the training days of the matrix, `training_mae` and `training_mse`, in EUR/MWh
-    and in (EUR/MWh)².
+    `y` is the price of the days of the matrix, and `price` the whole series, which it
+    copies, because the week before is no input of the matrix. The one that divides the
+    rMAE, `"main"`, also saves the MAE and the MSE of its copy on the training days of
+    the matrix, `training_mae` and `training_mse`, in EUR/MWh and in (EUR/MWh)².
     """
     from epf.run.shared.fitted_model import Fitted
 
@@ -95,23 +96,3 @@ def _fitted(family, price, y, parts):
     # The test days of the matrix, on which all the families are scored.
     days = y.index[y.index.isin(parts.test)]
     return Fitted(forecast(price, days).ravel(), y.loc[days].to_numpy().ravel(), arrays)
-
-
-def train(family, folder, seed, configuration, explained_days, built):
-    """Copy, score and save a configuration of a seed's plan.
-
-    `explained_days` does nothing there, because the family explains nothing, and
-    `built` are the pass's matrices.
-    """
-    from epf.run.shared import partition
-    from epf.run.shared.record import save_model
-    from epf.shared.family_folders import family_files
-
-    # The price is copied from the series, and not from the matrix, where the week
-    # before is no input.
-    price, y = built.price, built.actual
-    parts = partition.partition(built, seed)
-    rank = configuration["rank"]
-    fitted = _fitted(family, price, y, parts)
-    path = folder / family_files.MODEL.format(seed=seed, rank=rank)
-    save_model(path, parts, None, fitted, rank)

@@ -13,7 +13,6 @@ def fit_rows(
     X: pd.DataFrame,
     y: pd.Series,
     point: dict[str, Any],
-    trees: int,
     seed: int,
     validation: tuple[pd.DataFrame, pd.Series],
     predicting: Sequence[pd.DataFrame],
@@ -22,8 +21,8 @@ def fit_rows(
 ):
     """Fit a model of a point of the grid with the given rows, and have it say.
 
-    `seed` is that of the partition, from which that of the fit comes. `trees` is the
-    ceiling: early stopping stops the training when it has gone `PATIENCE_TREES` trees
+    `seed` is that of the partition, from which that of the fit comes. Early stopping
+    stops the training, before `MOST_TREES`, when it has gone `PATIENCE_TREES` trees
     without improving on `validation`, a pair `(X, y)`, and the model keeps the best.
     Each call makes a new regressor, so that no fit inherits anything from the one
     before. The model is not saved: it returns the trees it keeps, the prediction of
@@ -32,14 +31,19 @@ def fit_rows(
     """
     from epf.outside import lightgbm
     from epf.parameters import THREADS
-    from epf.run.hyperparameters import MIN_CHILD_WEIGHT, PATIENCE_TREES, SUBSAMPLE_FREQ
+    from epf.run.hyperparameters import (
+        MIN_CHILD_WEIGHT,
+        MOST_TREES,
+        PATIENCE_TREES,
+        SUBSAMPLE_FREQ,
+    )
     from epf.shared.seeded import seeded
 
     return lightgbm.fitted(
         X,
         y,
         point,
-        trees,
+        MOST_TREES,
         seeded("fit", seed),
         SUBSAMPLE_FREQ,
         MIN_CHILD_WEIGHT,

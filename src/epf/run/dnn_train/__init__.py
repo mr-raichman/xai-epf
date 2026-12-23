@@ -1,10 +1,9 @@
-"""The network's pass."""
+"""The network's fit of a configuration with its attribution."""
 
-from epf.run.shared.additivity.explanation_sum import summed
 from epf.run.shared.dnn import network
 
 
-def _fitted(X, y, parts, explained, seed, numbers, information_set):
+def fitted(X, y, parts, explained, seed, numbers, information_set):
     """Fit the network of a configuration and explain its explained rows.
 
     It explains the prediction of each hour against the training days, each column in
@@ -14,8 +13,9 @@ def _fitted(X, y, parts, explained, seed, numbers, information_set):
 
     from epf.run.dnn_train import attribution
     from epf.run.shared.additivity.additivity_tolerance import TOLERANCE
+    from epf.run.shared.additivity.explanation_sum import strayed
     from epf.run.shared.fitted_model import Fitted
-    from epf.shared.groups.column_group import group
+    from epf.shared.groups.column_group import groups
     from epf.shared.units import PRICE_UNITS
 
     training, validation, test, shown = (
@@ -35,9 +35,8 @@ def _fitted(X, y, parts, explained, seed, numbers, information_set):
     # The base plus the contributions returns the prediction of each row, and the base
     # is the mean of the prediction over all the training days. All in `float64`: in
     # `float32`, the mean of a thousand days strays further than the margin.
-    total, _ = summed(explanation.base, explanation.values, 1)
     gap = max(
-        np.abs(total - shown_predicted).max(),
+        strayed(explanation.base, explanation.values, 1, shown_predicted),
         np.abs(
             explanation.base - training_predicted.mean(axis=0, dtype=np.float64)
         ).max(),
@@ -47,9 +46,7 @@ def _fitted(X, y, parts, explained, seed, numbers, information_set):
         y[test].to_numpy().ravel(),
         {
             "columns": np.array(explanation.columns),
-            "groups": np.array(
-                [group(column, information_set) for column in explanation.columns]
-            ),
+            "groups": groups(explanation.columns, information_set),
             "inputs": explanation.inputs,
             "unit": PRICE_UNITS,
             "values": explanation.values,
@@ -59,36 +56,15 @@ def _fitted(X, y, parts, explained, seed, numbers, information_set):
         gap,
         TOLERANCE,
         stored=_sums,
+        said=_said(int(fit.epoch), numbers["batch"]),
     )
 
 
-def train(family, folder, seed, configuration, explained_days, built):
-    """Fit, check, score and save a configuration of a seed's plan.
-
-    `explained_days` are the test days that are explained, all with `None`, and `built`
-    the pass's matrices. It returns how the fit stopped, in a line.
-    """
-    from epf.run.shared import partition
-    from epf.run.shared.priced import priced
-    from epf.run.shared.record import save_model
+def _said(epochs, batch):
+    """Return how a fit at a batch that keeps the epoch `epochs` stopped, in a line."""
     from epf.run.shared.stop_reasons import STOPPED
-    from epf.shared.family_folders import family_files
 
-    X, y = built.daily
-    parts = partition.partition(built, seed)
-    explained = parts.test if explained_days is None else parts.test[:explained_days]
-    rank = configuration["rank"]
-    fitted = priced(
-        _fitted(
-            X, y, parts, explained, seed, configuration["numbers"], built.information
-        ),
-        built,
-        parts.test,
-    )
-    path = folder / family_files.MODEL.format(seed=seed, rank=rank)
-    save_model(path, parts, explained, fitted, rank)
-    epochs = int(fitted.arrays["epochs"])
-    why, ran = network.stopped(epochs, configuration["numbers"]["batch"])
+    why, ran = network.stopped(epochs, batch)
     return f"{ran} epochs, the best at {epochs}; {STOPPED[why]}"
 
 
@@ -100,6 +76,7 @@ def _sums(found):
     file does not save its prediction.
     """
     from epf.run.shared.additivity.explained_prediction import explained_prediction
+    from epf.run.shared.additivity.explanation_sum import summed
     from epf.shared.calendar.hours_per_day import HOURS_PER_DAY
 
     total, magnitude = summed(found["base"], found["values"], 1)
