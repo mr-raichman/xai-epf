@@ -5,7 +5,7 @@ import pathlib
 # The package's folder, which holds this module's, and the repository's root, from which
 # every path starts: the folder that holds `src/`, where the package is, because uv
 # installs it editable; installed another way, it would be `site-packages`.
-PACKAGE = pathlib.Path(__file__).resolve().parent.parent
+PACKAGE = pathlib.Path(__file__).parent.parent
 _ROOT = PACKAGE.parent.parent
 KEYS = _ROOT / "api-keys"
 
