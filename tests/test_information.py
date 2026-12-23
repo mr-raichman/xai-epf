@@ -40,11 +40,11 @@ def _other(monkeypatch, series, reference=False):
         ),
     ],
     ids=[
-        "indicador dues vegades",
-        "sèrie que no hi és",
-        "columna dues vegades",
-        "preu al retard 0",
-        "retard negatiu",
+        "indicator twice",
+        "series that is not there",
+        "column twice",
+        "price at lag 0",
+        "negative lag",
     ],
 )
 def test_a_set_that_cannot_be_used_is_refused_whichever_set_is_asked_for(

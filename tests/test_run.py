@@ -52,24 +52,24 @@ def fake(tmp_path, monkeypatch):
         opened=0,
         seeds={},
         fingerprints={
-            "code": "codi",
-            "dataset": "conjunt",
-            "matrices": "matrius",
-            "environment": "llibres",
+            "code": "code",
+            "dataset": "dataset",
+            "matrices": "matrices",
+            "environment": "libraries",
         },
         values={"SEEDS": (0, 1), "TRIALS": 4, "BEST": 2},
     )
 
     def raised(family, seed, kind):
         if (family, seed, kind) in state.failing:
-            raise state.failing[family, seed, kind]("interrompuda")
+            raise state.failing[family, seed, kind]("interrupted")
 
     def train(family, folder, seed, configuration, explained_days, built):
         state.calls.append(("fit", family, seed, configuration.get("numbers")))
         raised(family, seed, "fit")
         path = folder / family_files.MODEL.format(seed=seed, rank=configuration["rank"])
         np.savez(path, r2=np.float64(0.5), mae=np.float64(1.0))
-        return None if family == "third" else "aturat"
+        return None if family == "third" else "stopped"
 
     def trial(family, drawn, train, validate, seed):
         import math
@@ -314,13 +314,13 @@ def test_the_log_holds_a_line_a_seeds_search_and_a_fit_that_stopped(fake):
     log = paths.runs(True, SET) / _name() / run._WORKERS_LOG
     assert log.read_text(encoding="utf-8").splitlines() == [
         "first seed 0: search finished with its 4 trials",
-        "first seed 0 fit 0: aturat",
-        "first seed 0 fit 1: aturat",
+        "first seed 0 fit 0: stopped",
+        "first seed 0 fit 1: stopped",
         "first seed 1: search finished with its 4 trials",
-        "first seed 1 fit 0: aturat",
-        "first seed 1 fit 1: aturat",
-        "second seed 0 fit 0: aturat",
-        "second seed 1 fit 0: aturat",
+        "first seed 1 fit 0: stopped",
+        "first seed 1 fit 1: stopped",
+        "second seed 0 fit 0: stopped",
+        "second seed 1 fit 0: stopped",
     ]
 
 
@@ -330,7 +330,7 @@ def test_a_failed_trial_stops_its_seed_and_a_continuation_replaces_it(fake):
     with pytest.raises(
         Refusal,
         match=f"^the pass {_name()} is not finished: 1 seed failed, first seed 1; "
-        f"llegir .*/{_name()}/workers.log$",
+        f"read .*/{_name()}/workers.log$",
     ):
         fake.main()
     assert [seed for kind, _, seed, _ in fake.calls if kind == "trial"] == [0] * 4 + [1]
@@ -404,7 +404,7 @@ def test_a_seed_whose_every_trial_diverged_fails_and_the_others_finish(fake, cap
     with pytest.raises(
         Refusal,
         match=f"^the pass {_name()} is not finished: 1 seed failed, first seed 1; "
-        f"llegir .*/{_name()}/workers.log$",
+        f"read .*/{_name()}/workers.log$",
     ):
         fake.main()
     shown = capsys.readouterr().err
@@ -494,7 +494,7 @@ def _failed_once(fake):
 def test_a_run_begun_with_other_code_is_asked_and_keeps_each_fits_code(fake, capsys):
     """An edit, even if it were a comment, prevented continuing any pass."""
     _failed_once(fake)
-    fake.fingerprints["code"] = "editat"
+    fake.fingerprints["code"] = "edited"
     fake.typed("n\ny\n")
     fake.main()
     assert [(kind, family, seed) for kind, family, seed, _ in fake.calls] == [
@@ -506,14 +506,14 @@ def test_a_run_begun_with_other_code_is_asked_and_keeps_each_fits_code(fake, cap
         "second  1/2 seeds    1/2 fits\nthird   2/2 seeds    2/2 fits\n"
     ) in shown
     assert f"Continue the pass {_name()} with different code? [y/n] " in shown
-    assert _recorded("second")["codes"] == {"0": {"0": "editat"}, "1": {"0": "codi"}}
+    assert _recorded("second")["codes"] == {"0": {"0": "edited"}, "1": {"0": "code"}}
 
 
 def test_continue_answers_the_question_on_other_code_without_a_terminal(
     fake, monkeypatch, capsys
 ):
     _failed_once(fake)
-    fake.fingerprints["code"] = "editat"
+    fake.fingerprints["code"] = "edited"
     monkeypatch.setattr(outside_sys, "interactive", lambda: False)
     fake.main(answer="continue")
     assert [(kind, family) for kind, family, *_ in fake.calls] == [("fit", "second")]
@@ -537,7 +537,7 @@ def test_a_run_recorded_without_each_fits_code_is_continued(fake):
         outside_json.write(path, found)
     fake.typed("n\ny\n")
     fake.main()
-    assert _recorded("second")["codes"] == {"0": {"0": "codi"}}
+    assert _recorded("second")["codes"] == {"0": {"0": "code"}}
 
 
 def test_a_smoke_run_is_never_continued_under_another_variant(fake, capsys):
@@ -608,7 +608,7 @@ def test_a_task_after_an_edit_fails_its_seed(fake, monkeypatch, capsys):
 
     def edited(*arguments):
         real(*arguments)
-        fake.fingerprints["code"] = "editat"
+        fake.fingerprints["code"] = "edited"
 
     monkeypatch.setattr(fake.module, "train", edited)
     with pytest.raises(Refusal, match="is not finished"):
@@ -653,7 +653,7 @@ def test_a_study_made_otherwise_is_listed_and_goes_with_a_y(fake, capsys):
         (False, "", "without a terminal, whether what is on disk"),
         (True, "", "no answer, what is on disk is kept"),
     ],
-    ids=["sense terminal", "sense resposta"],
+    ids=["no terminal", "no answer"],
 )
 def test_without_a_terminal_or_an_answer_nothing_goes(
     fake, monkeypatch, terminal_, typed, why
@@ -676,7 +676,7 @@ def test_an_n_with_no_run_to_continue_stops_and_keeps_what_is_on_disk(fake):
     assert kept.exists() and not pass_names.named_runs(True, SET)
 
 
-@pytest.mark.parametrize("code", ["codi", "editat"], ids=["el codi", "un altre codi"])
+@pytest.mark.parametrize("code", ["code", "edited"], ids=["the code", "different code"])
 def test_an_n_to_continuing_stops_and_fits_nothing(fake, code):
     _failed_once(fake)
     fake.fingerprints["code"] = code

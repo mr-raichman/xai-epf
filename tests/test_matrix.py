@@ -87,7 +87,7 @@ def test_the_day_of_week_is_seven_indicators_on_the_delivery_day():
 
 
 def test_wrong_columns_fail_loudly():
-    price = frame_of(range(10)).rename(columns={"h00": "hora0"})
+    price = frame_of(range(10)).rename(columns={"h00": "hour0"})
     with pytest.raises(ValueError) as raised:
         _build({PRICE: price}, PRICE_ONLY)
     assert not isinstance(raised.value, Refusal)

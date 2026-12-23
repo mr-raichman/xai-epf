@@ -72,8 +72,8 @@ def test_a_seed_fails_once_and_its_other_units_with_it(capsys):
         block.start("lightgbm")
     block.advance("lightgbm", 0, "fit")
     block.advance("lightgbm", 0, "fit")
-    block.fail("lightgbm", 1, "la primera")
-    block.fail("lightgbm", 1, "la segona")
+    block.fail("lightgbm", 1, "the first")
+    block.fail("lightgbm", 1, "the second")
     assert block.working == {"lightgbm": 0}
     assert block.failed == [("lightgbm", 1)]
     assert block.stopped("lightgbm", 1) and not block.stopped("lightgbm", 0)
@@ -81,7 +81,7 @@ def test_a_seed_fails_once_and_its_other_units_with_it(capsys):
         "Pass",
         "",
         "lightgbm: 1/2 seeds    2/4 fits",
-        "error: lightgbm seed 1 failed: la primera",
+        "error: lightgbm seed 1 failed: the first",
     ]
 
 
@@ -93,5 +93,5 @@ def test_a_live_line_is_cut_to_one_row_of_the_terminal():
     line = "error: lightgbm seed 3 failed: " + "x" * 100
     assert run._cut(line, 80) == line[:76] + "..."
     assert len(run._cut(line, 80)) == 79
-    assert run._cut("ValueError: una\nque en té dues", 80) == "ValueError: una..."
+    assert run._cut("ValueError: one\nthat has two", 80) == "ValueError: one..."
     assert run._cut(line, 0) == line

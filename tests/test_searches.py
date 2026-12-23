@@ -23,10 +23,10 @@ BUILT = types.SimpleNamespace(deleted=DELETED, information=resolved("WITH_PRICE"
 
 # The fingerprints that each trial saves.
 FINGERPRINTS = {
-    "code": "codi",
-    "dataset": "conjunt",
-    "matrices": "matrius",
-    "environment": "biblioteques",
+    "code": "code",
+    "dataset": "dataset",
+    "matrices": "matrices",
+    "environment": "libraries",
 }
 
 
@@ -106,7 +106,7 @@ def test_a_trial_sees_the_training_and_validation_days_and_no_test_day():
 
 
 @pytest.mark.parametrize(
-    "grid", [{"value": tuple(range(8))}, None], ids=["graella", "continu"]
+    "grid", [{"value": tuple(range(8))}, None], ids=["grid", "continuous"]
 )
 def test_a_continued_search_does_not_repeat_its_trials(tmp_path, grid):
     X, y = _table()
@@ -236,7 +236,7 @@ def test_a_search_made_on_other_matrices_is_not_continued(tmp_path, monkeypatch)
     X, y = _table()
     _studied(tmp_path, monkeypatch, X, y)
     with pytest.raises(Refusal, match="on other matrices"):
-        _continued(_searcher({"value": (3, 1, 2)}, []), X.columns, "unes altres")
+        _continued(_searcher({"value": (3, 1, 2)}, []), X.columns, "others")
 
 
 def test_a_search_made_on_another_space_or_fixed_numbers_is_not_continued(
@@ -272,7 +272,7 @@ def test_a_trial_without_a_finite_score_diverges_and_keeps_its_matrices(
     assert told(trial, {"value": drawn}, score, {}, FINGERPRINTS)
     assert [one.state.name for one in _raw(store).trials] == ["FAIL"]
     with pytest.raises(Refusal, match="on other matrices"):
-        opened(store, "fake", searcher, 0, X.columns, BUILT, "unes altres")
+        opened(store, "fake", searcher, 0, X.columns, BUILT, "others")
 
 
 def test_a_seed_fits_the_best_of_its_search_and_the_date_probe_the_best_alone(

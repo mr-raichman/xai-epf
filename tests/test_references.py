@@ -82,7 +82,7 @@ def test_every_citation_in_the_code_has_its_entry():
     listed = set(
         re.findall(r"@\w+\{([^,\s]+),", REFERENCES.read_text(encoding="utf-8"))
     )
-    assert cited, "no s'ha trobat cap cita al codi"
+    assert cited, "no citation was found in the code"
     assert not cited - listed, (
-        f"cites sense entrada a {REFERENCES.name}: {sorted(cited - listed)}"
+        f"citations with no entry in {REFERENCES.name}: {sorted(cited - listed)}"
     )

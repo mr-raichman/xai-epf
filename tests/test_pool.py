@@ -37,22 +37,20 @@ class Shown:
 def test_a_failing_task_is_reported_and_the_others_still_return(tmp_path):
     """A swallowed error would leave a family half done without saying so."""
     tasks = [
-        (("bé", 0, "fit", 0), int, ("3",)),
-        (("malament", 1, "trial", 7), int, ("x",)),
-        (("també", 2, "fit", 0), int, ("4",)),
+        (("well", 0, "fit", 0), int, ("3",)),
+        (("badly", 1, "trial", 7), int, ("x",)),
+        (("too", 2, "fit", 0), int, ("4",)),
     ]
     block, log = Shown(), tmp_path / "workers.log"
     returned, failed = {}, []
     results = pool.done(tasks, 2, 1, log, block, returned.__setitem__, failed.append)
-    assert results == returned == {("bé", 0, "fit", 0): 3, ("també", 2, "fit", 0): 4}
-    assert failed == [("malament", 1, "trial", 7)]
-    assert block.advanced == [("bé", 0, "fit"), ("també", 2, "fit")]
+    assert results == returned == {("well", 0, "fit", 0): 3, ("too", 2, "fit", 0): 4}
+    assert failed == [("badly", 1, "trial", 7)]
+    assert block.advanced == [("well", 0, "fit"), ("too", 2, "fit")]
     assert block.failed == [
-        ("malament", 1, "ValueError: invalid literal for int() with base 10: 'x'")
+        ("badly", 1, "ValueError: invalid literal for int() with base 10: 'x'")
     ]
-    assert "malament seed 1 trial 7 failed:\nTraceback" in log.read_text(
-        encoding="utf-8"
-    )
+    assert "badly seed 1 trial 7 failed:\nTraceback" in log.read_text(encoding="utf-8")
     assert block.closed
 
 
@@ -87,24 +85,24 @@ def test_a_refusal_in_a_task_is_its_message_alone(tmp_path):
     from epf import run
 
     block, log = Shown(), tmp_path / "workers.log"
-    pool.done([(("a", 0, "fit", 2), run._named, (["cap"],))], 1, 1, log, block)
-    assert block.failed[0][2].startswith('"cap" is no family')
+    pool.done([(("a", 0, "fit", 2), run._named, (["none"],))], 1, 1, log, block)
+    assert block.failed[0][2].startswith('"none" is no family')
     written = log.read_text(encoding="utf-8")
-    assert 'a seed 0 fit 2 failed: "cap" is no family' in written
+    assert 'a seed 0 fit 2 failed: "none" is no family' in written
     assert "Traceback" not in written
 
 
 def test_what_a_worker_writes_goes_to_the_file_and_not_to_the_terminal(tmp_path, capfd):
     # What a C library writes too, through the descriptor.
     tasks = [
-        (("a", 0, "fit", 0), print, ("des de print",)),
-        (("b", 0, "fit", 0), os.write, (2, b"des del descriptor\n")),
+        (("a", 0, "fit", 0), print, ("from print",)),
+        (("b", 0, "fit", 0), os.write, (2, b"from the descriptor\n")),
     ]
     log = tmp_path / "workers.log"
     pool.done(tasks, 2, 1, log, Shown())
     written = log.read_text(encoding="utf-8")
-    assert "des de print" in written and "des del descriptor" in written
-    assert "des de" not in capfd.readouterr().err
+    assert "from print" in written and "from the descriptor" in written
+    assert "from" not in capfd.readouterr().err
 
 
 def test_the_thread_cap_is_in_each_worker_s_environment(tmp_path):
