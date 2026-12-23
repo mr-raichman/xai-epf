@@ -1,10 +1,16 @@
 """El dataset, `output/data/dataset.csv`, fet dels fitxers d'ESIOS baixats."""
 
+import collections
+
+import numpy as np
 import pandas as pd
 
 from epf import Refusal, information, paths
 from epf.dataset import esios
 from epf.information import KINDS
+from epf.outside import json
+from epf.parameters import HOURS_PER_DAY
+from epf.paths import KEYS
 
 # Les dues columnes que diuen de quin dia local i de quina hora és cada fila.
 _DAY, _HOUR = "day", "hour"
@@ -22,6 +28,14 @@ _ANCHOR = _FOLDER.format(series="wind_sched", id=_ANCHOR_ID)
 # Les hores de l'apagada, que ESIOS no publica en cap indicador del programa, l'àncora
 # inclosa. És l'única llacuna que es declara, i no s'omple.
 _BLACKOUT = pd.date_range("2025-04-28 12:00", "2025-04-29 23:00", freq="h")
+
+# Com serveix ESIOS un indicador: el seu número; com n'agrega el servidor cada hora,
+# `average` o `sum`, el seu `time_agg`; la geografia que se'n pren i, amb `only`, si ha
+# de ser l'única del fitxer o, sense, si es tria entre les que porta; i el nom de
+# l'indicador que li fa d'àncora, o `None`.
+_Indicator = collections.namedtuple(
+    "_Indicator", "id aggregation geography only anchor"
+)
 
 
 def _span(sets):
@@ -56,18 +70,16 @@ def _declared():
     L'àncora és el primer, perquè `_indicators` l'ha de llegir abans que els que hi
     estan ancorats.
     """
-    from epf.dataset.esios import Indicator
-
     schedule = KINDS["schedule"]
     found = {
-        _ANCHOR: Indicator(
+        _ANCHOR: _Indicator(
             _ANCHOR_ID, schedule.aggregation, schedule.geography, schedule.only, None
         )
     }
     for name, row in _SERIES.items():
         kind = KINDS[row.kind]
         for number in row.ids:
-            found[_FOLDER.format(series=name, id=number)] = Indicator(
+            found[_FOLDER.format(series=name, id=number)] = _Indicator(
                 number,
                 kind.aggregation,
                 kind.geography,
@@ -95,12 +107,12 @@ def download():
             f"{_SPAN[1]}"
         )
         return
-    key = esios.api_key("ESIOS_KEY")
+    key = _api_key("ESIOS_KEY")
     sys.tell("Baixant les dades d'ESIOS")
     sys.tell()
     refused = []
     for name, indicator in _INDICATORS.items():
-        written, failed = esios.download(indicator, paths.DOWNLOADS / name, _SPAN, key)
+        written, failed = _fetch(indicator, paths.DOWNLOADS / name, _SPAN, key)
         for path, status in failed:
             sys.tell(
                 f"error: no s'ha pogut baixar {paths.relative(path)}: HTTP {status}"
@@ -125,12 +137,14 @@ def _indicators(directory):
     seu nom, i també un sense cap valor de la seva geografia als anys llegits, sense
     interpretar per què.
     """
+    from epf.dataset import hourly
+
     anchors = {indicator.anchor for indicator in _INDICATORS.values()} - {None}
     published, frames, read = {}, {}, []
     for name, indicator in _INDICATORS.items():
         found = esios.files(directory / name, _SPAN)
         try:
-            values = esios.admissible(esios.values(found), indicator)
+            values = _admissible(_values(found), indicator)
         except Refusal as refusal:
             raise Refusal(f"l'indicador {name} té {refusal}") from None
         # Sense cap valor, un indicador ancorat no tindria els zeros de l'àncora, i un
@@ -138,10 +152,10 @@ def _indicators(directory):
         if not values:
             raise Refusal(f"l'indicador {name} no té cap valor")
         if name in anchors:
-            published[name] = esios.published_instants(values)
+            published[name] = _published_instants(values)
         anchor = published[indicator.anchor] if indicator.anchor else None
         try:
-            frames[name] = esios.hourly(values, anchor)
+            frames[name] = hourly.hourly(values, anchor)
         except Refusal as refusal:
             raise Refusal(f"l'indicador {name} té {refusal}") from None
         read += found
@@ -179,10 +193,6 @@ def _table(found):
     Va del primer dia que té alguna sèrie a l'últim, i cada columna és buida fora del
     tram de la seva sèrie.
     """
-    import numpy as np
-
-    from epf.parameters import HOURS_PER_DAY
-
     days = pd.date_range(
         min(frame.index[0] for frame in found.values()),
         max(frame.index[-1] for frame in found.values()),
@@ -207,13 +217,10 @@ def _write(rows, read):
     porta l'empremta de cada fitxer de `read`, pel seu camí sota `output/downloads/`, i
     la del dataset.
     """
-    from epf.dataset.check import checks
-    from epf.outside import json
-
     paths.DATA.mkdir(parents=True, exist_ok=True)
     partial = paths.partial(paths.DATASET)
     rows.to_csv(partial, index=False, lineterminator="\n", encoding="utf-8")
-    checks.check(
+    _check(
         pd.read_csv(
             partial,
             index_col=[_DAY, _HOUR],
@@ -239,7 +246,7 @@ def main():
     El comprova i l'escriu, i en desa les figures i l'estudi d'outliers de cada sèrie.
     Refusa el que refusen el lector d'ESIOS o les comprovacions.
     """
-    from epf.dataset import figures
+    from epf.dataset import figures, series_figure, title
     from epf.dataset.check import outliers
 
     frames, read = _indicators(paths.DOWNLOADS)
@@ -247,6 +254,172 @@ def main():
     _write(_table(found), read)
     for name, frame in found.items():
         (paths.DATA_FIGURES / name).mkdir(parents=True, exist_ok=True)
-        figures.draw(name, frame)
+        series_figure.draw(name, frame)
         figures.histograms(name, frame)
-        outliers.draw(name, figures.title(name), frame, *outliers.report(name, frame))
+        outliers.draw(name, title.title(name), frame, *outliers.report(name, frame))
+
+
+def _check(table, gaps):
+    """Refusa el dataset si no és coherent.
+
+    `table` té una fila per dia i hora, amb el dia, `AAAA-MM-DD`, i l'hora, de 0 a 23,
+    com a índex, i una columna per sèrie. `gaps` són, per sèrie, les hores que la font
+    no va publicar: un valor absent només s'admet en una d'elles, i es busca dins del
+    tram de la sèrie, del primer al darrer dia amb algun valor, perquè fora d'ell la
+    sèrie no té res.
+
+    L'error de cada comprovació donaria més endavant un número plausible en lloc de
+    fallar: un dia i una hora repetits doblarien el seu pes, unes files fora d'ordre o
+    un dia que falta desplaçarien els retards cap a un dia que no és el que toca, un dia
+    sense les seves 24 hores desalinearia les hores, i un valor absent es propagaria al
+    model.
+    """
+
+    def refused(detail):
+        return Refusal(f"el dataset no és coherent: {detail}")
+
+    def counted(count, one, many, first=None):
+        """Torna `3 dies sense 24 hores, el primer 2020-03-29`, en singular o en plural.
+
+        `one` i `many` són el nom en singular i en plural, i sense `first` no en diu el
+        primer.
+        """
+        found = f"1 {one}" if count == 1 else f"{count} {many}"
+        if first is None:
+            return found
+        return f"{found}, el {first}" if count == 1 else f"{found}, el primer {first}"
+
+    days = pd.to_datetime(table.index.get_level_values(0), format="%Y-%m-%d")
+    hours = table.index.get_level_values(1)
+    repeated = int(table.index.duplicated().sum())
+    if repeated:
+        raise refused(
+            counted(
+                repeated,
+                "fila repeteix un dia i una hora",
+                "files repeteixen un dia i una hora",
+            )
+        )
+    if not table.index.is_monotonic_increasing:
+        raise refused("les files no estan ordenades")
+    present = days.unique()
+    missing = pd.date_range(present[0], present[-1], freq="D").difference(present)
+    if len(missing):
+        span = f"de {present[0].date()} a {present[-1].date()}"
+        raise refused(
+            counted(
+                len(missing),
+                f"dia sense cap fila {span}",
+                f"dies sense cap fila {span}",
+                missing[0].date(),
+            )
+        )
+    outside = int((~np.isin(hours, np.arange(HOURS_PER_DAY))).sum())
+    if outside:
+        wrong_hour = f"una hora fora de 0 a {HOURS_PER_DAY - 1}"
+        raise refused(
+            counted(outside, f"fila amb {wrong_hour}", f"files amb {wrong_hour}")
+        )
+    counts = days.value_counts()
+    short = counts.index[counts != HOURS_PER_DAY].sort_values()
+    if len(short):
+        raise refused(
+            counted(
+                len(short),
+                f"dia sense {HOURS_PER_DAY} hores",
+                f"dies sense {HOURS_PER_DAY} hores",
+                short[0].date(),
+            )
+        )
+
+    instants = days + pd.to_timedelta(hours, unit="h")
+    for name in table.columns:
+        values = table[name].to_numpy()
+        found = np.flatnonzero(~np.isnan(values))
+        if not len(found):
+            raise refused(f"la sèrie {name} no té cap valor")
+        span = (days >= days[found[0]]) & (days <= days[found[-1]])
+        absent = instants[span & np.isnan(values)].difference(gaps[name])
+        if len(absent):
+            moment = f"{absent[0]:%Y-%m-%d %H:%M}"
+            raise refused(
+                f"la sèrie {name} té 1 valor absent, a {moment}"
+                if len(absent) == 1
+                else f"la sèrie {name} té {len(absent)} valors absents, el primer a "
+                f"{moment}"
+            )
+
+
+def _api_key(name, path=KEYS):
+    """Torna el valor de la línia `name=<valor>` del fitxer de claus, `path`.
+
+    Refusa un fitxer que no existeix o que no té la línia.
+    """
+    from epf.paths import relative
+
+    try:
+        lines = path.read_text(encoding="utf-8").splitlines()
+    except FileNotFoundError:
+        raise Refusal(
+            f"no existeix {relative(path)}; crear amb la línia {name}=<clau>"
+        ) from None
+    for line in lines:
+        found, separator, value = line.partition("=")
+        if separator and found.strip() == name and value.strip():
+            return value.strip()
+    raise Refusal(f"{relative(path)} no té la línia {name}=<clau>")
+
+
+def _fetch(indicator, folder, span, key):
+    """Baixa a `folder` cada any d'un indicador que no hi té un fitxer complet.
+
+    Els anys són els de `span`, el primer i l'últim dia que es llegeixen, i `key` la
+    clau d'ESIOS. Desa la resposta tal com arriba, amb l'agregació de les hores que
+    l'indicador demana. Torna quants fitxers ha escrit i, de cada any que ESIOS ha
+    refusat, el camí i l'estat HTTP.
+    """
+    import pathlib
+
+    from epf.dataset.esios import missing
+    from epf.outside import requests
+
+    folder = pathlib.Path(folder)
+    # ESIOS interpreta les dates en hora local.
+    queries = [
+        (first, last, folder / f"{name}.json")
+        for name, first, last in missing(folder, span)
+    ]
+    refused = requests.fetched(key, indicator.id, indicator.aggregation, queries)
+    return len(queries) - len(refused), refused
+
+
+def _values(paths):
+    """Torna tots els valors dels fitxers baixats d'un indicador, `paths`."""
+    return [value for path in paths for value in json.read(path)["indicator"]["values"]]
+
+
+def _admissible(values, indicator):
+    """Torna els valors de la geografia de l'indicador.
+
+    Amb `only`, refusa uns valors que portin cap altra geografia: vol dir que ESIOS ja
+    no serveix l'indicador com diu la taula, i el que se'n triés podria ser una altra
+    cosa amb el mateix nom. Sense `only`, tria la geografia d'entre les que porten els
+    valors, com els del preu, que en porten sis.
+    """
+    if indicator.only:
+        others = {value["geo_name"] for value in values} - {indicator.geography}
+        if others:
+            raise Refusal(
+                f"altres geografies a més de {indicator.geography}: "
+                f"{', '.join(sorted(others))}"
+            )
+    return [value for value in values if value["geo_name"] == indicator.geography]
+
+
+def _published_instants(values):
+    """Torna els instants, en UTC, en què hi ha algun valor."""
+    return set(
+        pd.to_datetime(
+            [value["datetime"] for value in values], format="ISO8601", utc=True
+        )
+    )

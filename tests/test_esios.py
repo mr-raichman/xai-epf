@@ -4,7 +4,7 @@ import pandas as pd
 import pytest
 
 from epf import Refusal
-from epf.dataset.esios import _repair_dst, hourly
+from epf.dataset.hourly import _repair_dst, hourly
 
 MARKET_TIMEZONE = "Europe/Madrid"
 

@@ -28,10 +28,10 @@ def test_every_schedule_indicator_is_asked_for_the_hours_sum(monkeypatch):
     # seu número.
     asked = {}
     monkeypatch.setattr(esios, "missing", lambda folder, span: [folder])
-    monkeypatch.setattr(esios, "api_key", lambda name: None)
+    monkeypatch.setattr(build, "_api_key", lambda name: None)
     monkeypatch.setattr(
-        esios,
-        "download",
+        build,
+        "_fetch",
         lambda indicator, folder, span, key: (
             asked.__setitem__(folder.name, indicator.aggregation) or (0, [])
         ),
@@ -49,7 +49,7 @@ def test_a_forecast_served_for_another_geography_too_is_refused():
         for value, name in ((25000.0, "Península"), (5000.0, "Portugal"))
     ]
     with pytest.raises(Refusal, match="geografies"):
-        esios.admissible(values, build._INDICATORS["demand_fcst_1775"])
+        build._admissible(values, build._INDICATORS["demand_fcst_1775"])
 
 
 def test_an_indicator_with_no_value_is_refused_by_name(tmp_path, monkeypatch):
@@ -60,8 +60,8 @@ def test_an_indicator_with_no_value_is_refused_by_name(tmp_path, monkeypatch):
         build,
         "_INDICATORS",
         {
-            "anchor": esios.Indicator(12, "sum", "Península", True, None),
-            "anchored": esios.Indicator(4, "sum", "Península", True, "anchor"),
+            "anchor": build._Indicator(12, "sum", "Península", True, None),
+            "anchored": build._Indicator(4, "sum", "Península", True, "anchor"),
         },
     )
     held = {
