@@ -183,7 +183,7 @@ Median = "decision"  # the scaling by the median and the MAD: the module that bu
 Scaler = "decision"  # the asinh scaling the model fits on: the module that builds it hides it
 
 [tool.python-praxis.set-aside]
-"src/**" = ["body", "defines", "door", "inner", "loop", "misnamed", "missing", "unrecorded"]  # Only the structure checks, the other ones for after them
-"tests/**" = ["body", "expected", "inner", "loop", "misnamed", "undocumented"]  # Only the structure checks, the other ones for after them
+"src/**" = ["body", "defines", "door", "inner", "loop", "missing", "unrecorded"]  # Only the structure checks, the other ones for after them
+"tests/**" = ["body", "expected", "inner", "loop", "undocumented"]  # Only the structure checks, the other ones for after them
 "tests/smoke" = ["absent"]  # Only the structure checks, the other ones for after them
 "src/epf/parameters.py" = ["housed"]  # Until the cycle that places each definition answers them
