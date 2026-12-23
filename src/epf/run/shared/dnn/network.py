@@ -3,6 +3,11 @@
 The fit, on the daily matrix; the network is built as in the article's code.
 """
 
+from collections.abc import Sequence
+from typing import Any
+
+import pandas as pd
+
 from epf.run.hyperparameters import EPOCHS
 
 
@@ -29,25 +34,24 @@ def stopped(epochs, batch):
 
 
 def fit_rows(
-    train,
-    validate,
-    tuned,
-    seed,
-    epochs=EPOCHS,
-    patience=None,
-    predicting=(),
-    explaining=None,
-    scoring=False,
+    train: tuple[pd.DataFrame, pd.DataFrame],
+    validate: tuple[pd.DataFrame, pd.DataFrame],
+    tuned: dict[str, Any],
+    seed: int,
+    predicting: Sequence[pd.DataFrame],
+    explaining: tuple[pd.DataFrame, pd.DataFrame] | None,
+    *,
+    scoring: bool,
 ):
     """Fit a network with `train`, with early stopping on `validate`, and have it say.
 
-    Both are pairs `(X, y)`. The batch is that of `tuned`, and `patience`, in epochs,
-    that of this batch if it is `None`. It fixes all the global seeds with that of the
-    fit of the partition `seed`. The network is that of the epochs of the best, and is
-    not saved: it returns the best epoch, counted from 1, the prediction of each `X` of
-    `predicting`, `(rows, 24)`, and, with `explaining`, a pair `(background, X)`, the
-    attribution of the prediction of `X` against the mean of that of `background`, and,
-    with `scoring`, Keras's validation loss.
+    Both are pairs `(X, y)`. The batch is that of `tuned`, and the patience, that of
+    this batch. It fixes all the global seeds with that of the fit of the partition
+    `seed`. The network is that of the epochs of the best, and is not saved: it returns
+    the best epoch, counted from 1, the prediction of each `X` of `predicting`,
+    `(rows, 24)`, and, with `explaining`, a pair `(background, X)`, the attribution of
+    the prediction of `X` against the mean of that of `background`, and, with `scoring`,
+    Keras's validation loss.
     """
     from epf.outside import keras
     from epf.run.shared.dnn.inputs import inputs
@@ -61,8 +65,8 @@ def fit_rows(
         tuned["activation"],
         tuned["learning_rate"],
         tuned["batch"],
-        epochs,
-        _patience_at(tuned["batch"]) if patience is None else patience,
+        EPOCHS,
+        _patience_at(tuned["batch"]),
         seeded("fit", seed),
         predicting=[inputs(rows).to_numpy() for rows in predicting],
         explaining=None

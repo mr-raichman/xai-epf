@@ -47,7 +47,15 @@ def _trial(family, drawn, train, validate, seed):
 
     (X, y), (X_validate, y_validate) = train, validate
     fit = fit_rows(
-        X, y, drawn, MOST_TREES, seed, validation=validate, predicting=(X_validate,)
+        X,
+        y,
+        drawn,
+        MOST_TREES,
+        seed,
+        validation=validate,
+        predicting=(X_validate,),
+        explaining=None,
+        interacting=None,
     )
     return drawn, mae(fit.predictions[0], y_validate), {"trees": fit.trees}
 

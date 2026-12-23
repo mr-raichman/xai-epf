@@ -17,6 +17,7 @@ All is over given rows, the training ones of a seed.
 """
 
 import collections
+from collections.abc import Sequence
 
 import numpy as np
 import pandas as pd
@@ -80,7 +81,9 @@ def _prepared(rows, target):
     scaled = [column for column in moving if column not in DAY_OF_WEEK_COLUMNS]
     dummies = [column for column in moving if column in DAY_OF_WEEK_COLUMNS]
     inputs = _Scaler(rows[scaled].to_numpy(dtype=float), scaled, std_where_flat=True)
-    output = _Scaler(target.to_numpy(dtype=float)[:, np.newaxis], [target.name])
+    output = _Scaler(
+        target.to_numpy(dtype=float)[:, np.newaxis], [target.name], std_where_flat=False
+    )
     fitted = _Hour(None, scaled + dummies, inputs, None, output, None)
     unstandardized = _unstandardized(rows, fitted)
     # Each column, the dummies too, at mean zero and variance one over the fitting rows
@@ -174,7 +177,9 @@ class _Median:
     it out before. `names` are the names of the columns, which say which one is refused.
     """
 
-    def __init__(self, values, names, std_where_flat=False):
+    def __init__(
+        self, values: np.ndarray, names: Sequence[str], *, std_where_flat: bool
+    ) -> None:
         from epf import Refusal
         from epf.run.normal_consistency import NORMAL_CONSISTENCY
 

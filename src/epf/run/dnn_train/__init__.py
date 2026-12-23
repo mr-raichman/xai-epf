@@ -28,6 +28,7 @@ def _fitted(X, y, parts, explained, seed, numbers, information_set):
         seed,
         predicting=(X[shown], X[training], X[test]),
         explaining=(X[training], X[shown]),
+        scoring=False,
     )
     explanation = attribution.explained(X[shown], fit.explanation)
     shown_predicted, training_predicted, test_predicted = fit.predictions

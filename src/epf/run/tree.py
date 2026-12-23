@@ -3,24 +3,28 @@
 The hour reaches it as a column.
 """
 
+from collections.abc import Sequence
+from typing import Any
+
+import pandas as pd
+
 
 def fit_rows(
-    X,
-    y,
-    point,
-    trees,
-    seed,
-    validation=None,
-    predicting=(),
-    explaining=None,
-    interacting=None,
+    X: pd.DataFrame,
+    y: pd.Series,
+    point: dict[str, Any],
+    trees: int,
+    seed: int,
+    validation: tuple[pd.DataFrame, pd.Series],
+    predicting: Sequence[pd.DataFrame],
+    explaining: pd.DataFrame | None,
+    interacting: pd.DataFrame | None,
 ):
     """Fit a model of a point of the grid with the given rows, and have it say.
 
-    `seed` is that of the partition, from which that of the fit comes. Without
-    `validation` it makes `trees` trees, not one more nor one less. With `validation`, a
-    pair `(X, y)`, `trees` is the ceiling, and early stopping stops the training when it
-    has gone `PATIENCE_TREES` trees without improving, and the model keeps the best.
+    `seed` is that of the partition, from which that of the fit comes. `trees` is the
+    ceiling: early stopping stops the training when it has gone `PATIENCE_TREES` trees
+    without improving on `validation`, a pair `(X, y)`, and the model keeps the best.
     Each call makes a new regressor, so that no fit inherits anything from the one
     before. The model is not saved: it returns the trees it keeps, the prediction of
     each `X` of `predicting`, and, with `explaining`, the attribution of the prediction

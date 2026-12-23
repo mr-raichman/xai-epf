@@ -6,6 +6,9 @@ go. What it hands up are arrays and numbers, never the network.
 
 import collections
 import os
+from collections.abc import Sequence
+
+import numpy as np
 
 # Without the lines of information that TensorFlow writes as it loads, before Keras
 # loads it; the warnings and the errors stay.
@@ -20,18 +23,19 @@ _Fit = collections.namedtuple("Fit", "epoch loss predictions explanation")
 
 
 def fitted(
-    train,
-    validate,
-    hidden,
-    activations,
-    learning_rate,
-    batch,
-    epochs,
-    patience,
-    seed,
-    predicting=(),
-    explaining=None,
-    scoring=False,
+    train: tuple[np.ndarray, np.ndarray],
+    validate: tuple[np.ndarray, np.ndarray],
+    hidden: Sequence[int],
+    activations: Sequence[str],
+    learning_rate: float,
+    batch: int,
+    epochs: int,
+    patience: int,
+    seed: int,
+    predicting: Sequence[np.ndarray],
+    explaining: tuple[np.ndarray, np.ndarray] | None,
+    *,
+    scoring: bool,
 ):
     """Fit a network with `train`, stopping early on `validate`, and tell what it says.
 

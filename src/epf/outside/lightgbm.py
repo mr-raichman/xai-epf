@@ -5,10 +5,14 @@ go. What it hands up are arrays and numbers, never the model.
 """
 
 import collections
+from collections.abc import Sequence
+from typing import Any
 
-# What a model fitted tells: the trees it keeps, where it stopped early, the
-# prediction on each rows asked, and, if they were asked, the attribution of its
-# prediction, the contributions and the base, and the interactions.
+import pandas as pd
+
+# What a model fitted tells: the trees it keeps, the prediction on each rows asked, and,
+# if they were asked, the attribution of its prediction, the contributions and the base,
+# and the interactions.
 _Fit = collections.namedtuple("Fit", "trees predictions attribution interactions")
 
 # All that LightGBM says of memory it could not have: the error of its C++, as the
@@ -17,32 +21,32 @@ _NO_MEMORY = ("std::bad_alloc", "bad allocation")
 
 
 def fitted(
-    X,
-    y,
-    point,
-    trees,
-    seed,
-    subsample_freq,
-    min_child_weight,
-    threads,
-    validation=None,
-    patience=None,
-    predicting=(),
-    explaining=None,
-    interacting=None,
+    X: pd.DataFrame,
+    y: pd.Series,
+    point: dict[str, Any],
+    trees: int,
+    seed: int,
+    subsample_freq: int,
+    min_child_weight: float,
+    threads: int,
+    validation: tuple[pd.DataFrame, pd.Series],
+    patience: int,
+    predicting: Sequence[pd.DataFrame],
+    explaining: pd.DataFrame | None,
+    interacting: pd.DataFrame | None,
 ):
     """Return what a model of up to `trees` trees says, fitted on rows `X`, prices `y`.
 
     `point` is its hyperparameters: `learning_rate`, `num_leaves`, `max_depth`,
     `subsample`, taken by each `subsample_freq` trees, and `min_child_samples`, each
     leaf asking `min_child_weight` of weight besides. `seed` fixes which rows each tree
-    takes when the point takes fewer than all, and `threads` run the fit. With
-    `validation`, a pair `(X, y)`, `trees` is a ceiling: the fit stops when `patience`
-    trees go without the validation loss improving, and keeps the best. The
-    prediction of each rows in `predicting` is returned in order; with `explaining`,
-    the attribution of the prediction of those rows, the contributions and the base,
-    which is the same for every row; and with `interacting`, the interaction values of
-    those. `MemoryError` is raised where the machine has no memory left for it.
+    takes when the point takes fewer than all, and `threads` run the fit. It stops when
+    `patience` trees go without the loss on `validation`, a pair `(X, y)`, improving,
+    and keeps the best. The prediction of each rows in `predicting` is returned in
+    order; with `explaining`, the attribution of the prediction of those rows, the
+    contributions and the base, which is the same for every row; and with `interacting`,
+    the interaction values of those. `MemoryError` is raised where the machine has no
+    memory left for it.
     """
     from lightgbm import LGBMRegressor, early_stopping
     from lightgbm.basic import LightGBMError
@@ -69,22 +73,17 @@ def fitted(
         deterministic=True,
         force_row_wise=True,
     )
+    X_validate, y_validate = validation
     try:
-        if validation is None:
-            model.fit(X, y)
-            kept = None
-        else:
-            X_validate, y_validate = validation
-            model.fit(
-                X,
-                y,
-                eval_X=X_validate,
-                eval_y=y_validate,
-                callbacks=[early_stopping(patience, verbose=False)],
-            )
-            kept = model.best_iteration_
+        model.fit(
+            X,
+            y,
+            eval_X=X_validate,
+            eval_y=y_validate,
+            callbacks=[early_stopping(patience, verbose=False)],
+        )
         return _Fit(
-            kept,
+            model.best_iteration_,
             [model.predict(rows) for rows in predicting],
             None if explaining is None else shap.trees(model, explaining),
             None if interacting is None else shap.tree_interactions(model, interacting),

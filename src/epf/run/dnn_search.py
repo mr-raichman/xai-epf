@@ -73,7 +73,9 @@ def _trial(family, drawn, train, validate, seed):
     """
     from epf.run.shared.dnn import network
 
-    fit = network.fit_rows(train, validate, drawn, seed, scoring=True)
+    fit = network.fit_rows(
+        train, validate, drawn, seed, predicting=(), explaining=None, scoring=True
+    )
     return drawn, fit.loss, {"epochs": fit.epoch}
 
 
