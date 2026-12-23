@@ -1,6 +1,6 @@
 """Which groups of a fitted model have dependence panels: those read at a row's hour."""
 
-from epf import information
+from epf import series_groups
 from epf.information import KINDS, SERIES
 
 # Els grups que tenen panells de dependència: els de les sèries que l'arbre llegeix a
@@ -8,7 +8,7 @@ from epf.information import KINDS, SERIES
 # el programa igual, en MW o en MWh.
 _DEPENDENCE = {
     name
-    for name, (series, _) in information.groups().items()
+    for name, (series, _) in series_groups.groups().items()
     if KINDS[SERIES[series].kind].at_the_hour
 }
 

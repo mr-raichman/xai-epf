@@ -6,7 +6,7 @@ cerca té tots els trials, mentre les altres seeds encara es cerquen.
 
 import datetime
 
-from epf import Refusal, family_files, information, parameters, pass_names, paths
+from epf import Refusal, family_files, parameters, pass_names, paths
 from epf.contract import day_files, searches
 from epf.outside import json, optuna, os, sys
 from epf.run import completion, families, pass_fingerprints, task_matrices
@@ -475,6 +475,8 @@ class _Run:
         La cerca refusa abans que s'escrigui res de la passada. Escriu el registre de
         cada família que encara no en té, i el bloc es mostra des d'aquí.
         """
+        from epf import information
+
         self.where, self.values, self.chosen = where, values, chosen
         self.fingerprints = fingerprints
         self.set_name = matrices.information.name
@@ -716,12 +718,13 @@ def main(arguments):
     refús si alguna seed ha fallat, i amb un `RuntimeError` si, sense cap fallada, a
     alguna família li falta el pla d'una seed o un ajust.
     """
+    from epf import resolved_set
     from epf.contract import matrix
     from epf.parameters import THREADS, WORKERS
     from epf.run import figures, pool, tables
 
     values = parameters.chosen(arguments.smoke, _READ)
-    information_set = information.resolved(arguments.set_name)
+    information_set = resolved_set.resolved(arguments.set_name)
     matrices = matrix.matrices(day_files.series(), information_set)
     chosen, skipped = _readable(_named(arguments.family), matrices)
     if not chosen:

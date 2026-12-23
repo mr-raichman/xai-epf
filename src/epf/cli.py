@@ -43,10 +43,10 @@ def _do_figures(arguments):
     seves famílies completes. Refusa un information set que no existeix i que no hi
     hagi cap passada.
     """
-    from epf import information, pass_names, paths
+    from epf import pass_names, paths, resolved_set
     from epf.run.figures import draw
 
-    set_name = information.resolved(arguments.set_name).name
+    set_name = resolved_set.resolved(arguments.set_name).name
     found = pass_names.named_runs(arguments.smoke, set_name)
     if not found:
         kind = "d'assaig" if arguments.smoke else "de mesura"

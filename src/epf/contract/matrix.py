@@ -12,7 +12,8 @@ import pandas as pd
 
 from epf.days_per_week import DAYS_PER_WEEK
 from epf.hour_columns import HOUR_COLUMNS
-from epf.information import PRICE, REFERENCE_LAG, column
+from epf.information import PRICE, REFERENCE_LAG
+from epf.series_column import column
 
 # Les dues matrius d'un information set i el que en llegeixen les famílies a més de
 # les entrades. `daily` i `hourly` són les parelles `(X, y)` que una família pren, el

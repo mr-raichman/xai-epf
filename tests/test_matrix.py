@@ -9,7 +9,8 @@ from epf.contract import day_files, deletion_reasons, matrix
 from epf.contract.calendar_columns import HOUR
 from epf.contract.matrix import _build, _lacking, matrices
 from epf.hour_columns import HOUR_COLUMNS
-from epf.information import _WITH_PRICE, PRICE, resolved
+from epf.information import _WITH_PRICE, PRICE
+from epf.resolved_set import resolved
 
 # Només el preu, als seus retards.
 PREVIOUS_DAY = _WITH_PRICE.series[PRICE]

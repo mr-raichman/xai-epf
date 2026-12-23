@@ -37,7 +37,7 @@ def fake(tmp_path, monkeypatch):
 
     import numpy as np
 
-    from epf import information, parameters
+    from epf import parameters, resolved_set
     from epf.contract import day_files, matrix, searches
     from epf.parameters import DEVELOPMENT
     from epf.run import families, pass_fingerprints, pool
@@ -128,7 +128,7 @@ def fake(tmp_path, monkeypatch):
         daily=table,
         hourly=table,
         deleted={},
-        information=information.resolved(SET),
+        information=resolved_set.resolved(SET),
     )
     monkeypatch.setattr(day_files, "series", lambda: None)
     monkeypatch.setattr(

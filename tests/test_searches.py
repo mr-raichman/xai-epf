@@ -9,8 +9,8 @@ import pytest
 from epf import Refusal
 from epf.contract.searches import opened, told
 from epf.contract.split import split
-from epf.information import resolved
 from epf.models.searcher import Searcher
+from epf.resolved_set import resolved
 from epf.run.run import _abandoned, _asked, _configurations, _folder, _tried
 
 # Un període curt de setmanes senceres, de dimarts a dilluns, amb una setmana suprimida.

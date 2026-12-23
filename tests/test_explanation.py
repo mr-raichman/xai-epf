@@ -197,11 +197,11 @@ def test_a_file_with_a_reference_adds_up_once_the_reference_is_taken_away(tmp_pa
 
 def test_a_column_s_group_is_its_series_at_its_lag_and_no_other():
     """La demanda del dia abans començava pel nom de la del dia, i n'entrava al grup."""
-    from epf import information
+    from epf import information, resolved_set
     from epf.contract.seriesless_groups import CALENDAR
     from epf.models.column_group import group
 
-    with_price = information.resolved("WITH_PRICE")
+    with_price = resolved_set.resolved("WITH_PRICE")
     assert group("demand_fcst_lag1_h05", with_price) == "demand_fcst_lag1"
     assert group("demand_fcst_lag1", with_price) == "demand_fcst_lag1"
     assert group("demand_fcst_h05", with_price) == "demand_fcst"

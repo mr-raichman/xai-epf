@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from epf import information
+from epf import information, series_column
 from epf.contract.contributions import contributions
 from epf.contract.dependence_groups import present
 from epf.contract.group_members import members
@@ -10,7 +10,7 @@ from epf.contract.group_order import ordered
 
 # El grup del preu del dia abans, i les seves hores 22 a 24, 21 a 23 comptades des de
 # 0: el vespre que Uniejewski et al. (2016) troben més triat que l'hora mateixa.
-_PRICE = information.column(information.PRICE, 1)
+_PRICE = series_column.column(information.PRICE, 1)
 _LATE_HOURS = [21, 22, 23]
 
 

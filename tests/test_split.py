@@ -1,8 +1,8 @@
 import pandas as pd
 
 from epf.contract.split import _deal, split
-from epf.information import resolved
 from epf.parameters import DEVELOPMENT, SEEDS, SHARES
+from epf.resolved_set import resolved
 
 ONE_DAY = pd.Timedelta(days=1)
 

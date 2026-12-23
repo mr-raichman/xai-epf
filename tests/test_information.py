@@ -1,6 +1,6 @@
 import pytest
 
-from epf import Refusal, information
+from epf import Refusal, information, resolved_set
 from epf.information import PRICE, SERIES
 
 
@@ -60,7 +60,7 @@ def test_a_set_that_cannot_be_used_is_refused_whichever_set_is_asked_for(
     )
     _other(monkeypatch, series)
     with pytest.raises(Refusal, match=why):
-        information.resolved("WITH_PRICE")
+        resolved_set.resolved("WITH_PRICE")
 
 
 def test_a_series_of_an_unknown_kind_is_refused(monkeypatch):
@@ -91,7 +91,7 @@ def test_a_name_of_no_set_is_refused_with_the_sets():
         match='^"WITHOUT" no és cap information set; els information sets: '
         "WITH_PRICE, WITHOUT_PRICE$",
     ):
-        information.resolved("WITHOUT")
+        resolved_set.resolved("WITHOUT")
 
 
 def test_the_gap_is_the_price_s_longest_lag_in_its_set_the_reference_s_among_them(
@@ -100,10 +100,10 @@ def test_the_gap_is_the_price_s_longest_lag_in_its_set_the_reference_s_among_the
     """Sense el preu, la referència el llegeix el dia abans: el gap no pot ser zero."""
     from epf.information import _WITH_PRICE
 
-    assert information.resolved("WITH_PRICE").gap == 1
-    assert information.resolved("WITHOUT_PRICE").gap == 1
+    assert resolved_set.resolved("WITH_PRICE").gap == 1
+    assert resolved_set.resolved("WITHOUT_PRICE").gap == 1
     _other(
         monkeypatch,
         {name: lags for name, lags in _WITH_PRICE.series.items() if name != PRICE},
     )
-    assert information.resolved("OTHER").gap == 0
+    assert resolved_set.resolved("OTHER").gap == 0

@@ -23,7 +23,8 @@ def per_hour_table(days=120, seed=0):
     import pandas as pd
 
     from epf.contract.matrix import matrices
-    from epf.information import PRICE, resolved
+    from epf.information import PRICE
+    from epf.resolved_set import resolved
 
     rng = np.random.default_rng(seed)
     index = pd.date_range("2021-01-01", periods=days, freq="D", name="day")

@@ -61,8 +61,23 @@ def _span(sets):
 
 _SPAN = _span(information.every())
 
+
+def _in_dataset():
+    """Torna cada sèrie del dataset, en l'ordre de `SERIES`.
+
+    Són el preu, cada sèrie que llegeix algun information set i la que pesa la
+    referència, si algun en té.
+    """
+    from epf.information import PRICE, SERIES, every
+
+    sets = every().values()
+    read = {PRICE} | {name for one in sets for name in one.series}
+    read |= {one.reference for one in sets if one.reference}
+    return {name: row for name, row in SERIES.items() if name in read}
+
+
 # Cada sèrie del dataset, una columna.
-_SERIES = information.in_dataset()
+_SERIES = _in_dataset()
 
 
 def _declared():

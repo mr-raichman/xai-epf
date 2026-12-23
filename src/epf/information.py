@@ -8,8 +8,6 @@ sencer, i cap no és especial. El calendari hi entra sempre, i no és de cap set
 
 import collections
 
-from epf import Refusal
-
 # El que decideix el tipus d'una sèrie: com n'agrega ESIOS cada hora, `average` o `sum`;
 # la geografia que se'n pren i, amb `only`, si ha de ser l'única del fitxer o, sense, si
 # es tria entre les que porta; amb `anchored`, si una hora que ESIOS no publica hi val
@@ -105,11 +103,6 @@ _SETS = {"WITH_PRICE": _WITH_PRICE, "WITHOUT_PRICE": _WITHOUT_PRICE}
 _Resolved = collections.namedtuple("_Resolved", "name series reference gap")
 
 
-def column(name, lag):
-    """Torna el nom d'una sèrie a un retard, `price_lag1`, o tal qual al retard 0."""
-    return f"{name}_lag{lag}" if lag else name
-
-
 def _resolved(name, declared):
     """Torna l'information set `declared`, de nom `name`, resolt, sense comprovar-lo."""
     reference = _TARGET.weights if declared.reference else None
@@ -124,6 +117,9 @@ def _refused(found):
     Diu el primer motiu que troba: de `SERIES` abans que de cap set, i de cada set en
     el seu ordre.
     """
+    from epf import Refusal
+    from epf.series_column import column
+
     for name, row in SERIES.items():
         if row.kind not in KINDS:
             raise Refusal(
@@ -167,45 +163,6 @@ def every():
     found = {name: _resolved(name, value) for name, value in _SETS.items()}
     _refused(found)
     return found
-
-
-def resolved(name):
-    """Torna l'information set `name` resolt, i el refusa com `every`.
-
-    Refusa també un nom que no és de cap information set.
-    """
-    found = every()
-    if name not in found:
-        raise Refusal(
-            f'"{name}" no és cap information set; els information sets: '
-            f"{', '.join(found)}"
-        )
-    return found[name]
-
-
-def groups():
-    """Torna cada grup que fa algun information set, amb la seva sèrie i el seu retard.
-
-    Un grup es diu com la columna d'una sèrie a un retard, com la diu `column`.
-    """
-    return {
-        column(name, lag): (name, lag)
-        for one in every().values()
-        for name, lags in one.series.items()
-        for lag in lags
-    }
-
-
-def in_dataset():
-    """Torna cada sèrie del dataset, en l'ordre de `SERIES`.
-
-    Són el preu, cada sèrie que llegeix algun information set i la que pesa la
-    referència, si algun en té.
-    """
-    sets = every().values()
-    read = {PRICE} | {name for one in sets for name in one.series}
-    read |= {one.reference for one in sets if one.reference}
-    return {name: row for name, row in SERIES.items() if name in read}
 
 
 def recorded(information_set):

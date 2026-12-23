@@ -3,14 +3,14 @@
 A group of columns, with its unit, a column of the calendar and a family.
 """
 
-from epf import information
+from epf import series_groups
 from epf.contract.calendar_columns import DAY_OF_WEEK, DAY_OF_WEEK_COLUMNS, HOUR
 from epf.contract.seriesless_groups import CALENDAR, DATE
 from epf.contract.units import UNITLESS
 from epf.information import KINDS, SERIES
 
 # Cada grup que fa algun information set, amb la seva sèrie i el seu retard.
-_GROUPS = information.groups()
+_GROUPS = series_groups.groups()
 
 # Com es diu cada grup de columnes a les figures: el nom de la seva sèrie, i a un
 # retard seguit del dia, ", D-1".
