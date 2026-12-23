@@ -6,7 +6,7 @@ def contributions(model):
 
     Those of the network, `(days, columns, 24)`, with a row per day and hour.
     """
+    import numpy as np
+
     values = model["values"]
-    if values.ndim == 2:
-        return values
-    return values.transpose(0, 2, 1).reshape(-1, values.shape[1])
+    return np.moveaxis(values, 1, -1).reshape(-1, values.shape[1])

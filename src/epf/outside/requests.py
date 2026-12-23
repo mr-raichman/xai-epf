@@ -39,8 +39,9 @@ def fetched(key, indicator, aggregation, queries):
                     "time_agg": aggregation,
                 },
             )
-            if response.status_code != 200 or "indicator" not in _json_or_empty(
-                response
+            if (
+                response.status_code != requests.codes.ok
+                or "indicator" not in _json_or_empty(response)
             ):
                 refused.append((path, response.status_code))
                 continue

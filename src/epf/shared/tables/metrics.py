@@ -492,6 +492,8 @@ def part_i_tests(best):
     with the region of equivalence of `_ROPE`. It fails if the seeds do not have the
     same weeks in each part.
     """
+    from epf.shared.tables.has_spread import has_spread
+
     rows = []
 
     def add(measure, family, other, value, **keys):
@@ -535,7 +537,7 @@ def part_i_tests(best):
     (ratio,) = ratios
     for family, other in pairs:
         seeds = sorted(errors[family].keys() & errors[other].keys())
-        if len(seeds) < 2:
+        if not has_spread(seeds):
             continue
         maes = np.array(
             [

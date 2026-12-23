@@ -52,17 +52,11 @@ def split(seed, period, deleted, gap, shares=SHARES):
     the days beside it are split as any other.
     """
     days, dealt = _deal(seed, period, deleted, shares)
-    part_of_week = np.full(len(days) // DAYS_PER_WEEK, -1)
-    for part, weeks in enumerate(dealt):
-        part_of_week[weeks] = part
-    part_of_day = np.repeat(part_of_week, DAYS_PER_WEEK)
-
-    training = part_of_day == 0
-    held_out = (part_of_day == 1) | (part_of_day == 2)
+    week = np.arange(len(days)) // DAYS_PER_WEEK
+    training, validation, test = (np.isin(week, weeks) for weeks in dealt)
+    held_out = validation | test
     beside = np.zeros(len(days), dtype=bool)
     for offset in range(1, gap + 1):
         beside[offset:] |= held_out[:-offset]
         beside[:-offset] |= held_out[offset:]
-    return _Split(
-        days[training & ~beside], days[part_of_day == 1], days[part_of_day == 2]
-    )
+    return _Split(days[training & ~beside], days[validation], days[test])

@@ -11,7 +11,8 @@ def spearman_pairs(table):
 
     from epf.outside import scipy
 
-    if len(table) < 2:
+    pairs = np.triu_indices(len(table), k=1)
+    # Without any pair, as of a single model, there is nothing to correlate.
+    if not len(pairs[0]):
         return np.array([])
-    found = scipy.rank_correlations(table)
-    return found[np.triu_indices_from(found, k=1)]
+    return scipy.rank_correlations(table)[pairs]
