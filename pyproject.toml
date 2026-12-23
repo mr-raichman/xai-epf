@@ -203,7 +203,6 @@ figure_labels = ["GROUP_LABELS", "CALENDAR_LABELS", "FAMILY_LABELS"]
 "src/epf/parameters.py" = ["housed"]  # Until the cycle that places each definition answers them
 "src/epf/**" = ["lodged"]  # Until the cycle that places each module answers them
 "src/epf/contract/explanation.py" = ["housed"]  # Until the cycle that places each definition answers them
-"src/epf/contract/figure.py" = ["housed"]  # Until the cycle that places each definition answers them
 "src/epf/contract/matrix.py" = ["housed"]  # Until the cycle that places each definition answers them
 "src/epf/contract/measures.py" = ["housed"]  # Until the cycle that places each definition answers them
 "src/epf/contract/metrics.py" = ["housed"]  # Until the cycle that places each definition answers them
