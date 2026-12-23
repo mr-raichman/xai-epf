@@ -1,7 +1,5 @@
 """How a task starts in a process of its own, and how those processes end."""
 
-import multiprocessing
-
 
 def wait_for_parent():
     """Return when the process that started this one is gone."""
@@ -12,5 +10,7 @@ def wait_for_parent():
 
 def terminate_children():
     """Terminate each process this one started that is still running."""
+    import multiprocessing
+
     for worker in multiprocessing.active_children():
         worker.terminate()
