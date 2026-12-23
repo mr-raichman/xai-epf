@@ -392,20 +392,34 @@ def _late_against_own(where, secondary, interpreted):
     figure.save(drawing, where, "late_against_own")
 
 
+def _dependence(folder, main, secondary, colour):
+    """Dibuixa la dependència d'una família a `folder`, de `colour`, el seu color.
+
+    `main` i `secondary` són els números de la Part II de la passada. La de l'elastic
+    net és a l'espai transformat, i no en EUR/MWh.
+    """
+    from epf.contract import first_explained
+    from epf.models import dependence
+
+    found = first_explained.first_explained(folder)
+    if found is None:
+        return
+    seed, path = found
+    with np.load(path) as model:
+        dependence.dependence(folder, seed, model, main, secondary, colour)
+
+
 def _model_figures(where, family, explained, colour):
     """Draw the figures of a family's model of run `where`, if its model has any.
 
     `explained` are the numbers of Part II of the run, and `colour` the family's.
     """
-    if family == "dnn":
-        from epf.models.dnn.figures import draw
-    elif family == "elastic_net":
-        from epf.models.elastic_net.figures import draw
+    if family in ("dnn", "elastic_net"):
+        _dependence(where / family, *explained, colour)
     elif family == "lightgbm":
         from epf.models.lightgbm.figures import draw
-    else:
-        return
-    draw(where / family, *explained, colour)
+
+        draw(where / family, *explained, colour)
 
 
 def _drawn(where, numbers, complete, colours):
