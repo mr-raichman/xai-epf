@@ -15,7 +15,7 @@ import collections
 import numpy as np
 
 from epf.contract.matrix import HOUR
-from epf.models.elastic_net.hyperparameters import MAX_ITER
+from epf.models.hyperparameters import MAX_ITER
 
 # El model d'una hora i el que cal per llegir-lo. `model` són els coeficients, el terme
 # constant i les iteracions de la recta ajustada, `sklearn.Fit`, i `columns` les de la

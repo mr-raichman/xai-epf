@@ -40,7 +40,7 @@ def test_a_fit_seed_of_2_31_or_more_reaches_lightgbm_as_itself_less_2_32():
     y = X.sum(axis=1) + rng.normal(size=2000)
 
     def predicted(shift):
-        from epf.models.lightgbm.hyperparameters import MIN_CHILD_WEIGHT, SUBSAMPLE_FREQ
+        from epf.models.hyperparameters import MIN_CHILD_WEIGHT, SUBSAMPLE_FREQ
         from epf.outside import lightgbm
         from epf.parameters import THREADS
 

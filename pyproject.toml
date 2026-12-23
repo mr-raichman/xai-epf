@@ -133,8 +133,20 @@ filterwarnings = [
 ]
 markers = ["audit: a test of the audit's, which no cycle runs", "door(of): the function a property is at, run at a cycle that made or changed it"]
 
+[tool.python-praxis.guide]
+declarations = [
+    "MOST_TREES",  # the ceiling of trees of a fit of the tree, chosen so high that only its patience stops it
+    "PATIENCE_TREES",  # how many trees a fit of the tree waits for a better validation before it stops
+    "SUBSAMPLE_FREQ",  # how often the tree samples its rows, the choice of the code its grid comes from
+    "MIN_CHILD_WEIGHT",  # the least weight a leaf of the tree asks, the choice of the code its grid comes from
+    "MAX_ITER",  # the ceiling of iterations of the elastic net's coordinate descent, the default of the tool its article fits with
+    "EPOCHS",  # the ceiling of epochs of a fit of the network, chosen so high that only its patience stops it
+    "PATIENCE_EPOCHS",  # how many epochs a fit of the network waits for a better validation, counted at its batch
+    "PATIENCE_BATCH",  # the batch the network's patience is counted at, the one of its article's code
+]
+
 [tool.python-praxis.guide.libraries]
-collections = "vocabulary"  # its containers and NamedTuples cross every interface
+collections ="vocabulary"  # its containers and NamedTuples cross every interface
 datetime = "vocabulary"  # a date and a time of day cross the modules that read, hold and name the data
 itertools = "vocabulary"  # a language's own iteration, nothing could take its place
 math = "vocabulary"  # a language's own arithmetic, nothing could take its place

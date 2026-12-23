@@ -1,8 +1,9 @@
 """La passada de l'elastic net d'Uniejewski et al. (2016)."""
 
 from epf.models.elastic_net import regression
-from epf.models.elastic_net.hyperparameters import MAX_ITER, NAME
+from epf.models.elastic_net.hyperparameters import NAME
 from epf.models.elastic_net.scaling import NORMAL_CONSISTENCY
+from epf.models.hyperparameters import MAX_ITER
 from epf.parameters import THREADS
 
 # La família, com la planifica una passada: tots els números fixos que llegeixen els

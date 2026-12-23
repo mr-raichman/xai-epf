@@ -5,13 +5,13 @@ Un sol model per a les 24 hores, que rep l'hora com a columna.
 
 import numpy as np
 
-from epf.models.lightgbm.hyperparameters import (
+from epf.models.hyperparameters import (
     MIN_CHILD_WEIGHT,
     MOST_TREES,
-    NAME,
-    PATIENCE,
+    PATIENCE_TREES,
     SUBSAMPLE_FREQ,
 )
+from epf.models.lightgbm.hyperparameters import NAME
 from epf.parameters import THREADS, seeded
 
 # La família, com la planifica una passada: tots els números fixos que llegeixen els
@@ -21,7 +21,7 @@ FAMILIES = {
     NAME: {
         "fixed": {
             "most_trees": MOST_TREES,
-            "patience": PATIENCE,
+            "patience": PATIENCE_TREES,
             "subsample_freq": SUBSAMPLE_FREQ,
             "min_child_weight": MIN_CHILD_WEIGHT,
             "threads": THREADS,
@@ -50,10 +50,10 @@ def fit_rows(
 
     `seed` és la de la partició, d'on surt la de l'ajust. Sense `validation` fa
     `trees` arbres, ni un més ni un menys. Amb `validation`, una parella `(X, y)`,
-    `trees` és el sostre, i l'early stopping atura l'entrenament quan porta `PATIENCE`
-    arbres sense millorar, i el model es queda amb el millor. Cada crida fa un
-    regressor nou, de manera que cap ajust no hereta res de l'anterior. El model no
-    es desa: torna els arbres amb què es queda, la predicció de cada `X` de
+    `trees` és el sostre, i l'early stopping atura l'entrenament quan porta
+    `PATIENCE_TREES` arbres sense millorar, i el model es queda amb el millor. Cada
+    crida fa un regressor nou, de manera que cap ajust no hereta res de l'anterior. El
+    model no es desa: torna els arbres amb què es queda, la predicció de cada `X` de
     `predicting`, i, amb `explaining`, l'atribució de la predicció de les seves files
     i, amb `interacting`, les interaccions de les d'aquestes.
     """
@@ -69,7 +69,7 @@ def fit_rows(
         MIN_CHILD_WEIGHT,
         THREADS,
         validation=validation,
-        patience=PATIENCE,
+        patience=PATIENCE_TREES,
         predicting=predicting,
         explaining=explaining,
         interacting=interacting,
@@ -79,12 +79,12 @@ def fit_rows(
 def _stopped(trees):
     """Torna per què s'atura un ajust que es queda `trees` arbres, i quants en fa.
 
-    Per `"ceiling"`, `MOST_TREES`, si amb `PATIENCE` arbres més el passaria, i si no per
-    `"patience"`.
+    Per `"ceiling"`, `MOST_TREES`, si amb `PATIENCE_TREES` arbres més el passaria, i si
+    no per `"patience"`.
     """
-    if trees + PATIENCE > MOST_TREES:
+    if trees + PATIENCE_TREES > MOST_TREES:
         return "ceiling", MOST_TREES
-    return "patience", trees + PATIENCE
+    return "patience", trees + PATIENCE_TREES
 
 
 def said(trees):

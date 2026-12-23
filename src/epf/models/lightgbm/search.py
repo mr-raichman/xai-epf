@@ -42,7 +42,7 @@ def _trial(family, drawn, train, validate, seed):
     puntuació i els arbres amb què es queda.
     """
     from epf.contract.metrics import mae
-    from epf.models.lightgbm.hyperparameters import MOST_TREES
+    from epf.models.hyperparameters import MOST_TREES
     from epf.models.lightgbm.train import fit_rows
 
     (X, y), (X_validate, y_validate) = train, validate

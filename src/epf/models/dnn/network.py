@@ -4,7 +4,7 @@ Les entrades i l'ajust, sobre la matriu diària; la xarxa es construeix com al c
 l'article.
 """
 
-from epf.models.dnn.hyperparameters import EPOCHS
+from epf.models.hyperparameters import EPOCHS
 
 
 def inputs(X):
@@ -24,12 +24,12 @@ def inputs(X):
 def _patience_at(batch):
     """Torna la paciència de l'early stopping en èpoques a un batch de `batch` dies.
 
-    Són les èpoques que fan tantes actualitzacions dels pesos com `PATIENCE` èpoques a
-    `PATIENCE_BATCH`.
+    Són les èpoques que fan tantes actualitzacions dels pesos com `PATIENCE_EPOCHS`
+    èpoques a `PATIENCE_BATCH`.
     """
-    from epf.models.dnn.hyperparameters import PATIENCE, PATIENCE_BATCH
+    from epf.models.hyperparameters import PATIENCE_BATCH, PATIENCE_EPOCHS
 
-    return PATIENCE * batch // PATIENCE_BATCH
+    return PATIENCE_EPOCHS * batch // PATIENCE_BATCH
 
 
 def stopped(epochs, batch):
