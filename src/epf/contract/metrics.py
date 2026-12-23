@@ -1,10 +1,10 @@
-"""Les puntuacions de tots els models, i les mètriques de la Part I que se'n fan."""
+"""The metrics of Part I, from the scores and the forecasts of the fitted models."""
 
 import math
 
 import numpy as np
 
-from epf.contract.explanation import PRICE_UNITS, UNITLESS
+from epf.contract.units import PRICE_UNITS, UNITLESS
 from epf.outside import scipy
 from epf.parameters import DAYS_PER_WEEK, DEVELOPMENT
 
@@ -61,62 +61,6 @@ _DECILES = np.linspace(0, 1, 11)
 _ROPE = 0.01
 
 
-def _fail_on_absent(actual):
-    """Falla si el preu real té cap valor absent, i diu quants.
-
-    Un NaN faria tornar NaN la mesura sencera, o la faria saltar l'hora i informar-la
-    com si fos neta, segons com es mitjanés.
-    """
-    absent = int(np.isnan(np.asarray(actual)).sum())
-    # Només un error del codi hi arriba, i n'hi ha prou amb el recompte: el dataset no
-    # té cap preu absent dins del seu tram, i `matrix.series` retalla cada sèrie al seu.
-    if absent:
-        raise ValueError(
-            "el preu real té 1 valor absent"
-            if absent == 1
-            else f"el preu real té {absent} valors absents"
-        )
-
-
-def mae(predicted, actual):
-    return float(np.mean(np.abs(np.asarray(predicted) - np.asarray(actual))))
-
-
-def scored(predicted, actual):
-    """Torna l'R² i el MAE de totes les files juntes.
-
-    Falla amb un preu real absent, i refusa una predicció que no és un número finit: un
-    sol NaN tornaria NaN totes dues puntuacions sense dir-ho.
-    """
-    from epf import Refusal
-
-    predicted, actual = np.asarray(predicted), np.asarray(actual)
-    _fail_on_absent(actual)
-    wrong = int((~np.isfinite(predicted)).sum())
-    if wrong:
-        raise Refusal(
-            "la predicció té 1 valor no finit"
-            if wrong == 1
-            else f"la predicció té {wrong} valors no finits"
-        )
-    error = predicted - actual
-    spread = actual - np.mean(actual)
-    return {
-        "r2": float(1 - np.sum(error**2) / np.sum(spread**2)),
-        "mae": mae(predicted, actual),
-    }
-
-
-def sample_spread(values):
-    """Torna la desviació estàndard mostral d'uns valors, la que divideix per n - 1.
-
-    D'un sol valor no n'hi ha, i torna NaN sense cap avís.
-    """
-    if len(values) < 2:
-        return math.nan
-    return float(np.std(np.asarray(values, dtype=np.float64), ddof=1))
-
-
 def part_i_main(scores, denominator, complete):
     """Torna les files de les mètriques principals de la Part I, en l'ordre del fitxer.
 
@@ -129,6 +73,8 @@ def part_i_main(scores, denominator, complete):
     sobre la millor configuració de cada seed, i una mètrica a la qual falta alguna
     seed no es resumeix. Cada fila és un diccionari amb les claus que s'hi apliquen.
     """
+    from epf.contract.sample_spread import sample_spread
+
     base = scores.get(denominator, {})
     found = {name: {} for name in _MAIN}
     for family, fits in scores.items():

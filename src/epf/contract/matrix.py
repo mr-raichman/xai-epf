@@ -11,7 +11,6 @@ import numpy as np
 import pandas as pd
 
 from epf import paths
-from epf.contract import split
 from epf.information import PRICE, REFERENCE_LAG, column
 from epf.outside import json
 from epf.parameters import DAYS_PER_WEEK, DEVELOPMENT, HOUR_COLUMNS, HOURS_PER_DAY
@@ -30,7 +29,7 @@ DAY_OF_WEEK_COLUMNS = [f"{DAY_OF_WEEK}_{number}" for number in range(DAYS_PER_WE
 # `actual`, el preu de les files de la diària; `price`, la sèrie del preu sencera, de
 # la qual copien les còpies; `reference`, la referència de cada fila de la diària, o
 # `None`; `deleted`, els dies suprimits amb el seu motiu, com els torna
-# `split.deleted`; i `information`, l'information set resolt.
+# `_deleted`; i `information`, l'information set resolt.
 _Matrices = collections.namedtuple(
     "_Matrices", "daily hourly actual price reference deleted information"
 )
@@ -182,7 +181,7 @@ def matrices(series, information_set):
     la de l'arbre i la dels models d'una hora, amb la de l'hora de la fila. El preu, si
     hi entra, hi és amb les seves 24 hores a totes dues. Una fila sense referència, en
     un information set que en té, no hi és. Els dies suprimits són els de `DEVELOPMENT`
-    que no es reparteixen, com diu `split.deleted`.
+    que no es reparteixen, com diu `_deleted`.
     """
     from epf.information import KINDS, SERIES
 
@@ -211,7 +210,7 @@ def matrices(series, information_set):
         price,
         series[PRICE],
         reference,
-        split.deleted(DEVELOPMENT, _lacking(series, dict.fromkeys(needed), days)),
+        _deleted(DEVELOPMENT, _lacking(series, dict.fromkeys(needed), days)),
         information_set,
     )
 
@@ -221,6 +220,8 @@ def partition(built, seed):
 
     Sense els seus dies suprimits, i amb el gap del seu information set.
     """
+    from epf.contract import split
+
     return split.split(seed, DEVELOPMENT, built.deleted, built.information.gap)
 
 
@@ -272,3 +273,25 @@ def write(found, folder):
         path = folder / paths.MATRIX.format(name=name)
         if not path.exists():
             paths.write_whole(path, frame.to_csv(index_label=_DAY, lineterminator="\n"))
+
+
+def _deleted(period, lacking):
+    """Torna els dies del període que no es reparteixen, cada un amb el seu motiu.
+
+    Les setmanes es compten des del primer dia del període, i en surt tota la que té
+    algun dia de `lacking`, les columnes que li falten per dia; i també els últims dies,
+    que no fan cap setmana sencera. El motiu d'un dia de `lacking` són les seves
+    columnes, i el de cada altre, `WEEK` o `NO_WHOLE_WEEK`. Els dies són
+    `datetime.date`, en ordre.
+    """
+    from epf.contract.deletion_reasons import NO_WHOLE_WEEK, WEEK
+
+    days = pd.date_range(*period, freq="D")
+    whole = len(days) - len(days) % DAYS_PER_WEEK
+    found = {}
+    for start in range(0, whole, DAYS_PER_WEEK):
+        week = days[start : start + DAYS_PER_WEEK]
+        if any(day in lacking for day in week):
+            found |= {day.date(): lacking.get(day, WEEK) for day in week}
+    found |= {day.date(): NO_WHOLE_WEEK for day in days[whole:]}
+    return found

@@ -20,7 +20,12 @@ def dependence(folder, seed, model, main, secondary, colour):
     """
     import numpy as np
 
-    from epf.contract import measures
+    from epf.contract import (
+        contribution_line,
+        contribution_pairs,
+        contributions,
+        dependence_groups,
+    )
     from epf.contract.figure import (
         AXIS_TEXT_SIZE,
         REFERENCE_LINE,
@@ -31,18 +36,18 @@ def dependence(folder, seed, model, main, secondary, colour):
     )
     from epf.contract.figure_labels import GROUP_LABELS
     from epf.contract.measure_number import number
-    from epf.contract.measures import PER_GW
+    from epf.contract.per_gw import PER_GW
     from epf.contract.unit_label import unit_label
 
     family = folder.name
-    present = measures.present(model)
+    present = dependence_groups.present(model)
     if not present:
         return
-    values = measures.contributions(model)
+    values = contributions.contributions(model)
     drawing = panel_grid(len(present), _DEPENDENCE_PER_ROW, _DEPENDENCE_ASPECT)
     for panel, name in zip(drawing.panels, present, strict=False):
-        x, y = measures.pairs(model, values, name)
-        slope, intercept = measures.line(model, values, name)
+        x, y = contribution_pairs.pairs(model, values, name)
+        slope, intercept = contribution_line.line(model, values, name)
         panel.points(x / PER_GW, y, colour=colour, **point_style(x.size))
         span = np.array([x.min(), x.max()]) / PER_GW
         panel.line(span, slope * span + intercept, **REFERENCE_LINE)

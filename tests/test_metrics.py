@@ -7,7 +7,7 @@ from epf.contract.metrics import _ljung_box, _one_seed, part_i_main
 
 def test_a_score_refuses_a_prediction_that_is_not_a_number_and_fails_a_missing_price():
     from epf import Refusal
-    from epf.contract.metrics import scored
+    from epf.contract.scored import scored
 
     with pytest.raises(Refusal, match="la predicció té 2 valors no finits"):
         scored([1.0, np.nan, np.inf], [1.0, 2.0, 3.0])

@@ -41,7 +41,7 @@ def _trial(family, drawn, train, validate, seed):
     validació, `validate`, deixa de millorar, com a la passada. Torna el punt, la
     puntuació i els arbres amb què es queda.
     """
-    from epf.contract.metrics import mae
+    from epf.contract.mae import mae
     from epf.models.hyperparameters import MOST_TREES
     from epf.models.lightgbm.tree import fit_rows
 

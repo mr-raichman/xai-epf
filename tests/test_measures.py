@@ -1,8 +1,10 @@
 import numpy as np
 import pytest
 
-from epf.contract.measures import part_ii_main, part_ii_secondary, summarised
+from epf.contract.measures import summarised
 from epf.parameters import HOUR_COLUMNS
+from epf.run.part_ii_main import part_ii_main
+from epf.run.part_ii_secondary import part_ii_secondary
 
 
 def test_a_group_sums_its_columns_before_the_absolute_value():
@@ -16,7 +18,8 @@ def test_a_group_sums_its_columns_before_the_absolute_value():
 
 
 def test_the_networks_forecast_is_paired_with_its_own_hour():
-    from epf.contract.measures import contributions, pairs
+    from epf.contract.contribution_pairs import pairs
+    from epf.contract.contributions import contributions
 
     # La contribució de la columna de l'hora k a la sortida de l'hora h val 100 k + h:
     # la parella a l'hora només ha de prendre les de k igual a h. Una altra columna al
@@ -173,7 +176,7 @@ def test_a_partner_counts_where_it_is_among_a_seed_s_three_strongest():
 
 
 def test_a_seed_s_stability_by_hand():
-    from epf.contract.measures import stability
+    from epf.run.tables import _stability
 
     # Dos models, dues files, un grup: 1 i 3, i 3 i 3. Desviació mostral de cada fila,
     # √2 i 0, de mitjana √2 / 2; contribució absoluta mitjana (1 + 3 + 3 + 3) / 4.
@@ -181,14 +184,14 @@ def test_a_seed_s_stability_by_hand():
         {"rows": np.array([[1.0], [3.0]]), "magnitudes": {"a": 2.0}},
         {"rows": np.array([[3.0], [3.0]]), "magnitudes": {"a": 3.0}},
     ]
-    deviation, magnitude = stability(models)["a"]
+    deviation, magnitude = _stability(models)["a"]
     assert deviation == pytest.approx(2**0.5 / 2) and magnitude == 2.5
-    assert np.isnan(stability(models[:1])["a"][0])
+    assert np.isnan(_stability(models[:1])["a"][0])
 
 
 def test_a_group_order_writes_a_tie_as_one():
     """L'elastic net deixa dos grups a zero, i cap no va per sobre de l'altre."""
-    from epf.contract.measures import _order
+    from epf.run.part_ii_secondary import _order
 
     assert _order({"a": 0.25, "b": 0.5, "c": 0.25}) == "b > a = c"
 

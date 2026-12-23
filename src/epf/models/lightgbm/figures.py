@@ -13,23 +13,27 @@ def _interactions(folder, seed, model, main, colour):
     És el de la seed `seed`, a les seves files d'interaccions. Per sèrie, una figura,
     `interactions_<sèrie>.svg`: la dependència sencera i l'efecte sense interaccions,
     de `colour`, el color de la família, i la interacció amb cada un dels
-    `measures.PARTNERS` grups més forts amb ella al model, dels números de la Part II,
+    `PARTNERS` grups més forts amb ella al model, dels números de la Part II,
     `main`: la suma de les de les columnes del grup, el doble, amb el color del valor
     del grup a l'hora de la fila.
     """
     from epf.contract import (
+        contributions,
+        dependence_groups,
         figure,
         figure_labels,
+        group_members,
         group_values,
+        interaction_partners,
         measure_rows,
-        measures,
+        per_gw,
         unit_label,
     )
 
     family = folder.name
     groups = np.array([str(group) for group in model["groups"]])
     rows = model["interaction_rows"]
-    values = np.asarray(measures.contributions(model), dtype=np.float64)[rows]
+    values = np.asarray(contributions.contributions(model), dtype=np.float64)[rows]
     inputs = np.asarray(model["inputs"], dtype=np.float64)[rows]
     interactions = np.asarray(model["interactions"], dtype=np.float64)
     coloured = {
@@ -38,8 +42,8 @@ def _interactions(folder, seed, model, main, colour):
             model, len(model["inputs"])
         ).items()
     }
-    for name in measures.present(model):
-        (j,) = measures.members(model, name)
+    for name in dependence_groups.present(model):
+        (j,) = group_members.members(model, name)
         strengths = measure_rows.rows(
             main, "partner_strength", family, seed=seed, rank=0, subject=name
         )
@@ -47,7 +51,7 @@ def _interactions(folder, seed, model, main, colour):
             strengths.sort_values("value", ascending=False, kind="stable")[
                 "other_subject"
             ]
-        )[: measures.PARTNERS]
+        )[: interaction_partners.PARTNERS]
         shown = [
             (values[:, j], None, "sencera"),
             (interactions[:, j, j], None, "sense interaccions"),
@@ -59,7 +63,7 @@ def _interactions(folder, seed, model, main, colour):
             )
             for partner in partners
         ]
-        x = inputs[:, j] / measures.PER_GW
+        x = inputs[:, j] / per_gw.PER_GW
         drawing = figure.panel_grid(
             len(shown), _INTERACTIONS_PER_ROW, _INTERACTIONS_ASPECT, shared_x=True
         )

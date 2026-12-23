@@ -156,11 +156,11 @@ def save_model(path, parts, explained, fitted, rank):
     no en desa cap ni es comprova. Les puntuacions són l'R² i el MAE. Les taules de més
     d'una dimensió es desen en `float32`. `rank` és el lloc de la configuració.
     """
-    from epf.contract.explanation import check, read_back
-    from epf.contract.metrics import scored
+    from epf.contract.explanation import read_back
+    from epf.contract.scored import scored
 
     if explained is not None:
-        check(fitted, rank)
+        _check(fitted, rank)
     scores = scored(fitted.predicted, fitted.actual)
     arrays = {f"days_{part}": _days(days) for part, days in parts._asdict().items()}
     if explained is not None:
@@ -193,3 +193,16 @@ def save_model(path, parts, explained, fitted, rank):
                 f"se n'allunya {distance:.2g}, més que el marge de {margin:.2g}"
             )
     partial.replace(path)
+
+
+def _check(fitted, rank):
+    """Refusa un model ajustat si la seva explicació no torna la predicció.
+
+    La base més les contribucions no se'n pot allunyar més que el marge del seu espai,
+    `fitted.tolerance`. `rank` és el lloc de la configuració, que diu el missatge.
+    """
+    if fitted.gap > fitted.tolerance:
+        raise Refusal(
+            f"l'explicació de la configuració {rank} no torna la predicció: se "
+            f"n'allunya {fitted.gap:.2g}, més que el marge de {fitted.tolerance:.2g}"
+        )

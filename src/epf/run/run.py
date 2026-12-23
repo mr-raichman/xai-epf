@@ -356,7 +356,7 @@ def _said(deleted):
     Primer quants són, i quantes setmanes de quantes; després, una línia per tram de
     dies seguits amb el mateix motiu.
     """
-    from epf.contract.split import NO_WHOLE_WEEK, WEEK
+    from epf.contract.deletion_reasons import NO_WHOLE_WEEK, WEEK
     from epf.parameters import DAYS_PER_WEEK, DEVELOPMENT
 
     days = (DEVELOPMENT[1] - DEVELOPMENT[0]).days + 1

@@ -9,8 +9,10 @@ def _fitted(X, y, parts, explained, numbers, information_set):
     """
     import numpy as np
 
-    from epf.contract.explanation import TRANSFORMED_TOLERANCE, TRANSFORMED_UNITS, group
     from epf.contract.record import Fitted
+    from epf.contract.units import TRANSFORMED_UNITS
+    from epf.models.additivity_tolerance import TRANSFORMED_TOLERANCE
+    from epf.models.column_group import group
     from epf.models.elastic_net import regression
 
     training, test, shown = (
@@ -75,7 +77,7 @@ def train(family, folder, seed, configuration, explained_days, built):
 
 def _sums(found):
     """Torna la suma de l'elastic net sobre el seu fitxer, a l'espai transformat."""
-    from epf.contract.explanation import summed
+    from epf.models.explanation_sum import summed
 
     return [(*summed(found["base"], found["values"], 1), found["transformed"])]
 

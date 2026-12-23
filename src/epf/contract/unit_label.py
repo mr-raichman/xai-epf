@@ -3,6 +3,6 @@
 
 def unit_label(label, unit):
     """Torna el títol d'un eix amb la unitat, `preu (EUR/MWh)`, o sol si no en té."""
-    from epf.contract.explanation import UNITLESS
+    from epf.contract.units import UNITLESS
 
     return label if unit == UNITLESS else f"{label} ({unit})"

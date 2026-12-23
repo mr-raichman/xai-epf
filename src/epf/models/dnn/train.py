@@ -1,7 +1,7 @@
 """La passada de la xarxa neuronal."""
 
-from epf.contract.explanation import summed
 from epf.models.dnn import network
+from epf.models.explanation_sum import summed
 
 
 def _fitted(X, y, parts, explained, seed, numbers, information_set):
@@ -12,8 +12,10 @@ def _fitted(X, y, parts, explained, seed, numbers, information_set):
     """
     import numpy as np
 
-    from epf.contract.explanation import PRICE_UNITS, TOLERANCE, group
     from epf.contract.record import Fitted
+    from epf.contract.units import PRICE_UNITS
+    from epf.models.additivity_tolerance import TOLERANCE
+    from epf.models.column_group import group
     from epf.models.dnn import attribution
 
     training, validation, test, shown = (
@@ -94,7 +96,7 @@ def _sums(found):
     de la base contra la mitjana dels dies d'entrenament només es fa a la passada: el
     fitxer no en desa la predicció.
     """
-    from epf.contract.explanation import explained_prediction
+    from epf.models.explained_prediction import explained_prediction
     from epf.parameters import HOURS_PER_DAY
 
     total, magnitude = summed(found["base"], found["values"], 1)

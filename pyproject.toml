@@ -195,6 +195,10 @@ number_files = ["PART_I_MAIN", "PART_I_SECONDARY", "PART_II_MAIN", "PART_II_SECO
 regression = ["fit_rows", "iterations", "predict_rows", "attribute_rows"]
 figure = ["canvas", "save", "label_once", "catalan", "rows_height", "REFERENCE_LINE", "MARKER_SIZE", "POINT_OPACITY", "BAND_OPACITY", "BAR_WIDTH"]
 figure_labels = ["GROUP_LABELS", "CALENDAR_LABELS", "FAMILY_LABELS"]
+units = ["PRICE_UNITS", "TRANSFORMED_UNITS", "UNITLESS"]
+seriesless_groups = ["CALENDAR", "DATE"]
+additivity_tolerance = ["TOLERANCE", "TRANSFORMED_TOLERANCE"]
+deletion_reasons = ["WEEK", "NO_WHOLE_WEEK"]
 
 [tool.python-praxis.set-aside]
 "src/**" = ["body", "defines", "door", "inner", "loop", "missing", "unrecorded"]  # Only the structure checks, the other ones for after them

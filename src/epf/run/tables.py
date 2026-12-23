@@ -6,7 +6,6 @@ Es fan dels fitxers que la passada va desar, i van al costat de les figures.
 import numpy as np
 
 from epf import paths
-from epf.contract import measures
 from epf.contract.record import fitted_files
 from epf.run import families
 
@@ -48,11 +47,13 @@ def _explained(where, complete, records):
     """Torna el que les mesures de la Part II llegeixen dels fitxers de les famílies.
 
     De cada família completa interpretada, el que `measures.summarised` torna de cada
-    model ajustat, sense les files, i el que `measures.stability` torna de cada seed; i
+    model ajustat, sense les files, i el que `_stability` torna de cada seed; i
     de la que té comptador de dies, la part del comptador de cada model. Llegeix un
     fitxer i després l'altre, i les files d'una seed no hi són mentre es llegeix la
     següent.
     """
+    from epf.contract import measures
+
     models, stabilities, counters = {}, {}, {}
     for family in complete:
         found = records[family]
@@ -80,7 +81,7 @@ def _explained(where, complete, records):
                 if one == seed and summary
             ]
             if kept:
-                stabilities[family][seed] = measures.stability(kept)
+                stabilities[family][seed] = _stability(kept)
             for summary in kept:
                 del summary["rows"]
     return models, stabilities, counters
@@ -186,7 +187,7 @@ def write(where, main_only=False):
     """
     from epf.contract import metrics
     from epf.outside import json
-    from epf.run import completion
+    from epf.run import completion, part_ii_main, part_ii_secondary
     from epf.run.best_fits import best_fits
     from epf.run.number_files import (
         PART_I_MAIN,
@@ -223,10 +224,33 @@ def write(where, main_only=False):
     )
     models, stabilities, counters = _explained(where, complete, records)
     numbers[PART_II_MAIN] = _written(
-        where / PART_II_MAIN, measures.part_ii_main(models, records)
+        where / PART_II_MAIN, part_ii_main.part_ii_main(models, records)
     )
     numbers[PART_II_SECONDARY] = _written(
         where / PART_II_SECONDARY,
-        measures.part_ii_secondary(models, stabilities, counters),
+        part_ii_secondary.part_ii_secondary(models, stabilities, counters),
     )
     return numbers
+
+
+def _stability(models):
+    """Torna, de cada grup, la desviació entre els models d'una seed i la seva magnitud.
+
+    `models` són els d'una seed amb alguna contribució, com els torna `summarised`, que
+    expliquen les mateixes files. La desviació és la mitjana sobre les files de la
+    desviació estàndard mostral entre els models de la contribució del grup a la fila,
+    NaN amb un sol model, la de l'índex d'estabilitat de Caraker et al. (2026b); la
+    magnitud, la contribució absoluta mitjana de tots.
+    """
+    stacked = np.stack([one["rows"] for one in models])
+    names = list(models[0]["magnitudes"])
+    deviation = (
+        stacked.std(axis=0, ddof=1).mean(axis=0)
+        if len(models) > 1
+        else np.full(len(names), np.nan)
+    )
+    magnitude = np.abs(stacked).mean(axis=(0, 1))
+    return {
+        name: (float(one), float(other))
+        for name, one, other in zip(names, deviation, magnitude, strict=True)
+    }

@@ -9,37 +9,11 @@ no pot omplir no es reparteix.
 import collections
 
 import numpy as np
-import pandas as pd
 
 from epf.parameters import DAYS_PER_WEEK, SHARES
 
 # Els dies de cada part d'una partició, en l'ordre en què es reparteixen les setmanes.
 _Split = collections.namedtuple("_Split", "training validation test")
-
-# Per què surt del període un dia al qual no falta res: la seva setmana en surt, o és
-# dels últims, que no fan cap setmana sencera.
-WEEK = "week"
-NO_WHOLE_WEEK = "no_whole_week"
-
-
-def deleted(period, lacking):
-    """Torna els dies del període que no es reparteixen, cada un amb el seu motiu.
-
-    Les setmanes es compten des del primer dia del període, i en surt tota la que té
-    algun dia de `lacking`, les columnes que li falten per dia; i també els últims dies,
-    que no fan cap setmana sencera. El motiu d'un dia de `lacking` són les seves
-    columnes, i el de cada altre, `WEEK` o `NO_WHOLE_WEEK`. Els dies són
-    `datetime.date`, en ordre.
-    """
-    days = pd.date_range(*period, freq="D")
-    whole = len(days) - len(days) % DAYS_PER_WEEK
-    found = {}
-    for start in range(0, whole, DAYS_PER_WEEK):
-        week = days[start : start + DAYS_PER_WEEK]
-        if any(day in lacking for day in week):
-            found |= {day.date(): lacking.get(day, WEEK) for day in week}
-    found |= {day.date(): NO_WHOLE_WEEK for day in days[whole:]}
-    return found
 
 
 def _deal(seed, period, deleted, shares):
@@ -51,6 +25,8 @@ def _deal(seed, period, deleted, shares):
     validació i a la prova, la seva part de `shares` arrodonida, i a l'entrenament, la
     resta.
     """
+    import pandas as pd
+
     from epf.parameters import seeded
 
     days = pd.date_range(*period, freq="D")

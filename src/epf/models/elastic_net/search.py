@@ -50,7 +50,7 @@ def _trial(family, drawn, train, validate, seed):
     El càstig del seu pas es calcula sobre les files d'entrenament, `train`. Torna el
     càstig i la barreja, la puntuació i les iteracions del model de cada hora.
     """
-    from epf.contract.metrics import mae
+    from epf.contract.mae import mae
 
     (X, y), (X_validate, y_validate) = train, validate
     mixing, step = drawn

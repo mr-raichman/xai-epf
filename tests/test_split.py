@@ -1,10 +1,6 @@
-import datetime
-
-import numpy as np
 import pandas as pd
 
-from epf import parameters
-from epf.contract.split import NO_WHOLE_WEEK, _deal, deleted, split
+from epf.contract.split import _deal, split
 from epf.information import resolved
 from epf.parameters import DEVELOPMENT, SEEDS, SHARES
 
@@ -86,6 +82,10 @@ def test_the_same_seed_gives_the_same_split_and_another_seed_another():
 
 def test_a_seeds_deal_changes_with_PROJECT_SEED(monkeypatch):
     """La partició es barrejava amb la seed sola, igual amb qualsevol `PROJECT_SEED`."""
+    import numpy as np
+
+    from epf import parameters
+
     first, again = (_deal(0, DEVELOPMENT, DELETED, SHARES)[1] for _ in range(2))
     monkeypatch.setattr(parameters, "PROJECT_SEED", 1)
     _, other = _deal(0, DEVELOPMENT, DELETED, SHARES)
@@ -95,10 +95,15 @@ def test_a_seeds_deal_changes_with_PROJECT_SEED(monkeypatch):
 
 def test_the_last_days_that_make_no_whole_week_are_deleted_and_in_no_part():
     """Les setmanes de calendari deixaven una primera de sis dies i una última d'un."""
+    import datetime
+
+    from epf.contract.deletion_reasons import NO_WHOLE_WEEK
+    from epf.contract.matrix import _deleted
+
     # Del dimarts 2019-01-01 al diumenge 2024-09-29: sobren els sis dies de l'última.
     period = (datetime.date(2019, 1, 1), datetime.date(2024, 9, 29))
     whole = (period[0], datetime.date(2024, 9, 23))
-    assert deleted(period, {}) == {
+    assert _deleted(period, {}) == {
         day: NO_WHOLE_WEEK for day in pd.date_range("2024-09-24", period[1]).date
     }
     for seed in (0, 1):

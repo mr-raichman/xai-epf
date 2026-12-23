@@ -5,7 +5,7 @@ import pandas as pd
 import pytest
 
 from epf import Refusal, paths
-from epf.contract import matrix, split
+from epf.contract import deletion_reasons, matrix
 from epf.contract.matrix import HOUR, _build, _lacking, matrices
 from epf.information import _WITH_PRICE, PRICE, resolved
 from epf.parameters import HOUR_COLUMNS
@@ -234,7 +234,7 @@ def test_the_blackout_deletes_its_week_by_the_two_days_that_read_its_schedule():
         series[name].loc["2025-04-28", "h12":] = np.nan
         series[name].loc["2025-04-29"] = np.nan
     days = pd.date_range(*period, freq="D")
-    found = split.deleted(period, _lacking(series, needed, days))
+    found = matrix._deleted(period, _lacking(series, needed, days))
     assert list(found) == list(pd.date_range("2025-04-29", "2025-05-05").date)
     read = [
         matrix.column(name, lag)
@@ -245,7 +245,7 @@ def test_the_blackout_deletes_its_week_by_the_two_days_that_read_its_schedule():
         found[datetime.date(2025, 4, 29)] == found[datetime.date(2025, 4, 30)] == read
     )
     assert {found[day] for day in pd.date_range("2025-05-01", "2025-05-05").date} == {
-        split.WEEK
+        deletion_reasons.WEEK
     }
 
 
@@ -261,7 +261,7 @@ def test_a_series_beginning_on_the_period_s_first_day_deletes_its_first_week_at_
         "demand_fcst": frame_of(range(21), start=period[0]),
     }
     days = pd.date_range(*period, freq="D")
-    found = split.deleted(
+    found = matrix._deleted(
         period,
         _lacking(
             series,
@@ -271,7 +271,10 @@ def test_a_series_beginning_on_the_period_s_first_day_deletes_its_first_week_at_
     )
     assert found == {
         datetime.date(2019, 1, 1): ["demand_fcst_lag1"],
-        **{day: split.WEEK for day in pd.date_range("2019-01-02", "2019-01-07").date},
+        **{
+            day: deletion_reasons.WEEK
+            for day in pd.date_range("2019-01-02", "2019-01-07").date
+        },
     }
 
 

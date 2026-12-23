@@ -6,15 +6,8 @@ hi surten són els dels seus fitxers.
 
 import numpy as np
 
-from epf.contract import (
-    figure,
-    figure_labels,
-    measure_number,
-    measure_rows,
-    measures,
-    unit_label,
-)
-from epf.contract.explanation import PRICE_UNITS
+from epf.contract import figure, figure_labels, measure_number, measure_rows, unit_label
+from epf.contract.units import PRICE_UNITS
 from epf.run import families
 
 # Els panells per fila de l'rMAE per franges, i l'alçada de cada un entre la seva
@@ -269,16 +262,16 @@ def _beeswarm(where, interpreted):
     dalt, com el resum per grups de Pesenti i O'Sullivan (2026).
     """
     from epf import parameters
-    from epf.contract import first_explained, group_values
+    from epf.contract import contributions, first_explained, group_order, group_values
 
     drawing = figure.panel_grid(len(interpreted), 1, _BEESWARM_ASPECT)
     rng = np.random.default_rng(parameters.seeded("beeswarm"))
     for panel, family in zip(drawing.panels, interpreted, strict=True):
         _, path = first_explained.first_explained(where / family)
         with np.load(path) as model:
-            values = np.asarray(measures.contributions(model), dtype=np.float64)
+            values = np.asarray(contributions.contributions(model), dtype=np.float64)
             groups = np.array([str(group) for group in model["groups"]])
-            names = measures.ordered(dict.fromkeys(groups))
+            names = group_order.ordered(dict.fromkeys(groups))
             by_group = np.stack(
                 [values[:, groups == name].sum(axis=1) for name in names], axis=1
             )
@@ -313,6 +306,8 @@ def _spearman(where, secondary, interpreted, colours):
     parts dels grups de cada model ajustat, i la seva mitjana en una línia. Unes
     correlacions totes iguals no fan cap violí, només la línia.
     """
+    from epf.run import spearman_pairs
+
     pairs = {}
     for family in interpreted:
         models = measure_rows.rows(secondary, "model_share", family)
@@ -320,7 +315,7 @@ def _spearman(where, secondary, interpreted, colours):
         table = models.pivot(index=["seed", "rank"], columns="subject", values="value")[
             names
         ]
-        pairs[family] = measures.spearman_pairs(table.to_numpy(dtype=float))
+        pairs[family] = spearman_pairs.spearman_pairs(table.to_numpy(dtype=float))
     drawing = figure.canvas(1, 1, _SPEARMAN_HEIGHT)
     (panel,) = drawing.panels
     positions = np.arange(len(interpreted))
