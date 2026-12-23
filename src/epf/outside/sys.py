@@ -14,27 +14,27 @@ class _Stderr:
 
     def __init__(self, taker):
         self.taker = taker
-        self.stream = sys.stderr
+        self._stream = sys.stderr
 
     def take(self):
         sys.stderr = self
 
     def give(self):
-        sys.stderr = self.stream
+        sys.stderr = self._stream
 
     def write(self, text):
         return self.taker.write(text)
 
     def flush(self):
-        self.stream.flush()
+        self._stream.flush()
 
     def raw(self, text):
-        self.stream.write(text)
-        self.stream.flush()
+        self._stream.write(text)
+        self._stream.flush()
 
     def __getattr__(self, name):
         # The rest, like `isatty` and `fileno`, is the real standard error's.
-        return getattr(self.stream, name)
+        return getattr(self._stream, name)
 
 
 def make_stderr(taker):
