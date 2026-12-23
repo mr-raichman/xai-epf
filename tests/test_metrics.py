@@ -9,9 +9,11 @@ def test_a_score_refuses_a_prediction_that_is_not_a_number_and_fails_a_missing_p
     from epf import Refusal
     from epf.run.shared.record.scored import scored
 
-    with pytest.raises(Refusal, match="la predicció té 2 valors no finits"):
+    with pytest.raises(Refusal, match="the prediction has 2 non-finite values"):
         scored([1.0, np.nan, np.inf], [1.0, 2.0, 3.0])
-    with pytest.raises(ValueError, match="el preu real té 1 valor absent") as raised:
+    with pytest.raises(
+        ValueError, match="the actual price has 1 absent value"
+    ) as raised:
         scored([1.0, 2.0, 3.0], [1.0, np.nan, 3.0])
     assert not isinstance(raised.value, Refusal)
 

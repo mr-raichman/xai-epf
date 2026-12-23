@@ -55,8 +55,9 @@ def save_model(path, parts, explained, fitted, rank):
         # `not ... <=` and not `>`, so that a NaN is refused too.
         if not distance <= margin:
             raise Refusal(
-                f"l'explicació desada de la configuració {rank} no torna la predicció: "
-                f"se n'allunya {distance:.2g}, més que el marge de {margin:.2g}"
+                f"the saved explanation of the configuration {rank} does not return "
+                f"the prediction: it strays {distance:.2g} from it, more than the "
+                f"margin of {margin:.2g}"
             )
     partial.replace(path)
 
@@ -70,6 +71,7 @@ def _check(fitted, rank):
     """
     if fitted.gap > fitted.tolerance:
         raise Refusal(
-            f"l'explicació de la configuració {rank} no torna la predicció: se "
-            f"n'allunya {fitted.gap:.2g}, més que el marge de {fitted.tolerance:.2g}"
+            f"the explanation of the configuration {rank} does not return the "
+            f"prediction: it strays {fitted.gap:.2g} from it, more than the margin of "
+            f"{fitted.tolerance:.2g}"
         )

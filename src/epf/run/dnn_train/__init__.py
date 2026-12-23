@@ -88,7 +88,7 @@ def train(family, folder, seed, configuration, explained_days, built):
     save_model(path, parts, explained, fitted, rank)
     epochs = int(fitted.arrays["epochs"])
     why, ran = network.stopped(epochs, configuration["numbers"]["batch"])
-    return f"{ran} èpoques, la millor la {epochs}; {STOPPED[why]}"
+    return f"{ran} epochs, the best at {epochs}; {STOPPED[why]}"
 
 
 def _sums(found):

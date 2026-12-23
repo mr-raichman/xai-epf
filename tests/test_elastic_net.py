@@ -194,7 +194,7 @@ def test_a_column_without_mad_is_refused_unless_the_caller_declares_the_fallback
 
 def test_the_fallback_still_refuses_a_column_that_never_moves():
     flat = np.column_stack([np.arange(10.0), np.zeros(10)])
-    with pytest.raises(Refusal, match="1 columna no té dispersió .*, b$"):
+    with pytest.raises(Refusal, match="1 column has no dispersion .*, b$"):
         _Scaler(flat, ["a", "b"], std_where_flat=True)
 
 

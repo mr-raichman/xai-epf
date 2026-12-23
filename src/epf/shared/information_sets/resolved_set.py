@@ -12,7 +12,6 @@ def resolved(name):
     found = every()
     if name not in found:
         raise Refusal(
-            f'"{name}" no és cap information set; els information sets: '
-            f"{', '.join(found)}"
+            f'"{name}" is no information set; the information sets: {", ".join(found)}'
         )
     return found[name]

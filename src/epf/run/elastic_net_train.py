@@ -73,8 +73,8 @@ def train(family, folder, seed, configuration, explained_days, built):
     path = folder / family_files.MODEL.format(seed=seed, rank=rank)
     save_model(path, parts, explained, fitted, rank)
     why, most = _stopped(fitted.arrays["iterations"])
-    counted = "1 iteració" if most == 1 else f"{most} iteracions"
-    return f"com a molt {counted} en una hora; {STOPPED[why]}"
+    counted = "1 iteration" if most == 1 else f"{most} iterations"
+    return f"at most {counted} in one hour; {STOPPED[why]}"
 
 
 def _sums(found):

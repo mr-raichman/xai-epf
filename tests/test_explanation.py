@@ -62,7 +62,7 @@ def test_a_fit_whose_explanation_misses_its_margin_is_refused_before_any_file(
     """Com l'ajust d'una xarxa que se n'allunyava 0.0011, amb marge 0.001."""
     values = np.zeros((2 * HOURS_PER_DAY, 3))
     with pytest.raises(
-        Refusal, match="se n'allunya 0.0011, més que el marge de 0.001$"
+        Refusal, match="it strays 0.0011 from it, more than the margin of 0.001$"
     ):
         _saved(
             tmp_path,
@@ -188,7 +188,9 @@ def test_a_file_with_a_reference_adds_up_once_the_reference_is_taken_away(tmp_pa
     assert path.exists()
     # La mateixa predicció en preu, sense la referència desada, no sumaria.
     lost = with_reference._replace(arrays={"values": values, "base": 50.0})
-    with pytest.raises(Refusal, match="desada de la configuració 0 no torna"):
+    with pytest.raises(
+        Refusal, match="saved explanation of the configuration 0 does not return"
+    ):
         save_model(
             tmp_path / "seed_0_1.npz", _Split(none, none, TEST_DAYS), EXPLAINED, lost, 0
         )

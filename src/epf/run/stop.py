@@ -19,4 +19,4 @@ def said(trees):
     from epf.run.shared.stop_reasons import STOPPED
 
     why, grown = _stopped(trees)
-    return f"{grown} arbres, el millor el {trees}; {STOPPED[why]}"
+    return f"{grown} trees, the best at {trees}; {STOPPED[why]}"

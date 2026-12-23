@@ -9,9 +9,9 @@ from epf.outside import hashlib
 # or its continuation. The dataset's is saved and not compared: a new dataset with a
 # series of another information set does not change the matrices of this one.
 DIFFERENT = {
-    "code": "un altre codi",
-    "matrices": "unes altres matrius",
-    "environment": "unes altres biblioteques",
+    "code": "different code",
+    "matrices": "other matrices",
+    "environment": "other libraries",
 }
 
 

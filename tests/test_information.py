@@ -17,23 +17,26 @@ def _other(monkeypatch, series, reference=False):
     [
         (
             {"nuclear_sched": [1], "nuclear_again": [1]},
-            "^l'indicador 4 és a dues sèries de OTHER, nuclear_sched i nuclear_again$",
+            (
+                "^the indicator 4 is in two series of OTHER, nuclear_sched and "
+                "nuclear_again$"
+            ),
         ),
         (
             {"oil_sched": [1]},
-            "^OTHER llegeix la sèrie oil_sched, que SERIES no té$",
+            "^OTHER reads the series oil_sched, which SERIES does not have$",
         ),
         (
             {PRICE: [1], "price_lag1": [0]},
-            "^la columna price_lag1 es fa dues vegades a OTHER$",
+            "^the column price_lag1 is made twice in OTHER$",
         ),
         (
             {PRICE: [0, 1]},
-            "^el preu entra a OTHER al retard 0, el dia que es prediu$",
+            "^the price enters OTHER at lag 0, the day that is predicted$",
         ),
         (
             {"demand_fcst": [-1]},
-            "^la sèrie demand_fcst de OTHER té un retard negatiu, -1$",
+            "^the series demand_fcst of OTHER has a negative lag, -1$",
         ),
     ],
     ids=[
@@ -72,8 +75,8 @@ def test_a_series_of_an_unknown_kind_is_refused(monkeypatch):
     )
     with pytest.raises(
         Refusal,
-        match='^la sèrie demand_fcst té un tipus que no existeix, "forcast"; els '
-        "tipus: price, forecast, schedule$",
+        match='^the series demand_fcst has a kind that does not exist, "forcast"; the '
+        "kinds: price, forecast, schedule$",
     ):
         information.every()
 
@@ -82,14 +85,16 @@ def test_a_reference_weighed_by_a_series_the_list_lacks_is_refused(monkeypatch):
     monkeypatch.setattr(
         information, "_TARGET", information._TARGET._replace(weights="load_fcst")
     )
-    with pytest.raises(Refusal, match="^la referència es pesa amb load_fcst, que"):
+    with pytest.raises(
+        Refusal, match="^the reference is weighed with load_fcst, which"
+    ):
         information.every()
 
 
 def test_a_name_of_no_set_is_refused_with_the_sets():
     with pytest.raises(
         Refusal,
-        match='^"WITHOUT" no és cap information set; els information sets: '
+        match='^"WITHOUT" is no information set; the information sets: '
         "WITH_PRICE, WITHOUT_PRICE$",
     ):
         resolved_set.resolved("WITHOUT")

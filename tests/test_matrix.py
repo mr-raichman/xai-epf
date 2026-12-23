@@ -178,14 +178,14 @@ def test_the_dataset_reads_back_exactly_what_was_written(downloaded):
 def test_a_dataset_whose_downloaded_files_changed_is_refused(downloaded):
     day_files.series()
     downloaded.write_text('{"indicator": {"values": [{}]}}')
-    with pytest.raises(Refusal, match="desfasat"):
+    with pytest.raises(Refusal, match="stale"):
         day_files.series()
 
 
 def test_a_dataset_that_is_not_the_one_written_is_refused(downloaded):
     with paths.DATASET.open("a", encoding="utf-8") as handle:
         handle.write("\n")
-    with pytest.raises(Refusal, match="ha canviat des que es va fer"):
+    with pytest.raises(Refusal, match="has changed since it was made"):
         day_files.series()
 
 

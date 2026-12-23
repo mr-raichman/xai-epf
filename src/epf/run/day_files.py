@@ -20,10 +20,10 @@ def _refuse_stale():
     from epf.shared import file_digest
     from epf.outside import json
 
-    again = 'recrear amb "uv run epf dataset"'
+    again = 'recreate with "uv run epf dataset"'
     if not (paths.DATASET.is_file() and paths.DATASET_RECORD.is_file()):
         raise Refusal(
-            f"no hi ha cap dataset a {paths.relative(paths.DATA)}/; crear amb "
+            f"no dataset in {paths.relative(paths.DATA)}/; create with "
             f'"uv run epf dataset"'
         )
     record = json.read(paths.DATASET_RECORD)
@@ -36,15 +36,15 @@ def _refuse_stale():
     if changed:
         first = paths.relative(paths.DOWNLOADS / changed[0])
         counted = (
-            f"1 dels fitxers baixats que va llegir ha canviat o no hi és, {first}"
+            f"1 of the downloaded files it read has changed or is not there, {first}"
             if len(changed) == 1
-            else f"{len(changed)} dels fitxers baixats que va llegir han canviat o no "
-            f"hi són, el primer {first}"
+            else f"{len(changed)} of the downloaded files it read have changed or are "
+            f"not there, the first {first}"
         )
-        raise Refusal(f"el dataset és desfasat: {counted}; {again}")
+        raise Refusal(f"the dataset is stale: {counted}; {again}")
     if file_digest.digest(paths.DATASET) != record["dataset"]:
         raise Refusal(
-            f"{paths.relative(paths.DATASET)} ha canviat des que es va fer; {again}"
+            f"{paths.relative(paths.DATASET)} has changed since it was made; {again}"
         )
 
 

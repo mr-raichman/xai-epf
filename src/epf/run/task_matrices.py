@@ -17,7 +17,7 @@ def _refuse_changed(started, built):
     now = fingerprints(built)
     then = [other for name, other in DIFFERENT.items() if now[name] != started[name]]
     if then:
-        raise Refusal(f"la passada es va començar amb {' i '.join(then)}")
+        raise Refusal(f"the pass was begun with {' and '.join(then)}")
 
 
 def built_for(set_name, started):

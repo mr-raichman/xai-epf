@@ -25,6 +25,6 @@ def _explained_rows(found, per_day):
     explained, test = found["days_explained"], found["days_test"]
     if not np.array_equal(explained, test[: len(explained)]):
         raise ValueError(
-            "els dies explicats del fitxer no són els primers dels seus dies de prova"
+            "the explained days of the file are not the first of its test days"
         )
     return slice(0, per_day * len(explained))

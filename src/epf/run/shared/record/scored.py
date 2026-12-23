@@ -17,9 +17,9 @@ def scored(predicted, actual):
     wrong = int((~np.isfinite(predicted)).sum())
     if wrong:
         raise Refusal(
-            "la predicció té 1 valor no finit"
+            "the prediction has 1 non-finite value"
             if wrong == 1
-            else f"la predicció té {wrong} valors no finits"
+            else f"the prediction has {wrong} non-finite values"
         )
     error = predicted - actual
     spread = actual - np.mean(actual)
@@ -40,7 +40,7 @@ def _fail_on_absent(actual):
     # no absent price within its stretch, and each series is read trimmed to its own.
     if absent:
         raise ValueError(
-            "el preu real té 1 valor absent"
+            "the actual price has 1 absent value"
             if absent == 1
-            else f"el preu real té {absent} valors absents"
+            else f"the actual price has {absent} absent values"
         )

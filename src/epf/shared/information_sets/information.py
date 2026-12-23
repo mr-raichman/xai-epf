@@ -124,36 +124,42 @@ def _refused(found):
     for name, row in SERIES.items():
         if row.kind not in KINDS:
             raise Refusal(
-                f'la sèrie {name} té un tipus que no existeix, "{row.kind}"; els '
-                f"tipus: {', '.join(KINDS)}"
+                f'the series {name} has a kind that does not exist, "{row.kind}"; the '
+                f"kinds: {', '.join(KINDS)}"
             )
     for one in found.values():
         ids, columns = {}, set()
         for name, lags in one.series.items():
             if name not in SERIES:
-                raise Refusal(f"{one.name} llegeix la sèrie {name}, que SERIES no té")
+                raise Refusal(
+                    f"{one.name} reads the series {name}, which SERIES does not have"
+                )
             for number in SERIES[name].ids:
                 if number in ids:
                     raise Refusal(
-                        f"l'indicador {number} és a dues sèries de {one.name}, "
-                        f"{ids[number]} i {name}"
+                        f"the indicator {number} is in two series of {one.name}, "
+                        f"{ids[number]} and {name}"
                     )
                 ids[number] = name
             for lag in lags:
                 if lag < 0:
                     raise Refusal(
-                        f"la sèrie {name} de {one.name} té un retard negatiu, {lag}"
+                        f"the series {name} of {one.name} has a negative lag, {lag}"
                     )
                 if name == PRICE and lag == 0:
                     raise Refusal(
-                        f"el preu entra a {one.name} al retard 0, el dia que es prediu"
+                        f"the price enters {one.name} at lag 0, the day that is "
+                        f"predicted"
                     )
                 built = column(name, lag)
                 if built in columns:
-                    raise Refusal(f"la columna {built} es fa dues vegades a {one.name}")
+                    raise Refusal(f"the column {built} is made twice in {one.name}")
                 columns.add(built)
     if any(one.reference for one in found.values()) and _TARGET.weights not in SERIES:
-        raise Refusal(f"la referència es pesa amb {_TARGET.weights}, que SERIES no té")
+        raise Refusal(
+            f"the reference is weighed with {_TARGET.weights}, which SERIES does not "
+            f"have"
+        )
 
 
 def every():

@@ -50,7 +50,7 @@ def test_a_failing_task_is_reported_and_the_others_still_return(tmp_path):
     assert block.failed == [
         ("malament", 1, "ValueError: invalid literal for int() with base 10: 'x'")
     ]
-    assert "malament seed 1 trial 7 ha fallat:\nTraceback" in log.read_text(
+    assert "malament seed 1 trial 7 failed:\nTraceback" in log.read_text(
         encoding="utf-8"
     )
     assert block.closed
@@ -90,7 +90,7 @@ def test_a_refusal_in_a_task_is_its_message_alone(tmp_path):
     pool.done([(("a", 0, "fit", 2), run._named, (["cap"],))], 1, 1, log, block)
     assert block.failed[0][2].startswith('"cap" is no family')
     written = log.read_text(encoding="utf-8")
-    assert 'a seed 0 fit 2 ha fallat: "cap" is no family' in written
+    assert 'a seed 0 fit 2 failed: "cap" is no family' in written
     assert "Traceback" not in written
 
 

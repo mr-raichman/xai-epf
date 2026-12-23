@@ -313,10 +313,10 @@ def test_the_log_holds_a_line_a_seeds_search_and_a_fit_that_stopped(fake):
     fake.main()
     log = paths.runs(True, SET) / _name() / run._WORKERS_LOG
     assert log.read_text(encoding="utf-8").splitlines() == [
-        "first seed 0: cerca acabada amb els seus 4 trials",
+        "first seed 0: search finished with its 4 trials",
         "first seed 0 fit 0: aturat",
         "first seed 0 fit 1: aturat",
-        "first seed 1: cerca acabada amb els seus 4 trials",
+        "first seed 1: search finished with its 4 trials",
         "first seed 1 fit 0: aturat",
         "first seed 1 fit 1: aturat",
         "second seed 0 fit 0: aturat",
@@ -379,7 +379,7 @@ def test_a_diverged_trial_counts_and_its_seed_ranks_the_others(fake):
     assert found["trials"] == 4 and len(found["ranked"]) == 3
     assert len(_recorded("first")["configurations"]["0"]) == 2
     log = paths.runs(True, SET) / _name() / run._WORKERS_LOG
-    assert "first seed 0 trial 1 ha divergit: nan\n" in log.read_text(encoding="utf-8")
+    assert "first seed 0 trial 1 diverged: nan\n" in log.read_text(encoding="utf-8")
 
 
 def test_a_continued_run_asks_no_trial_in_place_of_a_diverged_one(fake):
@@ -552,7 +552,7 @@ def test_a_smoke_run_is_never_continued_under_another_variant(fake, capsys):
         fake.main("SMOKE_1")
     assert len(fake.calls) == calls
     shown = capsys.readouterr().err
-    assert f'La passada {_name()} es va començar amb "--smoke"\n' in shown
+    assert f'The pass {_name()} was begun with "--smoke"\n' in shown
 
 
 def test_each_fits_seconds_are_kept_as_soon_as_it_returns(fake):
@@ -611,7 +611,7 @@ def test_a_task_after_an_edit_fails_its_seed(fake, monkeypatch, capsys):
     with pytest.raises(Refusal, match="is not finished"):
         fake.main()
     shown = capsys.readouterr().err
-    assert "failed: la passada es va començar amb un altre codi" in shown
+    assert "failed: the pass was begun with different code" in shown
     assert len([call for call in fake.calls if call[0] == "fit"]) == 1
 
 

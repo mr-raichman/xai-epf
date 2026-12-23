@@ -79,7 +79,7 @@ def _logged(log, label, message, trace):
     family, seed, kind, number = label
     with open(log, "a", encoding="utf-8") as handle:
         handle.write(
-            f"{family} seed {seed} {kind} {number} ha fallat:"
+            f"{family} seed {seed} {kind} {number} failed:"
             + (f" {message}\n" if trace is None else f"\n{trace}")
         )
 

@@ -161,10 +161,10 @@ def _otherwise(where, smoke, fingerprints):
             for name in pass_fingerprints.DIFFERENT
             if name in differ
         ]
-        return f"es va començar amb {' i '.join(then)}"
+        return f"was begun with {' and '.join(then)}"
     variants = sorted(map(str, begun - {smoke}))
     if variants:
-        return f'es va començar amb "{parameters.flag(variants[0])}"'
+        return f'was begun with "{parameters.flag(variants[0])}"'
     return None
 
 
@@ -243,7 +243,7 @@ def _on_disk(smoke, values, searched, matrices, fingerprints):
             continue
         otherwise = _otherwise(path, smoke, fingerprints)
         if otherwise is not None:
-            found.append(([path], f"La passada {path.name} {otherwise}"))
+            found.append(([path], f"The pass {path.name} {otherwise}"))
             continue
         if _other_code(path, fingerprints):
             shown += ", begun with different code"
@@ -1202,14 +1202,14 @@ class _Search:
             stop,
             self.fingerprints,
         ):
-            self._logged(f"{family} seed {seed} trial {number} ha divergit: {score}")
+            self._logged(f"{family} seed {seed} trial {number} diverged: {score}")
         self.done[family, seed] += 1
         if self.done[family, seed] < self.trials[family]:
             return None
         trials = self.trials[family]
         self._logged(
-            f"{family} seed {seed}: cerca acabada amb "
-            + ("el seu trial" if trials == 1 else f"els seus {trials} trials")
+            f"{family} seed {seed}: search finished with "
+            + ("its trial" if trials == 1 else f"its {trials} trials")
         )
         return self._saved(family, seed)
 

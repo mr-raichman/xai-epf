@@ -184,11 +184,11 @@ class _Median:
             scale = np.where(scale > 0, scale, np.std(values, axis=0))
         flat = [name for name, spread in zip(names, scale, strict=True) if not spread]
         if len(flat) == 1:
-            raise Refusal(f"1 columna no té dispersió a les files d'ajust, {flat[0]}")
+            raise Refusal(f"1 column has no dispersion in the fitting rows, {flat[0]}")
         if flat:
             raise Refusal(
-                f"{len(flat)} columnes no tenen dispersió a les files d'ajust, la "
-                f"primera {flat[0]}"
+                f"{len(flat)} columns have no dispersion in the fitting rows, the "
+                f"first {flat[0]}"
             )
         self.scale = scale
 

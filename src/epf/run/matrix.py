@@ -40,8 +40,8 @@ def _build(series, information):
     price = series[PRICE]
     if list(price.columns) != HOUR_COLUMNS:
         raise ValueError(
-            f"s'esperaven les columnes de {HOUR_COLUMNS[0]} a {HOUR_COLUMNS[-1]}, i no "
-            f"{', '.join(map(str, price.columns))}"
+            f"the columns from {HOUR_COLUMNS[0]} to {HOUR_COLUMNS[-1]} were expected, "
+            f"and not {', '.join(map(str, price.columns))}"
         )
 
     blocks = [
