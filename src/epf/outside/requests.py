@@ -7,8 +7,12 @@ where it is told. What it hands up is the answers it was refused.
 import datetime as dt
 from collections.abc import Sequence
 from pathlib import Path
+from typing import TYPE_CHECKING, Any
 
 from epf.door import Door
+
+if TYPE_CHECKING:
+    import requests
 
 _URL = "https://api.esios.ree.es/indicators/"
 _ACCEPT = "application/json; application/vnd.esios-api-v1+json"
@@ -59,7 +63,7 @@ def fetched(
     return refused
 
 
-def _json_or_empty(response):
+def _json_or_empty(response: "requests.Response") -> dict[str, Any]:
     """Return what the answer holds as JSON, or an empty dict where it is not JSON."""
     try:
         return response.json()

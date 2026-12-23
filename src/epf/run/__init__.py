@@ -11,6 +11,7 @@ from typing import NamedTuple
 from epf import Refusal, parameters
 from epf.door import Door
 from epf.outside import optuna, os, sys
+from epf.parameters import Lean
 from epf.run import day_files, partition, pass_fingerprints, searches, task_matrices
 from epf.shared import counted, families, pass_names, paths
 from epf.shared.family_folders import completion, pass_files
@@ -809,11 +810,14 @@ class _Run:
             self.searching.failed(label)
 
 
-def main(door: Door, arguments):
+def main(
+    door: Door, set_name: str, lean: Lean, named: list[str] | None, answer: str | None
+) -> None:
     """Make a pass, the command `epf run`.
 
-    Before writing anything, it asks whether what is on disk is replaced or continued,
-    as `_where` says, a pass begun with different code too, and says the deleted days of
+    It is of the information set `set_name` and of the families `named` says. Before
+    writing anything, it asks whether what is on disk is replaced or continued, as
+    `_where` says, a pass begun with different code too, and says the deleted days of
     the period and the chosen families the information set's matrices do not let be
     fitted, which leave it. It searches what is missing and, with the same processes,
     fits each planned configuration missing, as `completion.missing` says, and saves in
@@ -834,29 +838,29 @@ def main(door: Door, arguments):
     from epf.shared import figures, tables
     from epf.shared.information_sets import resolved_set
 
-    values = parameters.chosen(arguments.lean, _READ)
-    information_set = resolved_set.resolved(arguments.set_name)
+    values = parameters.chosen(lean, _READ)
+    information_set = resolved_set.resolved(set_name)
     series, dataset = day_files.series(door)
     matrices = matrix.matrices(series, information_set)
-    chosen, skipped = _readable(_named(arguments.family), matrices)
+    chosen, skipped = _readable(_named(named), matrices)
     if not chosen:
         raise Refusal(f"no chosen family can be fitted with {information_set.name}")
     fingerprints = pass_fingerprints.fingerprints(door, matrices, dataset)
     planned = _plans(chosen, values)
     where = _where(
         door,
-        arguments.lean,
+        lean,
         values,
         chosen,
         planned.searched,
         matrices,
         fingerprints,
-        arguments.answer,
+        answer,
     )
     said = (_said(matrices.deleted) if matrices.deleted else []) + skipped
     if said:
         sys.tell("\n".join(said) + "\n")
-    run = _Run(door, where, arguments.lean, values, planned, fingerprints, matrices)
+    run = _Run(door, where, lean, values, planned, fingerprints, matrices)
     bugs = []
     pool.done(
         door,

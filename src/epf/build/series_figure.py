@@ -22,12 +22,7 @@ def draw(door: Door, name, frame):
     drawing = figure.canvas(1, 1, _HEIGHT, shared_y=False)
     (panel,) = drawing.panels
     values = frame.to_numpy().ravel()
-    panel.line(
-        instants,
-        values,
-        colour=figure.OTHER_COLOUR,
-        **figure.line_style(values.size, overlapping=False),
-    )
+    figure.draw_line(panel, instants, values, figure.OTHER_COLOUR)
 
     unit = information.kind_of(name).unit
     panel.title(f"{title(name)}, de {frame.index[0].year} a {frame.index[-1].year}")

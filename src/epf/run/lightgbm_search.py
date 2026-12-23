@@ -52,11 +52,11 @@ def tried(drawn, train, validate, seed):
         seed,
         validation=validate,
         predicting=(X_validate,),
-        explaining=None,
-        interacting=None,
+        explaining=(),
+        interacting=(),
     )
-    error = y_validate.to_numpy() - fit.predictions[0]
-    return drawn, mae(error), {"trees": fit.trees}
+    (predicted,) = fit.predictions
+    return drawn, mae(y_validate.to_numpy() - predicted), {"trees": fit.trees}
 
 
 # What the runner reads of this search.

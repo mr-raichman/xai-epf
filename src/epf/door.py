@@ -345,7 +345,8 @@ def packed(arrays: "Mapping[str, np.ndarray]") -> bytes:
     import numpy as np
 
     file = BytesIO()
-    np.savez(file, **arrays)
+    # `np.load` reads no pickled object, so none is written.
+    np.savez(file, allow_pickle=False, **arrays)
     return file.getvalue()
 
 

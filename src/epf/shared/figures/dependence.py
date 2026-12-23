@@ -56,7 +56,7 @@ def _against_value(panel, model, values, name, colour):
     """
     import numpy as np
 
-    from epf.shared.look.figure import REFERENCE_LINE, point_style
+    from epf.shared.look.figure import REFERENCE_LINE, draw_points
     from epf.shared.look.figure_labels import group
     from epf.shared.look.unit_label import unit_label
     from epf.shared.shared.per_gw import PER_GW
@@ -67,7 +67,7 @@ def _against_value(panel, model, values, name, colour):
 
     x, y = contribution_pairs.pairs(model, values, name)
     slope, intercept = contribution_line.line(model, values, name)
-    panel.points(x / PER_GW, y, colour=colour, **point_style(x.size, coloured=False))
+    draw_points(panel, x / PER_GW, y, colour)
     span = np.array([x.min(), x.max()]) / PER_GW
     panel.line(span, slope * span + intercept, **REFERENCE_LINE)
     panel.xlabel(unit_label(group(name).label, "GW"))

@@ -5,28 +5,31 @@ command runs, written again each second, so that it is seen not to hang.
 """
 
 import time
-from typing import NamedTuple
+from collections.abc import Callable
+from types import FunctionType
+from typing import NamedTuple, Self
 
 from epf import Refusal
 from epf.door import Door
-from epf.grammar import Action, Command, Option, Subject
+from epf.grammar import Action, Command, Option, Subject, Typed
 from epf.outside.sys import tell
+from epf.parameters import Lean
 
 
-def _timed(step, *handed):
+def _timed(step: Callable[..., None], *handed: object) -> None:
     """Run the step with the elapsed time on the terminal, and say it finished."""
     with _Clock():
         step(*handed)
     tell("Finished")
 
 
-def _do_download(door: Door):
+def _do_download(door: Door) -> None:
     from epf.build import download
 
     download(door)
 
 
-def _do_dataset(door: Door):
+def _do_dataset(door: Door) -> None:
     from epf.build import main
 
     main(door)
@@ -34,13 +37,15 @@ def _do_dataset(door: Door):
 
 # `import epf.run` rather than `from epf import run`: the subject's function is `_run`,
 # and `epf.run` is the unit that holds a pass.
-def _do_run(door: Door, arguments):
+def _do_run(
+    door: Door, set_name: str, lean: Lean, family: list[str] | None, answer: str | None
+) -> None:
     import epf.run
 
-    epf.run.main(door, arguments)
+    epf.run.main(door, set_name, lean, family, answer)
 
 
-def _do_figures(door: Door, arguments):
+def _do_figures(door: Door, set_name: str, lean: Lean) -> None:
     """Draw the figures of the pass of its kind again, the command `epf figures`.
 
     Of measurement, or lean with `--lean`, of the information set `--set`, and of
@@ -52,22 +57,24 @@ def _do_figures(door: Door, arguments):
     from epf.shared.figures import draw
     from epf.shared.information_sets import resolved_set
 
-    set_name = resolved_set.resolved(arguments.set_name).name
-    found = pass_names.names(door, arguments.lean, set_name)
+    set_name = resolved_set.resolved(set_name).name
+    found = pass_names.names(door, lean, set_name)
     if not found:
-        kind = "lean" if arguments.lean else "measurement"
-        runs = paths.relative(paths.runs(arguments.lean, set_name))
+        kind = "lean" if lean else "measurement"
+        runs = paths.relative(paths.runs(lean, set_name))
         raise Refusal(f"no {kind} pass in {runs}/")
     tell(f"Pass {found[-1]}\n")
-    where = paths.runs(arguments.lean, set_name) / found[-1]
+    where = paths.runs(lean, set_name) / found[-1]
     draw(door, where, *pass_files.read(door, where))
 
 
-def _do_start(door: Door, arguments):
+def _do_start(
+    door: Door, set_name: str, lean: Lean, family: list[str] | None, answer: str | None
+) -> None:
     steps = (
         ("download", _do_download),
         ("dataset", _do_dataset),
-        ("run", lambda door: _do_run(door, arguments)),
+        ("run", lambda door: _do_run(door, set_name, lean, family, answer)),
     )
     for position, (name, step) in enumerate(steps):
         step(door)
@@ -75,7 +82,7 @@ def _do_start(door: Door, arguments):
             _notify(door, name)
 
 
-def _notify(door: Door, name):
+def _notify(door: Door, name: str) -> None:
     """Run the program the environment names with the subject's name, if it names one.
 
     One that cannot be run is told.
@@ -88,56 +95,57 @@ def _notify(door: Door, name):
         tell(f"error: could not notify the end of {name}: {error}")
 
 
-def _download(door: Door, typed):
-    typed.run(_fetch, door)
+def _download(door: Door, typed: Typed) -> bool:
+    return typed.run(_fetch, door)
 
 
-def _fetch(door: Door):
+def _fetch(door: Door) -> None:
     _timed(_do_download, door)
 
 
-def _dataset(door: Door, typed):
-    typed.run(_build, door)
+def _dataset(door: Door, typed: Typed) -> bool:
+    return typed.run(_build, door)
 
 
-def _build(door: Door):
+def _build(door: Door) -> None:
     _timed(_do_dataset, door)
 
 
-def _run(door: Door, typed):
-    typed.run(_train, door, typed)
+def _run(door: Door, typed: Typed) -> bool:
+    return typed.run(_train, door, typed)
 
 
-def _train(door: Door, typed):
-    _timed(_do_run, door, _read(typed, _train))
+def _train(door: Door, typed: Typed) -> None:
+    _timed(_do_run, door, *_read(typed, _train))
 
 
-def _figures(door: Door, typed):
-    typed.run(_draw, door, typed)
+def _figures(door: Door, typed: Typed) -> bool:
+    return typed.run(_draw, door, typed)
 
 
-def _draw(door: Door, typed):
-    _timed(_do_figures, door, _read(typed, _draw))
+def _draw(door: Door, typed: Typed) -> None:
+    asked = _read(typed, _draw)
+    _timed(_do_figures, door, asked.set_name, asked.lean)
 
 
-def _start(door: Door, typed):
-    typed.run(_chain, door, typed)
+def _start(door: Door, typed: Typed) -> bool:
+    return typed.run(_chain, door, typed)
 
 
-def _chain(door: Door, typed):
-    _timed(_do_start, door, _read(typed, _chain))
+def _chain(door: Door, typed: Typed) -> None:
+    _timed(_do_start, door, *_read(typed, _chain))
 
 
 class _Arguments(NamedTuple):
     """What the options typed ask of a subject: a field each, as `_read` says."""
 
     set_name: str
-    lean: str | bool
+    lean: Lean
     family: list[str] | None
     answer: str | None
 
 
-def _read(typed, action):
+def _read(typed: Typed, action: FunctionType) -> _Arguments:
     """Return what the options typed after the subject ask of it, each by its field.
 
     `set_name` is the information set's name, `lean` the name of the lean variant or
@@ -271,7 +279,7 @@ _COMMAND = Command(
 )
 
 
-def main():
+def main() -> int:
     """Run the words typed, with one door built here, and return the exit status.
 
     It is 0 where they ran, 2 where refused, the machine running out of memory or of
@@ -306,7 +314,7 @@ def main():
     return 0
 
 
-def _elapsed(seconds):
+def _elapsed(seconds: float) -> str:
     """Return a duration as `h:mm:ss`."""
     hours, rest = divmod(int(seconds), 3600)
     return f"{hours}:{rest // 60:02d}:{rest % 60:02d}"
@@ -321,21 +329,20 @@ class _Clock:
     final one.
     """
 
-    def __init__(self):
-        from epf.outside import threading
-        from epf.outside.sys import make_stderr
+    def __init__(self) -> None:
+        from epf.outside import sys, threading
         from epf.shared.terminal import live
 
-        self.stderr = make_stderr(self)
+        self.stderr: sys.Stderr = sys.make_stderr(self.write, self.echoed)
         self.live = live()
         self.lock = threading.make_lock()
-        self.ticker = threading.make_ticker(self.lock, self._beat)
+        self.ticker: threading.Ticker = threading.make_ticker(self.lock, self._beat)
         # The last two characters written, at the start as after an empty line.
         self.tail = "\n\n"
         # The rows that the time has above its own, or `None` if it is not there.
-        self.shown = None
+        self.shown: int | None = None
 
-    def __enter__(self):
+    def __enter__(self) -> Self:
         self.started = time.monotonic()
         self.stderr.take()
         if self.live:
@@ -344,44 +351,44 @@ class _Clock:
             self.ticker.start()
         return self
 
-    def __exit__(self, *exception):
+    def __exit__(self, *exception: object) -> None:
         self.ticker.stop()
         with self.lock:
             self._hide()
             self.stderr.give()
             self._raw(self._line() + "\n\n")
 
-    def write(self, text):
+    def write(self, text: str) -> int:
         with self.lock:
             self._hide()
             self._raw(text)
             self._follow(text)
         return len(text)
 
-    def echoed(self, text):
+    def echoed(self, text: str) -> None:
         """Count `text`, which the terminal wrote itself, as written to the output."""
         with self.lock:
             self._follow(text)
 
-    def _follow(self, text):
+    def _follow(self, text: str) -> None:
         """Write the time below `text`, the last that is written."""
         self.tail = (self.tail + text)[-2:]
         self._show()
 
-    def _line(self):
+    def _line(self) -> str:
         """Return the time, separated by a blank line from what is above."""
         newlines = len(self.tail) - len(self.tail.rstrip("\n"))
         seconds = time.monotonic() - self.started
         return "\n" * (2 - newlines) + f"Elapsed time: {_elapsed(seconds)}"
 
-    def _show(self):
+    def _show(self) -> None:
         """Write the time below, on a terminal and at the start of a line."""
         if self.live and not self.ticker.stopped() and self.tail.endswith("\n"):
             line = self._line()
             self._raw(line)
             self.shown = line.count("\n")
 
-    def _hide(self):
+    def _hide(self) -> None:
         """Erase the time and put the cursor back where it was before writing it."""
         from epf.shared.terminal import ERASE_BELOW, UP
 
@@ -391,10 +398,10 @@ class _Clock:
             self._raw("\r" + up + ERASE_BELOW)
             self.shown = None
 
-    def _beat(self):
+    def _beat(self) -> None:
         if self.shown is not None:
             self._hide()
             self._show()
 
-    def _raw(self, text):
+    def _raw(self, text: str) -> None:
         self.stderr.raw(text)

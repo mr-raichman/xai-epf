@@ -74,9 +74,10 @@ def tried(drawn, train, validate, seed):
     from epf.run.shared.dnn import network
 
     fit = network.fit_rows(
-        train, validate, drawn, seed, predicting=(), explaining=None, scoring=True
+        train, validate, drawn, seed, scoring=(validate,), predicting=(), explaining=()
     )
-    return drawn, fit.loss, {"epochs": fit.epoch}
+    (loss,) = fit.losses
+    return drawn, loss, {"epochs": fit.epoch}
 
 
 # What the runner reads of this search.

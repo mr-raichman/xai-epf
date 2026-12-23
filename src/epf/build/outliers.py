@@ -154,10 +154,10 @@ def draw(door: Door, name, title, frame, by_hours, by_days):
     top, bottom = drawing.panels
 
     hours = np.arange(HOURS_PER_DAY)
-    top.strokes(
+    figure.draw_strokes(
+        top,
         [np.column_stack([hours, day]) for day in by_hours],
         figure.OTHER_COLOUR,
-        **figure.line_style(by_hours.size, overlapping=True),
     )
     top_marks = _highest(by_hours)
     top.points(
@@ -180,12 +180,7 @@ def draw(door: Door, name, title, frame, by_hours, by_days):
     )
 
     instants = hourly_rows.instants(frame.index)
-    bottom.points(
-        instants,
-        by_days.ravel(),
-        colour=figure.OTHER_COLOUR,
-        **figure.point_style(by_days.size, coloured=False),
-    )
+    figure.draw_points(bottom, instants, by_days.ravel(), figure.OTHER_COLOUR)
     bottom_marks = _highest(by_days)
     bottom.points(
         instants[bottom_marks],

@@ -6,6 +6,8 @@ them all for a pass to save in each family's record.
 """
 
 import datetime as dt
+from collections.abc import Sequence
+from typing import Any, Literal
 
 from epf import Refusal
 
@@ -33,7 +35,7 @@ PROJECT_SEED = 0
 # Trials of the search of each family at each seed: with `None`, its own, the whole grid
 # of the tree and of the elastic net and 100 of the network; a number, that of a lean
 # pass, limits them all.
-TRIALS = None
+TRIALS: int | None = None
 
 # The best different configurations of each seed that are explained: Trebbien et al.
 # (2023) keep the ten best.
@@ -44,7 +46,7 @@ BEST = 10
 
 # Test days of each seed that are explained, counted from the first. `None` means all
 # of them, the whole protocol.
-EXPLAINED_DAYS = None
+EXPLAINED_DAYS: int | None = None
 
 # Explained rows of each seed over which the interactions of the tree are computed,
 # chosen at random with the seed: with 2000, the three strongest partners of each series
@@ -83,13 +85,17 @@ _LEAN_2 = {"SEEDS": (1, 4, 17), "TRIALS": 20, "BEST": 5}
 # Each variant by its name, the one `--lean` chooses.
 _LEANS = {"LEAN": _LEAN, "LEAN_1": _LEAN_1, "LEAN_2": _LEAN_2}
 
+# Which kind a pass or a search is: the name of its lean variant, or false of a
+# measurement.
+type Lean = str | Literal[False]
 
-def flag(variant):
+
+def flag(variant: str) -> str:
     """Return what is typed to choose a lean variant: `--lean 1` for `LEAN_1`."""
     return f"--lean {variant.removeprefix('LEAN').removeprefix('_')}".strip()
 
 
-def variant(number=""):
+def variant(number: str = "") -> str:
     """Return the name of the lean variant a number chooses, `LEAN` with none.
 
     Refuse what is not a number.
@@ -101,13 +107,12 @@ def variant(number=""):
     return f"LEAN_{number}"
 
 
-def chosen(lean, read):
+def chosen(lean: Lean, read: Sequence[str]) -> dict[str, Any]:
     """Return each value of this file by its name, those of the lean variant `lean`.
 
-    `lean` is the name of a variant, `LEAN_1`, or false for a measurement, and `read`
-    the names that whoever calls it reads of what it returns. It refuses a variant that
-    is not there, and one that changes another value: it would change nothing, and the
-    record of the pass would say it changed.
+    `read` are the names that whoever calls it reads of what it returns. It refuses a
+    variant that is not there, and one that changes another value: it would change
+    nothing, and the record of the pass would say it changed.
     """
     found = {
         name: value

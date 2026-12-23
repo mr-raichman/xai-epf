@@ -33,6 +33,8 @@ dev = [
     "coverage==7.18.0",
     "deptry==0.25.1",
     "hypothesis==6.177.1",
+    # What tells ty the names pandas gives its classes at run time.
+    "pandas-stubs==3.0.5.260914",
     "pytest==9.2.0",
     "ruff==0.17.8",
     # Only for one test: the Ljung-Box of the errors against an implementation that is
@@ -111,12 +113,17 @@ extend-ignore-names = ["X", "X_*"]  # the sector writes the matrix a model reads
     "PLR2004", # an expected answer is another kind of thing than a value of the code
     "SLF001", # a test reaching a private name is one of the two ways the praxis contemplates as correct
 ]
-"src/**" = ["ANN001", "ANN002", "ANN003", "ANN201", "ANN202", "ANN204", "FBT003", "PYI024"]  # Only the structure checks, the other ones for after them
+"src/epf/build/**" = ["ANN001", "ANN201", "ANN202", "PYI024"]  # Only the structure checks, the other ones for after them
+"src/epf/run/**" = ["ANN001", "ANN201", "ANN202", "ANN204", "PYI024"]  # Only the structure checks, the other ones for after them
+"src/epf/shared/**" = ["ANN001", "ANN002", "ANN003", "ANN201", "ANN202", "FBT003", "PYI024"]  # Only the structure checks, the other ones for after them
 "tests/*" = ["ANN001", "ANN002", "ANN003", "ANN201", "ANN202", "ANN204", "ARG001", "ARG005", "B905", "C420", "D100", "D403", "DTZ001", "FBT002", "FBT003", "I001", "ICN001", "INP001", "N802", "PT006", "PT011", "PT018", "RUF005", "RUF043", "RUF059"]  # Only the structure checks, the other ones for after them
 
+[tool.ty.environment]
+python-platform = "all"  # the project runs on Windows as on Linux, because a teacher runs it
+
 [[tool.ty.overrides]]
-include = ["src/**"]
-rules = {invalid-argument-type = "ignore",  lost-keyword-for-regular-parameter = "ignore", missing-attribute = "ignore", missing-union-attribute = "ignore"}  # Only the structure checks, the other ones for after them
+include = ["src/epf/build/**", "src/epf/run/**", "src/epf/shared/**"]
+rules = {invalid-argument-type = "ignore"}  # Only the structure checks, the other ones for after them
 
 [[tool.ty.overrides]]
 include = ["tests/**"]
@@ -161,12 +168,15 @@ declarations = [
 
 [tool.python-praxis.guide.libraries]
 collections ="vocabulary"  # its containers and NamedTuples cross every interface
+contextlib = "vocabulary"  # the language's own type of what a `with` holds
+dataclasses = "vocabulary"  # the language's own way of writing a class by its fields
 datetime = "vocabulary"  # a date and a time of day cross the modules that read, hold and name the data
 itertools = "vocabulary"  # a language's own iteration, nothing could take its place
 math = "vocabulary"  # a language's own arithmetic, nothing could take its place
 numpy = "vocabulary"  # its arrays are what the data, the matrices and the models hand each other, in nearly every module
 pandas = "vocabulary"  # its frames are what the dataset, the matrices and the tables hand each other
 pathlib = "vocabulary"  # a Path crosses every interface, no module could be written without it
+types = "vocabulary"  # the language's own types, which an annotation names
 typing = "vocabulary"  # the language of every annotation
 concurrent = "decision"  # how a pool of processes runs a task: another could replace it with the project doing the same
 ctypes = "decision"  # how the terminal's size is asked of the system: one module alone asks it
@@ -199,8 +209,20 @@ EPF_NOTIFY = "decision"  # the program whoever launches `epf start` names to be 
 sh = "decision"  # the shell's syntax, which the notifying program's words are split by: another quoting could replace it
 
 [tool.python-praxis.guide.classes]
+Drawing = "decision"  # a figure's panels as matplotlib draws them: the module that builds it hides it, the modules that draw a figure use it
+ElasticNetFit = "vocabulary"  # a record of what an elastic net fitted on a matrix is, crossing the module that fits it and the one that reads the models of the hours
+LinearAttribution = "vocabulary"  # a record of what the elastic net attributes to each column, crossing the module that computes it and the one that saves it
+NetworkFit = "vocabulary" # a record of what a network fitted tells, crossing the module that fits it and the ones that search and train it
+Panel = "decision"  # a panel as matplotlib draws it: the module that builds it hides it, the modules that draw on one use it
+Pool = "decision"  # how processes run tasks, several at once: the module that builds it hides it, the one that feeds it uses it
 Searcher = "vocabulary"  # a record of what a model's search says, crossing the modules of the models and the one that runs the search
+Study = "decision"  # the trials of a family on a seed as Optuna keeps them: the module that builds it hides it, the modules that run a search use it
+TreeFit = "vocabulary"  # a record of what a tree fitted tells, crossing the module that fits it and the ones that search and train it
+Trial = "decision"  # a trial as Optuna asks and ends it: the module that builds it hides it, the modules that run a search use it
 Declined = "vocabulary"  # the stop a person answers, crossing the module that asks and the one that tells it
+EndedTrial = "vocabulary"  # a record of what a study tells of a trial that ended, crossing the module that keeps the study and the one that records the search
+Stderr = "decision"  # the standard error as whoever takes it hears it: the module that builds it hides it, the clock that takes it uses it
+Ticker = "decision"  # how a function is called each second beside the main thread: the module that builds it hides it, the clock that beats by it uses it
 
 [tool.python-praxis.guide.modules]
 accuracy = ["mae", "mse", "squares", "r2"]
@@ -226,7 +248,7 @@ group_contributions = ["of_group", "by_group"]
 measure_rows = ["rows", "number", "having"]
 searches = ["opened", "made_otherwise", "told", "record"]
 pass_fingerprints = ["fingerprints", "DIFFERENT"]
-parameters = ["DEVELOPMENT", "SHARES", "SEEDS", "PROJECT_SEED", "TRIALS", "BEST", "EXPLAINED_DAYS", "INTERACTION_ROWS", "WORKERS", "THREADS", "chosen", "variant", "flag"]
+parameters = ["DEVELOPMENT", "SHARES", "SEEDS", "PROJECT_SEED", "TRIALS", "BEST", "EXPLAINED_DAYS", "INTERACTION_ROWS", "WORKERS", "THREADS", "Lean", "chosen", "variant", "flag"]
 paths = ["PACKAGE", "DATA", "DATASET", "DATASET_RECORD", "DATA_FIGURES"]
 family_files = ["MODEL", "FAMILY_RECORD"]
 family_record = ["write", "of_pass"]

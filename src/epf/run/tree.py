@@ -8,6 +8,8 @@ from typing import Any
 
 import pandas as pd
 
+from epf.shared.tree_fit import TreeFit
+
 
 def fit_rows(
     X: pd.DataFrame,
@@ -16,9 +18,9 @@ def fit_rows(
     seed: int,
     validation: tuple[pd.DataFrame, pd.Series],
     predicting: Sequence[pd.DataFrame],
-    explaining: pd.DataFrame | None,
-    interacting: pd.DataFrame | None,
-):
+    explaining: Sequence[pd.DataFrame],
+    interacting: Sequence[pd.DataFrame],
+) -> TreeFit:
     """Fit a model of a point of the grid with the given rows, and have it say.
 
     `seed` is that of the partition, from which that of the fit comes. Early stopping
@@ -26,8 +28,8 @@ def fit_rows(
     without improving on `validation`, a pair `(X, y)`, and the model keeps the best.
     Each call makes a new regressor, so that no fit inherits anything from the one
     before. The model is not saved: it returns the trees it keeps, the prediction of
-    each `X` of `predicting`, and, with `explaining`, the attribution of the prediction
-    of its rows and, with `interacting`, the interactions of those of these.
+    each `X` of `predicting`, the attribution of the prediction of each of `explaining`
+    and the interactions of each of `interacting`.
     """
     from epf.outside import lightgbm
     from epf.parameters import THREADS

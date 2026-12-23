@@ -16,60 +16,77 @@ the penalty is one for the 24 hours, as in the article.
 All is over given rows, the training ones of a seed.
 """
 
-import collections
 from collections.abc import Sequence
+from typing import NamedTuple
 
 import numpy as np
 import pandas as pd
 
+from epf.run.linear_attribution import LinearAttribution
 from epf.shared.calendar.calendar_columns import HOUR
-
-# The model of an hour and what it takes to read it. `model` are the coefficients, the
-# intercept and the iterations of the fitted line, `sklearn.Fit`, and `columns` those of
-# the model's matrix in their order, the scaled ones and then the dummies of the day of
-# the week, without any of those that do not move in the hour's rows. `inputs` scales
-# the inputs, `standard` standardizes the matrix, `target` scales the target and is what
-# returns to EUR/MWh, and `background` is the mean of each column of the matrix, from
-# which the contributions come.
-_Hour = collections.namedtuple(
-    "_Hour", "model columns inputs standard target background"
-)
-
-# The mean and the standard deviation of each column of the matrix over the fitting
-# rows.
-_Standard = collections.namedtuple("_Standard", "mean scale")
-
-# The attribution of each row, in the transformed space: the contributions per column,
-# the base of the row's hour and the row's prediction in the same space, which is the
-# one base plus contributions must return.
-_Explanation = collections.namedtuple("_Explanation", "values base transformed")
+from epf.shared.elastic_net_fit import ElasticNetFit
 
 
-def _unstandardized(rows, fitted):
-    """Return the rows as the matrix of an hour, `fitted`, before standardizing."""
-    scaled = len(fitted.inputs.median)
-    values = rows[fitted.columns].to_numpy(dtype=float)
-    return np.hstack([fitted.inputs.forward(values[:, :scaled]), values[:, scaled:]])
+class _Standard(NamedTuple):
+    """The mean and the deviation of each column of the matrix over the fitting rows."""
+
+    mean: np.ndarray
+    scale: np.ndarray
 
 
-def _design(rows, fitted):
-    """Return the rows as the matrix of an hour's model, `fitted`.
+class _Hour(NamedTuple):
+    """The model of an hour and what it takes to read it.
+
+    `model` is the fitted line, and `background` the mean of each column of its matrix,
+    from which the contributions come. `columns` are those of the matrix in their order,
+    the scaled ones and then the dummies of the day of the week, without any of those
+    that do not move in the hour's rows. `inputs` scales the inputs, `standard`
+    standardizes the matrix, and `target` scales the target and is what returns to
+    EUR/MWh.
+    """
+
+    model: ElasticNetFit
+    background: np.ndarray
+    columns: list[str]
+    inputs: "_Scaler"
+    standard: _Standard
+    target: "_Scaler"
+
+
+# The elastic net of a seed: the model of each hour, which this module alone reads.
+type Hours = tuple[_Hour, ...]
+
+
+def _unstandardized(
+    rows: pd.DataFrame, columns: list[str], inputs: "_Scaler"
+) -> np.ndarray:
+    """Return the rows as the matrix of an hour, before standardizing."""
+    scaled = len(inputs.median)
+    values = rows[columns].to_numpy(dtype=float)
+    return np.hstack([inputs.forward(values[:, :scaled]), values[:, scaled:]])
+
+
+def _design(
+    rows: pd.DataFrame, columns: list[str], inputs: "_Scaler", standard: _Standard
+) -> np.ndarray:
+    """Return the rows as the matrix of an hour's model.
 
     The inputs, transformed, and the dummies of the day of the week, standardized.
     """
-    return (
-        _unstandardized(rows, fitted) - fitted.standard.mean
-    ) / fitted.standard.scale
+    return (_unstandardized(rows, columns, inputs) - standard.mean) / standard.scale
 
 
-def _prepared(rows, target):
+def _prepared(
+    rows: pd.DataFrame, target: pd.Series
+) -> tuple[tuple[list[str], "_Scaler", _Standard, "_Scaler"], np.ndarray, np.ndarray]:
     """Prepare the rows of an hour for its model.
 
-    It returns what it takes to read the model, still without a model, the matrix and
-    the transformed target. A column that does not move in the hour's rows does not
-    enter, which is the solar forecast at night. One that moves without a MAD is scaled
-    by its standard deviation, which is the solar one of summer evenings: the
-    transformation of Lago et al. (2021) would refuse it.
+    It returns what it takes to read the model, the `columns`, the `inputs`, the
+    `standard` and the `target` of `_Hour`, the matrix and the transformed target. A
+    column that does not move in the hour's rows does not enter, which is the solar
+    forecast at night. One that moves without a MAD is scaled by its standard deviation,
+    which is the solar one of summer evenings: the transformation of Lago et al. (2021)
+    would refuse it.
     """
     from epf.shared.calendar.calendar_columns import DAY_OF_WEEK_COLUMNS
 
@@ -82,33 +99,38 @@ def _prepared(rows, target):
     dummies = [column for column in moving if column in DAY_OF_WEEK_COLUMNS]
     inputs = _Scaler(rows[scaled].to_numpy(dtype=float), scaled, std_where_flat=True)
     output = _Scaler(
-        target.to_numpy(dtype=float)[:, np.newaxis], [target.name], std_where_flat=False
+        target.to_numpy(dtype=float)[:, np.newaxis],
+        [str(target.name)],
+        std_where_flat=False,
     )
-    fitted = _Hour(None, scaled + dummies, inputs, None, output, None)
-    unstandardized = _unstandardized(rows, fitted)
+    columns = scaled + dummies
+    unstandardized = _unstandardized(rows, columns, inputs)
     # Each column, the dummies too, at mean zero and variance one over the fitting rows
     # before the penalty, as `lasso.m` does with those of Uniejewski et al. (2016). The
     # variance divides by n, as NumPy does: the documentation of `lasso.m` does not say
     # by how much.
-    fitted = fitted._replace(
-        standard=_Standard(unstandardized.mean(axis=0), unstandardized.std(axis=0))
-    )
+    standard = _Standard(unstandardized.mean(axis=0), unstandardized.std(axis=0))
     scaled_target = output.forward(target.to_numpy(dtype=float)[:, np.newaxis]).ravel()
-    return fitted, _design(rows, fitted), scaled_target
+    return (
+        (columns, inputs, standard, output),
+        _design(rows, columns, inputs, standard),
+        scaled_target,
+    )
 
 
-def _fit_hour(rows, target, penalty, mixing):
+def _fit_hour(
+    rows: pd.DataFrame, target: pd.Series, penalty: float, mixing: float
+) -> _Hour:
     """Fit the model of an hour with its rows and no more."""
+    from epf.outside import sklearn
     from epf.run.hyperparameters import MAX_ITER
 
-    fitted, matrix, scaled_target = _prepared(rows, target)
-    from epf.outside import sklearn
-
+    prepared, matrix, scaled_target = _prepared(rows, target)
     model = sklearn.elastic_net(matrix, scaled_target, penalty, mixing, MAX_ITER)
-    return fitted._replace(model=model, background=matrix.mean(axis=0))
+    return _Hour(model, matrix.mean(axis=0), *prepared)
 
 
-def _by_hour(X):
+def _by_hour(X: pd.DataFrame) -> list[np.ndarray]:
     """Return the positions of the rows of each hour."""
     from epf.shared.calendar.hours_per_day import HOURS_PER_DAY
 
@@ -116,19 +138,19 @@ def _by_hour(X):
     return [np.flatnonzero(hours == hour) for hour in range(HOURS_PER_DAY)]
 
 
-def fit_rows(X, y, penalty, mixing):
+def fit_rows(X: pd.DataFrame, y: pd.Series, penalty: float, mixing: float) -> Hours:
     """Fit the 24 models, each one with the rows of its hour and no other."""
     return tuple(
         _fit_hour(X.iloc[rows], y.iloc[rows], penalty, mixing) for rows in _by_hour(X)
     )
 
 
-def iterations(model):
+def iterations(model: Hours) -> list[int]:
     """Return the iterations of the coordinate descent of each hour's model."""
     return [fitted.model.iterations for fitted in model]
 
 
-def largest_penalty(X, y, mixing):
+def largest_penalty(X: pd.DataFrame, y: pd.Series, mixing: float) -> float:
     """Return the smallest penalty leaving all the coefficients of the 24 hours at zero.
 
     It is with the mixing `mixing`. That of each hour is scikit-learn's, the maximum
@@ -145,23 +167,29 @@ def largest_penalty(X, y, mixing):
     return max(found)
 
 
-def _linear(model, matrix):
-    """Return the prediction of an hour's model, `model`, of each row of `matrix`.
+def _linear(
+    matrix: np.ndarray, coefficients: np.ndarray, intercept: float
+) -> np.ndarray:
+    """Return the prediction of an hour's model of each row of `matrix`.
 
     The product of the row by the coefficients, plus the intercept, in the transformed
     space.
     """
-    return matrix @ model.coefficients + model.intercept
+    return matrix @ coefficients + intercept
 
 
-def predict_rows(model, X):
+def predict_rows(model: Hours, X: pd.DataFrame) -> pd.Series:
     """Return the prediction of each row in EUR/MWh, by the model of its hour."""
     from epf.run.elastic_net_name import NAME
 
     predicted = np.empty(len(X))
     for fitted, rows in zip(model, _by_hour(X), strict=True):
         if len(rows):
-            transformed = _linear(fitted.model, _design(X.iloc[rows], fitted))
+            matrix = _design(
+                X.iloc[rows], fitted.columns, fitted.inputs, fitted.standard
+            )
+            line = fitted.model
+            transformed = _linear(matrix, line.coefficients, line.intercept)
             predicted[rows] = fitted.target.back(transformed[:, np.newaxis]).ravel()
     return pd.Series(predicted, index=X.index, name=NAME)
 
@@ -200,24 +228,24 @@ class _Median:
             )
         self.scale = scale
 
-    def forward(self, values):
+    def forward(self, values: np.ndarray) -> np.ndarray:
         return (values - self.median) / self.scale
 
-    def back(self, values):
+    def back(self, values: np.ndarray) -> np.ndarray:
         return values * self.scale + self.median
 
 
 class _Scaler(_Median):
     """The variance-stabilizing transformation: the asinh of the value of `_Median`."""
 
-    def forward(self, values):
+    def forward(self, values: np.ndarray) -> np.ndarray:
         return np.arcsinh(super().forward(values))
 
-    def back(self, values):
+    def back(self, values: np.ndarray) -> np.ndarray:
         return super().back(np.sinh(values))
 
 
-def attribute_rows(model, X):
+def attribute_rows(model: Hours, X: pd.DataFrame) -> LinearAttribution:
     """Return each row's attribution: the contributions, the base and the prediction.
 
     The contribution of a column is its coefficient times the distance to the mean of
@@ -231,13 +259,13 @@ def attribute_rows(model, X):
     for fitted, rows in zip(model, _by_hour(X), strict=True):
         if not len(rows):
             continue
-        matrix = _design(X.iloc[rows], fitted)
-        coefficients = fitted.model.coefficients
-        positions = columns.get_indexer(fitted.columns)
+        matrix = _design(X.iloc[rows], fitted.columns, fitted.inputs, fitted.standard)
+        coefficients, intercept = fitted.model.coefficients, fitted.model.intercept
+        positions = columns.get_indexer(pd.Index(fitted.columns))
         values[np.ix_(rows, positions)] = coefficients * (matrix - fitted.background)
-        base[rows] = fitted.model.intercept + coefficients @ fitted.background
-        transformed[rows] = _linear(fitted.model, matrix)
-    return _Explanation(
+        base[rows] = intercept + coefficients @ fitted.background
+        transformed[rows] = _linear(matrix, coefficients, intercept)
+    return LinearAttribution(
         pd.DataFrame(values, index=X.index, columns=columns),
         pd.Series(base, index=X.index),
         pd.Series(transformed, index=X.index),

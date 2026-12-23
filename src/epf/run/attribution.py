@@ -87,10 +87,10 @@ def fitted(X, y, groups, parts, explained, seed, numbers, with_interactions):
         seed,
         validation=(X[validation], y[validation]),
         predicting=(X[shown], X[test]),
-        explaining=X[shown],
-        interacting=X[shown].iloc[sample] if with_interactions else None,
+        explaining=(X[shown],),
+        interacting=(X[shown].iloc[sample],) if with_interactions else (),
     )
-    values, base = fit.attribution
+    ((values, base),) = fit.attributions
     shown_predicted, test_predicted = fit.predictions
     # The base plus the contributions returns the prediction.
     gap = strayed(base, values, 1, shown_predicted)
@@ -105,8 +105,9 @@ def fitted(X, y, groups, parts, explained, seed, numbers, with_interactions):
     }
     if with_interactions:
         # Each row of interactions returns the contribution of its column.
-        gap = max(gap, strayed(0.0, fit.interactions, 2, values[sample]))
-        arrays |= {"interaction_rows": sample, "interactions": fit.interactions}
+        (interactions,) = fit.interactions
+        gap = max(gap, strayed(0.0, interactions, 2, values[sample]))
+        arrays |= {"interaction_rows": sample, "interactions": interactions}
     return Fitted(
         test_predicted,
         y[test].to_numpy(),

@@ -4,11 +4,14 @@ Only the parent writes to the terminal, where the block could not be written aga
 line of a process fell into it.
 """
 
+from collections.abc import Callable, Iterator
 from pathlib import Path
 
 from epf import Refusal
 from epf.door import Door
 from epf.outside import multiprocessing, traceback
+from epf.outside.concurrent import Pool
+from epf.shared.task_label import TaskLabel
 
 # Seconds the parent waits for some task to return before looking again. Where a wait
 # cannot be interrupted, as the acquiring of a lock outside POSIX according to the
@@ -22,11 +25,11 @@ class _Failure(Exception):
     `line` is the error's class and message.
     """
 
-    def __init__(self, line, trace):
+    def __init__(self, line: str, trace: str) -> None:
         super().__init__(line, trace)
         self.line, self.trace = line, trace
 
-    def __str__(self):
+    def __str__(self) -> str:
         return self.line
 
 
@@ -37,7 +40,7 @@ class _Undone(_Failure):
     """
 
 
-def _environment(threads):
+def _environment(threads: int) -> dict[str, str]:
     """Return the environment variables limiting each process's threads to `threads`.
 
     Between TensorFlow operations, a single thread, the value with which the limit was
@@ -50,7 +53,7 @@ def _environment(threads):
     }
 
 
-def _started(log: Path):
+def _started(log: Path) -> None:
     """Prepare a process of the pool, with its output to `log`.
 
     The process takes no notice of a Ctrl+C, since the parent stops it, and ends when
@@ -66,7 +69,7 @@ def _started(log: Path):
     Door().append_output(log)
 
 
-def _orphaned():
+def _orphaned() -> None:
     """End this process when its parent is gone: none would collect anything from it."""
     from epf.outside import os
 
@@ -74,7 +77,7 @@ def _orphaned():
     os.exit_now(1)
 
 
-def _task(function, *arguments):
+def _task[Result](function: Callable[..., Result], *arguments: object) -> Result:
     """Run a task; a failure that is not a refusal comes out of it as a `_Failure`.
 
     As text it always reaches the parent: an exception that cannot be made again there,
@@ -95,7 +98,9 @@ def _task(function, *arguments):
         raise _Failure(f"{type(error).__name__}: {error}", trace) from error
 
 
-def _logged(door: Door, log: Path, label, message, trace):
+def _logged(
+    door: Door, log: Path, label: TaskLabel, message: str, trace: str | None
+) -> None:
     """Add to `log` the failure of a task, `label`.
 
     A refusal, without `trace`, by its message, which the block cuts at the terminal's
@@ -134,7 +139,9 @@ def _fed(door: Door, pool, tasks, workers, block, log: Path, on_failure):
     return False
 
 
-def _settled(pool):
+def _settled(
+    pool: Pool[_Undone],
+) -> Iterator[tuple[TaskLabel, object, BaseException | None]]:
     """Yield each task that returns, as `settled` of `pool`, until none is running."""
     while len(pool):
         yield from pool.settled(_WAIT)

@@ -3,14 +3,18 @@
 Its answers are the numbers of the line it fits, never the object that fitted it.
 """
 
-import collections
+import numpy as np
 
-# What an elastic net fitted on a matrix is: one coefficient for each of its columns,
-# the constant term, and the iterations of the coordinate descent that fitted it.
-_Fit = collections.namedtuple("Fit", "coefficients intercept iterations")
+from epf.shared.elastic_net_fit import ElasticNetFit
 
 
-def elastic_net(matrix, target, penalty, mixing, most_iterations):
+def elastic_net(
+    matrix: np.ndarray,
+    target: np.ndarray,
+    penalty: float,
+    mixing: float,
+    most_iterations: int,
+) -> ElasticNetFit:
     """Return the elastic net of `target` on the columns of `matrix`.
 
     `penalty` weighs the penalty and `mixing` is its share of L1, between 0 and 1;
@@ -24,4 +28,6 @@ def elastic_net(matrix, target, penalty, mixing, most_iterations):
     # criterion.
     model = ElasticNet(alpha=penalty, l1_ratio=mixing, max_iter=most_iterations)
     model.fit(matrix, target)
-    return _Fit(model.coef_, model.intercept_, int(model.n_iter_))
+    # scikit-learn counts the iterations of each target, and here there is one.
+    iterations = np.ravel(model.n_iter_).item()
+    return ElasticNetFit(model.coef_, model.intercept_, iterations)

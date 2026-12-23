@@ -26,11 +26,12 @@ def fitted(X, y, parts, explained, seed, numbers, information_set):
         (X[validation], y[validation]),
         numbers,
         seed,
+        scoring=(),
         predicting=(X[shown], X[training], X[test]),
-        explaining=(X[training], X[shown]),
-        scoring=False,
+        explaining=((X[training], X[shown]),),
     )
-    explanation = attribution.explained(X[shown], fit.explanation)
+    (attributed,) = fit.attributions
+    explanation = attribution.explained(X[shown], attributed)
     shown_predicted, training_predicted, test_predicted = fit.predictions
     # The base plus the contributions returns the prediction of each row, and the base
     # is the mean of the prediction over all the training days. All in `float64`: in

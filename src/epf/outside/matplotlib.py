@@ -1,64 +1,77 @@
 """How a figure is drawn and saved: matplotlib, with no window.
 
 A drawing is the panels of one figure, drawn with the look `styled` sets. What it takes
-and hands up is the project's words alone: the drawing and its panels are `_Drawing`
-and `_Panel`, whose marks are told by what they are and how they look.
+and hands up is the project's words alone: the drawing and its panels are `Drawing` and
+`Panel`, whose marks are told by what they are and how they look.
 
-A colour is `(red, green, blue)`, or with a fourth number its opacity, each from 0 to 1.
 A size is in points, unless it says inches, and a pattern is `"solid"` or `"dashed"`.
 """
 
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass
+from typing import TYPE_CHECKING, Any, override
+
 import matplotlib as mpl
+import numpy as np
 from matplotlib.ticker import ScalarFormatter
 from numpy.typing import ArrayLike
+
+from epf.shared.colour import Colour
+
+if TYPE_CHECKING:
+    import datetime as dt
+
+    from matplotlib.axes import Axes
+    from matplotlib.cm import ScalarMappable
+    from matplotlib.figure import Figure
 
 _PATTERNS = {"solid": "-", "dashed": "--"}
 # The place of what is drawn `on_top`: over lines and points, which take the ones below.
 _ON_TOP = 3
 
 
-def _given(**words):
+def _given(**words: object) -> dict[str, Any]:
     """Return `words` without those that are `None`, which a mark leaves to the look."""
     return {name: value for name, value in words.items() if value is not None}
 
 
-def _pattern(name):
+def _pattern(name: str | None) -> str | None:
     """Return `name`, a pattern of a line, as the library writes it, or none."""
     return None if name is None else _PATTERNS[name]
 
 
 def styled(
     *,
-    font,
-    text_colour,
-    axis_text_size,
-    panel_title_size,
-    panel_title_place,
-    drawing_title_size,
-    legend_text_size,
-    legend_frame,
-    background,
-    image_resolution,
-    svg_text_as_paths,
-    formula_font,
-    common_offset,
-    scale,
-    line_width,
-    dot_size,
-    grid,
-    grid_axis,
-    grid_below,
-    grid_colour,
-    grid_width,
-    grid_pattern,
-    frame_sides,
-    frame_colour,
-    frame_width,
-    tick_length,
-    tick_width,
-    tick_direction,
-    panel_gap,
-):
+    font: list[str],
+    text_colour: Colour,
+    axis_text_size: float,
+    panel_title_size: float,
+    panel_title_place: str,
+    drawing_title_size: float,
+    legend_text_size: float,
+    legend_frame: bool,
+    background: Colour,
+    image_resolution: float,
+    svg_text_as_paths: bool,
+    formula_font: str,
+    common_offset: bool,
+    scale: str,
+    line_width: float,
+    dot_size: float,
+    grid: bool,
+    grid_axis: str,
+    grid_below: bool,
+    grid_colour: Colour,
+    grid_width: float,
+    grid_pattern: str,
+    frame_sides: Sequence[str],
+    frame_colour: Colour,
+    frame_width: float,
+    tick_length: float,
+    tick_width: float,
+    tick_direction: str,
+    panel_gap: float,
+) -> None:
     """Set the look of every figure drawn from now on.
 
     - `font`: the families of the text of a figure, the first it finds standing.
@@ -139,17 +152,15 @@ def styled(
     )
 
 
-def sampled(name, start, stop, steps):
+def sampled(name: str, start: float, stop: float, steps: int) -> np.ndarray:
     """Return `steps` colours of the scale `name`, from `start` to `stop`.
 
     The two are positions in the scale, from 0 to 1.
     """
-    import numpy as np
-
     return mpl.colormaps[name](np.linspace(start, stop, steps))
 
 
-def scale(name, colours):
+def scale(name: str, colours: np.ndarray | Sequence[Colour]) -> None:
     """Make the scale of `colours`, from the first to the last, which a mark names.
 
     One already made with the same name stays as it is.
@@ -168,7 +179,7 @@ def drawing(
     *,
     shared_x: bool,
     shared_y: bool,
-):
+) -> "Drawing":
     """Return a drawing of `rows` by `columns` panels, `size` inches wide and high.
 
     The panels after the first `count` are hidden. Each panel has the same range on the
@@ -184,43 +195,48 @@ def drawing(
     )
     for axes in grid.flat[count:]:
         axes.set_visible(False)
-    return _Drawing(figure, grid)
+    return Drawing(figure, grid)
 
 
 class _Numbers(ScalarFormatter):
     """The numbers of an axis, each written as `written` does."""
 
-    def __init__(self, written):
+    def __init__(self, written: Callable[[str], str]) -> None:
         super().__init__()
         self._written = written
 
-    def __call__(self, value, position=None):
-        return self._written(super().__call__(value, position))
+    @override
+    def __call__(self, x: float, pos: int | None = None) -> str:
+        return self._written(super().__call__(x, pos))
 
 
-class _Drawing:
+@dataclass(eq=False)
+class Drawing:
     """The panels of a figure, in rows, and what is written on all of them."""
 
-    def __init__(self, figure, grid):
-        self._figure, self._grid = figure, grid
-        self._images = {}
+    _figure: "Figure"
+    _grid: np.ndarray
+
+    def __post_init__(self) -> None:
+        self._images: dict[int, ScalarMappable] = {}
         self.panels = [
-            _Panel(axes, self._images, place) for place, axes in enumerate(grid.flat)
+            Panel(axes, self._images, place)
+            for place, axes in enumerate(self._grid.flat)
         ]
 
-    def title(self, text):
+    def title(self, text: str) -> None:
         """Write `text` over the panels."""
         self._figure.suptitle(text)
 
-    def xlabel(self, text, size):
+    def xlabel(self, text: str, size: float) -> None:
         """Write `text`, `size` points high, under the panels."""
         self._figure.supxlabel(text, fontsize=size)
 
-    def ylabel(self, text, size):
+    def ylabel(self, text: str, size: float) -> None:
         """Write `text`, `size` points high, beside the panels."""
         self._figure.supylabel(text, fontsize=size)
 
-    def label_once(self, xlabel, ylabel, size):
+    def label_once(self, xlabel: str | None, ylabel: str | None, size: float) -> None:
         """Write the title of each axis that panels share once, `size` points high.
 
         The one of each panel is erased. A panel with no visible one under it keeps its
@@ -244,7 +260,16 @@ class _Drawing:
         for axes in itertools.chain.from_iterable(lowest):
             axes.tick_params(labelbottom=True)
 
-    def colorbar(self, source, over, label, size, aspect, outline, colour):
+    def colorbar(
+        self,
+        source: "Panel",
+        over: "Panel | list[Panel]",
+        label: str,
+        size: float,
+        aspect: float,
+        outline: float,
+        colour: Colour,
+    ) -> None:
         """Add the colour bar of the marks drawn in the panel `source`, beside `over`.
 
         `over` is a panel or a list of them. The bar has `label`, `size` points high,
@@ -254,7 +279,7 @@ class _Drawing:
         """
         axes = [
             self._grid.flat[self.panels.index(one)]
-            for one in ([over] if isinstance(over, _Panel) else over)
+            for one in ([over] if isinstance(over, Panel) else over)
         ]
         bar = self._figure.colorbar(
             self._images[self.panels.index(source)], ax=axes, aspect=aspect
@@ -264,7 +289,7 @@ class _Drawing:
         bar.outline.set_linewidth(outline)
         bar.outline.set_edgecolor(colour)
 
-    def legend(self, entries, columns):
+    def legend(self, entries: list[tuple[Colour, str]], columns: int) -> None:
         """Add over the panels a legend of `entries`, `(colour, text)`, in `columns`."""
         from matplotlib.patches import Patch
 
@@ -274,7 +299,7 @@ class _Drawing:
             ncols=columns,
         )
 
-    def svg(self, written):
+    def svg(self, written: Callable[[str], str]) -> bytes:
         """Return the drawing as an SVG file holds it.
 
         The numbers of the axes of numbers are written as `written` does, as are those
@@ -289,17 +314,19 @@ class _Drawing:
         return io.written(lambda file: self._figure.savefig(file, format="svg"))
 
 
-class _Panel:
+@dataclass(eq=False)
+class Panel:
     """A panel of a drawing: what is drawn on it, and how it is written on."""
 
-    def __init__(self, axes, images, place):
-        self._axes, self._images, self._place = axes, images, place
+    _axes: "Axes"
+    _images: "dict[int, ScalarMappable]"
+    _place: int
 
     def line(
         self,
         x: ArrayLike,
         y: ArrayLike,
-        colour: tuple[float, ...] | None = None,
+        colour: Colour | None = None,
         width: float | None = None,
         opacity: float | None = None,
         pattern: str | None = None,
@@ -329,7 +356,7 @@ class _Panel:
         self,
         x: ArrayLike,
         y: ArrayLike,
-        colour: tuple[float, ...],
+        colour: Colour,
         size: float,
         opacity: float,
     ) -> None:
@@ -340,7 +367,7 @@ class _Panel:
         self,
         x: ArrayLike,
         y: ArrayLike,
-        colour: tuple[float, ...] | None = None,
+        colour: Colour | None = None,
         by_value: ArrayLike | None = None,
         scale: str | None = None,
         size: float | None = None,
@@ -370,15 +397,28 @@ class _Panel:
         )
         self._images[self._place] = self._axes.scatter(x, y, **look)
 
-    def bars(self, positions, heights, colour, width):
+    def bars(
+        self,
+        positions: ArrayLike,
+        heights: ArrayLike,
+        colour: Colour,
+        width: float,
+    ) -> None:
         """Draw a bar of each of `heights` at its position, of `width` and `colour`."""
         self._axes.bar(positions, heights, color=colour, width=width)
 
-    def histogram(self, values, bins, colour):
+    def histogram(self, values: np.ndarray, bins: int, colour: Colour) -> None:
         """Draw how many of `values` fall in each of `bins`, of `colour`."""
         self._axes.hist(values, bins=bins, color=colour)
 
-    def density(self, x, y, edges, least, most):
+    def density(
+        self,
+        x: np.ndarray,
+        y: np.ndarray,
+        edges: np.ndarray,
+        least: float,
+        most: float,
+    ) -> None:
         """Draw how many points `x`, `y` fall in each cell, which `colorbar` explains.
 
         The cells are between `edges` on each axis. One with fewer than `least` is left
@@ -394,76 +434,99 @@ class _Panel:
             rasterized=True,
         )[3]
 
-    def vertical(self, x, colour, width, pattern):
+    def vertical(self, x: float, colour: Colour, width: float, pattern: str) -> None:
         """Draw a line across the panel at `x`."""
         self._axes.axvline(
             x, color=colour, linewidth=width, linestyle=_pattern(pattern)
         )
 
-    def horizontal(self, y, colour, width, pattern):
+    def horizontal(self, y: float, colour: Colour, width: float, pattern: str) -> None:
         """Draw a line across the panel at `y`."""
         self._axes.axhline(
             y, color=colour, linewidth=width, linestyle=_pattern(pattern)
         )
 
-    def band(self, low, high, colour, opacity, bordered):
+    def band(
+        self,
+        low: float,
+        high: float,
+        colour: Colour,
+        opacity: float,
+        *,
+        bordered: bool,
+    ) -> None:
         """Draw a band across the panel, from `low` to `high`."""
         look = _given(color=colour, alpha=opacity, linewidth=None if bordered else 0)
         self._axes.axhspan(low, high, **look)
 
-    def segment(self, y, left, right, colour):
+    def segment(self, y: float, left: float, right: float, colour: Colour) -> None:
         """Draw a line at `y`, from `left` to `right`, of `colour`."""
         self._axes.hlines(y, left, right, color=colour)
 
-    def strokes(self, lines, colour, width=None, opacity=None, as_image=None):
+    def strokes(
+        self,
+        lines: list[np.ndarray],
+        colour: Colour,
+        width: float | None = None,
+        opacity: float | None = None,
+        *,
+        as_image: bool | None = None,
+    ) -> None:
         """Draw each of `lines`, each its points, as a collection of one `colour`."""
         from matplotlib.collections import LineCollection
 
         look = _given(linewidth=width, alpha=opacity, rasterized=as_image)
         self._axes.add_collection(LineCollection(lines, colors=colour, **look))
 
-    def violins(self, datasets, positions, widths, colours):
+    def violins(
+        self,
+        datasets: list[np.ndarray],
+        positions: ArrayLike,
+        widths: float,
+        colours: list[Colour],
+    ) -> None:
         """Draw the density of each of `datasets` at its position, in its colour."""
-        drawn = self._axes.violinplot(
-            datasets, positions, widths=widths, showextrema=False
+        self._axes.violinplot(
+            datasets, positions, widths=widths, showextrema=False, facecolor=colours
         )
-        for body, colour in zip(drawn["bodies"], colours, strict=True):
-            body.set_facecolor(colour)
-            body.set_edgecolor("none")
-            body.set_alpha(1)
 
-    def title(self, text):
+    def title(self, text: str) -> None:
         """Write `text` over the panel."""
         self._axes.set_title(text)
 
-    def xlabel(self, text):
+    def xlabel(self, text: str) -> None:
         """Write `text` under the panel."""
         self._axes.set_xlabel(text)
 
-    def ylabel(self, text):
+    def ylabel(self, text: str) -> None:
         """Write `text` beside the panel."""
         self._axes.set_ylabel(text)
 
-    def xticks(self, positions, labels=None, turned=None):
+    def xticks(
+        self,
+        positions: ArrayLike,
+        labels: list[str] | None = None,
+        turned: float | None = None,
+    ) -> None:
         """Put numbers on the horizontal axis at `positions`, as `labels` if given.
 
         With `turned`, in degrees, they are written at that angle.
         """
         self._axes.set_xticks(positions, labels, **_given(rotation=turned))
 
-    def yticks(self, positions, labels=None):
+    def yticks(self, positions: ArrayLike, labels: list[str] | None = None) -> None:
         """Put numbers on the vertical axis at `positions`, as `labels` if given."""
         self._axes.set_yticks(positions, labels)
 
-    def xlimits(self, low, high):
+    def xlimits(self, low: "float | dt.datetime", high: "float | dt.datetime") -> None:
         """Show the horizontal axis from `low` to `high`."""
-        self._axes.set_xlim(low, high)
+        self._axes.set(xlim=(low, high))
 
-    def ylimits(self, low, high):
+    def ylimits(self, low: float, high: float) -> None:
         """Show the vertical axis from `low` to `high`."""
         self._axes.set_ylim(low, high)
 
-    def logarithmic(self, linear_up_to):
+    def logarithmic(self, linear_up_to: float) -> None:
         """Scale the vertical axis as the logarithm of a number above `linear_up_to`.
 
         Up to it, and its opposite, the scale is linear.

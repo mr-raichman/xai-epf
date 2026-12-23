@@ -6,12 +6,14 @@ The fit, on the daily matrix; the network is built as in the article's code.
 from collections.abc import Sequence
 from typing import Any
 
+import numpy as np
 import pandas as pd
 
 from epf.run.hyperparameters import EPOCHS
+from epf.shared.network_fit import NetworkFit
 
 
-def _patience_at(batch):
+def _patience_at(batch: int) -> int:
     """Return the patience of the early stopping in epochs at a batch of `batch` days.
 
     They are the epochs that make as many updates of the weights as `PATIENCE_EPOCHS`
@@ -22,7 +24,7 @@ def _patience_at(batch):
     return PATIENCE_EPOCHS * batch // PATIENCE_BATCH
 
 
-def stopped(epochs, batch):
+def stopped(epochs: int, batch: int) -> tuple[str, int]:
     """Return why a fit that keeps the epoch `epochs` stops, and how many it makes.
 
     By `"ceiling"`, `EPOCHS`, if with the patience of its batch, `batch`, it would pass
@@ -38,29 +40,27 @@ def fit_rows(
     validate: tuple[pd.DataFrame, pd.DataFrame],
     tuned: dict[str, Any],
     seed: int,
+    scoring: Sequence[tuple[pd.DataFrame, pd.DataFrame]],
     predicting: Sequence[pd.DataFrame],
-    explaining: tuple[pd.DataFrame, pd.DataFrame] | None,
-    *,
-    scoring: bool,
-):
+    explaining: Sequence[tuple[pd.DataFrame, pd.DataFrame]],
+) -> NetworkFit:
     """Fit a network with `train`, with early stopping on `validate`, and have it say.
 
     Both are pairs `(X, y)`. The batch is that of `tuned`, and the patience, that of
     this batch. It fixes all the global seeds with that of the fit of the partition
     `seed`. The network is that of the epochs of the best, and is not saved: it returns
-    the best epoch, counted from 1, the prediction of each `X` of `predicting`,
-    `(rows, 24)`, and, with `explaining`, a pair `(background, X)`, the attribution of
-    the prediction of `X` against the mean of that of `background`, and, with `scoring`,
-    Keras's validation loss.
+    the best epoch, counted from 1, Keras's loss of each pair of `scoring`, as
+    `validate`, the prediction of each `X` of `predicting`, `(rows, 24)`, and of each
+    pair `(background, X)` of `explaining`, the attribution of the prediction of `X`
+    against the mean of that of `background`.
     """
     from epf.outside import keras
     from epf.run.shared.dnn.inputs import inputs
     from epf.shared.seeded import seeded
 
-    (X, y), (X_validate, y_validate) = train, validate
     return keras.fitted(
-        (inputs(X).to_numpy(), y.to_numpy(dtype=float)),
-        (inputs(X_validate).to_numpy(), y_validate.to_numpy(dtype=float)),
+        _arrays(*train),
+        _arrays(*validate),
         tuned["hidden"],
         tuned["activation"],
         tuned["learning_rate"],
@@ -68,9 +68,17 @@ def fit_rows(
         EPOCHS,
         _patience_at(tuned["batch"]),
         seeded("fit", seed),
-        predicting=[inputs(rows).to_numpy() for rows in predicting],
-        explaining=None
-        if explaining is None
-        else tuple(inputs(rows).to_numpy() for rows in explaining),
-        scoring=scoring,
+        scoring=[_arrays(*rows) for rows in scoring],
+        predicting=[inputs(X).to_numpy() for X in predicting],
+        explaining=[
+            (inputs(background).to_numpy(), inputs(X).to_numpy())
+            for background, X in explaining
+        ],
     )
+
+
+def _arrays(X: pd.DataFrame, y: pd.DataFrame) -> tuple[np.ndarray, np.ndarray]:
+    """Return the network's inputs of the rows `X`, and their prices, as arrays."""
+    from epf.run.shared.dnn.inputs import inputs
+
+    return inputs(X).to_numpy(), y.to_numpy(dtype=float)

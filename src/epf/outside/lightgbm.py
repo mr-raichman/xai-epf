@@ -4,16 +4,12 @@ A model lives for one call: it is fitted, asked what the caller wants of it and 
 go. What it hands up are arrays and numbers, never the model.
 """
 
-import collections
 from collections.abc import Sequence
 from typing import Any
 
 import pandas as pd
 
-# What a model fitted tells: the trees it keeps, the prediction on each rows asked, and,
-# if they were asked, the attribution of its prediction, the contributions and the base,
-# and the interactions.
-_Fit = collections.namedtuple("Fit", "trees predictions attribution interactions")
+from epf.shared.tree_fit import TreeFit
 
 # All that LightGBM says of memory it could not have: the error of its C++, as the
 # libraries of Linux and macOS name it, and that of Windows.
@@ -32,9 +28,9 @@ def fitted(
     validation: tuple[pd.DataFrame, pd.Series],
     patience: int,
     predicting: Sequence[pd.DataFrame],
-    explaining: pd.DataFrame | None,
-    interacting: pd.DataFrame | None,
-):
+    explaining: Sequence[pd.DataFrame],
+    interacting: Sequence[pd.DataFrame],
+) -> TreeFit:
     """Return what a model of up to `trees` trees says, fitted on rows `X`, prices `y`.
 
     `point` is its hyperparameters: `learning_rate`, `num_leaves`, `max_depth`,
@@ -42,11 +38,10 @@ def fitted(
     leaf asking `min_child_weight` of weight besides. `seed` fixes which rows each tree
     takes when the point takes fewer than all, and `threads` run the fit. It stops when
     `patience` trees go without the loss on `validation`, a pair `(X, y)`, improving,
-    and keeps the best. The prediction of each rows in `predicting` is returned in
-    order; with `explaining`, the attribution of the prediction of those rows, the
-    contributions and the base, which is the same for every row; and with `interacting`,
-    the interaction values of those. `MemoryError` is raised where the machine has no
-    memory left for it.
+    and keeps the best. Each is returned in order: the prediction of each rows in
+    `predicting`; the attribution of the prediction of each in `explaining`, its base
+    the same for every row; and the interaction values of each in `interacting`.
+    `MemoryError` is raised where the machine has no memory left for it.
     """
     from lightgbm import LGBMRegressor, early_stopping
     from lightgbm.basic import LightGBMError
@@ -82,11 +77,11 @@ def fitted(
             eval_y=y_validate,
             callbacks=[early_stopping(patience, verbose=False)],
         )
-        return _Fit(
+        return TreeFit(
             model.best_iteration_,
             [model.predict(rows) for rows in predicting],
-            None if explaining is None else shap.trees(model, explaining),
-            None if interacting is None else shap.tree_interactions(model, interacting),
+            [shap.trees(model, rows) for rows in explaining],
+            [shap.tree_interactions(model, rows) for rows in interacting],
         )
     except LightGBMError as error:
         if str(error) in _NO_MEMORY:

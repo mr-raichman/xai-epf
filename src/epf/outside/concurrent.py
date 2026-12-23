@@ -1,11 +1,22 @@
 """How a pool of processes runs a task: another could do it with the same project."""
 
 import concurrent.futures
+from collections.abc import Callable, Iterator, Mapping
+from types import TracebackType
+from typing import Self
 
 from epf.door import Door
+from epf.shared.task_label import TaskLabel
 
 
-def make_pool(door: Door, workers, started, argument, environment, broken):
+def make_pool[Argument, Broken: Exception](
+    door: Door,
+    workers: int,
+    started: Callable[[Argument], None],
+    argument: Argument,
+    environment: Mapping[str, str],
+    broken: Callable[[str, str], Broken],
+) -> "Pool[Broken]":
     """Return a pool of `workers` processes, each starting with `started(argument)`.
 
     Each process inherits the variables of `environment`, `{name: value}`, set in this
@@ -13,10 +24,10 @@ def make_pool(door: Door, workers, started, argument, environment, broken):
     run or end for it is handed up as `broken(line, trace)`, `line` being the class and
     the message of the error and `trace` its traceback, both as text.
     """
-    return _Pool(door, workers, started, argument, environment, broken)
+    return Pool(door, workers, started, argument, environment, broken)
 
 
-class _Pool:
+class Pool[Broken: Exception]:
     """Up to `workers` processes, a new one for every task, from `with` to its end.
 
     `started` is called with `argument` at the start of each process. The function of a
@@ -24,7 +35,15 @@ class _Pool:
     label of its own, by which it is told.
     """
 
-    def __init__(self, door: Door, workers, started, argument, environment, broken):
+    def __init__[Argument](
+        self,
+        door: Door,
+        workers: int,
+        started: Callable[[Argument], None],
+        argument: Argument,
+        environment: Mapping[str, str],
+        broken: Callable[[str, str], Broken],
+    ) -> None:
         import os
 
         # Before any process starts: each, with `spawn`, is a new interpreter that reads
@@ -32,19 +51,26 @@ class _Pool:
         os.environ.update(environment)
         self._opened = door.make_pool(workers, started, (argument,))
         self._broken = broken
-        self._running = {}
+        self._running: dict[concurrent.futures.Future[object], TaskLabel] = {}
 
-    def __enter__(self):
+    def __enter__(self) -> Self:
         self._executor = self._opened.__enter__()
         return self
 
-    def __exit__(self, *exception):
-        return self._opened.__exit__(*exception)
+    def __exit__(
+        self,
+        kind: type[BaseException] | None,
+        error: BaseException | None,
+        trace: TracebackType | None,
+    ) -> bool | None:
+        return self._opened.__exit__(kind, error, trace)
 
-    def __len__(self):
+    def __len__(self) -> int:
         return len(self._running)
 
-    def submit(self, label, function, *arguments):
+    def submit(
+        self, label: TaskLabel, function: Callable[..., object], *arguments: object
+    ) -> Broken | None:
         """Give the pool a task, `function` called with `arguments`, named `label`.
 
         Return `None`, or what `make_pool`'s `broken` made where the pool no longer
@@ -57,7 +83,9 @@ class _Pool:
         self._running[future] = label
         return None
 
-    def settled(self, seconds):
+    def settled(
+        self, seconds: float
+    ) -> Iterator[tuple[TaskLabel, object, BaseException | None]]:
         """Wait up to `seconds` for a task to end, and yield each of those that ended.
 
         Each is `(label, result, error)`: `error` is what the task raised, none where it
@@ -77,7 +105,7 @@ class _Pool:
                 error = self._told(error)
             yield label, result, error
 
-    def _told(self, error):
+    def _told(self, error: concurrent.futures.BrokenExecutor) -> Broken:
         """Return what `broken` makes of the error of a pool that broke."""
         from epf.outside import traceback
 

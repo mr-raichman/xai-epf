@@ -1,7 +1,7 @@
 """How the Windows console is asked to act on the cursor's codes."""
 
 
-def enabled_codes():
+def enabled_codes() -> bool:
     """Make the Windows console of the standard error act on the cursor's codes.
 
     Say whether it does.

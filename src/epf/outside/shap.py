@@ -6,10 +6,13 @@ library's owner and never kept.
 """
 
 import numpy as np
+import pandas as pd
 import shap
 
 
-def deep(network, background, rows):
+def deep(
+    network: object, background: np.ndarray, rows: np.ndarray
+) -> tuple[np.ndarray, np.ndarray]:
     """Return the attribution of a neural network's prediction of each of `rows`.
 
     The contributions, `(rows, columns, outputs)`, and the base of each output, the
@@ -30,7 +33,7 @@ def deep(network, background, rows):
     return values, np.asarray(explainer.expected_value)
 
 
-def trees(model, rows):
+def trees(model: object, rows: pd.DataFrame) -> tuple[np.ndarray, float]:
     """Return the TreeSHAP attribution of a tree model's prediction of each of `rows`.
 
     The contributions, `(rows, columns)`, and the base, the same for every row.
@@ -39,7 +42,7 @@ def trees(model, rows):
     return explainer.shap_values(rows), float(np.ravel(explainer.expected_value)[0])
 
 
-def tree_interactions(model, rows):
+def tree_interactions(model: object, rows: pd.DataFrame) -> np.ndarray:
     """Return the interaction values of a tree model's prediction of each of `rows`.
 
     They are `(rows, columns, columns)`.

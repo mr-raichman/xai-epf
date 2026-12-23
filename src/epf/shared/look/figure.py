@@ -6,8 +6,16 @@ size of a figure and of its panels, and the file a figure is saved to.
 """
 
 from pathlib import Path
+from typing import TYPE_CHECKING, TypedDict
+
+import numpy as np
+from numpy.typing import ArrayLike
 
 from epf.door import Door
+from epf.shared.colour import Colour
+
+if TYPE_CHECKING:
+    from epf.outside.matplotlib import Drawing, Panel
 
 # The font of all the text of the figures, the thesis's, and the one that replaces it
 # where it is not there, which is meant to have its sizes: the text measured with it
@@ -144,49 +152,61 @@ _SVG_TEXT_AS_PATHS = False
 _DECIMAL_SEPARATOR = ","
 _THOUSANDS_SEPARATOR = "."
 
-# The look of every figure, made of the variables above, by the name `matplotlib.styled`
-# takes it by.
-_STYLE = {
-    "font": [_FONT, _FALLBACK_FONT],
-    "text_colour": TEXT_COLOUR,
-    "axis_text_size": AXIS_TEXT_SIZE,
-    "panel_title_size": _PANEL_HEADING_SIZE,
-    "panel_title_place": _PANEL_HEADING_PLACE,
-    "drawing_title_size": _PANEL_HEADING_SIZE,
-    "legend_text_size": AXIS_TEXT_SIZE,
-    "legend_frame": _LEGEND_FRAME,
-    "background": _BACKGROUND,
-    "image_resolution": _DPI,
-    "svg_text_as_paths": _SVG_TEXT_AS_PATHS,
-    # The formulas, like R² or σ, in the text's font.
-    "formula_font": _FONT,
-    # Each number in full, without a common offset at the end of the axis.
-    "common_offset": False,
-    "scale": _COUNT_SCALE,
-    "line_width": _LINE_WIDTH,
-    "dot_size": MARKER_SIZE,
-    "grid": _GRID_SHOWN,
-    "grid_axis": _GRID_AXIS,
-    "grid_below": True,
-    "grid_colour": _GRID_COLOUR,
-    "grid_width": _GRID_WIDTH,
-    "grid_pattern": _GRID_PATTERN,
-    "frame_sides": _FRAME_SIDES,
-    "frame_colour": _FRAME_COLOUR,
-    "frame_width": _FRAME_WIDTH,
-    "tick_length": _TICK_LENGTH,
-    "tick_width": _TICK_WIDTH,
-    "tick_direction": _TICK_DIRECTION,
-    # The panels aligned with one another.
-    "panel_gap": _PANEL_GAP / _MM_PER_INCH,
-}
+
+class _ReferenceLine(TypedDict):
+    colour: Colour
+    width: float
+    pattern: str
+
 
 # How a reference line is drawn.
-REFERENCE_LINE = {
+REFERENCE_LINE: _ReferenceLine = {
     "colour": REFERENCE_COLOUR,
     "width": _REFERENCE_WIDTH,
     "pattern": _REFERENCE_PATTERN,
 }
+
+
+def _set_look() -> None:
+    """Set the look of every figure, made of the variables above."""
+    from epf.outside import matplotlib
+
+    matplotlib.scale(_COUNT_SCALE, matplotlib.sampled(*_COUNT_SAMPLED))
+    matplotlib.scale(VALUE_SCALE, _VALUE_COLOURS)
+    matplotlib.styled(
+        font=[_FONT, _FALLBACK_FONT],
+        text_colour=TEXT_COLOUR,
+        axis_text_size=AXIS_TEXT_SIZE,
+        panel_title_size=_PANEL_HEADING_SIZE,
+        panel_title_place=_PANEL_HEADING_PLACE,
+        drawing_title_size=_PANEL_HEADING_SIZE,
+        legend_text_size=AXIS_TEXT_SIZE,
+        legend_frame=_LEGEND_FRAME,
+        background=_BACKGROUND,
+        image_resolution=_DPI,
+        svg_text_as_paths=_SVG_TEXT_AS_PATHS,
+        # The formulas, like R² or σ, in the text's font.
+        formula_font=_FONT,
+        # Each number in full, without a common offset at the end of the axis.
+        common_offset=False,
+        scale=_COUNT_SCALE,
+        line_width=_LINE_WIDTH,
+        dot_size=MARKER_SIZE,
+        grid=_GRID_SHOWN,
+        grid_axis=_GRID_AXIS,
+        grid_below=True,
+        grid_colour=_GRID_COLOUR,
+        grid_width=_GRID_WIDTH,
+        grid_pattern=_GRID_PATTERN,
+        frame_sides=_FRAME_SIDES,
+        frame_colour=_FRAME_COLOUR,
+        frame_width=_FRAME_WIDTH,
+        tick_length=_TICK_LENGTH,
+        tick_width=_TICK_WIDTH,
+        tick_direction=_TICK_DIRECTION,
+        # The panels aligned with one another.
+        panel_gap=_PANEL_GAP / _MM_PER_INCH,
+    )
 
 
 def _drawing(
@@ -197,7 +217,7 @@ def _drawing(
     *,
     shared_x: bool,
     shared_y: bool,
-):
+) -> "Drawing":
     """Return a figure of `count` panels in a grid, `height` mm high, with the look.
 
     The panels share the numbers of the horizontal axis, `shared_x`, or of the vertical,
@@ -205,9 +225,7 @@ def _drawing(
     """
     from epf.outside import matplotlib
 
-    matplotlib.scale(_COUNT_SCALE, matplotlib.sampled(*_COUNT_SAMPLED))
-    matplotlib.scale(VALUE_SCALE, _VALUE_COLOURS)
-    matplotlib.styled(**_STYLE)
+    _set_look()
     return matplotlib.drawing(
         rows,
         columns,
@@ -218,14 +236,13 @@ def _drawing(
     )
 
 
-def _lighter(colour, number):
+def _lighter(colour: Colour, number: int) -> Colour:
     """Return a colour `number` times `_SHADE` closer to white, opaque."""
-    import numpy as np
+    red, green, blue = 1 - (1 - np.array(colour)) * (1 - _SHADE) ** number
+    return red, green, blue, 1.0
 
-    return (*(1 - (1 - np.array(colour)) * (1 - _SHADE) ** number), 1.0)
 
-
-def shade(model, number):
+def shade(model: str, number: int) -> Colour:
     """Return the colour of the family `number` of a model, counting from zero.
 
     The first takes the model's colour, and each of the following ones is `_SHADE`
@@ -234,7 +251,7 @@ def shade(model, number):
     return _lighter(_MODEL_COLOURS[model], number)
 
 
-def family_colours(model_of):
+def family_colours(model_of: dict[str, str]) -> dict[str, Colour]:
     """Return the colour of each family, by its name.
 
     `model_of` gives the model of each family, in the families' order.
@@ -242,14 +259,14 @@ def family_colours(model_of):
     import collections
 
     taken = collections.Counter()
-    found = {}
+    found: dict[str, Colour] = {}
     for family, model in model_of.items():
         found[family] = shade(model, taken[_MODEL_COLOURS[model]])
         taken[_MODEL_COLOURS[model]] += 1
     return found
 
 
-def catalan(text):
+def catalan(text: str) -> str:
     """Return a number written with a decimal point with the thesis's separators.
 
     It groups the integer digits in threes and writes the minus sign, that of the axes'
@@ -271,7 +288,9 @@ def catalan(text):
     )
 
 
-def colorbar(drawing, source, over, label):
+def colorbar(
+    drawing: "Drawing", source: "Panel", over: "Panel | list[Panel]", label: str
+) -> None:
     """Add the colour bar of the markers of the panel `source` beside `over`.
 
     `over` is a panel, or a list.
@@ -287,46 +306,73 @@ def colorbar(drawing, source, over, label):
     )
 
 
-def line_style(count, overlapping):
-    """Return how a layer of lines of `count` points in all is drawn.
+def draw_line(panel: "Panel", x: ArrayLike, y: np.ndarray, colour: Colour) -> None:
+    """Draw a line through the points `x`, `y`, thin and as an image if it is dense."""
+    dense = y.size > _DENSE_POINTS
+    width = _DENSE_LINE_WIDTH if dense else _LINE_WIDTH
+    panel.line(x, y, colour=colour, width=width, as_image=dense)
 
-    The thickness and whether it is saved as an image, for `line` or `strokes`, and the
-    opacity if its lines overlap, `overlapping`.
+
+def draw_strokes(panel: "Panel", lines: list[np.ndarray], colour: Colour) -> None:
+    """Draw lines that overlap, each its points, `(points, 2)`.
+
+    Transparent, and thin and as an image if they are dense.
     """
-    dense = count > _DENSE_POINTS
-    found = {
-        "width": _DENSE_LINE_WIDTH if dense else _LINE_WIDTH,
-        "as_image": dense,
-    }
-    if overlapping:
-        found["opacity"] = _DENSE_LINE_OPACITY if dense else POINT_OPACITY
-    return found
+    dense = sum(map(len, lines)) > _DENSE_POINTS
+    panel.strokes(
+        lines,
+        colour,
+        width=_DENSE_LINE_WIDTH if dense else _LINE_WIDTH,
+        opacity=_DENSE_LINE_OPACITY if dense else POINT_OPACITY,
+        as_image=dense,
+    )
 
 
-def point_style(count: int, *, coloured: bool) -> dict[str, float | bool]:
-    """Return how a layer of `count` points is drawn, for `points`.
+def draw_points(panel: "Panel", x: ArrayLike, y: np.ndarray, colour: Colour) -> None:
+    """Draw the points `x`, `y`, transparent, and small and as an image if dense."""
+    dense = y.size > _DENSE_POINTS
+    panel.points(
+        x,
+        y,
+        colour=colour,
+        size=_DENSE_MARKER_SIZE if dense else MARKER_SIZE,
+        opacity=_DENSE_POINT_OPACITY if dense else POINT_OPACITY,
+        bordered=False,
+        on_top=False,
+        as_image=dense,
+    )
 
-    The size, the opacity, no edge, under the lines, and whether it is saved as an
-    image. Points painted by their value, `coloured`, are opaque: transparent, their
-    colour would no longer say the value.
+
+def draw_painted_points(
+    panel: "Panel", x: ArrayLike, y: np.ndarray, values: np.ndarray
+) -> None:
+    """Draw the points `x`, `y`, painted by `values`, small and as an image if dense.
+
+    They are opaque: transparent, their colour would no longer say the value.
     """
-    dense = count > _DENSE_POINTS
-    return {
-        "size": _DENSE_MARKER_SIZE if dense else MARKER_SIZE,
-        "opacity": 1 if coloured else _DENSE_POINT_OPACITY if dense else POINT_OPACITY,
-        "bordered": False,
-        "on_top": False,
-        "as_image": dense,
-    }
+    dense = y.size > _DENSE_POINTS
+    panel.points(
+        x,
+        y,
+        by_value=values,
+        scale=VALUE_SCALE,
+        size=_DENSE_MARKER_SIZE if dense else MARKER_SIZE,
+        opacity=1,
+        bordered=False,
+        on_top=False,
+        as_image=dense,
+    )
 
 
-def rows_height(count):
+def rows_height(count: int) -> float:
     """Return in mm the height of a panel of `count` rows."""
     return count * _ROW_PITCH + _ROW_PANEL_FRAME
 
 
 def label_once(
-    drawing, xlabel: tuple[str, str] | None, ylabel: tuple[str, str] | None
+    drawing: "Drawing",
+    xlabel: tuple[str, str] | None,
+    ylabel: tuple[str, str] | None,
 ) -> None:
     """Put only once the title of each axis that a grid of panels shares.
 
@@ -341,12 +387,12 @@ def label_once(
     drawing.label_once(*titles, AXIS_TEXT_SIZE)
 
 
-def grey(number):
+def grey(number: int) -> Colour:
     """Return the grey `number` of a legend, lighter as a family's shade is."""
     return _lighter(_LEGEND_GREY, number)
 
 
-def canvas(rows: int, columns: int, height: float, *, shared_y: bool):
+def canvas(rows: int, columns: int, height: float, *, shared_y: bool) -> "Drawing":
     """Return a figure of `rows` rows and `columns` columns of panels, `height` mm high.
 
     The panels share the numbers of the vertical axis if `shared_y`, and never those of
@@ -359,7 +405,7 @@ def canvas(rows: int, columns: int, height: float, *, shared_y: bool):
 
 def panel_grid(
     count: int, per_row: int, aspect: float, *, shared_x: bool, shared_y: bool
-):
+) -> "Drawing":
     """Return a figure of `count` panels, `per_row` per row.
 
     The height of each panel is `aspect` times its width, and those of the grid of
@@ -373,7 +419,7 @@ def panel_grid(
     return _drawing(rows, per_row, height, count, shared_x=shared_x, shared_y=shared_y)
 
 
-def save(door: Door, drawing, folder: Path, name):
+def save(door: Door, drawing: "Drawing", folder: Path, name: str) -> None:
     """Save a figure in `folder/<name>.svg`.
 
     It puts the thesis's separators on the digits of the axes.

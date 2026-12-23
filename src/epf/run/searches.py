@@ -10,10 +10,15 @@ them all, from the best, in the form a fit takes them.
 """
 
 from pathlib import Path
+from typing import TYPE_CHECKING, Any
 
 from epf.door import Door
-from epf.parameters import PROJECT_SEED
+from epf.parameters import PROJECT_SEED, Lean
 from epf.shared import writable
+from epf.shared.ended_trial import EndedTrial
+
+if TYPE_CHECKING:
+    from epf.outside.optuna import Study, Trial
 
 
 def _dealt(seed, built):
@@ -110,7 +115,13 @@ def opened(door: Door, store: Path, family, searcher, seed, columns, built, matr
     return study
 
 
-def told(trial, numbers, score, stop, fingerprints):
+def told(
+    trial: "Trial",
+    numbers: dict[str, Any],
+    score: float,
+    stop: dict[str, Any],
+    fingerprints: dict[str, str],
+) -> bool:
     """Save in its study the result of a trial and mark it as finished.
 
     It saves there the numbers, where the fit stopped, `stop`, each value by its name,
@@ -138,7 +149,7 @@ def told(trial, numbers, score, stop, fingerprints):
     return True
 
 
-def record(study, family, seed, lean):
+def record(study: "Study", family: str, seed: int, lean: Lean) -> dict[str, Any]:
     """Return the record of a finished search, with all its trials, from the best.
 
     Its `trials` also count those that have diverged, as the search does.
@@ -154,16 +165,19 @@ def record(study, family, seed, lean):
         "space": kept["space"],
         "fixed": kept["fixed"],
         "PROJECT_SEED": kept["PROJECT_SEED"],
-        "ranked": [
-            {
-                "numbers": one.attributes["numbers"],
-                "score": one.score,
-                "trial": one.number,
-                "code": one.attributes["code"],
-                "dataset": one.attributes["dataset"],
-                "matrices": one.attributes["matrices"],
-                "environment": one.attributes["environment"],
-            }
-            for one in done
-        ],
+        "ranked": [_ranked(one) for one in done],
+    }
+
+
+def _ranked(trial: EndedTrial) -> dict[str, Any]:
+    """Return what the record of a search says of one of its trials."""
+    kept = trial.attributes
+    return {
+        "numbers": kept["numbers"],
+        "score": trial.score,
+        "trial": trial.number,
+        "code": kept["code"],
+        "dataset": kept["dataset"],
+        "matrices": kept["matrices"],
+        "environment": kept["environment"],
     }

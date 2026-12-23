@@ -88,7 +88,7 @@ def _of_series(name, whole, by_group, partners, coloured, colour, unit):
 
 def _effect(panel, x, y, title, colour):
     """Draw the effect `y` of a series against its value, `x`, of one `colour`."""
-    panel.points(x, y, colour=colour, **figure.point_style(x.size, coloured=False))
+    figure.draw_points(panel, x, y, colour)
     panel.title(title)
 
 
@@ -100,12 +100,6 @@ def _interaction(drawing, panel, x, y, partner, values):
     from epf.shared.look.unit_label import unit_label
 
     label, unit = figure_labels.group(partner)
-    panel.points(
-        x,
-        y,
-        by_value=values,
-        scale=figure.VALUE_SCALE,
-        **figure.point_style(x.size, coloured=True),
-    )
+    figure.draw_painted_points(panel, x, y, values)
     figure.colorbar(drawing, panel, panel, unit_label("valor del grup", unit))
     panel.title(f"amb {label}")
