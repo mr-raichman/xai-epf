@@ -10,18 +10,8 @@ import collections
 import numpy as np
 import pandas as pd
 
-from epf import paths
 from epf.information import PRICE, REFERENCE_LAG, column
-from epf.outside import json
-from epf.parameters import DAYS_PER_WEEK, DEVELOPMENT, HOUR_COLUMNS, HOURS_PER_DAY
-
-_DAY = "day"
-HOUR = "hour"
-
-# El dia de la setmana, en set dummies, com les llegeixen l'arbre i l'elastic net; la
-# xarxa neuronal en fa una sola columna, `DAY_OF_WEEK`, a `models/dnn/inputs.py`.
-DAY_OF_WEEK = "day_of_week"
-DAY_OF_WEEK_COLUMNS = [f"{DAY_OF_WEEK}_{number}" for number in range(DAYS_PER_WEEK)]
+from epf.parameters import DAYS_PER_WEEK, HOUR_COLUMNS
 
 # Les dues matrius d'un information set i el que en llegeixen les famílies a més de
 # les entrades. `daily` i `hourly` són les parelles `(X, y)` que una família pren, el
@@ -43,6 +33,8 @@ def _build(series, information):
     quines entren i a quins retards, els de cada sèrie pel seu nom. Falla si el preu no
     té les columnes `HOUR_COLUMNS`.
     """
+    from epf.contract.calendar_columns import DAY_OF_WEEK_COLUMNS
+
     price = series[PRICE]
     if list(price.columns) != HOUR_COLUMNS:
         raise ValueError(
@@ -80,6 +72,9 @@ def _per_hour(X, y, at_the_hour=()):
     Una sèrie d'`at_the_hour` hi deixa les seves 24 columnes per una de sola, el valor
     de l'hora de la fila, com Trebbien et al. (2023) prenen les previsions.
     """
+    from epf.contract.calendar_columns import HOUR
+    from epf.parameters import HOURS_PER_DAY
+
     rows = X.loc[X.index.repeat(HOURS_PER_DAY)]
     rows[HOUR] = np.tile(np.arange(HOURS_PER_DAY), len(X))
     for name in at_the_hour:
@@ -87,64 +82,6 @@ def _per_hour(X, y, at_the_hour=()):
         rows = rows.drop(columns=columns)
         rows[name] = X[columns].to_numpy().reshape(-1)
     return rows, pd.Series(y.to_numpy().reshape(-1), index=rows.index, name=PRICE)
-
-
-def _refuse_stale():
-    """Refusa un dataset que no hi és o que no és el dels fitxers d'ara.
-
-    Els fitxers que va llegir han de ser com eren, i `dataset.csv` com es va escriure.
-    Una baixada torna a escriure el fitxer de cada any que encara no és complet, de
-    manera que una baixada que no s'ha seguit d'`epf dataset` també es refusa.
-    """
-    from epf import Refusal
-
-    again = 'recrear amb "uv run epf dataset"'
-    if not (paths.DATASET.is_file() and paths.DATASET_RECORD.is_file()):
-        raise Refusal(
-            f"no hi ha cap dataset a {paths.relative(paths.DATA)}/; crear amb "
-            f'"uv run epf dataset"'
-        )
-    record = json.read(paths.DATASET_RECORD)
-    changed = [
-        name
-        for name, digest in record["files"].items()
-        if not (paths.DOWNLOADS / name).is_file()
-        or paths.digest(paths.DOWNLOADS / name) != digest
-    ]
-    if changed:
-        first = paths.relative(paths.DOWNLOADS / changed[0])
-        counted = (
-            f"1 dels fitxers baixats que va llegir ha canviat o no hi és, {first}"
-            if len(changed) == 1
-            else f"{len(changed)} dels fitxers baixats que va llegir han canviat o no "
-            f"hi són, el primer {first}"
-        )
-        raise Refusal(f"el dataset és desfasat: {counted}; {again}")
-    if paths.digest(paths.DATASET) != record["dataset"]:
-        raise Refusal(
-            f"{paths.relative(paths.DATASET)} ha canviat des que es va fer; {again}"
-        )
-
-
-def series():
-    """Llegeix cada sèrie del dataset, pel seu nom, en dies per hores.
-
-    Cada una va del primer al darrer dia amb algun valor: un dia buit fora del tram
-    d'una sèrie faria una fila amb el preu que s'ha de predir absent. Refusa un conjunt
-    de dades que no hi és o que és desfasat.
-    """
-    _refuse_stale()
-    # `round_trip`, l'únic lector de pandas que torna exactament el que es va escriure:
-    # el de per defecte canvia `0.1 + 0.2`.
-    table = pd.read_csv(paths.DATASET, float_precision="round_trip", encoding="utf-8")
-    wide = table.pivot(index=_DAY, columns=HOUR)
-    days = pd.DatetimeIndex(pd.to_datetime(wide.index, format="%Y-%m-%d"), name=_DAY)
-    found = {}
-    for name in table.columns.drop([_DAY, HOUR]):
-        frame = pd.DataFrame(wide[name].to_numpy(), index=days, columns=HOUR_COLUMNS)
-        present = frame.index[frame.notna().any(axis="columns")]
-        found[name] = frame.loc[present[0] : present[-1]]
-    return found
 
 
 def _lacking(series, needed, days):
@@ -184,6 +121,7 @@ def matrices(series, information_set):
     que no es reparteixen, com diu `_deleted`.
     """
     from epf.information import KINDS, SERIES
+    from epf.parameters import DEVELOPMENT
 
     lags, weights = information_set.series, information_set.reference
     X, price = _build(series, lags)
@@ -213,66 +151,6 @@ def matrices(series, information_set):
         _deleted(DEVELOPMENT, _lacking(series, dict.fromkeys(needed), days)),
         information_set,
     )
-
-
-def partition(built, seed):
-    """Torna la partició d'una seed sobre unes matrius, `built`, com `split.split`.
-
-    Sense els seus dies suprimits, i amb el gap del seu information set.
-    """
-    from epf.contract import split
-
-    return split.split(seed, DEVELOPMENT, built.deleted, built.information.gap)
-
-
-def fingerprint(built):
-    """Torna l'empremta d'unes matrius, `built`, la SHA-256 de tot el que en llegeixen.
-
-    De cada taula, les columnes, els dies i els valors en `float64`: les dues matrius,
-    el preu de les seves files, la sèrie del preu i la referència; i els dies suprimits
-    amb el seu motiu.
-    """
-    from epf.outside import hashlib
-
-    return hashlib.hexdigest(_fingerprinted(built))
-
-
-def _fingerprinted(built):
-    """Torna, un a un, els bytes de les matrius `built` que n'entren a l'empremta."""
-    from epf.contract import writable
-
-    (X, y), (rows, target) = built.daily, built.hourly
-    for part in (X, y, rows, target, built.actual, built.price, built.reference):
-        if part is None:
-            yield b"None"
-            continue
-        names = part.columns if isinstance(part, pd.DataFrame) else [part.name]
-        yield json.encoded([str(name) for name in names])
-        yield part.index.asi8.tobytes()
-        yield part.to_numpy(dtype=np.float64).tobytes()
-    yield json.encoded(writable.plain(built.deleted))
-
-
-def write(found, folder):
-    """Desa a `folder` les dues matrius, `found`, amb el preu que se'n prediu.
-
-    A la diària, el del dia, de `price_h00` a `price_h23`, i a la per hora, el de
-    l'hora, `price`; i, amb una referència, la del dia de cada fila, `reference`, de la
-    qual la família prediu la distància. Una que ja hi és no es torna a escriure: una
-    passada que es continua és de les mateixes matrius que la va començar.
-    """
-    X, rows = found.daily[0], found.hourly[0]
-    daily = X.join(found.actual.add_prefix(f"{PRICE}_"))
-    hourly = rows.assign(**{PRICE: found.actual.to_numpy().ravel()})
-    if found.reference is not None:
-        daily = daily.assign(reference=found.reference)
-        hourly = hourly.assign(
-            reference=np.repeat(found.reference.to_numpy(), HOURS_PER_DAY)
-        )
-    for name, frame in (("daily", daily), ("hourly", hourly)):
-        path = folder / paths.MATRIX.format(name=name)
-        if not path.exists():
-            paths.write_whole(path, frame.to_csv(index_label=_DAY, lineterminator="\n"))
 
 
 def _deleted(period, lacking):

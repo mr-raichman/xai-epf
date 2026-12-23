@@ -21,7 +21,7 @@ import collections
 import numpy as np
 import pandas as pd
 
-from epf.contract.matrix import HOUR
+from epf.contract.calendar_columns import HOUR
 
 # El model d'una hora i el que cal per llegir-lo. `model` són els coeficients, el terme
 # constant i les iteracions de la recta ajustada, `sklearn.Fit`, i `columns` les de la
@@ -69,7 +69,7 @@ def _prepared(rows, target):
     típica, que és la solar dels vespres d'estiu: la transformació de Lago et al. (2021)
     la refusaria.
     """
-    from epf.contract.matrix import DAY_OF_WEEK_COLUMNS
+    from epf.contract.calendar_columns import DAY_OF_WEEK_COLUMNS
 
     moving = [
         column

@@ -7,7 +7,7 @@ cerca té tots els trials, mentre les altres seeds encara es cerquen.
 import datetime
 
 from epf import Refusal, information, parameters, paths
-from epf.contract import matrix, searches
+from epf.contract import day_files, searches
 from epf.outside import json, optuna, os, sys
 from epf.run import completion, families, pass_fingerprints, task_matrices
 
@@ -484,7 +484,7 @@ class _Run:
             where / paths.WORKERS_LOG,
         )
         where.mkdir(parents=True, exist_ok=True)
-        matrix.write(matrices, where)
+        day_files.write(matrices, where)
         # Els trials són els de la cerca, que porta cada configuració, i el calendari no
         # canvia mai.
         left_out = {"TRIALS", "DAYS_PER_WEEK", "HOURS_PER_DAY", "HOUR_COLUMNS"}
@@ -714,12 +714,13 @@ def main(arguments):
     refús si alguna seed ha fallat, i amb un `RuntimeError` si, sense cap fallada, a
     alguna família li falta el pla d'una seed o un ajust.
     """
+    from epf.contract import matrix
     from epf.parameters import THREADS, WORKERS
     from epf.run import figures, pool, tables
 
     values = parameters.chosen(arguments.smoke, _READ)
     information_set = information.resolved(arguments.set_name)
-    matrices = matrix.matrices(matrix.series(), information_set)
+    matrices = matrix.matrices(day_files.series(), information_set)
     chosen, skipped = _readable(_named(arguments.family), matrices)
     if not chosen:
         raise Refusal(
@@ -1049,10 +1050,12 @@ def _trial(family, seed, drawn, fingerprints, set_name):
     es va començar o continuar la passada, les matrius les de l'information set
     `set_name`.
     """
+    from epf.contract import partition
+
     built = task_matrices.built_for(set_name, fingerprints)
     searcher = _searcher_of(family)
     X, y = getattr(built, searcher.matrix)
-    parts = matrix.partition(built, seed)
+    parts = partition.partition(built, seed)
     return _tried(searcher, family, drawn, X, y, parts, seed)
 
 

@@ -20,7 +20,7 @@ def rows(count, seed=0):
     """
     import pandas as pd
 
-    from epf.contract.matrix import DAY_OF_WEEK_COLUMNS
+    from epf.contract.calendar_columns import DAY_OF_WEEK_COLUMNS
     from epf.parameters import HOUR_COLUMNS
 
     rng = np.random.default_rng(seed)

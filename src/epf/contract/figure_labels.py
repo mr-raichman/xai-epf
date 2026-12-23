@@ -4,7 +4,7 @@ A group of columns, with its unit, a column of the calendar and a family.
 """
 
 from epf import information
-from epf.contract.matrix import DAY_OF_WEEK, DAY_OF_WEEK_COLUMNS, HOUR
+from epf.contract.calendar_columns import DAY_OF_WEEK, DAY_OF_WEEK_COLUMNS, HOUR
 from epf.contract.seriesless_groups import CALENDAR, DATE
 from epf.contract.units import UNITLESS
 from epf.information import KINDS, SERIES

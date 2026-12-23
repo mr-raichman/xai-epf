@@ -37,7 +37,7 @@ def _fail_on_absent(actual):
     """
     absent = int(np.isnan(np.asarray(actual)).sum())
     # Només un error del codi hi arriba, i n'hi ha prou amb el recompte: el dataset no
-    # té cap preu absent dins del seu tram, i `matrix.series` retalla cada sèrie al seu.
+    # té cap preu absent dins del seu tram, i cada sèrie es llegeix retallada al seu.
     if absent:
         raise ValueError(
             "el preu real té 1 valor absent"

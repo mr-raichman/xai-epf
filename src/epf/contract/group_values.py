@@ -10,7 +10,7 @@ def group_values(model, count):
     """
     import numpy as np
 
-    from epf.contract.matrix import DAY_OF_WEEK
+    from epf.contract.calendar_columns import DAY_OF_WEEK
     from epf.contract.seriesless_groups import CALENDAR
     from epf.parameters import HOUR_COLUMNS
 

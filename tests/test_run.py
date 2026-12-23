@@ -38,7 +38,7 @@ def fake(tmp_path, monkeypatch):
     import numpy as np
 
     from epf import information, parameters
-    from epf.contract import matrix, searches
+    from epf.contract import day_files, matrix, searches
     from epf.parameters import DEVELOPMENT
     from epf.run import families, pass_fingerprints, pool
 
@@ -130,7 +130,7 @@ def fake(tmp_path, monkeypatch):
         deleted={},
         information=information.resolved(SET),
     )
-    monkeypatch.setattr(matrix, "series", lambda: None)
+    monkeypatch.setattr(day_files, "series", lambda: None)
     monkeypatch.setattr(
         matrix,
         "matrices",
@@ -138,7 +138,7 @@ def fake(tmp_path, monkeypatch):
             **vars(built) | {"information": information_set}
         ),
     )
-    monkeypatch.setattr(matrix, "write", lambda found, folder: None)
+    monkeypatch.setattr(day_files, "write", lambda found, folder: None)
     monkeypatch.setattr(
         pass_fingerprints, "fingerprints", lambda built: dict(state.fingerprints)
     )

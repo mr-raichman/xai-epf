@@ -2,12 +2,12 @@ import numpy as np
 import pytest
 
 from epf import Refusal
-from epf.contract.matrix import HOUR
+from epf.contract.calendar_columns import HOUR
 from epf.models.elastic_net.regression import (
+    _by_hour,
     _prepared,
     _Scaler,
     attribute_rows,
-    _by_hour,
     fit_rows,
 )
 

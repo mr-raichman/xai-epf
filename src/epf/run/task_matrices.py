@@ -27,8 +27,8 @@ def built_for(set_name, started):
     `started`.
     """
     from epf import information
-    from epf.contract import matrix
+    from epf.contract import day_files, matrix
 
-    built = matrix.matrices(matrix.series(), information.resolved(set_name))
+    built = matrix.matrices(day_files.series(), information.resolved(set_name))
     _refuse_changed(started, built)
     return built

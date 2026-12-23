@@ -42,7 +42,7 @@ def train(family, folder, seed, configuration, explained_days, built):
     import pandas as pd
 
     from epf import paths
-    from epf.contract import matrix
+    from epf.contract import partition
     from epf.contract.record import save_model
     from epf.contract.seriesless_groups import DATE
     from epf.models.column_group import group
@@ -60,7 +60,7 @@ def train(family, folder, seed, configuration, explained_days, built):
             for column in X.columns
         ]
     )
-    parts = matrix.partition(built, seed)
+    parts = partition.partition(built, seed)
     explained = parts.test if explained_days is None else parts.test[:explained_days]
     rank = configuration["rank"]
     found = fitted(

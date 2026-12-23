@@ -56,13 +56,13 @@ def train(family, folder, seed, configuration, explained_days, built):
     les matrius de la passada. Torna com s'ha aturat l'ajust, en una línia.
     """
     from epf import paths
-    from epf.contract import matrix
+    from epf.contract import partition
     from epf.contract.record import save_model
     from epf.models.priced import priced
     from epf.models.stop_reasons import STOPPED
 
     X, y = built.hourly
-    parts = matrix.partition(built, seed)
+    parts = partition.partition(built, seed)
     explained = parts.test if explained_days is None else parts.test[:explained_days]
     rank = configuration["rank"]
     fitted = priced(

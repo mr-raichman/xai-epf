@@ -10,7 +10,7 @@ def train(family, folder, seed, configuration, explained_days, built):
     import numpy as np
 
     from epf import paths
-    from epf.contract import matrix
+    from epf.contract import partition
     from epf.contract.record import save_model
     from epf.models.column_group import group
     from epf.models.lightgbm.attribution import fitted
@@ -19,7 +19,7 @@ def train(family, folder, seed, configuration, explained_days, built):
 
     X, y = built.hourly
     groups = np.array([group(column, built.information) for column in X.columns])
-    parts = matrix.partition(built, seed)
+    parts = partition.partition(built, seed)
     explained = parts.test if explained_days is None else parts.test[:explained_days]
     rank = configuration["rank"]
     found = fitted(

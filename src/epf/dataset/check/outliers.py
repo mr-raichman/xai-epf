@@ -147,7 +147,7 @@ def draw(name, title, frame, by_hours, by_days):
     neighbourhood en vermell.
     """
     from epf.contract import figure_labels, unit_label
-    from epf.contract.matrix import HOUR
+    from epf.contract.calendar_columns import HOUR
 
     drawing = figure.canvas(2, 1, _HEIGHT)
     top, bottom = drawing.panels

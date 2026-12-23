@@ -201,6 +201,7 @@ additivity_tolerance = ["TOLERANCE", "TRANSFORMED_TOLERANCE"]
 deletion_reasons = ["WEEK", "NO_WHOLE_WEEK"]
 searches = ["opened", "made_otherwise", "told", "record"]
 pass_fingerprints = ["fingerprints", "DIFFERENT"]
+calendar_columns = ["HOUR", "DAY_OF_WEEK", "DAY_OF_WEEK_COLUMNS"]
 
 [tool.python-praxis.set-aside]
 "src/**" = ["body", "defines", "door", "inner", "loop", "missing", "unrecorded"]  # Only the structure checks, the other ones for after them

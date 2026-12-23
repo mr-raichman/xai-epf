@@ -48,16 +48,16 @@ def fingerprints(built):
     """Torna les empremtes del codi, del dataset, de les matrius i de les biblioteques.
 
     La del dataset és la que desa `output/data/dataset.json`, i la de les matrius, la
-    de `built`, com la fa `matrix.fingerprint`.
+    de `built`.
     """
     from epf import paths
-    from epf.contract import matrix
     from epf.outside import json
+    from epf.run import matrices_fingerprint
 
     dataset = json.read(paths.DATASET_RECORD)["dataset"]
     return {
         "code": _code(paths.PACKAGE),
         "dataset": dataset,
-        "matrices": matrix.fingerprint(built),
+        "matrices": matrices_fingerprint.fingerprint(built),
         "environment": _environment(paths.LOCK),
     }

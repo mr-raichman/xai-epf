@@ -59,14 +59,14 @@ def train(family, folder, seed, configuration, explained_days, built):
     import pandas as pd
 
     from epf import paths
-    from epf.contract import matrix
+    from epf.contract import partition
     from epf.contract.record import save_model
 
     X, _ = built.hourly
     # El preu de cada fila, que el sòl prediu també on les altres famílies prediuen la
     # distància a la referència.
     y = pd.Series(built.actual.to_numpy().ravel(), index=X.index)
-    parts = matrix.partition(built, seed)
+    parts = partition.partition(built, seed)
     rank = configuration["rank"]
     fitted = _fitted(X, y, parts)
     path = folder / paths.MODEL.format(seed=seed, rank=rank)

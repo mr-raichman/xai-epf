@@ -19,10 +19,10 @@ def _dealt(seed, built):
     Les parts són l'entrenament, la validació i la prova de la partició de les matrius
     `built`.
     """
-    from epf.contract import matrix
+    from epf.contract import partition
     from epf.outside import hashlib, json
 
-    parts = matrix.partition(built, seed)
+    parts = partition.partition(built, seed)
     return hashlib.hexdigest(
         [json.encoded([days.strftime("%Y-%m-%d").tolist() for days in parts])]
     )

@@ -5,8 +5,9 @@ import pandas as pd
 import pytest
 
 from epf import Refusal, paths
-from epf.contract import deletion_reasons, matrix
-from epf.contract.matrix import HOUR, _build, _lacking, matrices
+from epf.contract import day_files, deletion_reasons, matrix
+from epf.contract.calendar_columns import HOUR
+from epf.contract.matrix import _build, _lacking, matrices
 from epf.information import _WITH_PRICE, PRICE, resolved
 from epf.parameters import HOUR_COLUMNS
 
@@ -71,7 +72,7 @@ def test_a_gap_removes_the_rows_that_need_it_instead_of_shifting_them():
 
 
 def test_the_day_of_week_is_seven_indicators_on_the_delivery_day():
-    from epf.contract.matrix import DAY_OF_WEEK_COLUMNS
+    from epf.contract.calendar_columns import DAY_OF_WEEK_COLUMNS
 
     X, _ = _build({PRICE: frame_of(range(30))}, PRICE_ONLY)
     day = X.index[5]
@@ -169,33 +170,33 @@ def downloaded(tmp_path, monkeypatch):
 
 def test_the_dataset_reads_back_exactly_what_was_written(downloaded):
     """Per defecte, pandas hi llegeix 0.3, plausible i no el que es va escriure."""
-    assert matrix.series()[PRICE].iloc[0, 0] == 0.1 + 0.2
+    assert day_files.series()[PRICE].iloc[0, 0] == 0.1 + 0.2
 
 
 def test_a_dataset_whose_downloaded_files_changed_is_refused(downloaded):
-    matrix.series()
+    day_files.series()
     downloaded.write_text('{"indicator": {"values": [{}]}}')
     with pytest.raises(Refusal, match="desfasat"):
-        matrix.series()
+        day_files.series()
 
 
 def test_a_dataset_that_is_not_the_one_written_is_refused(downloaded):
     with paths.DATASET.open("a", encoding="utf-8") as handle:
         handle.write("\n")
     with pytest.raises(Refusal, match="ha canviat des que es va fer"):
-        matrix.series()
+        day_files.series()
 
 
 def test_the_stored_matrices_read_back_as_the_ones_the_models_read(tmp_path):
     """Una matriu desada que tornés uns altres decimals no ho diria."""
-    from epf.contract.matrix import _DAY
+    from epf.contract.day_files import _DAY
 
     # Valors amb tots els decimals d'un float, com els del dataset.
     found = matrices(
         {name: frame / 7 for name, frame in every_series().items()},
         resolved("WITH_PRICE"),
     )
-    matrix.write(found, tmp_path)
+    day_files.write(found, tmp_path)
     for name, (X, y), target in (
         ("daily", found.daily, [f"price_{hour}" for hour in HOUR_COLUMNS]),
         ("hourly", found.hourly, [PRICE]),
