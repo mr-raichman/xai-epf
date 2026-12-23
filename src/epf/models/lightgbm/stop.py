@@ -1,4 +1,4 @@
-"""How a fit of the tree stopped, by its patience or at its ceiling of trees, said in a line."""
+"""How a fit of the tree stopped, by its patience or at its ceiling, said in a line."""
 
 
 def _stopped(trees):

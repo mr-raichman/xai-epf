@@ -1,4 +1,7 @@
-"""The tree, LightGBM on the hourly matrix: one model for the 24 hours, the hour a column."""
+"""The tree, LightGBM on the hourly matrix: one model for the 24 hours.
+
+The hour reaches it as a column.
+"""
 
 
 def fit_rows(

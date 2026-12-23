@@ -1,4 +1,4 @@
-"""The tree's fit of a configuration with its attribution, TreeSHAP and its interactions.
+"""The tree's fit of a configuration with its attribution, TreeSHAP and interactions.
 
 What its file holds of them, and the sums that must hold on it.
 """
