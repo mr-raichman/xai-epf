@@ -371,7 +371,7 @@ def _check(table, gaps):
 def _api_key(name, path=KEYS):
     """Return the value of the line `name=<value>` of the keys file, `path`.
 
-    Refuse a file that does not exist or that does not have the line.
+    It refuses a file that does not exist or that does not have the line.
     """
     from epf.shared.paths import relative
 
