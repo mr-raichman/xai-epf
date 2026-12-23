@@ -1,6 +1,6 @@
-"""The look of every figure of the study, the one of the memoria it stands in.
+"""The look of every figure of the study, the one of the thesis it stands in.
 
-The memoria gives its font, its text sizes, its width and the separators of its numbers;
+The thesis gives its font, its text sizes, its width and the separators of its numbers;
 the rest is chosen here: each colour, width and opacity, what a dense layer becomes, the
 size of a figure and of its panels, and the file a figure is saved to.
 """
