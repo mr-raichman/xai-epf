@@ -12,7 +12,7 @@ def scored(predicted, actual):
     number: a single NaN would turn both scores NaN without saying so.
     """
     from epf import Refusal
-    from epf.run.shared.mae import mae
+    from epf.shared import accuracy
 
     predicted, actual = np.asarray(predicted), np.asarray(actual)
     _fail_on_absent(actual)
@@ -20,12 +20,8 @@ def scored(predicted, actual):
     if wrong:
         values = counted(wrong, "non-finite value", "non-finite values")
         raise Refusal(f"the prediction has {values}")
-    error = predicted - actual
-    spread = actual - np.mean(actual)
-    return {
-        "r2": float(1 - np.sum(error**2) / np.sum(spread**2)),
-        "mae": mae(predicted, actual),
-    }
+    error = actual - predicted
+    return {"r2": accuracy.r2(error, actual), "mae": accuracy.mae(error)}
 
 
 def _fail_on_absent(actual):

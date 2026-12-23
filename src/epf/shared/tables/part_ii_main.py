@@ -5,6 +5,9 @@ Each seed counts once, by the mean of its configurations, all alike.
 
 import numpy as np
 
+from epf.shared.tables.rows import row
+from epf.shared.units import UNITLESS
+
 
 def part_ii_main(models, roles):
     """Return the rows of the main measures of Part II.
@@ -16,168 +19,210 @@ def part_ii_main(models, roles):
     each finding of the family, like a seed that does not show it: a slope of 0 or two
     tied groups.
     """
+    return [
+        one
+        for family, fits in models.items()
+        for one in _explained(family, fits, roles[family]) + _silent(family, fits)
+    ]
+
+
+def _silent(family, fits):
+    """Return, of each seed of a family, how many models have no contribution."""
+    return [
+        row(
+            "models_without_contribution",
+            family,
+            sum(found is None for (one, _), found in fits.items() if one == seed),
+            UNITLESS,
+            seed=seed,
+        )
+        for seed in sorted({seed for seed, _ in fits})
+    ]
+
+
+def _explained(family, fits, record):
+    """Return the rows of a family's models with some contribution, `record` its record.
+
+    None if no model has any.
+    """
     import itertools
 
-    from epf.shared.calendar.hours_per_day import HOURS_PER_DAY
-    from epf.shared.shared.interaction_partners import PARTNERS
-    from epf.shared.tables.sample_spread import sample_spread
-    from epf.shared.units import UNITLESS
+    from epf.shared.tables import seed_models
 
-    rows = []
-
-    def add(measure, family, value, unit=UNITLESS, **keys):
-        rows.append(
-            {"measure": measure, "family": family, **keys, "value": value, "unit": unit}
-        )
-
-    for family, fits in models.items():
-        seeds = sorted({seed for seed, _ in fits})
-        kept = {
-            seed: [found for (one, _), found in fits.items() if one == seed and found]
-            for seed in seeds
-        }
-        kept = {seed: found for seed, found in kept.items() if found}
-        if kept:
-            first = next(iter(kept.values()))[0]
-            unit = first["unit"]
-            shares = _by_seed(kept, "shares", first["shares"])
-            slopes = _by_seed(kept, "slopes", first["slopes"])
-            means = {"share": {}, "slope": {}}
-            for measure, by_seed, names, measured_in in (
-                ("share", shares, first["shares"], UNITLESS),
-                ("slope", slopes, first["slopes"], f"{unit} per GW"),
-            ):
-                for name in names:
-                    values = [by_seed[seed][name] for seed in kept]
-                    means[measure][name] = float(np.mean(values))
-                    for seed in kept:
-                        add(
-                            measure,
-                            family,
-                            by_seed[seed][name],
-                            measured_in,
-                            seed=seed,
-                            subject=name,
-                        )
-                    add(
-                        f"{measure}_mean",
-                        family,
-                        means[measure][name],
-                        measured_in,
-                        subject=name,
-                    )
-                    add(
-                        f"{measure}_std",
-                        family,
-                        sample_spread(values),
-                        measured_in,
-                        subject=name,
-                    )
-            for name in first["slopes"]:
-                sign = int(np.sign(means["slope"][name]))
-                shown = sum(
-                    sign != 0 and np.sign(slopes[seed][name]) == sign for seed in kept
-                )
-                add("sign", family, sign, subject=name)
-                add("sign_against", family, len(seeds) - shown, subject=name)
-            share = means["share"]
-            for one, other in itertools.combinations(first["shares"], 2):
-                higher, lower = (
-                    (other, one) if share[other] > share[one] else (one, other)
-                )
-                shown = 0
-                if share[one] != share[other]:
-                    shown = sum(
-                        shares[seed][higher] > shares[seed][lower] for seed in kept
-                    )
-                add(
-                    "order_against",
-                    family,
-                    len(seeds) - shown,
-                    subject=higher,
-                    other_subject=lower,
-                )
-            strongest = {}
-            for seed in kept:
-                best = fits.get((seed, 0))
-                if not best or "partners" not in best:
-                    continue
-                for name, by_group in best["partners"].items():
-                    for group, value in by_group.items():
-                        add(
-                            "partner_strength",
-                            family,
-                            value,
-                            unit,
-                            seed=seed,
-                            rank=0,
-                            subject=name,
-                            other_subject=group,
-                        )
-                    top = sorted(by_group, key=lambda group: -by_group[group])[
-                        :PARTNERS
-                    ]
-                    strongest.setdefault(name, []).append((by_group, top))
-            for name, found in strongest.items():
-                for group in found[0][0]:
-                    mean = float(np.mean([by_group[group] for by_group, _ in found]))
-                    add(
-                        "partner_strength_mean",
-                        family,
-                        mean,
-                        unit,
-                        rank=0,
-                        subject=name,
-                        other_subject=group,
-                    )
-                    count = sum(group in top for _, top in found)
-                    add(
-                        "partner_seeds",
-                        family,
-                        count,
-                        rank=0,
-                        subject=name,
-                        other_subject=group,
-                    )
-            if roles[family].get("selection"):
-                # Uniejewski et al. (2016): a zero coefficient, that the contribution of
-                # the column at the hour be zero in all the rows.
-                selected = np.mean(
-                    [one["selected"] for models in kept.values() for one in models],
-                    axis=0,
-                )
-                for number, column in enumerate(first["columns"]):
-                    for hour in range(HOURS_PER_DAY):
-                        add(
-                            "selection",
-                            family,
-                            float(selected[hour, number]),
-                            subject=column,
-                            hour=hour,
-                        )
-                    add(
-                        "selection",
-                        family,
-                        float(selected[:, number].mean()),
-                        subject=column,
-                    )
-        for seed in seeds:
-            count = sum(
-                found is None for (one, _), found in fits.items() if one == seed
-            )
-            add("models_without_contribution", family, count, seed=seed)
-    return rows
-
-
-def _by_seed(kept, kind, names):
-    """Return the value of each seed, the mean of its models, of each name of `names`.
-
-    `kept` gives the models of each seed with some contribution, and `kind` what is read
-    of them, `shares` or `slopes`.
-    """
-    return {
-        seed: {
-            name: float(np.mean([one[kind][name] for one in models])) for name in names
-        }
-        for seed, models in kept.items()
+    kept = seed_models.by_seed(fits)
+    if not kept:
+        return []
+    count = len({seed for seed, _ in fits})
+    first = next(iter(kept.values()))[0]
+    shares = seed_models.seed_means(kept, "shares")
+    slopes = seed_models.seed_means(kept, "slopes")
+    partners = {
+        seed: fits[seed, 0]["partners"]
+        for seed in kept
+        if "partners" in (fits.get((seed, 0)) or {})
     }
+    return (
+        _named("share", family, shares, UNITLESS)
+        + _named("slope", family, slopes, f"{first['unit']} per GW")
+        + [
+            one
+            for name, values in slopes.items()
+            for one in _sign(family, name, list(values.values()), count)
+        ]
+        + [
+            _order_against(family, one, other, shares, count)
+            for one, other in itertools.combinations(shares, 2)
+        ]
+        + _partners(family, partners, first["unit"])
+        + (_selection(family, kept) if record.get("selection") else [])
+    )
+
+
+def _named(measure, family, found, unit):
+    """Return the rows of a measure of each name, each seed's and those over them.
+
+    `found` gives, by name, the value of each seed.
+    """
+    from epf.shared.tables.rows import over_seeds
+
+    return [
+        one
+        for name, values in found.items()
+        for one in [
+            row(measure, family, value, unit, seed=seed, subject=name)
+            for seed, value in values.items()
+        ]
+        + over_seeds(measure, family, list(values.values()), unit, subject=name)
+    ]
+
+
+def _sign(family, name, values, count):
+    """Return the sign of the mean slope of a series, and the seeds that go against it.
+
+    `values` are the slopes of the seeds that have one, of the `count` there are.
+    """
+    sign = int(np.sign(np.mean(values)))
+    shown = sum(sign != 0 and np.sign(value) == sign for value in values)
+    return [
+        row("sign", family, sign, UNITLESS, subject=name),
+        row("sign_against", family, count - shown, UNITLESS, subject=name),
+    ]
+
+
+def _order_against(family, one, other, shares, count):
+    """Return how many of the `count` seeds go against the order of two groups.
+
+    The order is that of the means of their `shares`, the first above when tied, which
+    every seed goes against.
+    """
+    first, second = (np.mean(list(shares[name].values())) for name in (one, other))
+    higher, lower = (other, one) if second > first else (one, other)
+    shown = 0
+    if first != second:
+        shown = sum(
+            above > below
+            for above, below in zip(
+                shares[higher].values(), shares[lower].values(), strict=True
+            )
+        )
+    return row(
+        "order_against",
+        family,
+        count - shown,
+        UNITLESS,
+        subject=higher,
+        other_subject=lower,
+    )
+
+
+def _partners(family, partners, unit):
+    """Return the rows of the strength of each group with each series of a family.
+
+    `partners` gives it by seed, that of its best configuration, by series and by group,
+    in `unit`.
+    """
+    names = dict.fromkeys(name for found in partners.values() for name in found)
+    return [
+        row(
+            "partner_strength",
+            family,
+            value,
+            unit,
+            seed=seed,
+            rank=0,
+            subject=name,
+            other_subject=group,
+        )
+        for seed, found in partners.items()
+        for name, by_group in found.items()
+        for group, value in by_group.items()
+    ] + [
+        one
+        for name in names
+        for one in _over_partners(
+            family,
+            name,
+            [found[name] for found in partners.values() if name in found],
+            unit,
+        )
+    ]
+
+
+def _over_partners(family, name, found, unit):
+    """Return, of each group, its mean strength with a series and the seeds it is top.
+
+    `found` gives, of each seed, the strength of each group, and the top are the
+    `PARTNERS` strongest.
+    """
+    top = [_strongest(by_group) for by_group in found]
+    return [
+        row(measure, family, value, told_in, rank=0, subject=name, other_subject=group)
+        for group in found[0]
+        for measure, value, told_in in (
+            (
+                "partner_strength_mean",
+                float(np.mean([by_group[group] for by_group in found])),
+                unit,
+            ),
+            ("partner_seeds", sum(group in one for one in top), UNITLESS),
+        )
+    ]
+
+
+def _strongest(by_group):
+    """Return the `PARTNERS` groups of the most strength, from the strongest."""
+    from epf.shared.shared.interaction_partners import PARTNERS
+
+    return sorted(by_group, key=lambda group: -by_group[group])[:PARTNERS]
+
+
+def _selection(family, kept):
+    """Return the share of the models that select each column, at each hour and at all.
+
+    As Uniejewski et al. (2016) count a zero coefficient: that the contribution of the
+    column at the hour be zero in all the rows. `kept` gives the models of each seed.
+    """
+    models = [one for found in kept.values() for one in found]
+    selected = np.mean([one["selected"] for one in models], axis=0)
+    columns = models[0]["columns"]
+    return [
+        row(
+            "selection",
+            family,
+            float(selected[hour, number]),
+            UNITLESS,
+            subject=column,
+            hour=hour,
+        )
+        for number, column in enumerate(columns)
+        for hour in range(len(selected))
+    ] + [
+        row(
+            "selection",
+            family,
+            float(selected[:, number].mean()),
+            UNITLESS,
+            subject=column,
+        )
+        for number, column in enumerate(columns)
+    ]

@@ -34,15 +34,19 @@ def _scores(where):
     By family, in the families' order, and by `(seed, configuration)`, of those that
     have any.
     """
-    found = {}
-    for family in families.EVERY:
-        fits = {}
-        for key, path in fitted_files(where / family).items():
-            with np.load(path) as model:
-                fits[key] = {name: model[name].item() for name in ("r2", "mae")}
-        if fits:
-            found[family] = fits
-    return found
+    found = {
+        family: {
+            key: _scored(path) for key, path in fitted_files(where / family).items()
+        }
+        for family in families.EVERY
+    }
+    return {family: fits for family, fits in found.items() if fits}
+
+
+def _scored(path):
+    """Return the R² and the MAE of a fitted model, by its file."""
+    with np.load(path) as model:
+        return {name: model[name].item() for name in ("r2", "mae")}
 
 
 def _explained(where, complete, records):
@@ -50,42 +54,71 @@ def _explained(where, complete, records):
 
     Of each complete interpreted family, what `measures.summarised` returns of each
     fitted model, without the rows, and what `_stability` returns of each seed; and of
-    the one that has a day counter, the counter's share of each model. It reads one file
-    and then the other, and the rows of a seed are not there while the next is read.
+    the one that has a day counter, the counter's share of each model.
     """
+    counters = {
+        family: {
+            key: _counted(path, records[family]["counter"])
+            for key, path in fitted_files(where / family).items()
+        }
+        for family in complete
+        if records[family].get("counter") is not None
+    }
+    models, stabilities = {}, {}
+    for family in complete:
+        if records[family].get("interpreted"):
+            models[family], stabilities[family] = _summaries(
+                where / family, records[family].get("selection", False)
+            )
+    return models, stabilities, counters
+
+
+def _counted(path, counter):
+    """Return the share of the day counter `counter` in a fitted model, by its file."""
+    from epf.shared.tables.measures import counter_share
+
+    with np.load(path) as model:
+        return counter_share(model, counter)
+
+
+def _summaries(folder, selection):
+    """Return the summary of each fitted model of a family, and each seed's stability.
+
+    It reads one file and then the other, and the rows of a seed are not there while
+    the next is read.
+    """
+    import itertools
+
+    models, stabilities = {}, {}
+    files = fitted_files(folder)
+    for seed, fits in itertools.groupby(files.items(), key=lambda fit: fit[0][0]):
+        found, stability = _of_seed(fits, selection)
+        models |= found
+        if stability is not None:
+            stabilities[seed] = stability
+    return models, stabilities
+
+
+def _of_seed(fits, selection):
+    """Return the summary of each fitted model of a seed, and what `_stability` says.
+
+    `fits` gives the file of each one. The rows of each model serve the stability alone,
+    and stay out of the summary; without any model with some contribution, it is `None`.
+    """
+    found = {key: _summarised(path, selection) for key, path in fits}
+    kept = [summary for summary in found.values() if summary]
+    stability = _stability(kept) if kept else None
+    for summary in kept:
+        del summary["rows"]
+    return found, stability
+
+
+def _summarised(path, selection):
+    """Return what `measures.summarised` returns of a fitted model, by its file."""
     from epf.shared.tables import measures
 
-    models, stabilities, counters = {}, {}, {}
-    for family in complete:
-        found = records[family]
-        if found.get("counter") is not None:
-            counters[family] = {}
-            for key, path in fitted_files(where / family).items():
-                with np.load(path) as model:
-                    counters[family][key] = measures.counter_share(
-                        model, found["counter"]
-                    )
-        if not found.get("interpreted"):
-            continue
-        models[family], stabilities[family] = {}, {}
-        files = fitted_files(where / family)
-        for seed in dict.fromkeys(seed for seed, _ in files):
-            for (one, rank), path in files.items():
-                if one == seed:
-                    with np.load(path) as model:
-                        models[family][seed, rank] = measures.summarised(
-                            model, selection=found.get("selection", False)
-                        )
-            kept = [
-                summary
-                for (one, _), summary in models[family].items()
-                if one == seed and summary
-            ]
-            if kept:
-                stabilities[family][seed] = _stability(kept)
-            for summary in kept:
-                del summary["rows"]
-    return models, stabilities, counters
+    with np.load(path) as model:
+        return measures.summarised(model, selection=selection)
 
 
 def _ordered(rows):
@@ -95,16 +128,16 @@ def _ordered(rows):
     empty key goes before the full ones.
     """
     measures = list(dict.fromkeys(row["measure"] for row in rows))
+    return sorted(rows, key=lambda row: (measures.index(row["measure"]), *_keys(row)))
 
-    def key(row):
-        family = row.get("family")
-        return (
-            measures.index(row["measure"]),
-            -1 if family is None else families.EVERY.index(family),
-            *(-1 if row.get(name) is None else row[name] for name in _INTEGERS),
-        )
 
-    return sorted(rows, key=key)
+def _keys(row):
+    """Return the place of a row's family and its integer keys, -1 an empty one."""
+    family = row.get("family")
+    return [
+        -1 if family is None else families.EVERY.index(family),
+        *(-1 if row.get(name) is None else row[name] for name in _INTEGERS),
+    ]
 
 
 def _written(path, rows):
@@ -129,15 +162,11 @@ def _saved(
     The scores of its families, as `_scores` returns them, those that are complete, and
     the record of each.
     """
-    from epf.outside import json
-    from epf.shared.family_folders import completion, family_files
+    from epf.shared.family_folders import completion, family_record
 
     scores = _scores(where)
     complete = [family for family in scores if completion.complete(where / family)]
-    records = {
-        family: json.read(where / family / family_files.FAMILY_RECORD)
-        for family in scores
-    }
+    records = {family: family_record.read(where / family) for family in scores}
     return scores, complete, records
 
 
@@ -150,16 +179,9 @@ def _main_written(
     """Write the main metrics of Part I of the pass `where`, and return their table."""
     from epf.shared.shared.number_files import PART_I_MAIN
     from epf.shared.tables import metrics
+    from epf.shared.tables.dividing import dividing
 
-    # A pass begun before the records said so has no rMAE.
-    denominator = next(
-        (
-            family
-            for family, found in records.items()
-            if found.get("denominator") == "main"
-        ),
-        None,
-    )
+    denominator = next(iter(dividing(records, records, "main")), None)
     return _written(
         where / PART_I_MAIN, metrics.part_i_main(scores, denominator, complete)
     )

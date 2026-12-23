@@ -5,12 +5,13 @@ import math
 import numpy as np
 
 from epf.outside import scipy
-from epf.parameters import DEVELOPMENT
+from epf.shared import accuracy
 from epf.shared.calendar.days_per_week import DAYS_PER_WEEK
+from epf.shared.calendar.hours_per_day import HOURS_PER_DAY
+from epf.shared.tables import rows
+from epf.shared.tables.common_seeds import common_seeds
+from epf.shared.tables.dividing import dividing
 from epf.shared.units import PRICE_UNITS, UNITLESS
-
-# The main metrics of Part I.
-_MAIN = ("r2", "mae", "rmae")
 
 # The units of each metric, and of each number made of it.
 _UNITS = {
@@ -62,6 +63,11 @@ _DECILES = np.linspace(0, 1, 11)
 _ROPE = 0.01
 
 
+def _row(measure, family, value, **keys):
+    """Return the row of a metric of a family, in the metric's units."""
+    return rows.row(measure, family, value, _UNITS[measure], **keys)
+
+
 def part_i_main(scores, denominator, complete):
     """Return the rows of the main metrics of Part I, in the file's order.
 
@@ -74,54 +80,49 @@ def part_i_main(scores, denominator, complete):
     over the best configuration of each seed, and a metric some seed lacks is not
     summarised. Each row is a dictionary with the keys that apply to it.
     """
-    from epf.shared.tables.sample_spread import sample_spread
-
     base = scores.get(denominator, {})
-    found = {name: {family: {} for family in scores} for name in _MAIN}
-    for family, fits in scores.items():
-        for (seed, rank), scored in fits.items():
-            found["r2"][family][seed, rank] = scored["r2"]
-            found["mae"][family][seed, rank] = scored["mae"]
-            if (seed, 0) in base:
-                found["rmae"][family][seed, rank] = scored["mae"] / base[seed, 0]["mae"]
-    rows = []
-    for name, by_family in found.items():
-        for family, values in by_family.items():
-            rows += [
-                {
-                    "measure": name,
-                    "family": family,
-                    **({"other_family": denominator} if name == "rmae" else {}),
-                    "seed": seed,
-                    "rank": rank,
-                    "value": value,
-                    "unit": _UNITS[name],
-                }
-                for (seed, rank), value in values.items()
-            ]
-    for name, by_family in found.items():
-        for family in by_family:
-            seeds = sorted({seed for seed, _ in scores[family]})
-            if family not in complete or any(
-                (seed, 0) not in by_family[family] for seed in seeds
-            ):
-                continue
-            best = [by_family[family][seed, 0] for seed in seeds]
-            for summary, value in (
-                ("mean", float(np.mean(best))),
-                ("std", sample_spread(best)),
-            ):
-                rows.append(
-                    {
-                        "measure": f"{name}_{summary}",
-                        "family": family,
-                        **({"other_family": denominator} if name == "rmae" else {}),
-                        "rank": 0,
-                        "value": value,
-                        "unit": _UNITS[name],
-                    }
-                )
-    return rows
+    found = {
+        name: {
+            family: {key: scored[name] for key, scored in fits.items()}
+            for family, fits in scores.items()
+        }
+        for name in ("r2", "mae")
+    }
+    found["rmae"] = {
+        family: {
+            (seed, rank): value / base[seed, 0]["mae"]
+            for (seed, rank), value in maes.items()
+            if (seed, 0) in base
+        }
+        for family, maes in found["mae"].items()
+    }
+    # The family that divides, of the one metric that has it.
+    over = {"rmae": {"other_family": denominator}}
+    return [
+        _row(name, family, value, seed=seed, rank=rank, **over.get(name, {}))
+        for name, by_family in found.items()
+        for family, values in by_family.items()
+        for (seed, rank), value in values.items()
+    ] + [
+        one
+        for name, by_family in found.items()
+        for family, values in by_family.items()
+        if family in complete
+        for one in _summary(name, family, values, scores[family], **over.get(name, {}))
+    ]
+
+
+def _summary(name, family, values, scored, **keys):
+    """Return the rows of a metric of a family over its seeds, none if one lacks it.
+
+    `values` gives the metric of each fitted model, and `scored`, by the same keys, all
+    those of the family.
+    """
+    seeds = sorted({seed for seed, _ in scored})
+    if any((seed, 0) not in values for seed in seeds):
+        return []
+    best = [values[seed, 0] for seed in seeds]
+    return rows.over_seeds(name, family, best, _UNITS[name], rank=0, **keys)
 
 
 def _daily_errors(seeds):
@@ -133,8 +134,7 @@ def _daily_errors(seeds):
     """
     found = {}
     for days, errors in seeds:
-        for day, mean in zip(days, errors.mean(axis=1), strict=True):
-            found.setdefault(day, mean)
+        found = dict(zip(days, errors.mean(axis=1), strict=True)) | found
     span = np.arange(min(found), max(found) + np.timedelta64(1, "D"))
     return np.array([found.get(day, np.nan) for day in span])
 
@@ -185,7 +185,7 @@ def _extremes(actual, predicted):
     in absolute value. A tied predicted one takes the first hour.
     """
     hours = np.arange(actual.shape[1])
-    rows = np.arange(len(actual))
+    days = np.arange(len(actual))
     distance = price = 0
     for real, forecast in (
         (actual.min(axis=1), predicted.argmin(axis=1)),
@@ -195,8 +195,18 @@ def _extremes(actual, predicted):
         distance = distance + np.where(
             tied, np.abs(hours - forecast[:, None]), np.inf
         ).min(axis=1)
-        price = price + np.abs(real - actual[rows, forecast])
+        price = price + np.abs(real - actual[days, forecast])
     return distance, price
+
+
+def _weeks(days):
+    """Return the week of each day, from Tuesday to Monday since `DEVELOPMENT[0]`.
+
+    They are those the partition deals out.
+    """
+    from epf.parameters import DEVELOPMENT
+
+    return (days - np.datetime64(DEVELOPMENT[0], "D")).astype(int) // DAYS_PER_WEEK
 
 
 def _one_seed(days, actual, predicted):
@@ -204,17 +214,18 @@ def _one_seed(days, actual, predicted):
 
     `days` are the test days, and `actual` and `predicted` the price and the prediction
     of each one, `(days, 24)`. The error is the price minus the prediction. The WMAE
-    averages the weeks from Tuesday to Monday since `DEVELOPMENT[0]`. The Cov-e is NaN
-    if the matrix of the errors has no positive determinant.
+    averages the weeks of `_weeks`. The Cov-e is NaN if the matrix of the errors has no
+    positive determinant.
     """
     error = actual - predicted
     absolute = np.abs(error)
-    weeks = (days - np.datetime64(DEVELOPMENT[0], "D")).astype(int) // DAYS_PER_WEEK
+    weeks = _weeks(days)
+    mse = accuracy.mse(error)
     sign, logdet = np.linalg.slogdet(error.T @ error / len(error))
     distance, price = _extremes(actual, predicted)
     return {
-        "rmse": float(np.sqrt(np.mean(error**2))),
-        "mse": float(np.mean(error**2)),
+        "rmse": math.sqrt(mse),
+        "mse": mse,
         "mdae": float(np.median(absolute)),
         "mean_error": float(np.mean(error)),
         "wape": float(absolute.sum() / np.abs(actual).sum()),
@@ -237,15 +248,14 @@ def _one_seed(days, actual, predicted):
     }
 
 
-def _r2(actual, predicted):
-    """Return the R² of the rows, over their own mean."""
-    spread = np.sum((actual - np.mean(actual)) ** 2)
-    return float(1 - np.sum((actual - predicted) ** 2) / spread)
+def _error(fit):
+    """Return the errors of the best configuration of a seed, `(days, 24)`."""
+    return fit["actual"] - fit["predicted"]
 
 
 def _mae(fit):
     """Return the MAE of the best configuration of a seed, from `part_i_secondary`."""
-    return float(np.abs(fit["actual"] - fit["predicted"]).mean())
+    return accuracy.mae(_error(fit))
 
 
 def _years(days):
@@ -260,7 +270,7 @@ def _binned(error, base, bins, keys):
     key with no row is NaN.
     """
     return {
-        key: float(np.abs(error[bins == key]).mean() / np.abs(base[bins == key]).mean())
+        key: accuracy.mae(error[bins == key]) / accuracy.mae(base[bins == key])
         if np.any(bins == key)
         else math.nan
         for key in keys
@@ -272,13 +282,124 @@ def _deciles(best):
 
     `best` is as in `part_i_secondary`; each day and hour counts there once.
     """
-    days, prices = [], []
-    for fits in best.values():
-        for fit in fits.values():
-            days.append(fit["days"])
-            prices.append(fit["actual"])
-    _, first = np.unique(np.concatenate(days), return_index=True)
-    return np.quantile(np.concatenate(prices)[first], _DECILES)
+    every = [fit for fits in best.values() for fit in fits.values()]
+    _, first = np.unique(
+        np.concatenate([fit["days"] for fit in every]), return_index=True
+    )
+    return np.quantile(
+        np.concatenate([fit["actual"] for fit in every])[first], _DECILES
+    )
+
+
+def _cuts(fits):
+    """Return each cut of the rMAE of a family: the key its bins go in, and the bins."""
+    years = {int(year) for fit in fits.values() for year in _years(fit["days"])}
+    return {
+        "rmae": ("hour", range(HOURS_PER_DAY)),
+        "rmae_year": ("subject", sorted(years)),
+        "rmae_decile": ("subject", range(1, len(_DECILES))),
+    }
+
+
+def _bins(fit, edges):
+    """Return the bin of each row of a seed in each cut of `_cuts`, `(days, 24)`.
+
+    `edges` are the limits of the deciles.
+    """
+    shape = fit["actual"].shape
+    return {
+        "rmae": np.broadcast_to(np.arange(HOURS_PER_DAY), shape),
+        "rmae_year": np.broadcast_to(_years(fit["days"])[:, None], shape),
+        "rmae_decile": np.clip(
+            np.searchsorted(edges, fit["actual"], side="right"), 1, len(_DECILES) - 1
+        ),
+    }
+
+
+def _cut_row(measure, family, value, key, one, **keys):
+    """Return the row of the rMAE of a bin, `one`, which goes in the key `key`."""
+    shown = {key: one if key == "hour" else str(one)}
+    return _row(measure, family, value, rank=0, **keys, **shown)
+
+
+def _against_copy(family, main, seed, fit, copy, cut):
+    """Return the rows of a seed against the main copy, of `main` at the same seed.
+
+    `cut` gives, by cut, the key and the rMAE of each of its bins, from `_binned`.
+    """
+    keys = {"other_family": main, "seed": seed}
+    # Hyndman and Koehler (2006), and the RMSSE of Hyndman and Athanasopoulos (2021).
+    mase = _mae(fit) / copy["training_mae"]
+    rmsse = float(np.sqrt(accuracy.mse(_error(fit)) / copy["training_mse"]))
+    return [
+        _row("mase", family, mase, rank=0, **keys),
+        _row("rmsse", family, rmsse, rank=0, **keys),
+    ] + [
+        _cut_row(measure, family, value, key, one, **keys)
+        for measure, (key, values) in cut.items()
+        for one, value in values.items()
+    ]
+
+
+def _mean_ratio(values):
+    """Return the mean of the rMAE of a bin over the seeds that have rows in it."""
+    present = [value for value in values if not math.isnan(value)]
+    return float(np.mean(present)) if present else math.nan
+
+
+def _whole(family, seed, fit, copies):
+    """Return the rows of `_one_seed` of a seed, and its rMAE over each secondary copy.
+
+    `copies` gives, by family, the same seed of each one.
+    """
+    keys = {"seed": seed, "rank": 0}
+    found = _one_seed(fit["days"], fit["actual"], fit["predicted"])
+    return [_row(name, family, value, **keys) for name, value in found.items()] + [
+        _row("rmae", family, _mae(fit) / _mae(copy), other_family=other, **keys)
+        for other, copy in copies.items()
+    ]
+
+
+def _by_hour(family, seed, fit):
+    """Return the rows of the MAE and the R² of a seed at each hour."""
+    error, actual = _error(fit), fit["actual"]
+    return [
+        _row(name, family, value, hour=hour, seed=seed, rank=0)
+        for hour in range(HOURS_PER_DAY)
+        for name, value in (
+            ("mae", accuracy.mae(error[:, hour])),
+            ("r2", accuracy.r2(error[:, hour], actual[:, hour])),
+        )
+    ]
+
+
+def _tested(family, seed, series):
+    """Return the rows of the Ljung-Box test of the daily errors of a family, `series`.
+
+    They are those of a seed, or, with `None`, those stitched from all of them, of which
+    it also returns the autocorrelation at each lag.
+    """
+    statistic, value, correlations = _ljung_box(series)
+    keys = {"rank": 0} | ({} if seed is None else {"seed": seed})
+    days = int((~np.isnan(series)).sum())
+    return [
+        _row("ljung_box_q", family, float(statistic), **keys),
+        _row("ljung_box_p", family, float(value), **keys),
+        _row("ljung_box_days", family, days, **keys),
+    ] + [
+        _row("autocorrelation", family, float(correlation), subject=str(lag), **keys)
+        for lag, correlation in enumerate(correlations, start=1)
+        if seed is None
+    ]
+
+
+def _ljung_box_rows(family, fits):
+    """Return the rows of `_tested` of the errors of all the seeds and of each one."""
+    errors = {seed: (fit["days"], _error(fit)) for seed, fit in fits.items()}
+    series = {None: _daily_errors(errors.values())} | {
+        seed: _daily_errors([one]) for seed, one in errors.items()
+    }
+    return [one for seed in series for one in _tested(family, seed, series[seed])]
 
 
 def part_i_secondary(best, roles):
@@ -293,137 +414,110 @@ def part_i_secondary(best, roles):
     NaN. Each row is a dictionary with the keys that apply to it. It fails if a family
     and the copy that divides it do not have the same test days at a seed.
     """
-    from epf.shared.calendar.hours_per_day import HOURS_PER_DAY
-
-    main = next(
-        (family for family in best if roles[family].get("denominator") == "main"), None
-    )
-    secondary = [
-        family for family in best if roles[family].get("denominator") == "secondary"
+    main = next(iter(dividing(best, roles, "main")), None)
+    edges = _deciles(best)
+    found = [
+        one
+        for family, fits in best.items()
+        for one in _of_family(family, best, roles, main, edges)
+        + (
+            _ljung_box_rows(family, fits)
+            if roles[family].get("ljung_box_tested")
+            else []
+        )
     ]
+    return found + [
+        _row("price_decile_top", None, float(top), subject=str(decile))
+        for decile, top in enumerate(edges[1:], start=1)
+    ]
+
+
+def _of_family(family, best, roles, main, edges):
+    """Return the secondary metrics of a family but the Ljung-Box test's.
+
+    `best` and `roles` are as in `part_i_secondary`, `main` is the family that divides
+    the rMAE, or `None`, and `edges`, the limits of the deciles.
+    """
+    fits = best[family]
+    secondary = dividing(best, roles, "secondary")
+    deviations = _deviations(fits, best, roles)
+    copies = {
+        seed: best[main][seed]
+        for seed in fits
+        if main is not None and seed in best[main]
+    }
+    cuts = _cuts(fits)
+    cut = {
+        seed: _cut(family, main, seed, fits[seed], copy, cuts, edges)
+        for seed, copy in copies.items()
+    }
+    found = []
+    for seed, fit in fits.items():
+        found += _whole(family, seed, fit, _at(best, secondary, seed))
+        if seed in deviations:
+            value = deviations[seed]
+            found.append(_row("deviation_from_best", family, value, seed=seed, rank=0))
+        found += _by_hour(family, seed, fit)
+        if seed in copies:
+            found += _against_copy(family, main, seed, fit, copies[seed], cut[seed])
+    if deviations:
+        mean = float(np.mean(list(deviations.values())))
+        found.append(_row("deviation_from_best_mean", family, mean, rank=0))
+    if not cut:
+        return found
+    return found + [
+        _cut_row(
+            measure,
+            family,
+            _mean_ratio([by_cut[measure][1][one] for by_cut in cut.values()]),
+            key,
+            one,
+            other_family=main,
+        )
+        for measure, (key, keys) in cuts.items()
+        for one in keys
+    ]
+
+
+def _at(best, named, seed):
+    """Return the best configuration of a seed of each family of `named` that has it."""
+    return {name: best[name][seed] for name in named if seed in best[name]}
+
+
+def _deviations(fits, best, roles):
+    """Return how much above the best MAE of its seed that of each seed is, as a share.
+
+    The best is that of the interpreted families and of the comparison benchmarks, as
+    in Ziel and Weron (2018); a seed none of them has is left out.
+    """
     pool = [
         family
         for family in best
-        if roles[family].get("interpreted") or roles[family].get("benchmark")
+        if any(roles[family].get(role) for role in ("interpreted", "benchmark"))
     ]
-    edges = _deciles(best)
-    rows = []
+    others = {seed: _at(best, pool, seed) for seed in fits}
+    return {
+        seed: _mae(fit) / min(map(_mae, others[seed].values())) - 1
+        for seed, fit in fits.items()
+        if others[seed]
+    }
 
-    def add(measure, family, value, **keys):
-        rows.append(
-            {"measure": measure, "family": family, **keys, "value": value}
-            | {"unit": _UNITS[measure]}
-        )
 
-    for family, fits in best.items():
-        years = sorted(
-            {int(year) for fit in fits.values() for year in _years(fit["days"])}
+def _cut(family, main, seed, fit, copy, cuts, edges):
+    """Return, by cut of `cuts`, its key and the rMAE of each bin at a seed.
+
+    It is over the `copy` of the family `main` at the same seed, and fails if the two do
+    not have the same test days.
+    """
+    if not np.array_equal(fit["days"], copy["days"]):
+        raise ValueError(
+            f"{family} and {main} do not have the same test days at seed {seed}"
         )
-        # Each cut of the rMAE: the key the bin goes in and the bins.
-        cuts = {
-            "rmae": ("hour", range(HOURS_PER_DAY)),
-            "rmae_year": ("subject", years),
-            "rmae_decile": ("subject", range(1, len(_DECILES))),
-        }
-        found = {measure: [] for measure in cuts}
-        deviations = []
-        for seed, fit in fits.items():
-            seeded = {"seed": seed, "rank": 0}
-            error = fit["actual"] - fit["predicted"]
-            for name, value in _one_seed(
-                fit["days"], fit["actual"], fit["predicted"]
-            ).items():
-                add(name, family, value, **seeded)
-            for other in secondary:
-                if seed in best[other]:
-                    ratio = _mae(fit) / _mae(best[other][seed])
-                    add("rmae", family, ratio, other_family=other, **seeded)
-            present = [other for other in pool if seed in best[other]]
-            if present:
-                # Ziel and Weron (2018).
-                deviations.append(
-                    _mae(fit) / min(_mae(best[other][seed]) for other in present) - 1
-                )
-                add("deviation_from_best", family, deviations[-1], **seeded)
-            for hour in range(HOURS_PER_DAY):
-                hourly = fit["actual"][:, hour], fit["predicted"][:, hour]
-                add(
-                    "mae",
-                    family,
-                    float(np.abs(error[:, hour]).mean()),
-                    hour=hour,
-                    **seeded,
-                )
-                add("r2", family, _r2(*hourly), hour=hour, **seeded)
-            if main is None or seed not in best[main]:
-                continue
-            copy = best[main][seed]
-            if not np.array_equal(fit["days"], copy["days"]):
-                raise ValueError(
-                    f"{family} and {main} do not have the same test days at seed {seed}"
-                )
-            # Hyndman and Koehler (2006), and the RMSSE of Hyndman and Athanasopoulos
-            # (2021).
-            scaled = {
-                "mase": _mae(fit) / copy["training_mae"],
-                "rmsse": float(np.sqrt(np.mean(error**2) / copy["training_mse"])),
-            }
-            for name, value in scaled.items():
-                add(name, family, value, other_family=main, **seeded)
-            bins = {
-                "rmae": np.broadcast_to(np.arange(HOURS_PER_DAY), error.shape),
-                "rmae_year": np.broadcast_to(_years(fit["days"])[:, None], error.shape),
-                "rmae_decile": np.clip(
-                    np.searchsorted(edges, fit["actual"], side="right"),
-                    1,
-                    len(_DECILES) - 1,
-                ),
-            }
-            base = copy["actual"] - copy["predicted"]
-            for measure, (key, keys) in cuts.items():
-                found[measure].append(_binned(error, base, bins[measure], keys))
-                for one, value in found[measure][-1].items():
-                    shown = {key: one if key == "hour" else str(one)}
-                    add(measure, family, value, other_family=main, **seeded, **shown)
-        if deviations:
-            add("deviation_from_best_mean", family, float(np.mean(deviations)), rank=0)
-        for measure, (key, keys) in cuts.items():
-            for one in keys if found[measure] else ():
-                values = [
-                    by_seed[one]
-                    for by_seed in found[measure]
-                    if not math.isnan(by_seed[one])
-                ]
-                mean = float(np.mean(values)) if values else math.nan
-                shown = {key: one if key == "hour" else str(one)}
-                add(measure, family, mean, other_family=main, rank=0, **shown)
-        if roles[family].get("ljung_box_tested"):
-            errors = {
-                seed: (fit["days"], fit["actual"] - fit["predicted"])
-                for seed, fit in fits.items()
-            }
-            # The series stitched from all the seeds, and that of each one.
-            series = {None: _daily_errors(errors.values())} | {
-                seed: _daily_errors([one]) for seed, one in errors.items()
-            }
-            for seed, one in series.items():
-                statistic, value, correlations = _ljung_box(one)
-                keys = {"rank": 0} | ({} if seed is None else {"seed": seed})
-                add("ljung_box_q", family, float(statistic), **keys)
-                add("ljung_box_p", family, float(value), **keys)
-                add("ljung_box_days", family, int((~np.isnan(one)).sum()), **keys)
-                if seed is None:
-                    for lag, correlation in enumerate(correlations, start=1):
-                        add(
-                            "autocorrelation",
-                            family,
-                            float(correlation),
-                            subject=str(lag),
-                            **keys,
-                        )
-    for decile, top in enumerate(edges[1:], start=1):
-        add("price_decile_top", None, float(top), subject=str(decile))
-    return rows
+    bins = _bins(fit, edges)
+    return {
+        measure: (key, _binned(_error(fit), _error(copy), bins[measure], keys))
+        for measure, (key, keys) in cuts.items()
+    }
 
 
 def _diebold_mariano(first, second):
@@ -435,12 +529,13 @@ def _diebold_mariano(first, second):
     the mean of each day, and those of the univariate one at each hour.
     """
     differences = np.abs(first) - np.abs(second)
+    return float(_one_tail(differences.mean(axis=1))), _one_tail(differences)
 
-    def tested(found):
-        statistic = found.mean(axis=0) / np.sqrt(found.var(axis=0) / len(found))
-        return 1 - scipy.normal_cdf(statistic)
 
-    return float(tested(differences.mean(axis=1))), tested(differences)
+def _one_tail(differences):
+    """Return the p-value that some differences of loss, one a day, are positive."""
+    variance = differences.var(axis=0) / len(differences)
+    return 1 - scipy.normal_cdf(differences.mean(axis=0) / np.sqrt(variance))
 
 
 def _corrected_t_test(differences, ratio, rope):
@@ -474,10 +569,13 @@ def _corrected_t_test(differences, ratio, rope):
     }
 
 
-def _weeks(days):
-    """Return how many weeks some days touch, those the partition deals out."""
-    start = np.datetime64(DEVELOPMENT[0], "D")
-    return len(np.unique((days - start).astype(int) // DAYS_PER_WEEK))
+def _ratio(fit):
+    """Return the test weeks of a seed over those of training and of validation."""
+    test, *others = (
+        len(np.unique(_weeks(fit[part])))
+        for part in ("days", "days_training", "days_validation")
+    )
+    return test / sum(others)
 
 
 def part_i_tests(best):
@@ -492,60 +590,87 @@ def part_i_tests(best):
     with the region of equivalence of `_ROPE`. It fails if the seeds do not have the
     same weeks in each part.
     """
-    from epf.shared.tables.has_spread import has_spread
-
-    rows = []
-
-    def add(measure, family, other, value, **keys):
-        rows.append(
-            {"measure": measure, "family": family, "other_family": other}
-            | keys
-            | {"rank": 0, "value": value, "unit": _UNITS[measure]}
-        )
+    import itertools
 
     errors = {
-        family: {seed: fit["actual"] - fit["predicted"] for seed, fit in fits.items()}
+        family: {seed: _error(fit) for seed, fit in fits.items()}
         for family, fits in best.items()
     }
-    for family, fits in errors.items():
-        for other, others in errors.items():
-            if other == family:
-                continue
-            for seed in fits.keys() & others.keys():
-                day, hours = _diebold_mariano(fits[seed], others[seed])
-                add("dm_day", family, other, day, seed=seed)
-                for hour, value in enumerate(hours):
-                    add("dm_hour", family, other, float(value), seed=seed, hour=hour)
-    pairs = [
-        (family, other)
-        for number, family in enumerate(errors)
-        for other in list(errors)[number + 1 :]
-    ]
-    for family, other in pairs:
-        for seed in errors[family].keys() & errors[other].keys():
-            daily = [errors[name][seed].mean(axis=1) for name in (family, other)]
-            correlation = float(np.corrcoef(*daily)[0, 1])
-            add("error_correlation", family, other, correlation, seed=seed)
-    ratios = {
-        _weeks(fit["days"])
-        / (_weeks(fit["days_training"]) + _weeks(fit["days_validation"]))
-        for fits in best.values()
-        for fit in fits.values()
-    }
+    ratios = {_ratio(fit) for fits in best.values() for fit in fits.values()}
     if len(ratios) > 1:
         raise ValueError(f"the seeds have {len(ratios)} ratios of weeks")
     (ratio,) = ratios
-    for family, other in pairs:
-        seeds = sorted(errors[family].keys() & errors[other].keys())
-        if not has_spread(seeds):
-            continue
-        maes = np.array(
-            [
-                [np.abs(errors[name][seed]).mean() for seed in seeds]
-                for name in (family, other)
-            ]
-        )
-        found = _corrected_t_test(maes[0] - maes[1], ratio, _ROPE * maes.mean())
-        for name, value in found.items():
-            add(name, family, other, value)
-    return rows
+    pairs = list(itertools.combinations(errors, 2))
+    return (
+        [
+            one
+            for compared in _compared(errors, itertools.permutations(errors, 2))
+            for one in _diebold_mariano_rows(*compared)
+        ]
+        + [_correlation_row(*compared) for compared in _compared(errors, pairs)]
+        + [
+            one
+            for family, other in pairs
+            for one in _t_test_rows(family, other, errors, ratio)
+        ]
+    )
+
+
+def _compared(errors, pairs):
+    """Return each of `pairs` of families at each seed both have, with their errors.
+
+    `errors` gives those of each family and seed. Each one is the two families, the seed
+    and the errors of the one and of the other.
+    """
+    return [
+        (family, other, seed, errors[family][seed], errors[other][seed])
+        for family, other in pairs
+        for seed in common_seeds(errors[family], errors[other])
+    ]
+
+
+def _diebold_mariano_rows(family, other, seed, first, second):
+    """Return the rows of the Diebold-Mariano tests of an ordered pair at a seed.
+
+    `first` and `second` are the errors of `family` and of `other`.
+    """
+    keys = {"other_family": other, "seed": seed, "rank": 0}
+    day, hours = _diebold_mariano(first, second)
+    return [_row("dm_day", family, day, **keys)] + [
+        _row("dm_hour", family, float(value), hour=hour, **keys)
+        for hour, value in enumerate(hours)
+    ]
+
+
+def _correlation_row(family, other, seed, first, second):
+    """Return the Pearson correlation of the mean errors of each day of a pair.
+
+    `first` and `second` are the errors of `family` and of `other` at the seed.
+    """
+    found = float(np.corrcoef(first.mean(axis=1), second.mean(axis=1))[0, 1])
+    return _row(
+        "error_correlation", family, found, other_family=other, seed=seed, rank=0
+    )
+
+
+def _t_test_rows(family, other, errors, ratio):
+    """Return the rows of the corrected t of a pair, none with a single seed.
+
+    `errors` gives those of each family and seed, and `ratio` is that of `_ratio`.
+    """
+    from epf.shared.tables.has_spread import has_spread
+
+    seeds = common_seeds(errors[family], errors[other])
+    if not has_spread(seeds):
+        return []
+    maes = np.array(
+        [
+            [accuracy.mae(errors[name][seed]) for seed in seeds]
+            for name in (family, other)
+        ]
+    )
+    found = _corrected_t_test(maes[0] - maes[1], ratio, _ROPE * maes.mean())
+    return [
+        _row(name, family, value, other_family=other, rank=0)
+        for name, value in found.items()
+    ]

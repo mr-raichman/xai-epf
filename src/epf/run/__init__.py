@@ -5,18 +5,20 @@ has all the trials, while the other seeds are still being searched.
 """
 
 import datetime as dt
+from typing import NamedTuple
 
 from epf import Refusal, parameters
-from epf.outside import json, optuna, os, sys
+from epf.outside import optuna, os, sys
 from epf.run import (
     day_files,
     partition,
     pass_fingerprints,
     searches,
     task_matrices,
+    workers_log,
 )
 from epf.shared import counted, families, pass_names, paths
-from epf.shared.family_folders import completion, family_files
+from epf.shared.family_folders import completion, family_record
 
 # The values a pass reads from `parameters.chosen`, the only ones a lean variant can
 # change; the rest are imported where they are used.
@@ -146,27 +148,35 @@ def _priced(fitted, built, days):
     )
 
 
-def _plans(chosen, values):
-    """Return how each chosen family is planned, and the families that are searched.
+class _Plans(NamedTuple):
+    """How a pass plans its families.
 
-    Of each family, its entry of `FAMILIES` and how many configurations it keeps of each
-    seed, with `values`, the values of `parameters.chosen`. Those that are searched are
-    the searches each family that keeps any reads, in the order of the searches: the
-    date probe has the tree searched.
+    Of each one, its entry of `FAMILIES`, `plans`, and how many configurations it keeps
+    of each seed, `kept`; of each one that keeps any, the family whose search it reads,
+    `reads`: the date probe has the tree searched. `searched` are the families searched
+    for them, in order.
+    """
+
+    plans: dict
+    kept: dict
+    reads: dict
+    searched: list
+
+
+def _plans(chosen, values):
+    """Return how the chosen families are planned, as `_Plans`.
+
+    It is with `values`, the values of `parameters.chosen`.
     """
     plans = {family: _plan(family) for family in chosen}
     kept = {
         family: values["BEST"] if plan["kept"] == "BEST" else plan["kept"]
         for family, plan in plans.items()
     }
-    searched = [
-        name
-        for name in families.EVERY
-        if any(
-            kept[family] and plans[family]["searched_as"] == name for family in chosen
-        )
-    ]
-    return plans, kept, searched
+    reads = {
+        family: plan["searched_as"] for family, plan in plans.items() if kept[family]
+    }
+    return _Plans(plans, kept, reads, families.in_order(set(reads.values())))
 
 
 def _otherwise(where, lean, fingerprints):
@@ -178,23 +188,16 @@ def _otherwise(where, lean, fingerprints):
     not prevent it: if the change is one of method, and not a comment, a figure or a
     flow already made, whoever continues it must know it.
     """
-    differ, begun = set(), set()
-    for path in sorted(where.glob(f"*/{family_files.FAMILY_RECORD}")):
-        made = json.read(path)
-        differ |= {
-            name
-            for name in pass_fingerprints.DIFFERENT
-            if name != "code" and made.get(name) != fingerprints[name]
-        }
-        begun.add(made.get("lean"))
-    if differ:
-        then = [
-            pass_fingerprints.DIFFERENT[name]
-            for name in pass_fingerprints.DIFFERENT
-            if name in differ
-        ]
+    records = family_record.of_pass(where)
+    then = [
+        other
+        for name, other in pass_fingerprints.DIFFERENT.items()
+        if name != "code"
+        and any(made.get(name) != fingerprints[name] for made in records)
+    ]
+    if then:
         return f"was begun with {' and '.join(then)}"
-    variants = sorted(map(str, begun - {lean}))
+    variants = sorted(map(str, {made.get("lean") for made in records} - {lean}))
     if variants:
         return f'was begun with "{parameters.flag(variants[0])}"'
     return None
@@ -203,8 +206,8 @@ def _otherwise(where, lean, fingerprints):
 def _other_code(where, fingerprints):
     """Say whether some family of a pass was begun with different code."""
     return any(
-        json.read(path).get("code") != fingerprints["code"]
-        for path in where.glob(f"*/{family_files.FAMILY_RECORD}")
+        made.get("code") != fingerprints["code"]
+        for made in family_record.of_pass(where)
     )
 
 
@@ -216,31 +219,38 @@ def _progress(where, values, readable):
     `parameters.chosen` it was begun with: a seed without a plan has as many as it will
     keep, and a family that has no record yet, all to do.
     """
-    plans, kept, _ = _plans(families.EVERY, values)
-    columns = {}
-    for family in readable:
-        recorded = completion.recorded(where / family) or {}
-        absent = completion.missing(where / family) if recorded else {}
-        # A family that is not searched fits a single one, without numbers.
-        planned = 1
-        if kept[family]:
-            searcher = _searcher_of(plans[family]["searched_as"])
-            planned = min(kept[family], _trials(searcher, values["TRIALS"]))
-        done = fits = 0
-        for seed in values["SEEDS"]:
-            configured = recorded.get(seed)
-            if configured is None:
-                fits += planned
-                continue
-            fits += len(configured)
-            done += len(configured) - len(absent.get(seed, []))
-        seeds = sum(seed in recorded and seed not in absent for seed in values["SEEDS"])
-        columns[family] = [
-            (seeds, len(values["SEEDS"]), "seed"),
-            None,
-            (done, fits, "fit"),
-        ]
+    planned = _plans(families.EVERY, values)
+    # A family that is not searched fits a single one, without numbers.
+    most = dict.fromkeys(readable, 1) | {
+        family: min(
+            planned.kept[family], _trials(_searcher_of(searched), values["TRIALS"])
+        )
+        for family, searched in planned.reads.items()
+    }
+    columns = {
+        family: _advanced(where / family, most[family], values["SEEDS"])
+        for family in readable
+    }
     return list(_aligned(columns).values())
+
+
+def _advanced(folder, most, seeds):
+    """Return the counts of a family of a pass, by its folder, as `_aligned` takes them.
+
+    A seed without a plan has `most` fits to do.
+    """
+    recorded = completion.recorded(folder) or {}
+    absent = completion.missing(folder) if recorded else {}
+    planned = [len(recorded[seed]) if seed in recorded else most for seed in seeds]
+    lacking = [
+        len(absent.get(seed, [])) if seed in recorded else most for seed in seeds
+    ]
+    finished = sum(seed in recorded and seed not in absent for seed in seeds)
+    return [
+        (finished, len(seeds), "seed"),
+        None,
+        (sum(planned) - sum(lacking), sum(planned), "fit"),
+    ]
 
 
 def _on_disk(lean, values, searched, matrices, fingerprints):
@@ -248,64 +258,78 @@ def _on_disk(lean, values, searched, matrices, fingerprints):
 
     It is everything in the folder of the passes of the kind, and each study the pass
     would open, of the families of `searched` at the seeds of `values`, the values of
-    `parameters.chosen`, that was made otherwise, with its record. A pass that could be
-    continued says how far each family has got, and whether it was begun with different
-    code, and one that could not, why. It reads the studies that are there and creates
-    none. `matrices` and `fingerprints` are the pass's, and the passes and the studies,
-    those of its information set.
+    `parameters.chosen`, that was made otherwise, with its record. `matrices` and
+    `fingerprints` are the pass's, and the passes and the studies, those of its
+    information set.
     """
-    found = []
     set_name = matrices.information.name
     readable, _ = _readable(families.EVERY, matrices)
     named = pass_names.named_runs(lean, set_name)
     runs = paths.runs(lean, set_name)
-    for path in sorted(runs.iterdir()) if runs.exists() else []:
-        shown = paths.relative(path) + ("/" if path.is_dir() else "")
-        if path not in named:
-            count = ""
-            if path.is_dir():
-                files = sum(one.is_file() for one in path.rglob("*"))
-                count = counted.counted(files, "file", "files") + ", "
-            found.append(([path], f"{shown}: {count}is not a pass"))
-            continue
-        otherwise = _otherwise(path, lean, fingerprints)
-        if otherwise is not None:
-            found.append(([path], f"The pass {path.name} {otherwise}"))
-            continue
-        if _other_code(path, fingerprints):
-            shown += ", begun with different code"
-        found.append(([path], "\n".join([shown, *_progress(path, values, readable)])))
-    for family in searched:
-        searcher = _searcher_of(family)
-        X, _ = getattr(matrices, searcher.matrix)
-        folder = _folder(lean, set_name, family)
-        for seed in values["SEEDS"]:
-            store = folder / _STUDY.format(seed=seed)
-            study = _stored(store, family, seed)
-            if study is None:
-                continue
-            why = searches.made_otherwise(
-                study,
-                X.columns,
-                matrices,
-                seed,
-                searcher,
-                fingerprints["matrices"],
-            )
-            if why is None:
-                continue
-            kept = folder / _RECORD.format(seed=seed)
-            found.append(
-                (
-                    [store] + ([kept] if kept.exists() else []),
-                    (
-                        f"{paths.relative(store)}: "
-                        f"{counted.counted(study.count(), 'trial', 'trials')}, "
-                        f"made {why}"
-                    ),
-                )
-            )
-    return found
+    passes = [
+        (
+            [path],
+            _told_pass(path, lean, values, readable, fingerprints)
+            if path in named
+            else _told_other(path),
+        )
+        for path in (sorted(runs.iterdir()) if runs.exists() else [])
+    ]
+    studies = [
+        _outdated(lean, family, seed, matrices, fingerprints["matrices"])
+        for family in searched
+        for seed in values["SEEDS"]
+    ]
+    return passes + [study for study in studies if study is not None]
+
+
+def _told_other(path):
+    """Return the line of what stands among the passes and is none of them."""
+    if not path.is_dir():
+        return f"{paths.relative(path)}: is not a pass"
+    files = sum(one.is_file() for one in path.rglob("*"))
+    count = counted.counted(files, "file", "files")
+    return f"{paths.relative(path)}/: {count}, is not a pass"
+
+
+def _told_pass(path, lean, values, readable, fingerprints):
+    """Return the lines of a pass, and why it cannot be continued where it cannot.
+
+    One that could be says how far each family has got, and whether it was begun with
+    different code.
+    """
+    otherwise = _otherwise(path, lean, fingerprints)
+    if otherwise is not None:
+        return f"The pass {path.name} {otherwise}"
+    code = ", begun with different code" if _other_code(path, fingerprints) else ""
+    return "\n".join(
+        [f"{paths.relative(path)}/{code}", *_progress(path, values, readable)]
+    )
+
+
+def _outdated(lean, family, seed, matrices, fingerprint):
+    """Return the paths and the line of a study made otherwise, or `None`.
+
+    It is the study of a family in a seed, which it does not create if it is not there,
+    against `matrices` and their `fingerprint`; its record goes with it.
+    """
+    searcher = _searcher_of(family)
+    folder = _folder(lean, matrices.information.name, family)
+    store, kept = _study(folder, seed), _record(folder, seed)
+    if not store.exists():
+        return None
+    study = optuna.loaded(store, family, seed)
+    X, _ = getattr(matrices, searcher.matrix)
+    why = searches.made_otherwise(
+        study, X.columns, matrices, seed, searcher, fingerprint
+    )
+    if why is None:
+        return None
+    trials = counted.counted(study.count(), "trial", "trials")
+    return (
+        [path for path in (store, kept) if path.exists()],
+        f"{paths.relative(store)}: {trials}, made {why}",
+    )
 
 
 def _replaced(found, lean, set_name):
@@ -319,12 +343,16 @@ def _replaced(found, lean, set_name):
 
     roots = (paths.runs(lean, set_name), paths.searches(lean, set_name))
     every = [path for held, _ in found for path in held]
-    for path in every:
-        if not path.exists() or not any(path.is_relative_to(root) for root in roots):
-            raise ValueError(
-                f"{paths.relative(path)} is no longer there, or is not in the folder "
-                "of the passes or of the searches of the kind"
-            )
+    strays = [
+        path
+        for path in every
+        if not path.exists() or not any(map(path.is_relative_to, roots))
+    ]
+    if strays:
+        raise ValueError(
+            f"{paths.relative(strays[0])} is no longer there, or is not in the folder "
+            "of the passes or of the searches of the kind"
+        )
     for path in every:
         if path.is_dir():
             shutil.rmtree(path)
@@ -475,6 +503,7 @@ def _fit(family, folder, seed, configuration, explained_days, fingerprints, set_
     import time
 
     from epf.run.record import save_model
+    from epf.shared.family_folders.fitted_files import fitted_file
 
     built = task_matrices.built_for(set_name, fingerprints)
     # With the difference from UTC, because local time alone repeats when the clock goes
@@ -488,8 +517,7 @@ def _fit(family, folder, seed, configuration, explained_days, fingerprints, set_
         explained = parts.test[:explained_days]
         fitted = _explained(family, built, parts, explained, seed, configuration)
     rank = configuration["rank"]
-    path = folder / family_files.MODEL.format(seed=seed, rank=rank)
-    save_model(path, parts, explained, fitted, rank)
+    save_model(fitted_file(folder, seed, rank), parts, explained, fitted, rank)
     return time.time() - clock, fitted.said, started
 
 
@@ -500,11 +528,10 @@ def _ordered(by_seed):
 
 def _planned(folder, seed, configurations):
     """Save in a family's record the plan of a seed, which no longer changes."""
-    path = folder / family_files.FAMILY_RECORD
-    found = json.read(path)
-    found["configurations"][str(seed)] = configurations
-    found["configurations"] = _ordered(found["configurations"])
-    json.write(path, found)
+    found = family_record.read(folder)
+    planned = found["configurations"] | {str(seed): configurations}
+    found["configurations"] = _ordered(planned)
+    family_record.write(folder, found)
 
 
 def _timed(folder, seed, rank, seconds, code, started, load):
@@ -513,22 +540,18 @@ def _timed(folder, seed, rank, seconds, code, started, load):
     The seconds, the code, `code`, when it began, `started`, and the machine's load when
     it returned, `load`, each beside those of the other fits, by seed and rank.
     """
-    path = folder / family_files.FAMILY_RECORD
-    found = json.read(path)
-    # The record of a pass begun before they were saved.
-    for field in ("codes", "started", "load"):
-        found.setdefault(field, {})
+    found = family_record.read(folder)
     for field, value in (
         ("seconds", round(seconds, 1)),
         ("codes", code),
         ("started", started),
         ("load", load),
     ):
-        ranks = found[field].setdefault(str(seed), {})
-        ranks[str(rank)] = value
-        found[field][str(seed)] = _ordered(ranks)
-        found[field] = _ordered(found[field])
-    json.write(path, found)
+        # The record of a pass begun before all but the seconds were saved lacks them.
+        seeds = found.get(field, {})
+        ranks = _ordered(seeds.get(str(seed), {}) | {str(rank): value})
+        found[field] = _ordered(seeds | {str(seed): ranks})
+    family_record.write(folder, found)
 
 
 class _Run:
@@ -538,21 +561,23 @@ class _Run:
     family when its search has all the trials.
     """
 
-    def __init__(self, where, lean, values, chosen, fingerprints, matrices):
+    def __init__(self, where, lean, values, planned, fingerprints, matrices):
         """Open the search, write the pass to `where` and make each plan it already can.
 
         `lean` is the lean variant, `values` the values of `parameters.chosen`,
-        `chosen` the chosen families, and `fingerprints` and `matrices` the pass's. The
-        search refuses before anything of the pass is written. It writes the record of
-        each family that has none yet, and the block is shown from here.
+        `planned` how the chosen families are planned, as `_Plans`, and `fingerprints`
+        and `matrices` the pass's. The search refuses before anything of the pass is
+        written. It writes the record of each family that has none yet, and the block is
+        shown from here.
         """
-        from epf.shared.information_sets import information
-
-        self.where, self.values, self.chosen = where, values, chosen
+        self.where, self.values = where, values
         self.fingerprints = fingerprints
         self.set_name = matrices.information.name
         continued = where.exists()
-        self.plans, self.kept, self.searched = _plans(chosen, values)
+        self.plans, self.kept, self.reads, self.searched = planned
+        self.chosen = families.in_order(self.plans)
+        # The families the pass does something of.
+        self.busy = families.in_order({*self.chosen, *self.searched})
         self.searching = _Search(
             lean,
             self.searched,
@@ -564,40 +589,16 @@ class _Run:
         )
         where.mkdir(parents=True, exist_ok=True)
         day_files.write(matrices, where)
-        # The trials are those of the search, which carries each configuration.
-        written = {name: value for name, value in values.items() if name != "TRIALS"}
-        for family in chosen:
-            if completion.recorded(where / family) is None:
-                json.write(
-                    where / family / family_files.FAMILY_RECORD,
-                    {
-                        "family": family,
-                        "lean": lean,
-                        **fingerprints,
-                        "fixed": self.plans[family]["fixed"],
-                        **{
-                            name: self.plans[family][name]
-                            for name in _COPIED
-                            if name in self.plans[family]
-                        },
-                        "configurations": {},
-                        "seconds": {},
-                        "codes": {},
-                        "started": {},
-                        "load": {},
-                        "information": information.recorded(matrices.information),
-                        "gap": matrices.information.gap,
-                        "deleted": matrices.deleted,
-                        "settings": written,
-                    },
-                )
-        for family in chosen:
-            recorded = completion.recorded(where / family)
-            for seed in values["SEEDS"]:
-                if seed not in recorded:
-                    self.planned(family, seed)
-        recorded = {family: completion.recorded(where / family) for family in chosen}
-        missing = {family: completion.missing(where / family) for family in chosen}
+        for family in self.chosen:
+            if family_record.read(where / family) is None:
+                self._begun(family, lean, matrices)
+        for family, seed in self._seeds_of(self.chosen):
+            if seed not in completion.recorded(where / family):
+                self.planned(family, seed)
+        recorded = {
+            family: completion.recorded(where / family) for family in self.chosen
+        }
+        missing = {family: completion.missing(where / family) for family in self.chosen}
         self.block = _Block(
             f"{'Continuing pass' if continued else 'Pass'} {where.name}",
             {
@@ -605,23 +606,56 @@ class _Run:
                     seed: self._units(family, seed, recorded, missing)
                     for seed in values["SEEDS"]
                 }
-                for family in families.EVERY
-                if family in chosen or family in self.searched
+                for family in self.busy
             },
         )
-        for name in self.searched:
-            for seed in values["SEEDS"]:
-                why = self.searching.unscored(name, seed)
-                if why is not None:
-                    self.block.stop(name, seed, why)
-        # Each planned fit missing, in the order of the families, of the seeds and of
-        # the ranks; that of a seed just searched is added to it at the end.
-        self.queue = [
-            (family, seed, configuration)
-            for family in chosen
-            for seed, absent in missing[family].items()
-            for configuration in absent
-        ]
+        for family, seed in self._seeds_of(self.searched):
+            why = self.searching.unscored(family, seed)
+            if why is not None:
+                self.block.stop(family, seed, why)
+        # The configurations of each family and seed planned and not fitted yet, in the
+        # order of their ranks.
+        self.queue = {
+            (family, seed): absent
+            for family, seeds in missing.items()
+            for seed, absent in seeds.items()
+        }
+
+    def _seeds_of(self, named):
+        """Return each family of `named` with each of its seeds, in order."""
+        import itertools
+
+        return itertools.product(named, self.values["SEEDS"])
+
+    def _begun(self, family, lean, matrices):
+        """Write the record of a family of the pass, without any plan or fit yet."""
+        from epf.shared.information_sets import information
+
+        plan = self.plans[family]
+        family_record.write(
+            self.where / family,
+            {
+                "family": family,
+                "lean": lean,
+                **self.fingerprints,
+                "fixed": plan["fixed"],
+                **{name: plan[name] for name in _COPIED if name in plan},
+                "configurations": {},
+                "seconds": {},
+                "codes": {},
+                "started": {},
+                "load": {},
+                "information": information.recorded(matrices.information),
+                "gap": matrices.information.gap,
+                "deleted": matrices.deleted,
+                # The trials are those of the search, which carries each configuration.
+                "settings": {
+                    name: value
+                    for name, value in self.values.items()
+                    if name != "TRIALS"
+                },
+            },
+        )
 
     def planned(self, family, seed):
         """Make, save and return the plan of a seed of a family, or `None` if it cannot.
@@ -635,15 +669,14 @@ class _Run:
 
         made = None
         if self.kept[family]:
-            searched_as = self.plans[family]["searched_as"]
-            made = self.searching.found(searched_as, seed)
+            reads = self.reads[family]
+            made = self.searching.found(reads, seed)
             if made is None or not made["ranked"]:
                 return None
             # Before the plan: a continued pass does not make a seed's again, and a stop
             # between the two would leave it without a copy.
             study_copy.copied(
-                self.searching.store(searched_as, seed),
-                self.where / searched_as / _STUDY.format(seed=seed),
+                self.searching.store(reads, seed), _study(self.where / reads, seed)
             )
         configured = _configurations(made, self.kept[family])
         _planned(self.where / family, seed, configured)
@@ -663,10 +696,9 @@ class _Run:
             if configured is None:
                 # Before the plan, those it will keep at most; a family that reads a
                 # search that is not made does not know its trials.
-                trials = self.searching.trials.get(
-                    self.plans[family]["searched_as"], self.kept[family]
-                )
-                found["fit"] = (min(self.kept[family], trials), 0)
+                kept = self.kept[family]
+                trials = self.searching.trials.get(self.reads[family], kept)
+                found["fit"] = (min(kept, trials), 0)
             else:
                 absent = missing[family].get(seed, [])
                 found["fit"] = (len(configured), len(configured) - len(absent))
@@ -689,33 +721,37 @@ class _Run:
 
     def _next(self):
         """Return the next task of `tasks`, or `None` if none is ready."""
-        for family in families.EVERY:
-            if family not in self.chosen and family not in self.searched:
-                continue
-            for seed in self.values["SEEDS"]:
-                if self.block.stopped(family, seed):
-                    continue
-                if family in self.searched:
-                    task = self.searching.ask(family, seed)
-                    if task is not None:
-                        return task
-                for position, (other, number, configuration) in enumerate(self.queue):
-                    if (other, number) == (family, seed):
-                        del self.queue[position]
-                        return (
-                            (family, seed, "fit", configuration["rank"]),
-                            _fit,
-                            (
-                                family,
-                                self.where / family,
-                                seed,
-                                configuration,
-                                self.values["EXPLAINED_DAYS"],
-                                self.fingerprints,
-                                self.set_name,
-                            ),
-                        )
+        for family, seed in self._seeds_of(self.busy):
+            task = self._ready(family, seed)
+            if task is not None:
+                return task
         return None
+
+    def _ready(self, family, seed):
+        """Return the next task of a family's seed, or `None` if it has none ready."""
+        if self.block.stopped(family, seed):
+            return None
+        if family in self.searched:
+            task = self.searching.ask(family, seed)
+            if task is not None:
+                return task
+        queued = self.queue.get((family, seed))
+        if not queued:
+            return None
+        configuration = queued.pop(0)
+        return (
+            (family, seed, "fit", configuration["rank"]),
+            _fit,
+            (
+                family,
+                self.where / family,
+                seed,
+                configuration,
+                self.values["EXPLAINED_DAYS"],
+                self.fingerprints,
+                self.set_name,
+            ),
+        )
 
     def returned(self, label, result):
         """Save what a task returns, a fit or a trial.
@@ -738,8 +774,10 @@ class _Run:
                 os.machine_load(),
             )
             if said is not None:
-                with open(self.where / _WORKERS_LOG, "a", encoding="utf-8") as log:
-                    log.write(f"{family} seed {seed} fit {rank}: {said}\n")
+                workers_log.add(
+                    self.where / _WORKERS_LOG,
+                    f"{family} seed {seed} fit {rank}: {said}\n",
+                )
             return
         if self.searching.returned(label, result) is None:
             return
@@ -748,14 +786,12 @@ class _Run:
             self.block.stop(family, seed, why)
             return
         for other in self.chosen:
-            if (
-                self.kept[other]
-                and self.plans[other]["searched_as"] == family
-                and seed not in completion.recorded(self.where / other)
+            if self.reads.get(other) == family and seed not in completion.recorded(
+                self.where / other
             ):
                 configured = self.planned(other, seed)
                 self.block.plan(other, seed, len(configured))
-                self.queue.extend((other, seed, one) for one in configured)
+                self.queue[other, seed] = configured
 
     def failed(self, label):
         """Mark a trial that returned no result as failed in the search."""
@@ -803,12 +839,12 @@ def main(arguments):
     if not chosen:
         raise Refusal(f"no chosen family can be fitted with {information_set.name}")
     fingerprints = pass_fingerprints.fingerprints(matrices)
-    searched = _plans(chosen, values)[2]
+    planned = _plans(chosen, values)
     where = _where(
         arguments.lean,
         values,
         chosen,
-        searched,
+        planned.searched,
         matrices,
         fingerprints,
         arguments.answer,
@@ -816,7 +852,7 @@ def main(arguments):
     said = (_said(matrices.deleted) if matrices.deleted else []) + skipped
     if said:
         sys.tell("\n".join(said) + "\n")
-    run = _Run(where, arguments.lean, values, chosen, fingerprints, matrices)
+    run = _Run(where, arguments.lean, values, planned, fingerprints, matrices)
     bugs = []
     pool.done(
         run.tasks(),
@@ -1165,22 +1201,14 @@ class _Search:
         self.lean, self.fingerprints = lean, fingerprints
         self.set_name = built.information.name
         self.log = log
-        self.trials, self.studies = {}, {}
-        for family in searched:
-            searcher = _searcher_of(family)
-            self.trials[family] = _trials(searcher, trials)
-            X, _ = getattr(built, searcher.matrix)
-            _folder(lean, self.set_name, family).mkdir(parents=True, exist_ok=True)
-            for seed in seeds:
-                self.studies[family, seed] = searches.opened(
-                    self.store(family, seed),
-                    family,
-                    searcher,
-                    seed,
-                    X.columns,
-                    built,
-                    fingerprints["matrices"],
-                )
+        self.trials = {
+            family: _trials(_searcher_of(family), trials) for family in searched
+        }
+        self.studies = {
+            (family, seed): self._opened(family, seed, built)
+            for family in searched
+            for seed in seeds
+        }
         # The trials each seed has, and the trial requested by each task that has not
         # returned yet. A trial that diverges counts there, as in the search of Marcjasz
         # et al. (2023), where Optuna's `optimize` counts it among its own, and no other
@@ -1198,6 +1226,22 @@ class _Search:
         for family, seed in self.studies:
             if self.done[family, seed] >= self.trials[family]:
                 self._saved(family, seed)
+
+    def _opened(self, family, seed, built):
+        """Return the study of a family in a seed, opened with the matrices `built`."""
+        searcher = _searcher_of(family)
+        X, _ = getattr(built, searcher.matrix)
+        store = self.store(family, seed)
+        store.parent.mkdir(parents=True, exist_ok=True)
+        return searches.opened(
+            store,
+            family,
+            searcher,
+            seed,
+            X.columns,
+            built,
+            self.fingerprints["matrices"],
+        )
 
     def ask(self, family, seed):
         """Return the task of the next trial of a family in a seed, or `None`.
@@ -1223,8 +1267,7 @@ class _Search:
 
     def store(self, family, seed):
         """Return the file of a family's study in a seed."""
-        folder = _folder(self.lean, self.set_name, family)
-        return folder / _STUDY.format(seed=seed)
+        return _study(_folder(self.lean, self.set_name, family), seed)
 
     def in_flight(self):
         """Say whether some requested trial has not returned yet."""
@@ -1246,14 +1289,16 @@ class _Search:
             stop,
             self.fingerprints,
         ):
-            self._logged(f"{family} seed {seed} trial {number} diverged: {score}")
+            workers_log.add(
+                self.log, f"{family} seed {seed} trial {number} diverged: {score}\n"
+            )
         self.done[family, seed] += 1
-        if self.done[family, seed] < self.trials[family]:
-            return None
         trials = self.trials[family]
-        self._logged(
-            f"{family} seed {seed}: search finished with "
-            + ("its trial" if trials == 1 else f"its {trials} trials")
+        if self.done[family, seed] < trials:
+            return None
+        whole = "its trial" if trials == 1 else f"its {trials} trials"
+        workers_log.add(
+            self.log, f"{family} seed {seed}: search finished with {whole}\n"
         )
         return self._saved(family, seed)
 
@@ -1282,11 +1327,6 @@ class _Search:
         """Return the trials of a seed and those it already has, `(trials, done)`."""
         return self.trials[family], min(self.done[family, seed], self.trials[family])
 
-    def _logged(self, line):
-        """Add a line to the file of the pass's processes."""
-        with open(self.log, "a", encoding="utf-8") as handle:
-            handle.write(line + "\n")
-
     def _saved(self, family, seed):
         """Save the record of a seed that already has all its trials, and return it."""
         found = searches.record(self.studies[family, seed], family, seed, self.lean)
@@ -1303,6 +1343,16 @@ def _folder(lean, set_name, family):
     return paths.searches(lean, set_name) / family
 
 
+def _study(folder, seed):
+    """Return the file of a seed's study, in a family's folder of a search or a pass."""
+    return folder / _STUDY.format(seed=seed)
+
+
+def _record(folder, seed):
+    """Return the file of what a seed's search chose, in its family's `_folder`."""
+    return folder / _RECORD.format(seed=seed)
+
+
 def _trials(searcher, cap):
     """Return the trials of a searcher's search at each seed.
 
@@ -1316,16 +1366,6 @@ def _trials(searcher, cap):
     else:
         own = math.prod(len(values) for values in searcher.grid.values())
     return own if cap is None else min(own, cap)
-
-
-def _stored(store, family, seed):
-    """Return the study of a family in a seed that is in `store`, or `None`.
-
-    It never creates it: without the file, it returns `None`.
-    """
-    if not store.exists():
-        return None
-    return optuna.loaded(store, family, seed)
 
 
 def _asked(study, searcher):
@@ -1366,10 +1406,10 @@ def _abandoned(trial):
 
 def _save(found, lean, set_name):
     """Save the record of a finished search, `found`, whole or not at all."""
-    json.write(
-        _folder(lean, set_name, found["family"]) / _RECORD.format(seed=found["seed"]),
-        found,
-    )
+    from epf.outside import json
+
+    folder = _folder(lean, set_name, found["family"])
+    json.write(_record(folder, found["seed"]), found)
 
 
 def _configurations(found, kept):
@@ -1381,14 +1421,14 @@ def _configurations(found, kept):
     """
     if not kept:
         return [{"rank": 0}]
-    chosen = []
-    for one in found["ranked"]:
-        # Another point that scores to the last digit like a kept one is the same model,
-        # as 900 leaves that the rows per leaf leave at 200.
-        if len(chosen) < kept and all(
-            one["score"] != other["score"] for other in chosen
-        ):
-            chosen.append(one)
+    scores = [one["score"] for one in found["ranked"]]
+    # Another point that scores to the last digit like one before it is the same model,
+    # as 900 leaves that the rows per leaf leave at 200.
+    different = [
+        one
+        for place, one in enumerate(found["ranked"])
+        if one["score"] not in scores[:place]
+    ]
     return [
         {
             "rank": rank,
@@ -1397,7 +1437,7 @@ def _configurations(found, kept):
             "trial": one["trial"],
             "trials": found["trials"],
         }
-        for rank, one in enumerate(chosen)
+        for rank, one in enumerate(different[:kept])
     ]
 
 

@@ -21,10 +21,9 @@ def report(where, numbers, colours):
     """
     import numpy as np
 
-    from epf.outside import json
     from epf.shared import families
     from epf.shared.calendar.days_per_week import DAYS_PER_WEEK
-    from epf.shared.family_folders import family_files
+    from epf.shared.family_folders import family_record
     from epf.shared.figures.ljung_box import p_value
     from epf.shared.look import figure, figure_labels, unit_label
     from epf.shared.shared.number_files import PART_I_SECONDARY
@@ -37,8 +36,7 @@ def report(where, numbers, colours):
     if not checked:
         return
     # The same for each family of a pass, that of its information set.
-    record = where / checked[0] / family_files.FAMILY_RECORD
-    gap = json.read(record)["gap"]
+    gap = family_record.read(where / checked[0])["gap"]
     drawing = figure.panel_grid(
         len(checked),
         _AUTOCORRELATION_PER_ROW,

@@ -204,6 +204,9 @@ Searcher = "vocabulary"  # a record of what a model's search says, crossing the 
 Declined = "vocabulary"  # the stop a person answers, crossing the module that asks and the one that tells it
 
 [tool.python-praxis.guide.modules]
+accuracy = ["mae", "mse", "squares", "r2"]
+rows = ["row", "over_seeds"]
+seed_models = ["by_seed", "seed_means"]
 counted = ["counted", "with_first"]
 dnn_search = ["SEARCH", "tried"]
 lightgbm_search = ["SEARCH", "tried"]
@@ -225,6 +228,8 @@ pass_fingerprints = ["fingerprints", "DIFFERENT"]
 parameters = ["DEVELOPMENT", "SHARES", "SEEDS", "PROJECT_SEED", "TRIALS", "BEST", "EXPLAINED_DAYS", "INTERACTION_ROWS", "WORKERS", "THREADS", "chosen", "variant", "flag"]
 paths = ["PACKAGE", "DATA", "DATASET", "DATASET_RECORD", "DATA_FIGURES"]
 family_files = ["MODEL", "FAMILY_RECORD"]
+family_record = ["read", "write", "of_pass"]
+fitted_files = ["fitted_file", "fitted_files"]
 information = ["KINDS", "SERIES", "REFERENCE_LAG", "kind_of"]
 terminal = ["UP", "ERASE_BELOW", "live"]
 calendar_columns = ["HOUR", "DAY_OF_WEEK", "DAY_OF_WEEK_COLUMNS"]
@@ -233,7 +238,7 @@ calendar_columns = ["HOUR", "DAY_OF_WEEK", "DAY_OF_WEEK_COLUMNS"]
 additivity = ["additivity_tolerance", "explanation_sum", "explained_prediction"]
 calendar = ["calendar_columns", "days_per_week", "hours_per_day", "hour_columns", "row_hours"]
 dnn = ["network", "inputs"]
-family_folders = ["family_files", "fitted_files", "completion", "best_fits"]
+family_folders = ["family_files", "family_record", "fitted_files", "completion", "best_fits"]
 groups = ["series_groups", "seriesless_groups", "column_group", "group_order"]
 information_sets = ["information", "resolved_set", "series_column"]
 look = ["figure", "figure_labels", "unit_label"]
@@ -241,6 +246,6 @@ saved_explanations = ["contributions", "group_members", "contribution_pairs", "c
 whole_files = ["partial_file", "write_whole"]
 
 [tool.python-praxis.set-aside]
-"src/**" = ["body", "defines", "door", "inner", "loop"]  # Only the structure checks, the other ones for after them
+"src/**" = ["body", "defines", "door", "loop"]  # Only the structure checks, the other ones for after them
 "tests/**" = ["body", "expected", "inner", "loop", "undocumented"]  # Only the structure checks, the other ones for after them
 "tests/smoke" = ["absent"]  # Only the structure checks, the other ones for after them

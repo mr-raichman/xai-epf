@@ -4,8 +4,6 @@ Nothing is fitted: each one copies a day that was already known. They are scored
 explained.
 """
 
-import numpy as np
-
 # Days on which the similar forecast takes the day before; the rest take the week
 # before. Monday is 0.
 _WEEKDAYS_FROM_YESTERDAY = (1, 2, 3, 4)
@@ -22,6 +20,8 @@ def _copied(price, days, lag):
 
 def _similar_day(price, days):
     """Return the day before from Tuesday to Friday, and a week before for the rest."""
+    import numpy as np
+
     yesterday = days.dayofweek.isin(_WEEKDAYS_FROM_YESTERDAY)
     return np.where(
         yesterday[:, None], _previous_day(price, days), _previous_week(price, days)
@@ -81,6 +81,7 @@ def fitted(family, price, y, parts):
     the matrix, `training_mae` and `training_mse`, in EUR/MWh and in (EUR/MWh)².
     """
     from epf.run.shared.fitted_model import Fitted
+    from epf.shared import accuracy
 
     forecast, _, denominator = _FORECASTS[family]
     arrays = {}
@@ -90,8 +91,8 @@ def fitted(family, price, y, parts):
         days = y.index[y.index.isin(parts.training)]
         error = y.loc[days].to_numpy() - forecast(price, days)
         arrays = {
-            "training_mae": np.mean(np.abs(error)),
-            "training_mse": np.mean(error**2),
+            "training_mae": accuracy.mae(error),
+            "training_mse": accuracy.mse(error),
         }
     # The test days of the matrix, on which all the families are scored.
     days = y.index[y.index.isin(parts.test)]

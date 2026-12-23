@@ -3,8 +3,7 @@
 Its plan, the fits it misses and whether it is complete.
 """
 
-from epf.outside import json
-from epf.shared.family_folders import family_files
+from epf.shared.family_folders import family_record
 
 
 def recorded(folder):
@@ -12,12 +11,11 @@ def recorded(folder):
 
     The plan is the configurations of each seed.
     """
-    path = folder / family_files.FAMILY_RECORD
-    if not path.exists():
+    found = family_record.read(folder)
+    if found is None:
         return None
-    found = json.read(path)["configurations"]
     # JSON writes the keys as text.
-    return {int(seed): planned for seed, planned in found.items()}
+    return {int(seed): planned for seed, planned in found["configurations"].items()}
 
 
 def missing(folder):
@@ -26,23 +24,25 @@ def missing(folder):
     Each one, with the configurations that do not have their file, or have it without
     their seconds in the record.
     """
-    path = folder / family_files.FAMILY_RECORD
-    timed = json.read(path)["seconds"]
-    found = {}
-    for seed, planned in recorded(folder).items():
-        absent = [
+    timed = family_record.read(folder)["seconds"]
+    absent = {
+        seed: [
             one
             for one in planned
-            # The file is saved in the fit's process, and the seconds in the parent when
-            # it returns: a Ctrl+C between the two left a fit that was not made again.
-            if not (
-                folder / family_files.MODEL.format(seed=seed, rank=one["rank"])
-            ).exists()
-            or str(one["rank"]) not in timed.get(str(seed), {})
+            if not _made(folder, seed, one["rank"], timed.get(str(seed), {}))
         ]
-        if absent:
-            found[seed] = absent
-    return found
+        for seed, planned in recorded(folder).items()
+    }
+    return {seed: lacking for seed, lacking in absent.items() if lacking}
+
+
+def _made(folder, seed, rank, timed):
+    """Say whether a fit of a seed is made, `timed` its seed's seconds, by rank."""
+    from epf.shared.family_folders.fitted_files import fitted_file
+
+    # The file is saved in the fit's process, and the seconds in the parent when it
+    # returns: a Ctrl+C between the two left a fit that was not made again.
+    return fitted_file(folder, seed, rank).exists() and str(rank) in timed
 
 
 def complete(folder):
@@ -51,11 +51,8 @@ def complete(folder):
     A fit is lacking as `missing` says. A record without `settings` is of different
     code, and does not say so.
     """
-    path = folder / family_files.FAMILY_RECORD
-    if not path.exists():
-        return False
-    found = json.read(path)
-    if "settings" not in found:
+    found = family_record.read(folder)
+    if found is None or "settings" not in found:
         return False
     planned = {int(seed) for seed in found["configurations"]}
     return planned >= set(found["settings"]["SEEDS"]) and not missing(folder)

@@ -41,8 +41,8 @@ def tried(drawn, train, validate, seed):
     validation, `validate`, stops improving, as in the pass. It returns the point, the
     score and the trees it keeps.
     """
-    from epf.run.shared.mae import mae
     from epf.run.tree import fit_rows
+    from epf.shared.accuracy import mae
 
     (X, y), (X_validate, y_validate) = train, validate
     fit = fit_rows(
@@ -55,7 +55,8 @@ def tried(drawn, train, validate, seed):
         explaining=None,
         interacting=None,
     )
-    return drawn, mae(fit.predictions[0], y_validate), {"trees": fit.trees}
+    error = y_validate.to_numpy() - fit.predictions[0]
+    return drawn, mae(error), {"trees": fit.trees}
 
 
 # What the runner reads of this search.

@@ -8,6 +8,10 @@ import math
 
 import numpy as np
 
+from epf.shared.tables import seed_models
+from epf.shared.tables.rows import row
+from epf.shared.units import UNITLESS
+
 # The top groups that two agreements of Krishna et al. (2024) compare.
 _TOP = 3
 
@@ -23,146 +27,199 @@ def part_ii_secondary(models, stabilities, counters):
     that no model reads has none; two groups tied in a model count there as a change of
     order in the flip rate.
     """
+    kept = {
+        family: {key: found for key, found in fits.items() if found}
+        for family, fits in models.items()
+    }
+    explained = [family for family in kept if kept[family]]
+    seeds = {family: seed_models.by_seed(models[family]) for family in explained}
+    return (
+        [
+            one
+            for family in explained
+            for one in _of_family(
+                family, kept[family], seeds[family], stabilities[family]
+            )
+        ]
+        + _between_families(seeds)
+        + [
+            row("counter_share", family, value, UNITLESS, seed=seed, rank=rank)
+            for family, shares in counters.items()
+            for (seed, rank), value in shares.items()
+        ]
+    )
+
+
+def _of_family(family, kept, seeds, stabilities):
+    """Return the rows of a family's models with some contribution, `kept`.
+
+    `seeds` gives them seed by seed, and `stabilities`, by seed, the deviation and the
+    magnitude of each group.
+    """
+    first = next(iter(kept.values()))
+    unit = first["unit"]
+    return (
+        _of_models("model_share", family, "shares", kept, UNITLESS)
+        + _of_models("model_slope", family, "slopes", kept, f"{unit} per GW")
+        + _orders(family, [found["shares"] for found in kept.values()])
+        + [
+            one
+            for name in first["shares"]
+            for one in _stability_index(
+                family, name, [found[name] for found in stabilities.values()], unit
+            )
+        ]
+        + _flips(family, [found["magnitudes"] for found in kept.values()])
+        + _between("between_seeds_share", family, "shares", kept)
+        + _between("between_seeds_slope", family, "slopes", kept)
+        + [
+            one
+            for kind in ("own_hour", "late_evening")
+            if kind in first
+            for one in _by_hour(kind, family, seeds, unit)
+        ]
+    )
+
+
+def _of_models(measure, family, kind, kept, unit):
+    """Return the rows of what each fitted model says of each name, its `kind`."""
+    return [
+        row(measure, family, value, unit, seed=seed, rank=rank, subject=name)
+        for (seed, rank), found in kept.items()
+        for name, value in found[kind].items()
+    ]
+
+
+def _orders(family, shares):
+    """Return how alike the models of a family rank the groups, by the `shares` of each.
+
+    The mean correlation of each pair of models, of Caraker et al. (2026b), which a
+    single model does not make, and how many models have each order.
+    """
     import collections
 
     from epf.shared.shared.spearman_pairs import spearman_pairs
-    from epf.shared.units import UNITLESS
 
-    rows = []
+    pairs = spearman_pairs(np.array([list(one.values()) for one in shares]))
+    alike = float(np.mean(pairs)) if len(pairs) else math.nan
+    orders = collections.Counter(map(_order, shares))
+    return [row("spearman_mean", family, alike, UNITLESS)] + [
+        row("group_order", family, count, UNITLESS, subject=written)
+        for written, count in orders.most_common()
+    ]
 
-    def add(measure, family, value, unit=UNITLESS, **keys):
-        rows.append(
-            {"measure": measure, "family": family, **keys, "value": value, "unit": unit}
-        )
 
-    means = {}
-    for family, fits in models.items():
-        kept = {key: found for key, found in fits.items() if found}
-        if not kept:
-            continue
-        first = next(iter(kept.values()))
-        unit = first["unit"]
-        for (seed, rank), found in kept.items():
-            for name, value in found["shares"].items():
-                add("model_share", family, value, seed=seed, rank=rank, subject=name)
-        for (seed, rank), found in kept.items():
-            for name, value in found["slopes"].items():
-                add(
-                    "model_slope",
-                    family,
-                    value,
-                    f"{unit} per GW",
-                    seed=seed,
-                    rank=rank,
-                    subject=name,
-                )
-        # Caraker et al. (2026b); a single model makes no pair.
-        pairs = spearman_pairs(
-            np.array([list(found["shares"].values()) for found in kept.values()])
+def _stability_index(family, name, found, unit):
+    """Return the stability index and the consensus importance of a group.
+
+    `found` gives, of each seed, the deviation and the magnitude of the group, which is
+    in `unit`.
+    """
+    consensus = float(np.mean([magnitude for _, magnitude in found]))
+    present = [deviation for deviation, _ in found if not np.isnan(deviation)]
+    # A group that no model reads, like one the elastic net leaves at zero everywhere,
+    # has no importance to divide by.
+    index = float(np.mean(present)) / consensus if present and consensus else math.nan
+    return [
+        row("stability_index", family, index, UNITLESS, subject=name),
+        row("consensus_importance", family, consensus, unit, subject=name),
+    ]
+
+
+def _pairs(count):
+    """Return each pair of positions among `count`, the first before the second."""
+    return list(itertools.combinations(range(count), 2))
+
+
+def _flips(family, magnitudes):
+    """Return the share of the models that change the order of each pair of groups.
+
+    As Caraker et al. (2026a): the sign of the difference of magnitude of each model,
+    against that of the mean. `magnitudes` gives, of each model, that of each group.
+    """
+    table = np.array([list(one.values()) for one in magnitudes])
+    gaps = table[:, :, None] - table[:, None, :]
+    flips = (np.sign(gaps) != np.sign(gaps.mean(axis=0))).mean(axis=0)
+    names = list(magnitudes[0])
+    return [
+        row(
+            "flip_rate",
+            family,
+            float(flips[i, j]),
+            UNITLESS,
+            subject=names[i],
+            other_subject=names[j],
         )
-        add("spearman_mean", family, float(np.mean(pairs)) if len(pairs) else math.nan)
-        orders = collections.Counter(_order(found["shares"]) for found in kept.values())
-        for written, count in orders.most_common():
-            add("group_order", family, count, subject=written)
-        by_seed = stabilities[family]
-        for name in first["shares"]:
-            deviations = [found[name][0] for found in by_seed.values()]
-            consensus = float(np.mean([found[name][1] for found in by_seed.values()]))
-            present_deviations = [one for one in deviations if not np.isnan(one)]
-            # A group that no model reads, like one the elastic net leaves at zero
-            # everywhere, has no importance to divide by.
-            index = (
-                float(np.mean(present_deviations)) / consensus
-                if present_deviations and consensus
-                else math.nan
-            )
-            add("stability_index", family, index, subject=name)
-            add("consensus_importance", family, consensus, unit, subject=name)
-        # Caraker et al. (2026a): the sign of the difference of magnitude of each model,
-        # against that of the mean.
-        table = np.array(
-            [list(found["magnitudes"].values()) for found in kept.values()]
+        for i, j in _pairs(len(names))
+    ]
+
+
+def _between(measure, family, kind, kept):
+    """Return the rows of `_between_seeds` of what the models say of each name."""
+    first = next(iter(kept.values()))
+    seeds = [seed for seed, _ in kept]
+    return [
+        row(
+            measure,
+            family,
+            _between_seeds([found[kind][name] for found in kept.values()], seeds),
+            UNITLESS,
+            subject=name,
         )
-        gaps = table[:, :, None] - table[:, None, :]
-        flips = (np.sign(gaps) != np.sign(gaps.mean(axis=0))).mean(axis=0)
-        names = list(first["magnitudes"])
-        for i, j in itertools.combinations(range(len(names)), 2):
-            add(
-                "flip_rate",
-                family,
-                float(flips[i, j]),
-                subject=names[i],
-                other_subject=names[j],
-            )
-        seeds = [seed for seed, _ in kept]
-        for kind, measure in (
-            ("shares", "between_seeds_share"),
-            ("slopes", "between_seeds_slope"),
-        ):
-            for name in first[kind]:
-                values = [found[kind][name] for found in kept.values()]
-                add(measure, family, _between_seeds(values, seeds), subject=name)
-        means[family] = {
-            seed: {
-                kind: {
-                    name: float(
-                        np.mean(
-                            [
-                                found[kind][name]
-                                for (one, _), found in kept.items()
-                                if one == seed
-                            ]
-                        )
-                    )
-                    for name in first[kind]
-                }
-                for kind in ("shares", "slopes")
-            }
-            for seed in dict.fromkeys(seeds)
-        }
-        if "own_hour" in first:
-            by_hour = {
-                kind: {
-                    seed: np.mean(
-                        [
-                            found[kind]
-                            for (one, _), found in kept.items()
-                            if one == seed
-                        ],
-                        axis=0,
-                    )
-                    for seed in dict.fromkeys(seeds)
-                }
-                for kind in ("own_hour", "late_evening")
-            }
-            for kind, found in by_hour.items():
-                for seed, values in found.items():
-                    for hour, value in enumerate(values):
-                        add(kind, family, float(value), unit, seed=seed, hour=hour)
-                for hour, value in enumerate(np.mean(list(found.values()), axis=0)):
-                    add(kind, family, float(value), unit, hour=hour)
-    for family, other in itertools.combinations(means, 2):
-        for seed in means[family].keys() & means[other].keys():
-            # By name, in the order of `family`: each family puts the groups in the
-            # order of its matrix.
-            names = {
-                kind: list(means[family][seed][kind]) for kind in means[family][seed]
-            }
-            found = _agreements(
-                *(
-                    tuple(
-                        np.array([means[one][seed][kind][name] for name in names[kind]])
-                        for kind in ("shares", "slopes")
-                    )
-                    for one in (family, other)
-                )
-            )
-            for name, value in found.items():
-                add(name, family, value, other_family=other, seed=seed)
-    for family, shares in counters.items():
-        for (seed, rank), value in shares.items():
-            add("counter_share", family, value, seed=seed, rank=rank)
-    return rows
+        for name in first[kind]
+    ]
+
+
+def _by_hour(kind, family, seeds, unit):
+    """Return the rows of what the models say of each hour, by seed and over the seeds.
+
+    `seeds` gives the models of each seed, and each seed counts by their mean.
+    """
+    means = {
+        seed: np.mean([found[kind] for found in models], axis=0)
+        for seed, models in seeds.items()
+    }
+    return [
+        row(kind, family, float(value), unit, seed=seed, hour=hour)
+        for seed, values in means.items()
+        for hour, value in enumerate(values)
+    ] + [
+        row(kind, family, float(value), unit, hour=hour)
+        for hour, value in enumerate(np.mean(list(means.values()), axis=0))
+    ]
+
+
+def _between_families(seeds):
+    """Return the rows of `_agreements` of each pair of families at each common seed.
+
+    `seeds` gives, by family, the models of each seed.
+    """
+    from epf.shared.tables.common_seeds import common_seeds
+
+    means = {
+        family: [seed_models.seed_means(models, kind) for kind in ("shares", "slopes")]
+        for family, models in seeds.items()
+    }
+    return [
+        row(name, family, value, UNITLESS, other_family=other, seed=seed)
+        for family, other in itertools.combinations(means, 2)
+        for seed in common_seeds(seeds[family], seeds[other])
+        for name, value in _agreements(
+            _at(means[family], means[family], seed),
+            _at(means[other], means[family], seed),
+        ).items()
+    ]
+
+
+def _at(means, named, seed):
+    """Return the means of a family at a seed, those of each name of `named`, in order.
+
+    By name, because each family puts the groups in the order of its matrix.
+    """
+    return tuple(
+        np.array([found[name][seed] for name in names])
+        for found, names in zip(means, named, strict=True)
+    )
 
 
 def _order(shares):
@@ -179,13 +236,15 @@ def _between_seeds(values, seeds):
 
     The rest is within each seed, among its configurations. Values all equal return NaN.
     """
+    from epf.shared.accuracy import squares
+
     values, seeds = np.asarray(values, dtype=np.float64), np.asarray(seeds)
     centre = values.mean()
     between = sum(
         (seeds == seed).sum() * (values[seeds == seed].mean() - centre) ** 2
         for seed in np.unique(seeds)
     )
-    total = ((values - centre) ** 2).sum()
+    total = squares(values)
     # Values all equal, like the slope of a series that no model reads, have no
     # dispersion that can be split.
     return float(between / total) if total else math.nan
@@ -204,7 +263,6 @@ def _agreements(first, second):
     (shares, slopes), (other_shares, other_slopes) = first, second
     order = np.argsort(-shares, kind="stable")
     other_order = np.argsort(-other_shares, kind="stable")
-    pairs = list(itertools.combinations(range(len(shares)), 2))
     return {
         "rank_correlation": float(scipy.rank_correlation(shares, other_shares)),
         "pairwise_rank_agreement": float(
@@ -212,7 +270,7 @@ def _agreements(first, second):
                 [
                     np.sign(shares[i] - shares[j])
                     == np.sign(other_shares[i] - other_shares[j])
-                    for i, j in pairs
+                    for i, j in _pairs(len(shares))
                 ]
             )
         ),

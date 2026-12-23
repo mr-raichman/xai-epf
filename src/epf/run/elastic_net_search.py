@@ -50,7 +50,7 @@ def tried(drawn, train, validate):
     The penalty of its step is computed on the training rows, `train`. It returns the
     penalty and the mixing, the score and the iterations of each hour's model.
     """
-    from epf.run.shared.mae import mae
+    from epf.shared.accuracy import mae
 
     (X, y), (X_validate, y_validate) = train, validate
     mixing, step = drawn
@@ -58,7 +58,7 @@ def tried(drawn, train, validate):
     model = regression.fit_rows(X, y, penalty, mixing)
     return (
         {"penalty": penalty, "mixing": mixing},
-        mae(regression.predict_rows(model, X_validate), y_validate),
+        mae(y_validate.to_numpy() - regression.predict_rows(model, X_validate)),
         {"iterations": regression.iterations(model)},
     )
 

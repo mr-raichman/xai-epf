@@ -95,12 +95,14 @@ def _logged(log, label, message, trace):
     A refusal, without `trace`, by its message, which the block cuts at the terminal's
     width; any other failure, by its traceback.
     """
+    from epf.run import workers_log
+
     family, seed, kind, number = label
-    with open(log, "a", encoding="utf-8") as handle:
-        handle.write(
-            f"{family} seed {seed} {kind} {number} failed:"
-            + (f" {message}\n" if trace is None else f"\n{trace}")
-        )
+    workers_log.add(
+        log,
+        f"{family} seed {seed} {kind} {number} failed:"
+        + (f" {message}\n" if trace is None else f"\n{trace}"),
+    )
 
 
 def _fed(pool, tasks, workers, block, log, on_failure):
@@ -126,6 +128,12 @@ def _fed(pool, tasks, workers, block, log, on_failure):
             return True
         block.start(label[0])
     return False
+
+
+def _settled(pool):
+    """Yield each task that returns, as `settled` of `pool`, until none is running."""
+    while len(pool):
+        yield from pool.settled(_WAIT)
 
 
 def done(
@@ -162,39 +170,35 @@ def done(
     ) as pool:
         try:
             broken = _fed(pool, tasks, workers, block, log, on_failure)
-            while len(pool):
-                for label, result, error in pool.settled(_WAIT):
-                    family, seed, kind, number = label
-                    trace = None
-                    if error is None:
-                        results[label] = result
-                        if on_return is not None:
-                            on_return(label, result)
-                        block.advance(family, seed, kind)
-                        broken = broken or _fed(
-                            pool, tasks, workers, block, log, on_failure
-                        )
-                        continue
-                    if isinstance(error, Refusal):
-                        message = str(error)
-                    elif isinstance(error, _Failure):
-                        message, trace = error.line, error.trace
-                    else:
-                        # The pool itself, not the task, as a result that cannot be
-                        # sent.
-                        message = f"{type(error).__name__}: {error}"
-                        trace = traceback.told(error)
-                    _logged(log, label, message, trace)
-                    if on_failure is not None:
-                        on_failure(label)
-                    if on_bug is not None and not isinstance(error, (Refusal, _Undone)):
-                        error.add_note(f"{family} seed {seed} {kind} {number} failed")
-                        on_bug(error)
-                    block.fail(family, seed, message)
-                    # After counting the failure, so that the seed gives no more.
+            for label, result, error in _settled(pool):
+                family, seed, kind, number = label
+                trace = None
+                if error is None:
+                    results[label] = result
+                    if on_return is not None:
+                        on_return(label, result)
+                    block.advance(family, seed, kind)
                     broken = broken or _fed(
                         pool, tasks, workers, block, log, on_failure
                     )
+                    continue
+                if isinstance(error, Refusal):
+                    message = str(error)
+                elif isinstance(error, _Failure):
+                    message, trace = error.line, error.trace
+                else:
+                    # The pool itself, not the task, as a result that cannot be sent.
+                    message = f"{type(error).__name__}: {error}"
+                    trace = traceback.told(error)
+                _logged(log, label, message, trace)
+                if on_failure is not None:
+                    on_failure(label)
+                if on_bug is not None and not isinstance(error, (Refusal, _Undone)):
+                    error.add_note(f"{family} seed {seed} {kind} {number} failed")
+                    on_bug(error)
+                block.fail(family, seed, message)
+                # After counting the failure, so that the seed gives no more.
+                broken = broken or _fed(pool, tasks, workers, block, log, on_failure)
         except BaseException:
             # Without it, leaving the `with` would wait for each process to finish its
             # task.

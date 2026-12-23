@@ -244,14 +244,11 @@ class _Drawing:
             self.xlabel(xlabel, size)
         if ylabel is not None:
             self.ylabel(ylabel, size)
-        for row, column in itertools.product(
-            range(grid.shape[0]), range(grid.shape[1])
-        ):
-            below = grid[row + 1 :, column]
-            if grid[row, column].get_visible() and not any(
-                one.get_visible() for one in below
-            ):
-                grid[row, column].tick_params(labelbottom=True)
+        lowest = [
+            [axes for axes in column if axes.get_visible()][-1:] for column in grid.T
+        ]
+        for axes in itertools.chain.from_iterable(lowest):
+            axes.tick_params(labelbottom=True)
 
     def colorbar(self, source, over, label, size, aspect, outline, colour):
         """Add the colour bar of the marks drawn in the panel `source`, beside `over`.
@@ -289,10 +286,10 @@ class _Drawing:
         The numbers of the axes of numbers are written as `written` does, as are those
         of a colour bar; an axis of dates or of names has its own format.
         """
-        for axes in self._figure.axes:
-            for axis in (axes.xaxis, axes.yaxis):
-                if type(axis.get_major_formatter()) is ScalarFormatter:
-                    axis.set_major_formatter(_Numbers(written))
+        every = self._figure.axes
+        for axis in [axes.xaxis for axes in every] + [axes.yaxis for axes in every]:
+            if type(axis.get_major_formatter()) is ScalarFormatter:
+                axis.set_major_formatter(_Numbers(written))
         self._figure.savefig(path)
         plt.close(self._figure)
 
