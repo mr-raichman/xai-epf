@@ -131,7 +131,7 @@ def told(trial, numbers, score, stop, fingerprints):
         return False
     # Optuna also fails a trial that receives a NaN, but warns of it above the block and
     # leaves it the same as an abandoned one.
-    trial.fail(attributes, diverged=True)
+    trial.diverge(attributes)
     return True
 
 

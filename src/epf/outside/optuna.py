@@ -4,7 +4,7 @@ A study is the trials of one family on one seed. Its answers are numbers, texts 
 trials as plain answers, never an object of Optuna.
 """
 
-from typing import NamedTuple, override
+from typing import Any, NamedTuple, override
 
 import optuna
 
@@ -13,7 +13,7 @@ class _Done(NamedTuple):
     """A trial of a study that ended: its number, its score and what it kept.
 
     `score` is none where it failed, and `attributes` what was kept of it by `tell` and
-    `fail`.
+    `diverge`.
     """
 
     number: int
@@ -114,7 +114,7 @@ class _Study:
         ]
 
     def diverged(self):
-        """Return the trials that `fail` marked as diverged, as `_Done`."""
+        """Return the trials that ended by `diverge`, as `_Done`."""
         return [
             _Done(one.number, one.value, dict(one.user_attrs))
             for one in self._study.trials
@@ -122,7 +122,7 @@ class _Study:
         ]
 
     def ask(self):
-        """Return a new trial of the study, to be told or failed."""
+        """Return a new trial of the study, to be ended by its `tell` or another way."""
         return _Trial(self._study, self._study.ask())
 
     def requeue(self):
@@ -155,7 +155,10 @@ class _Study:
 
 
 class _Trial:
-    """A trial asked and not ended: it draws its numbers, and is told or failed."""
+    """A trial asked and not ended: it draws its numbers, and ends one of three ways.
+
+    Told its score, diverged, or abandoned.
+    """
 
     def __init__(self, study, trial):
         self._study, self._trial = study, trial
@@ -169,8 +172,11 @@ class _Trial:
         """Return the whole number of `name` the trial takes, from `low` to `high`."""
         return self._trial.suggest_int(name, low, high)
 
-    def real(self, name, low, high, log=False):
-        """Return the number of `name` the trial takes, from `low` to `high`."""
+    def real(self, name: str, low: float, high: float, *, log: bool) -> float:
+        """Return the number of `name` the trial takes, from `low` to `high`.
+
+        With `log`, it is drawn on the scale of its logarithm.
+        """
         return self._trial.suggest_float(name, low, high, log=log)
 
     def categorical(self, name, choices):
@@ -182,15 +188,16 @@ class _Trial:
         self._keep(attributes)
         self._study.tell(self._trial, score)
 
-    def fail(self, attributes=None, diverged=False):
-        """Keep `attributes` in the trial and end it failed, marked if it `diverged`.
+    def abandon(self) -> None:
+        """End the trial failed, its point asked again by the study's `requeue`."""
+        self._study.tell(self._trial, state=optuna.trial.TrialState.FAIL)
 
-        A failed trial that did not diverge, as one abandoned, is asked again by the
-        study's `requeue`; one that diverged, never.
+    def diverge(self, attributes: dict[str, Any]) -> None:
+        """Keep `attributes` in the trial, and end it failed and marked as diverged.
+
+        Its point is never asked again.
         """
-        self._keep(attributes or {})
-        if diverged:
-            self._keep({"diverged": True})
+        self._keep(attributes | {"diverged": True})
         self._study.tell(self._trial, state=optuna.trial.TrialState.FAIL)
 
     def _keep(self, attributes):

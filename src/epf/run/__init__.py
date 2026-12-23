@@ -1318,7 +1318,7 @@ def _tried(searcher, family, drawn, X, y, parts, seed):
 
 def _abandoned(trial):
     """Mark a trial that returned no result as failed in its study."""
-    trial.fail()
+    trial.abandon()
 
 
 def _save(found, lean, set_name):
