@@ -5,14 +5,6 @@ the rest is chosen here: each colour, width and opacity, what a dense layer beco
 size of a figure and of its panels, and the file a figure is saved to.
 """
 
-from epf.outside import matplotlib
-
-
-def _rgb(red, green, blue):
-    """Return the three channels' colour, from 0 to 255, in the figures' 0 to 1."""
-    return (red / 255, green / 255, blue / 255)
-
-
 # The font of all the text of the figures, the thesis's, and the one that replaces it
 # where it is not there, which is meant to have its sizes: the text measured with it
 # fits the same when the thesis sets it in the first.
@@ -38,20 +30,21 @@ _MM_PER_INCH = 25.4
 # bar or a layer of more than `_DENSE_POINTS` points.
 _DPI = 300
 
-TEXT_COLOUR = _rgb(0, 0, 0)
-_BACKGROUND = _rgb(255, 255, 255)
+# Each colour is its red, its green and its blue, from 0 to 1, written out of 255.
+TEXT_COLOUR = (0.0, 0.0, 0.0)
+_BACKGROUND = (1.0, 1.0, 1.0)
 
 # The colour of the comparison benchmarks, the floor and the copies: a grey, dark enough
 # for the shades of the copies still to show.
-_BENCHMARK_COLOUR = _rgb(64, 64, 64)
+_BENCHMARK_COLOUR = (64 / 255, 64 / 255, 64 / 255)
 
 # The colour of each model. Its families take shades of it, in the order the model makes
 # them, each `_SHADE` closer to white than the previous one; those of a model of
 # another's colour follow the shades of the other's.
 _MODEL_COLOURS = {
-    "dnn": _rgb(106, 66, 140),
-    "elastic_net": _rgb(66, 131, 95),
-    "lightgbm": _rgb(171, 97, 37),
+    "dnn": (106 / 255, 66 / 255, 140 / 255),
+    "elastic_net": (66 / 255, 131 / 255, 95 / 255),
+    "lightgbm": (171 / 255, 97 / 255, 37 / 255),
     "floor": _BENCHMARK_COLOUR,
     "naive": _BENCHMARK_COLOUR,
 }
@@ -60,38 +53,37 @@ _SHADE = 0.32
 # The colour of all that is not a family's, like the dataset's series, the UPC blue of
 # the style guide of its websites, and the one that marks some chosen points on it,
 # darker so that they are told apart by lightness too.
-OTHER_COLOUR = _rgb(0, 123, 192)
-MARK_COLOUR = _rgb(120, 20, 20)
+OTHER_COLOUR = (0.0, 123 / 255, 192 / 255)
+MARK_COLOUR = (120 / 255, 20 / 255, 20 / 255)
 
-# The scale of a count, from few to many: magma, perceptually uniform (Crameri,
-# Shephard and Heron, 2020), from its 0.85, light, to its black, so that a small count
-# shows on white. The figures take it by its name.
-_SCALE = matplotlib.scale("count", matplotlib.sampled("magma", 0.85, 0, 256))
+# The scale of a count, from few to many, by the name the figures take it by: magma,
+# perceptually uniform (Crameri, Shephard and Heron, 2020), sampled from its 0.85,
+# light, to its black, so that a small count shows on white.
+_COUNT_SCALE = "count"
+_COUNT_SAMPLED = ("magma", 0.85, 0, 256)
 
-# The scale of a series' value at the points it paints, from low to high: the red and
-# blue of SHAP's beeswarm (Lundberg and Lee, 2017), taken at five points, because the
-# figures do not import shap.
-VALUE_SCALE = matplotlib.scale(
-    "value",
-    [
-        _rgb(0, 139, 251),
-        _rgb(75, 99, 227),
-        _rgb(156, 35, 173),
-        _rgb(224, 0, 133),
-        _rgb(255, 0, 81),
-    ],
-)
+# The scale of a series' value at the points it paints, from low to high, by its name:
+# the red and blue of SHAP's beeswarm (Lundberg and Lee, 2017), taken at five points,
+# because the figures do not import shap.
+VALUE_SCALE = "value"
+_VALUE_COLOURS = [
+    (0.0, 139 / 255, 251 / 255),
+    (75 / 255, 99 / 255, 227 / 255),
+    (156 / 255, 35 / 255, 173 / 255),
+    (224 / 255, 0.0, 133 / 255),
+    (1.0, 0.0, 81 / 255),
+]
 
 # The grey the shades of a legend that crosses families come from, like that of a
 # weighting, where a family's colour would be read as that family.
-_LEGEND_GREY = _rgb(91, 91, 91)
+_LEGEND_GREY = (91 / 255, 91 / 255, 91 / 255)
 
 # Thicknesses and lengths in points, and opacities from 0 to 1, which replace that of an
 # rgba colour. A reference line is one that is no data, like a fit, a zero or a cut
 # between periods.
 _LINE_WIDTH = 0.75
 _REFERENCE_WIDTH = 0.5
-REFERENCE_COLOUR = _rgb(0, 0, 0)
+REFERENCE_COLOUR = (0.0, 0.0, 0.0)
 _REFERENCE_PATTERN = "dashed"
 MARKER_SIZE = 2
 POINT_OPACITY = 0.5
@@ -108,13 +100,13 @@ _ROW_PANEL_FRAME = 16
 # `_GRID_AXIS`, "x", "y" or "both".
 _GRID_SHOWN = True
 _GRID_AXIS = "both"
-_GRID_COLOUR = _rgb(221, 221, 221)
+_GRID_COLOUR = (221 / 255, 221 / 255, 221 / 255)
 _GRID_WIDTH = 0.3
 _GRID_PATTERN = "solid"
 
 # The sides of the frame that are drawn.
 _FRAME_SIDES = ("left", "bottom")
-_FRAME_COLOUR = _rgb(0, 0, 0)
+_FRAME_COLOUR = (0.0, 0.0, 0.0)
 _FRAME_WIDTH = 0.5
 
 # `_TICK_DIRECTION`, "out", "in" or "inout".
@@ -149,7 +141,7 @@ _DECIMAL_SEPARATOR = ","
 _THOUSANDS_SEPARATOR = "."
 
 # The look of every figure, made of the variables above, by the name `matplotlib.styled`
-# takes it by: whoever imports this module already has it.
+# takes it by.
 _STYLE = {
     "font": [_FONT, _FALLBACK_FONT],
     "text_colour": TEXT_COLOUR,
@@ -166,7 +158,7 @@ _STYLE = {
     "formula_font": _FONT,
     # Each number in full, without a common offset at the end of the axis.
     "common_offset": False,
-    "scale": _SCALE,
+    "scale": _COUNT_SCALE,
     "line_width": _LINE_WIDTH,
     "dot_size": MARKER_SIZE,
     "grid": _GRID_SHOWN,
@@ -184,7 +176,6 @@ _STYLE = {
     # The panels aligned with one another.
     "panel_gap": _PANEL_GAP / _MM_PER_INCH,
 }
-matplotlib.styled(**_STYLE)
 
 # How a reference line is drawn.
 REFERENCE_LINE = {
@@ -194,9 +185,33 @@ REFERENCE_LINE = {
 }
 
 
-def _size(height):
-    """Return in inches the size of a figure of `_WIDTH` mm and `height` mm high."""
-    return (_WIDTH / _MM_PER_INCH, height / _MM_PER_INCH)
+def _drawing(
+    rows: int,
+    columns: int,
+    height: float,
+    count: int,
+    *,
+    shared_x: bool,
+    shared_y: bool,
+):
+    """Return a figure of `count` panels in a grid, `height` mm high, with the look.
+
+    The panels share the numbers of the horizontal axis, `shared_x`, or of the vertical,
+    `shared_y`.
+    """
+    from epf.outside import matplotlib
+
+    matplotlib.scale(_COUNT_SCALE, matplotlib.sampled(*_COUNT_SAMPLED))
+    matplotlib.scale(VALUE_SCALE, _VALUE_COLOURS)
+    matplotlib.styled(**_STYLE)
+    return matplotlib.drawing(
+        rows,
+        columns,
+        (_WIDTH / _MM_PER_INCH, height / _MM_PER_INCH),
+        count,
+        shared_x=shared_x,
+        shared_y=shared_y,
+    )
 
 
 def _lighter(colour, number):
@@ -333,13 +348,8 @@ def canvas(rows: int, columns: int, height: float, *, shared_y: bool):
     The panels share the numbers of the vertical axis if `shared_y`, and never those of
     the horizontal.
     """
-    return matplotlib.drawing(
-        rows,
-        columns,
-        _size(height),
-        rows * columns,
-        shared_x=False,
-        shared_y=shared_y,
+    return _drawing(
+        rows, columns, height, rows * columns, shared_x=False, shared_y=shared_y
     )
 
 
@@ -355,18 +365,12 @@ def panel_grid(
     import math
 
     rows = math.ceil(count / per_row)
-    return matplotlib.drawing(
-        rows,
-        per_row,
-        _size(rows * _WIDTH / per_row * aspect),
-        count,
-        shared_x=shared_x,
-        shared_y=shared_y,
-    )
+    height = rows * _WIDTH / per_row * aspect
+    return _drawing(rows, per_row, height, count, shared_x=shared_x, shared_y=shared_y)
 
 
 def save(drawing, folder, name):
-    """Save a figure in `folder/<name>.svg` and close it.
+    """Save a figure in `folder/<name>.svg`.
 
     It puts the thesis's separators on the digits of the axes.
     """

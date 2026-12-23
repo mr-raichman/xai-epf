@@ -9,11 +9,6 @@ A size is in points, unless it says inches, and a pattern is `"solid"` or `"dash
 """
 
 import matplotlib as mpl
-
-# The engine without a window, chosen before `pyplot` is imported: whoever imports this
-# module has it chosen.
-mpl.use("Agg")
-import matplotlib.pyplot as plt
 from matplotlib.ticker import ScalarFormatter
 from numpy.typing import ArrayLike
 
@@ -89,7 +84,7 @@ def styled(
       direction is `"out"`, `"in"` or `"inout"`.
     - `panel_gap`: the room around each panel, in inches; the panels are aligned.
     """
-    plt.rcParams.update(
+    mpl.rcParams.update(
         {
             "font.family": font,
             "text.color": text_colour,
@@ -155,14 +150,14 @@ def sampled(name, start, stop, steps):
 
 
 def scale(name, colours):
-    """Make the scale of `colours`, from the first to the last, and return its `name`.
+    """Make the scale of `colours`, from the first to the last, which a mark names.
 
-    A mark takes it by its name.
+    One already made with the same name stays as it is.
     """
     from matplotlib.colors import LinearSegmentedColormap
 
-    mpl.colormaps.register(LinearSegmentedColormap.from_list(name, colours))
-    return name
+    if name not in mpl.colormaps:
+        mpl.colormaps.register(LinearSegmentedColormap.from_list(name, colours))
 
 
 def drawing(
@@ -180,13 +175,12 @@ def drawing(
     horizontal axis if `shared_x`, and on the vertical if `shared_y`, and the numbers
     of a shared axis are left only to the bottom row, or the first column.
     """
-    figure, grid = plt.subplots(
-        rows,
-        columns,
-        figsize=size,
-        squeeze=False,
-        sharex=shared_x,
-        sharey=shared_y,
+    # Not `pyplot`, which keeps each figure until it is closed and may open a window.
+    from matplotlib.figure import Figure
+
+    figure = Figure(figsize=size)
+    grid = figure.subplots(
+        rows, columns, squeeze=False, sharex=shared_x, sharey=shared_y
     )
     for axes in grid.flat[count:]:
         axes.set_visible(False)
@@ -281,7 +275,7 @@ class _Drawing:
         )
 
     def save(self, path, written):
-        """Save the drawing to the file `path`, as SVG, and close it.
+        """Save the drawing to the file `path`, as SVG.
 
         The numbers of the axes of numbers are written as `written` does, as are those
         of a colour bar; an axis of dates or of names has its own format.
@@ -291,7 +285,6 @@ class _Drawing:
             if type(axis.get_major_formatter()) is ScalarFormatter:
                 axis.set_major_formatter(_Numbers(written))
         self._figure.savefig(path)
-        plt.close(self._figure)
 
 
 class _Panel:
