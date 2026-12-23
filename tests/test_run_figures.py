@@ -3,7 +3,7 @@ import types
 
 import pytest
 
-from epf import Refusal, paths
+from epf import Refusal, cli, paths
 from epf.run import figures, tables
 
 MINUTE = datetime.datetime(2026, 10, 22, 14, 30)
@@ -24,7 +24,7 @@ def test_each_kind_draws_its_own_run(kinds):
     for smoke in (False, True):
         paths.next_run(smoke, "WITH_PRICE", MINUTE).mkdir(parents=True)
     for smoke in (False, True):
-        figures.main(types.SimpleNamespace(smoke=smoke, set_name="WITH_PRICE"))
+        cli._do_figures(types.SimpleNamespace(smoke=smoke, set_name="WITH_PRICE"))
     assert kinds == [
         paths.next_run(smoke, "WITH_PRICE", MINUTE) for smoke in (False, True)
     ]
@@ -32,7 +32,7 @@ def test_each_kind_draws_its_own_run(kinds):
 
 def test_no_run_is_refused(kinds):
     with pytest.raises(Refusal, match="^no hi ha cap passada de mesura a "):
-        figures.main(types.SimpleNamespace(smoke=False, set_name="WITH_PRICE"))
+        cli._do_figures(types.SimpleNamespace(smoke=False, set_name="WITH_PRICE"))
     assert not kinds
 
 

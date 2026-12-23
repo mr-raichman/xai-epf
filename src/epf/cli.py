@@ -37,9 +37,24 @@ def _do_run(arguments):
 
 
 def _do_figures(arguments):
-    import epf.run.figures
+    """Dibuixa de nou les figures de la passada del seu tipus, la comanda `epf figures`.
 
-    epf.run.figures.main(arguments)
+    De mesura, o d'assaig amb `--smoke`, de l'information set `--set`, i de les
+    seves famílies completes. Refusa un information set que no existeix i que no hi
+    hagi cap passada.
+    """
+    from epf import information, paths
+    from epf.run.figures import draw
+
+    set_name = information.resolved(arguments.set_name).name
+    found = paths.named_runs(arguments.smoke, set_name)
+    if not found:
+        kind = "d'assaig" if arguments.smoke else "de mesura"
+        runs = paths.relative(paths.runs(arguments.smoke, set_name))
+        raise Refusal(f"no hi ha cap passada {kind} a {runs}/")
+    where = found[-1]
+    tell(f"Passada {where.name}\n")
+    draw(where)
 
 
 def _do_start(arguments):
