@@ -65,18 +65,18 @@ def made_otherwise(study, columns, built, seed, searcher, matrices):
     """
     made = study.attributes()
     if made.get("made_on") != _made_on(columns, built, seed):
-        return "sobre altres files"
+        return "on other rows"
     if made.get("space") != writable.plain(searcher.space):
-        return "sobre un altre espai"
+        return "on another space"
     if made.get("fixed") != writable.plain(searcher.fixed):
-        return "amb uns altres números fixos"
+        return "with other fixed numbers"
     if made.get("PROJECT_SEED") != PROJECT_SEED:
-        return "amb una altra PROJECT_SEED"
+        return "with another PROJECT_SEED"
     found = {
         one.attributes.get("matrices") for one in study.completed() + study.diverged()
     }
     if found - {matrices}:
-        return "sobre unes altres matrius"
+        return "on other matrices"
     return None
 
 
@@ -100,7 +100,7 @@ def opened(store, family, searcher, seed, columns, built, matrices):
         study.keep("PROJECT_SEED", PROJECT_SEED)
     why = made_otherwise(study, columns, built, seed, searcher, matrices)
     if why:
-        raise Refusal(f"el study es va fer {why}; esborrar {paths.relative(store)}")
+        raise Refusal(f"the study was made {why}; delete {paths.relative(store)}")
     if searcher.grid is not None:
         study.requeue()
     return study

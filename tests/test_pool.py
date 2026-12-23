@@ -88,9 +88,9 @@ def test_a_refusal_in_a_task_is_its_message_alone(tmp_path):
 
     block, log = Shown(), tmp_path / "workers.log"
     pool.done([(("a", 0, "fit", 2), run._named, (["cap"],))], 1, 1, log, block)
-    assert block.failed[0][2].startswith('"cap" no és cap família')
+    assert block.failed[0][2].startswith('"cap" is no family')
     written = log.read_text(encoding="utf-8")
-    assert 'a seed 0 fit 2 ha fallat: "cap" no és cap família' in written
+    assert 'a seed 0 fit 2 ha fallat: "cap" is no family' in written
     assert "Traceback" not in written
 
 

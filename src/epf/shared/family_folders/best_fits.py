@@ -24,8 +24,8 @@ def best_fits(where, complete):
                 days = model["days_test"]
                 if model["predicted"].size != len(days) * HOURS_PER_DAY:
                     raise ValueError(
-                        f"{paths.relative(path)}: {model['predicted'].size} files per "
-                        f"a {len(days)} dies de prova"
+                        f"{paths.relative(path)}: {model['predicted'].size} rows for "
+                        f"{len(days)} test days"
                     )
                 found[family][seed] = {
                     "days": days,

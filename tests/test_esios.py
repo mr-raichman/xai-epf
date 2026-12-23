@@ -107,7 +107,7 @@ def test_spring_inserts_the_missing_hour():
 
 
 def test_a_value_off_the_hour_is_refused_rather_than_dropped():
-    with pytest.raises(Refusal, match="fora de l'hora"):
+    with pytest.raises(Refusal, match="off the hour"):
         hourly(QUARTERS)
 
 
@@ -115,7 +115,7 @@ def test_two_values_at_one_instant_are_refused_rather_than_summed():
     repeated = NUCLEAR + [
         {"datetime": "2024-03-09T01:00:00.000+01:00", "value": 1063.9}
     ]
-    with pytest.raises(Refusal, match="més d'un valor"):
+    with pytest.raises(Refusal, match="more than one value"):
         hourly(repeated)
 
 
@@ -188,7 +188,7 @@ def test_a_year_missing_from_a_download_is_refused(tmp_path):
     for year in (2018, 2020):
         (tmp_path / f"{year}.json").write_text("{}", encoding="utf-8")
     span = (datetime.date(2018, 12, 25), datetime.date(2020, 9, 28))
-    with pytest.raises(Refusal, match="^falta 1 any a .*, 2019; baixar amb "):
+    with pytest.raises(Refusal, match="^1 year missing in .*, 2019; download with "):
         files(tmp_path, span)
     (tmp_path / "2019.json").write_text("{}", encoding="utf-8")
     assert [path.stem for path in files(tmp_path, span)] == ["2018", "2019", "2020"]

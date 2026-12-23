@@ -48,7 +48,7 @@ def test_a_forecast_served_for_another_geography_too_is_refused():
         {"datetime": "2024-03-05T00:00:00.000+01:00", "value": value, "geo_name": name}
         for value, name in ((25000.0, "Península"), (5000.0, "Portugal"))
     ]
-    with pytest.raises(Refusal, match="geografies"):
+    with pytest.raises(Refusal, match="geographies"):
         build._admissible(values, build._INDICATORS["demand_fcst_1775"])
 
 
@@ -81,5 +81,5 @@ def test_an_indicator_with_no_value_is_refused_by_name(tmp_path, monkeypatch):
                 json.dumps({"indicator": {"values": values if year == 2024 else []}}),
                 encoding="utf-8",
             )
-    with pytest.raises(Refusal, match="^l'indicador anchored no té cap valor$"):
+    with pytest.raises(Refusal, match="^the indicator anchored has no value$"):
         build._indicators(tmp_path)

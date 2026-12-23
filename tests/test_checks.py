@@ -28,12 +28,12 @@ def test_a_coherent_dataset_passes():
 def test_a_repeated_day_and_hour_is_refused():
     table = table_of()
     doubled = pd.concat([table, table.iloc[[30]]]).sort_index()
-    with pytest.raises(Refusal, match="repeteix un dia i una hora"):
+    with pytest.raises(Refusal, match="repeats a day and an hour"):
         _check(doubled, {"price": NONE})
 
 
 def test_unsorted_rows_are_refused():
-    with pytest.raises(Refusal, match="ordenades"):
+    with pytest.raises(Refusal, match="in order"):
         _check(table_of().iloc[::-1], {"price": NONE})
 
 
@@ -46,14 +46,14 @@ def test_a_day_missing_from_the_middle_is_refused_and_named():
 
 def test_a_day_without_its_24_hours_is_refused():
     table = table_of()
-    with pytest.raises(Refusal, match="1 dia sense 24 hores, el 2024-01-03"):
+    with pytest.raises(Refusal, match="1 day without 24 hours, 2024-01-03"):
         _check(table.drop(("2024-01-03", 23)), {"price": NONE})
 
 
 def test_one_absent_value_is_refused_and_its_series_named():
     table = table_of(names=("price", "demand_fcst"))
     table.iloc[50, 1] = None
-    with pytest.raises(Refusal, match="la sèrie demand_fcst té 1 valor absent"):
+    with pytest.raises(Refusal, match="the series demand_fcst has 1 absent value"):
         _check(table, {"price": NONE, "demand_fcst": NONE})
 
 

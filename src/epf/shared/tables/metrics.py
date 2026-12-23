@@ -361,8 +361,7 @@ def part_i_secondary(best, roles):
             copy = best[main][seed]
             if not np.array_equal(fit["days"], copy["days"]):
                 raise ValueError(
-                    f"{family} i {main} no tenen els mateixos dies de prova a la "
-                    f"seed {seed}"
+                    f"{family} and {main} do not have the same test days at seed {seed}"
                 )
             # Hyndman i Koehler (2006), i l'RMSSE de Hyndman i Athanasopoulos (2021).
             scaled = {
@@ -532,7 +531,7 @@ def part_i_tests(best):
         for fit in fits.values()
     }
     if len(ratios) > 1:
-        raise ValueError(f"les seeds tenen {len(ratios)} proporcions de setmanes")
+        raise ValueError(f"the seeds have {len(ratios)} ratios of weeks")
     (ratio,) = ratios
     for family, other in pairs:
         seeds = sorted(errors[family].keys() & errors[other].keys())

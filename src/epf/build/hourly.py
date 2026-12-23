@@ -22,18 +22,18 @@ def _repair_dst(hours):
     if len(hours) == HOURS_PER_DAY + 1:
         merged = statistics.mean(hours[_DST_HOUR : _DST_HOUR + 2])
         return hours[:_DST_HOUR] + [merged] + hours[_DST_HOUR + 2 :]
-    raise ValueError(f"un dia de {len(hours)} hores")
+    raise ValueError(f"a day of {len(hours)} hours")
 
 
 def _counted(instants, one, many):
-    """Torna `3 valors fora de l'hora en punt, el primer a 2019-05-01 08:15 UTC`.
+    """Torna `3 values off the hour, the first at 2019-05-01 08:15 UTC`.
 
     `instants` són en UTC, i `one` i `many` el nom en singular i en plural.
     """
     first = f"{instants[0]:%Y-%m-%d %H:%M} UTC"
     if len(instants) == 1:
-        return f"1 {one}, a {first}"
-    return f"{len(instants)} {many}, el primer a {first}"
+        return f"1 {one}, at {first}"
+    return f"{len(instants)} {many}, the first at {first}"
 
 
 def hourly(values, anchor=None):
@@ -63,16 +63,14 @@ def hourly(values, anchor=None):
     )
     off = instants[instants != instants.floor("h")]
     if len(off):
-        raise Refusal(
-            _counted(
-                off, "valor fora de l'hora en punt", "valors fora de l'hora en punt"
-            )
-        )
+        raise Refusal(_counted(off, "value off the hour", "values off the hour"))
     repeated = instants[instants.duplicated()]
     if len(repeated):
         raise Refusal(
             _counted(
-                repeated, "instant amb més d'un valor", "instants amb més d'un valor"
+                repeated,
+                "instant with more than one value",
+                "instants with more than one value",
             )
         )
     series = pd.Series([value["value"] for value in values], index=instants)

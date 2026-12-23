@@ -117,16 +117,16 @@ def chosen(smoke, read):
     if not smoke:
         return found
     if smoke not in _SMOKES:
-        raise Refusal(f"no existeix {smoke}")
+        raise Refusal(f"{smoke} does not exist")
     unread = [name for name in _SMOKES[smoke] if name not in read]
     if unread:
         changed = (
-            f"{unread[0]}, que cap comanda no llegeix d'una variant"
+            f"{unread[0]}, which no command reads from a variant"
             if len(unread) == 1
-            else f"{len(unread)} valors que cap comanda no llegeix d'una variant, el "
-            f"primer {unread[0]}"
+            else f"{len(unread)} values no command reads from a variant, the first "
+            f"{unread[0]}"
         )
         raise Refusal(
-            f"{smoke} canvia {changed}; els que en llegeixen: {', '.join(read)}"
+            f"{smoke} changes {changed}; those read from one: {', '.join(read)}"
         )
     return found | _SMOKES[smoke]

@@ -20,7 +20,7 @@ def test_a_variant_changing_a_value_no_command_reads_is_refused(monkeypatch, nam
     from epf import Refusal
 
     monkeypatch.setitem(parameters._SMOKES, "SMOKE_9", {"SEEDS": (0,), name: ()})
-    with pytest.raises(Refusal, match=f"SMOKE_9 canvia {name}, que cap comanda"):
+    with pytest.raises(Refusal, match=f"SMOKE_9 changes {name}, which no command"):
         parameters.chosen("SMOKE_9", run._READ)
 
 

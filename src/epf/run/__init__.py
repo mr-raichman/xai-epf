@@ -237,15 +237,15 @@ def _on_disk(smoke, values, searched, matrices, fingerprints):
             count = ""
             if path.is_dir():
                 files = sum(one.is_file() for one in path.rglob("*"))
-                count = _counted(files, "fitxer", "fitxers") + ", "
-            found.append(([path], f"{shown}: {count}no és cap passada"))
+                count = _counted(files, "file", "files") + ", "
+            found.append(([path], f"{shown}: {count}is not a pass"))
             continue
         otherwise = _otherwise(path, smoke, fingerprints)
         if otherwise is not None:
             found.append(([path], f"La passada {path.name} {otherwise}"))
             continue
         if _other_code(path, fingerprints):
-            shown += ", començada amb un altre codi"
+            shown += ", begun with different code"
         found.append(([path], "\n".join([shown, *_progress(path, values, readable)])))
     for family in searched:
         searcher = _searcher_of(family)
@@ -272,7 +272,7 @@ def _on_disk(smoke, values, searched, matrices, fingerprints):
                     [store] + ([kept] if kept.exists() else []),
                     f"{paths.relative(store)}: "
                     f"{_counted(study.count(), 'trial', 'trials')}, "
-                    f"es va fer {why}",
+                    f"made {why}",
                 )
             )
     return found
@@ -292,8 +292,8 @@ def _replaced(found, smoke, set_name):
     for path in every:
         if not path.exists() or not any(path.is_relative_to(root) for root in roots):
             raise ValueError(
-                f"{paths.relative(path)} ja no hi és, o no és a la carpeta de les "
-                "passades ni de les cerques del tipus"
+                f"{paths.relative(path)} is no longer there, or is not in the folder of "
+                "the passes or of the searches of the kind"
             )
     for path in every:
         if path.is_dir():
@@ -325,20 +325,18 @@ def _where(smoke, values, chosen, searched, matrices, fingerprints, answer):
     flag = f"--{answer}" if answer else None
     if flag is None and not sys.interactive():
         raise Refusal(
-            "sense terminal, no es pot preguntar si se substitueix el que hi ha en disc"
+            "without a terminal, whether what is on disk is replaced cannot be asked"
         )
-    replaced = _answered(
-        "Substituir el que hi ha en disc? [y/n] ", flag, answer == "replace"
-    )
+    replaced = _answered("Replace what is on disk? [y/n] ", flag, answer == "replace")
     if replaced:
         _replaced(found, smoke, set_name)
         return pass_names.next_run(smoke, set_name, datetime.datetime.now())
     latest = _continuable(smoke, set_name, chosen, fingerprints)
     if latest is None:
         raise Declined
-    other = " amb un altre codi" if _other_code(latest, fingerprints) else ""
+    other = " with different code" if _other_code(latest, fingerprints) else ""
     if not _answered(
-        f"Continuar la passada {latest.name}{other}? [y/n] ", flag, answer == "continue"
+        f"Continue the pass {latest.name}{other}? [y/n] ", flag, answer == "continue"
     ):
         raise Declined
     return latest
@@ -357,7 +355,7 @@ def _answered(question, flag, given):
     else:
         answer = _yes_or_no(question)
         if answer is None:
-            raise Refusal("sense resposta, es conserva el que hi ha en disc")
+            raise Refusal("no answer, what is on disk is kept")
     sys.tell()
     return answer
 
@@ -393,7 +391,7 @@ def _readable(chosen, matrices):
         plan = _trainer(family)[0]
         missing = [one for one in plan.get("reads", ()) if one not in columns]
         if missing:
-            said.append(f"{family}: no s'ajusta, sense {', '.join(missing)}")
+            said.append(f"{family}: not fitted, without {', '.join(missing)}")
         else:
             kept.append(family)
     return kept, said
@@ -412,8 +410,8 @@ def _said(deleted):
     days = (DEVELOPMENT[1] - DEVELOPMENT[0]).days + 1
     weeks = sum(why != NO_WHOLE_WEEK for why in deleted.values()) // DAYS_PER_WEEK
     lines = [
-        f"{_counted(len(deleted), 'dia suprimit', 'dies suprimits')} del període, "
-        f"{_counted(weeks, 'setmana', 'setmanes')} de {days // DAYS_PER_WEEK}"
+        f"{_counted(len(deleted), 'deleted day', 'deleted days')} of the period, "
+        f"{_counted(weeks, 'week', 'weeks')} of {days // DAYS_PER_WEEK}"
     ]
     stretches = []
     for day, why in deleted.items():
@@ -422,13 +420,13 @@ def _said(deleted):
         else:
             stretches.append([day, day, why])
     for first, last, why in stretches:
-        shown = f"{first}" if first == last else f"de {first} a {last}"
+        shown = f"{first}" if first == last else f"from {first} to {last}"
         if why == WEEK:
-            said = "la seva setmana"
+            said = "its week"
         elif why == NO_WHOLE_WEEK:
-            said = "cap setmana sencera"
+            said = "no whole week"
         else:
-            said = f"sense {', '.join(why)}"
+            said = f"without {', '.join(why)}"
         lines.append(f"{shown}: {said}")
     return lines
 
@@ -564,7 +562,7 @@ class _Run:
         recorded = {family: completion.recorded(where / family) for family in chosen}
         missing = {family: completion.missing(where / family) for family in chosen}
         self.block = _Block(
-            f"{'Continuant passada' if continued else 'Passada'} {where.name}",
+            f"{'Continuing pass' if continued else 'Pass'} {where.name}",
             {
                 family: {
                     seed: self._units(family, seed, recorded, missing)
@@ -764,9 +762,7 @@ def main(arguments):
     matrices = matrix.matrices(day_files.series(), information_set)
     chosen, skipped = _readable(_named(arguments.family), matrices)
     if not chosen:
-        raise Refusal(
-            f"cap família triada no es pot ajustar amb {information_set.name}"
-        )
+        raise Refusal(f"no chosen family can be fitted with {information_set.name}")
     fingerprints = pass_fingerprints.fingerprints(matrices)
     searched = _plans(chosen, values)[2]
     where = _where(
@@ -795,18 +791,18 @@ def main(arguments):
         tables.write(where, main_only=True)
         counted = _counted_failed(run.block.failed, families.EVERY)
         log = paths.relative(where / _WORKERS_LOG)
-        raise Refusal(f"la passada {where.name} no és acabada: {counted}; llegir {log}")
+        raise Refusal(f"the pass {where.name} is not finished: {counted}; read {log}")
     undone = run.undone()
     if undone:
         tables.write(where, main_only=True)
         # Sense cap seed fallada, només un error del codi hi deixa res per fer, i en
         # mostra el traceback.
         raise RuntimeError(
-            f"la passada {where.name} no és acabada i cap seed no ha fallat: "
+            f"the pass {where.name} is not finished and no seed failed: "
             + (
-                f"1 família no és completa, {undone[0]}"
+                f"1 family is not complete, {undone[0]}"
                 if len(undone) == 1
-                else f"{len(undone)} famílies no són completes, la primera {undone[0]}"
+                else f"{len(undone)} families are not complete, the first {undone[0]}"
             )
         )
     figures.draw(where)
@@ -827,10 +823,10 @@ def _named(names):
     unknown = [name for name in names if name not in MODELS and name not in EVERY]
     if unknown:
         quoted = ", ".join(f'"{name}"' for name in unknown)
-        verb = "és" if len(unknown) == 1 else "són"
+        verb = "is" if len(unknown) == 1 else "are"
         raise Refusal(
-            f"{quoted} no {verb} cap família ni cap model; les famílies: "
-            f"{', '.join(EVERY)}; els models: {', '.join(MODELS)}"
+            f"{quoted} {verb} no family or model; the families: "
+            f"{', '.join(EVERY)}; the models: {', '.join(MODELS)}"
         )
     wanted = {family for name in names for family in MODELS.get(name, (name,))}
     return [family for family in EVERY if family in wanted]
@@ -861,7 +857,7 @@ def _tally(done, total, word, digits=0):
 
 
 def _counted_failed(failed, order):
-    """Torna `2 seeds han fallat, la primera lightgbm seed 3`.
+    """Torna `2 seeds failed, the first lightgbm seed 3`.
 
     `failed` són les seeds fallades, `(família, seed)`, i la primera és en l'ordre de
     les famílies, `order`.
@@ -869,8 +865,8 @@ def _counted_failed(failed, order):
     family, seed = min(failed, key=lambda one: (order.index(one[0]), one[1]))
     first = f"{family} seed {seed}"
     if len(failed) == 1:
-        return f"1 seed ha fallat, {first}"
-    return f"{len(failed)} seeds han fallat, la primera {first}"
+        return f"1 seed failed, {first}"
+    return f"{len(failed)} seeds failed, the first {first}"
 
 
 def _aligned(columns):
@@ -974,7 +970,7 @@ class _Block:
         """Compta una seed fallada, la primera vegada, amb el seu missatge."""
         if not self.stopped(family, seed):
             self.failed.append((family, seed))
-            line = f"error: {family} seed {seed} ha fallat: {message}"
+            line = f"error: {family} seed {seed} failed: {message}"
             if self.live:
                 # A sobre de les famílies, i ja no es torna a escriure: hi pot ocupar
                 # tantes files com li calguin.
@@ -1045,7 +1041,7 @@ class _Block:
                 line = f"{line:<{longest}}    {_WORKER * self.working[family]}"
             count = sum(failed == family for failed, _ in self.failed)
             if count:
-                line += f", {count} {'ha' if count == 1 else 'han'} fallat"
+                line += f", {count} failed"
             lines.append(line)
         return lines
 
@@ -1232,8 +1228,8 @@ class _Search:
             return None
         count = len(self.studies[family, seed].diverged())
         if count == 1:
-            return "el seu trial ha divergit"
-        return f"els seus {count} trials han divergit"
+            return "its trial diverged"
+        return f"its {count} trials diverged"
 
     def counts(self, family, seed):
         """Torna els trials d'una seed i els que ja té, `(trials, fets)`."""

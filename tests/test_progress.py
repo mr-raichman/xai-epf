@@ -3,10 +3,10 @@ from epf import run
 
 def test_the_failed_seeds_are_counted_and_the_first_named_in_the_families_order():
     order = ["lightgbm", "dnn"]
-    assert run._counted_failed([("dnn", 1)], order) == "1 seed ha fallat, dnn seed 1"
+    assert run._counted_failed([("dnn", 1)], order) == "1 seed failed, dnn seed 1"
     assert (
         run._counted_failed([("dnn", 0), ("lightgbm", 5), ("lightgbm", 3)], order)
-        == "3 seeds han fallat, la primera lightgbm seed 3"
+        == "3 seeds failed, the first lightgbm seed 3"
     )
 
 
@@ -15,7 +15,7 @@ def test_the_block_aligns_its_families_trials_and_fits():
     trials = [50, 50, 50, 50, 12, 0, 0, 0, 0, 0]
     fits = [1, 1, 1, 0, 0, 0, 0, 0, 0, 0]
     block = run._Block(
-        "Passada 2026-11-02_14-30",
+        "Pass 2026-11-02_14-30",
         {
             "dnn": {
                 seed: {"trial": (50, trials[seed]), "fit": (1, fits[seed])}
@@ -42,7 +42,7 @@ def test_a_seed_is_done_at_its_last_fit_and_its_plan_sets_its_fits(capsys):
     Una família que es cerca només per a una altra acaba als seus trials.
     """
     block = run._Block(
-        "Passada",
+        "Pass",
         {
             "lightgbm": {0: {"trial": (2, 0), "fit": (10, 0)}},
             "elastic_net": {0: {"trial": (2, 0)}},
@@ -55,7 +55,7 @@ def test_a_seed_is_done_at_its_last_fit_and_its_plan_sets_its_fits(capsys):
     assert block._count("lightgbm") == "0/1 seed    2/2 trials    0/1 fit"
     block.advance("lightgbm", 0, "fit")
     assert capsys.readouterr().err.splitlines() == [
-        "Passada",
+        "Pass",
         "",
         "elastic_net: 1/1 seed    2/2 trials",
         "lightgbm: 1/1 seed    2/2 trials    1/1 fit",
@@ -67,9 +67,7 @@ def test_a_seed_fails_once_and_its_other_units_with_it(capsys):
 
     Comptada a cada una, una sola seed fallada en diria dues.
     """
-    block = run._Block(
-        "Passada", {"lightgbm": {0: {"fit": (2, 0)}, 1: {"fit": (2, 0)}}}
-    )
+    block = run._Block("Pass", {"lightgbm": {0: {"fit": (2, 0)}, 1: {"fit": (2, 0)}}})
     for _ in range(4):
         block.start("lightgbm")
     block.advance("lightgbm", 0, "fit")
@@ -80,10 +78,10 @@ def test_a_seed_fails_once_and_its_other_units_with_it(capsys):
     assert block.failed == [("lightgbm", 1)]
     assert block.stopped("lightgbm", 1) and not block.stopped("lightgbm", 0)
     assert capsys.readouterr().err.splitlines() == [
-        "Passada",
+        "Pass",
         "",
         "lightgbm: 1/2 seeds    2/4 fits",
-        "error: lightgbm seed 1 ha fallat: la primera",
+        "error: lightgbm seed 1 failed: la primera",
     ]
 
 
@@ -92,7 +90,7 @@ def test_a_live_line_is_cut_to_one_row_of_the_terminal():
 
     Es partia en dues files, i el cursor en pujava una per línia.
     """
-    line = "error: lightgbm seed 3 ha fallat: " + "x" * 100
+    line = "error: lightgbm seed 3 failed: " + "x" * 100
     assert run._cut(line, 80) == line[:76] + "..."
     assert len(run._cut(line, 80)) == 79
     assert run._cut("ValueError: una\nque en té dues", 80) == "ValueError: una..."

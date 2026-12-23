@@ -35,7 +35,7 @@ def test_each_kind_draws_its_own_run(kinds):
 
 
 def test_no_run_is_refused(kinds):
-    with pytest.raises(Refusal, match="^no hi ha cap passada de mesura a "):
+    with pytest.raises(Refusal, match="^no measurement pass in "):
         cli._do_figures(types.SimpleNamespace(smoke=False, set_name="WITH_PRICE"))
     assert not kinds
 
@@ -94,5 +94,5 @@ def test_a_folder_of_no_family_is_left_out_of_the_figures(tmp_path, monkeypatch)
 
 def test_a_run_with_no_complete_family_is_refused(tmp_path):
     _family(tmp_path, "naive_previous_day", saved=(0,))
-    with pytest.raises(Refusal, match="no té cap família completa$"):
+    with pytest.raises(Refusal, match="has no complete family$"):
         figures.draw(tmp_path)

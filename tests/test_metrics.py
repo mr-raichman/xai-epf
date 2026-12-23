@@ -311,5 +311,5 @@ def test_each_pair_is_tested_both_ways_by_dm_once_by_the_t_test():
     assert not _secondary(rows, "error_correlation", "naive_previous_week")
     assert [row.get("seed") for row in rows if row["measure"] == "t_test"] == [None]
     best["lightgbm"][1]["days_validation"] = best["lightgbm"][1]["days_validation"][:0]
-    with pytest.raises(ValueError, match="proporcions de setmanes"):
+    with pytest.raises(ValueError, match="ratios of weeks"):
         part_i_tests(best)

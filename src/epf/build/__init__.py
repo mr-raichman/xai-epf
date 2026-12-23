@@ -121,29 +121,27 @@ def download():
 
     if not any(esios.missing(paths.DOWNLOADS / name, _SPAN) for name in _INDICATORS):
         sys.tell(
-            f"Els {len(_INDICATORS)} indicadors ja estan baixats de {_SPAN[0]} a "
-            f"{_SPAN[1]}"
+            f"The {len(_INDICATORS)} indicators are already downloaded from {_SPAN[0]} "
+            f"to {_SPAN[1]}"
         )
         return
     key = _api_key("ESIOS_KEY")
-    sys.tell("Baixant les dades d'ESIOS")
+    sys.tell("Downloading the data from ESIOS")
     sys.tell()
     refused = []
     for name, indicator in _INDICATORS.items():
         written, failed = _fetch(indicator, paths.DOWNLOADS / name, _SPAN, key)
         for path, status in failed:
-            sys.tell(
-                f"error: no s'ha pogut baixar {paths.relative(path)}: HTTP {status}"
-            )
-        files = "fitxer baixat" if written == 1 else "fitxers baixats"
+            sys.tell(f"error: could not download {paths.relative(path)}: HTTP {status}")
+        files = "file downloaded" if written == 1 else "files downloaded"
         sys.tell(f"{name}: {written} {files}")
         refused += [path for path, _ in failed]
     if refused:
         first = paths.relative(refused[0])
         raise Refusal(
-            f"no s'ha pogut baixar 1 fitxer, {first}"
+            f"could not download 1 file, {first}"
             if len(refused) == 1
-            else f"no s'han pogut baixar {len(refused)} fitxers, el primer {first}"
+            else f"could not download {len(refused)} files, the first {first}"
         )
 
 
@@ -164,18 +162,18 @@ def _indicators(directory):
         try:
             values = _admissible(_values(found), indicator)
         except Refusal as refusal:
-            raise Refusal(f"l'indicador {name} té {refusal}") from None
+            raise Refusal(f"the indicator {name} has {refusal}") from None
         # Sense cap valor, un indicador ancorat no tindria els zeros de l'àncora, i un
         # que no ho és faria fallar `_series`.
         if not values:
-            raise Refusal(f"l'indicador {name} no té cap valor")
+            raise Refusal(f"the indicator {name} has no value")
         if name in anchors:
             published[name] = _published_instants(values)
         anchor = published[indicator.anchor] if indicator.anchor else None
         try:
             frames[name] = hourly.hourly(values, anchor)
         except Refusal as refusal:
-            raise Refusal(f"l'indicador {name} té {refusal}") from None
+            raise Refusal(f"the indicator {name} has {refusal}") from None
         read += found
     return frames, read
 
@@ -296,10 +294,10 @@ def _check(table, gaps):
     """
 
     def refused(detail):
-        return Refusal(f"el dataset no és coherent: {detail}")
+        return Refusal(f"the dataset is not consistent: {detail}")
 
     def counted(count, one, many, first=None):
-        """Torna `3 dies sense 24 hores, el primer 2020-03-29`, en singular o en plural.
+        """Torna `3 days without 24 hours, the first 2020-03-29`, en singular o en plural.
 
         `one` i `many` són el nom en singular i en plural, i sense `first` no en diu el
         primer.
@@ -307,7 +305,7 @@ def _check(table, gaps):
         found = f"1 {one}" if count == 1 else f"{count} {many}"
         if first is None:
             return found
-        return f"{found}, el {first}" if count == 1 else f"{found}, el primer {first}"
+        return f"{found}, {first}" if count == 1 else f"{found}, the first {first}"
 
     days = pd.to_datetime(table.index.get_level_values(0), format="%Y-%m-%d")
     hours = table.index.get_level_values(1)
@@ -316,29 +314,29 @@ def _check(table, gaps):
         raise refused(
             counted(
                 repeated,
-                "fila repeteix un dia i una hora",
-                "files repeteixen un dia i una hora",
+                "row repeats a day and an hour",
+                "rows repeat a day and an hour",
             )
         )
     if not table.index.is_monotonic_increasing:
-        raise refused("les files no estan ordenades")
+        raise refused("the rows are not in order")
     present = days.unique()
     missing = pd.date_range(present[0], present[-1], freq="D").difference(present)
     if len(missing):
-        span = f"de {present[0].date()} a {present[-1].date()}"
+        span = f"from {present[0].date()} to {present[-1].date()}"
         raise refused(
             counted(
                 len(missing),
-                f"dia sense cap fila {span}",
-                f"dies sense cap fila {span}",
+                f"day with no row {span}",
+                f"days with no row {span}",
                 missing[0].date(),
             )
         )
     outside = int((~np.isin(hours, np.arange(HOURS_PER_DAY))).sum())
     if outside:
-        wrong_hour = f"una hora fora de 0 a {HOURS_PER_DAY - 1}"
+        wrong_hour = f"an hour outside 0 to {HOURS_PER_DAY - 1}"
         raise refused(
-            counted(outside, f"fila amb {wrong_hour}", f"files amb {wrong_hour}")
+            counted(outside, f"row with {wrong_hour}", f"rows with {wrong_hour}")
         )
     counts = days.value_counts()
     short = counts.index[counts != HOURS_PER_DAY].sort_values()
@@ -346,8 +344,8 @@ def _check(table, gaps):
         raise refused(
             counted(
                 len(short),
-                f"dia sense {HOURS_PER_DAY} hores",
-                f"dies sense {HOURS_PER_DAY} hores",
+                f"day without {HOURS_PER_DAY} hours",
+                f"days without {HOURS_PER_DAY} hours",
                 short[0].date(),
             )
         )
@@ -357,15 +355,15 @@ def _check(table, gaps):
         values = table[name].to_numpy()
         found = np.flatnonzero(~np.isnan(values))
         if not len(found):
-            raise refused(f"la sèrie {name} no té cap valor")
+            raise refused(f"the series {name} has no value")
         span = (days >= days[found[0]]) & (days <= days[found[-1]])
         absent = instants[span & np.isnan(values)].difference(gaps[name])
         if len(absent):
             moment = f"{absent[0]:%Y-%m-%d %H:%M}"
             raise refused(
-                f"la sèrie {name} té 1 valor absent, a {moment}"
+                f"the series {name} has 1 absent value, at {moment}"
                 if len(absent) == 1
-                else f"la sèrie {name} té {len(absent)} valors absents, el primer a "
+                else f"the series {name} has {len(absent)} absent values, the first at "
                 f"{moment}"
             )
 
@@ -381,13 +379,13 @@ def _api_key(name, path=KEYS):
         lines = path.read_text(encoding="utf-8").splitlines()
     except FileNotFoundError:
         raise Refusal(
-            f"no existeix {relative(path)}; crear amb la línia {name}=<clau>"
+            f"{relative(path)} does not exist; create it with the line {name}=<key>"
         ) from None
     for line in lines:
         found, separator, value = line.partition("=")
         if separator and found.strip() == name and value.strip():
             return value.strip()
-    raise Refusal(f"{relative(path)} no té la línia {name}=<clau>")
+    raise Refusal(f"{relative(path)} has no line {name}=<key>")
 
 
 def _fetch(indicator, folder, span, key):
@@ -430,7 +428,7 @@ def _admissible(values, indicator):
         others = {value["geo_name"] for value in values} - {indicator.geography}
         if others:
             raise Refusal(
-                f"altres geografies a més de {indicator.geography}: "
+                f"other geographies besides {indicator.geography}: "
                 f"{', '.join(sorted(others))}"
             )
     return [value for value in values if value["geo_name"] == indicator.geography]

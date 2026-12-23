@@ -329,7 +329,7 @@ def test_a_failed_trial_stops_its_seed_and_a_continuation_replaces_it(fake):
     fake.failing = {("first", 1, "trial"): RuntimeError}
     with pytest.raises(
         Refusal,
-        match=f"^la passada {_name()} no és acabada: 1 seed ha fallat, first seed 1; "
+        match=f"^the pass {_name()} is not finished: 1 seed failed, first seed 1; "
         f"llegir .*/{_name()}/workers.log$",
     ):
         fake.main()
@@ -386,7 +386,7 @@ def test_a_continued_run_asks_no_trial_in_place_of_a_diverged_one(fake):
     """Un trial abandonat es torna a demanar, però un que ha divergit ja compta."""
     fake.diverging = {("first", 0, 1)}
     fake.failing = {("second", 0, "fit"): RuntimeError}
-    with pytest.raises(Refusal, match="no és acabada"):
+    with pytest.raises(Refusal, match="is not finished"):
         fake.main()
     fake.failing = {}
     fake.calls.clear()
@@ -403,12 +403,12 @@ def test_a_seed_whose_every_trial_diverged_fails_and_the_others_finish(fake, cap
     fake.diverging = {("first", 1, 0)}
     with pytest.raises(
         Refusal,
-        match=f"^la passada {_name()} no és acabada: 1 seed ha fallat, first seed 1; "
+        match=f"^the pass {_name()} is not finished: 1 seed failed, first seed 1; "
         f"llegir .*/{_name()}/workers.log$",
     ):
         fake.main()
     shown = capsys.readouterr().err
-    assert "error: first seed 1 ha fallat: el seu trial ha divergit\n" in shown
+    assert "error: first seed 1 failed: its trial diverged\n" in shown
     assert {
         (family, seed) for kind, family, seed, _ in fake.calls if kind == "fit"
     } == {
@@ -434,7 +434,7 @@ def test_a_run_after_a_finished_one_asks_no_trial_and_fits_again(fake):
 def test_a_killed_run_is_continued_each_family_on_the_plan_it_recorded(fake, capsys):
     """Refet en continuar, el pla canviaria els números de les famílies que falten."""
     fake.failing = {("second", 0, "fit"): RuntimeError}
-    with pytest.raises(Refusal, match="no és acabada: 1 seed ha fallat"):
+    with pytest.raises(Refusal, match="is not finished: 1 seed failed"):
         fake.main()
     planned = _recorded("second")["configurations"]
     fake.failing = {}
@@ -447,8 +447,8 @@ def test_a_killed_run_is_continued_each_family_on_the_plan_it_recorded(fake, cap
     ]
     assert _recorded("second")["configurations"] == planned
     shown = capsys.readouterr().err
-    assert f"Passada {_name()}\n" in shown
-    assert f"Continuant passada {_name()}\n" in shown
+    assert f"Pass {_name()}\n" in shown
+    assert f"Continuing pass {_name()}\n" in shown
 
 
 def test_a_search_made_again_never_changes_a_recorded_plan(fake):
@@ -456,7 +456,7 @@ def test_a_search_made_again_never_changes_a_recorded_plan(fake):
     import shutil
 
     fake.failing = {("second", 0, "fit"): RuntimeError}
-    with pytest.raises(Refusal, match="no és acabada"):
+    with pytest.raises(Refusal, match="is not finished"):
         fake.main()
     planned = {
         family: _recorded(family)["configurations"] for family in ("first", "second")
@@ -479,13 +479,13 @@ def test_a_finished_run_kept_with_an_n_is_never_continued(fake, capsys):
     with pytest.raises(Declined):
         fake.main()
     assert len(fake.calls) == calls
-    assert "Continuar la passada" not in capsys.readouterr().err
+    assert "Continue the pass" not in capsys.readouterr().err
 
 
 def _failed_once(fake):
     """Fa una passada a la qual només falta l'ajust de `second` a la seed 0."""
     fake.failing = {("second", 0, "fit"): RuntimeError}
-    with pytest.raises(Refusal, match="no és acabada"):
+    with pytest.raises(Refusal, match="is not finished"):
         fake.main()
     fake.failing = {}
     fake.calls.clear()
@@ -502,10 +502,10 @@ def test_a_run_begun_with_other_code_is_asked_and_keeps_each_fits_code(fake, cap
     ]
     shown = capsys.readouterr().err
     assert (
-        f"{_name()}/, començada amb un altre codi\nfirst   2/2 seeds    4/4 fits\n"
+        f"{_name()}/, begun with different code\nfirst   2/2 seeds    4/4 fits\n"
         "second  1/2 seeds    1/2 fits\nthird   2/2 seeds    2/2 fits\n"
     ) in shown
-    assert f"Continuar la passada {_name()} amb un altre codi? [y/n] " in shown
+    assert f"Continue the pass {_name()} with different code? [y/n] " in shown
     assert _recorded("second")["codes"] == {"0": {"0": "editat"}, "1": {"0": "codi"}}
 
 
@@ -518,7 +518,7 @@ def test_continue_answers_the_question_on_other_code_without_a_terminal(
     fake.main(answer="continue")
     assert [(kind, family) for kind, family, *_ in fake.calls] == [("fit", "second")]
     assert (
-        f"Continuar la passada {_name()} amb un altre codi? [y/n] y (--continue)\n"
+        f"Continue the pass {_name()} with different code? [y/n] y (--continue)\n"
         in capsys.readouterr().err
     )
 
@@ -543,7 +543,7 @@ def test_a_run_recorded_without_each_fits_code_is_continued(fake):
 def test_a_smoke_run_is_never_continued_under_another_variant(fake, capsys):
     """Triar la variant editant `parameters.py` canviava el codi, que ho refusava."""
     fake.failing = {("second", 0, "fit"): RuntimeError}
-    with pytest.raises(Refusal, match="no és acabada"):
+    with pytest.raises(Refusal, match="is not finished"):
         fake.main()
     fake.failing = {}
     fake.typed("n\n")
@@ -587,7 +587,7 @@ def test_a_family_reading_a_search_none_makes_ends_in_an_error(fake, monkeypatch
     drawn = []
     monkeypatch.setattr(figures, "draw", drawn.append)
     fake.module.FAMILIES["second"]["searched_as"] = "absent"
-    with pytest.raises(RuntimeError, match="1 família no és completa, second$"):
+    with pytest.raises(RuntimeError, match="1 family is not complete, second$"):
         fake.main()
     assert not drawn
     assert (pass_names.next_run(True, SET, MINUTE) / number_files.PART_I_MAIN).exists()
@@ -595,7 +595,7 @@ def test_a_family_reading_a_search_none_makes_ends_in_an_error(fake, monkeypatch
 
 def test_a_fit_that_saves_no_file_is_not_taken_for_done(fake, monkeypatch):
     monkeypatch.setattr(fake.module, "train", lambda *arguments: None)
-    with pytest.raises(RuntimeError, match="3 famílies no són completes, la primera"):
+    with pytest.raises(RuntimeError, match="3 families are not complete, the first"):
         fake.main()
 
 
@@ -608,28 +608,28 @@ def test_a_task_after_an_edit_fails_its_seed(fake, monkeypatch, capsys):
         fake.fingerprints["code"] = "editat"
 
     monkeypatch.setattr(fake.module, "train", edited)
-    with pytest.raises(Refusal, match="no és acabada"):
+    with pytest.raises(Refusal, match="is not finished"):
         fake.main()
     shown = capsys.readouterr().err
-    assert "ha fallat: la passada es va començar amb un altre codi" in shown
+    assert "failed: la passada es va començar amb un altre codi" in shown
     assert len([call for call in fake.calls if call[0] == "fit"]) == 1
 
 
 def test_the_question_is_asked_again_until_y_or_n_in_either_case(fake, capsys):
     fake.failing = {("second", 0, "fit"): RuntimeError}
-    with pytest.raises(Refusal, match="no és acabada"):
+    with pytest.raises(Refusal, match="is not finished"):
         fake.main()
     fake.failing = {}
     fake.typed("x\nN\nY\n")
     fake.main()
     shown = capsys.readouterr().err
-    assert shown.count("Substituir el que hi ha en disc? [y/n] ") == 2
-    assert shown.count(f"Continuar la passada {_name()}? [y/n] ") == 1
+    assert shown.count("Replace what is on disk? [y/n] ") == 2
+    assert shown.count(f"Continue the pass {_name()}? [y/n] ") == 1
     assert (
         f"{_name()}/\nfirst   2/2 seeds    4/4 fits\nsecond  1/2 seeds    1/2 fits\n"
         "third   2/2 seeds    2/2 fits\n"
     ) in shown
-    assert f"Continuant passada {_name()}\n" in shown
+    assert f"Continuing pass {_name()}\n" in shown
 
 
 def test_a_study_made_otherwise_is_listed_and_goes_with_a_y(fake, capsys):
@@ -640,18 +640,15 @@ def test_a_study_made_otherwise_is_listed_and_goes_with_a_y(fake, capsys):
     fake.main()
     shown = capsys.readouterr().err
     for seed in (0, 1):
-        assert (
-            f"seed_{seed}.db: 4 trials, es va fer amb uns altres números fixos\n"
-            in shown
-        )
+        assert f"seed_{seed}.db: 4 trials, made with other fixed numbers\n" in shown
     assert [kind for kind, *_ in fake.calls].count("trial") == 8
 
 
 @pytest.mark.parametrize(
     "terminal_, typed, why",
     [
-        (False, "", "sense terminal, no es pot preguntar"),
-        (True, "", "sense resposta, es conserva el que hi ha en disc"),
+        (False, "", "without a terminal, whether what is on disk"),
+        (True, "", "no answer, what is on disk is kept"),
     ],
     ids=["sense terminal", "sense resposta"],
 )
@@ -688,7 +685,7 @@ def test_an_n_to_continuing_stops_and_fits_nothing(fake, code):
 
 def test_the_flags_answer_both_questions_without_a_terminal(fake, monkeypatch, capsys):
     fake.failing = {("second", 0, "fit"): RuntimeError}
-    with pytest.raises(Refusal, match="no és acabada"):
+    with pytest.raises(Refusal, match="is not finished"):
         fake.main()
     fake.failing = {}
     monkeypatch.setattr(outside_sys, "interactive", lambda: False)
@@ -701,16 +698,16 @@ def test_the_flags_answer_both_questions_without_a_terminal(fake, monkeypatch, c
     fake.main(answer="replace")
     assert [kind for kind, *_ in fake.calls] == ["fit"] * 8
     shown = capsys.readouterr().err
-    assert "Substituir el que hi ha en disc? [y/n] n (--continue)\n" in shown
-    assert f"Continuar la passada {_name()}? [y/n] y (--continue)\n" in shown
-    assert "Substituir el que hi ha en disc? [y/n] y (--replace)\n" in shown
+    assert "Replace what is on disk? [y/n] n (--continue)\n" in shown
+    assert f"Continue the pass {_name()}? [y/n] y (--continue)\n" in shown
+    assert "Replace what is on disk? [y/n] y (--replace)\n" in shown
 
 
 def test_a_run_whose_named_families_are_complete_is_not_offered_to_continue(
     fake, capsys
 ):
     fake.failing = {("second", 0, "fit"): RuntimeError}
-    with pytest.raises(Refusal, match="no és acabada"):
+    with pytest.raises(Refusal, match="is not finished"):
         fake.main()
     fake.failing = {}
     calls = len(fake.calls)
@@ -718,13 +715,13 @@ def test_a_run_whose_named_families_are_complete_is_not_offered_to_continue(
     with pytest.raises(Declined):
         fake.main(family=["third"])
     assert len(fake.calls) == calls
-    assert "Continuar la passada" not in capsys.readouterr().err
+    assert "Continue the pass" not in capsys.readouterr().err
 
 
 def test_a_run_with_a_failed_seed_leaves_the_others_numbers(fake):
     """Escrits només en dibuixar, una seed fallada deixava la passada sense números."""
     fake.failing = {("second", 0, "fit"): RuntimeError}
-    with pytest.raises(Refusal, match="no és acabada"):
+    with pytest.raises(Refusal, match="is not finished"):
         fake.main()
     path = pass_names.next_run(True, SET, MINUTE) / number_files.PART_I_MAIN
     rows = [row.split(",") for row in path.read_text(encoding="utf-8").splitlines()]
@@ -757,4 +754,4 @@ def test_a_family_whose_columns_the_set_lacks_is_left_out_and_said():
     built = types.SimpleNamespace(hourly=(rows, None))
     kept, said = run._readable(["floor", "naive_previous_day"], built)
     assert kept == ["naive_previous_day"]
-    assert said == ["floor: no s'ajusta, sense demand_fcst, wind_fcst, solar_fcst"]
+    assert said == ["floor: not fitted, without demand_fcst, wind_fcst, solar_fcst"]

@@ -13,15 +13,13 @@ def test_without_a_terminal_the_time_comes_once_after_a_blank_line(capsys):
 
     with cli._Clock():
         pass
-    assert _shown(capsys) == "Temps transcorregut: h:mm:ss\n\n"
+    assert _shown(capsys) == "Elapsed time: h:mm:ss\n\n"
     with cli._Clock():
-        print("Passada 2026-10-18_14-30\n", file=sys.stderr)
-    assert (
-        _shown(capsys) == "Passada 2026-10-18_14-30\n\nTemps transcorregut: h:mm:ss\n\n"
-    )
+        print("Pass 2026-10-18_14-30\n", file=sys.stderr)
+    assert _shown(capsys) == "Pass 2026-10-18_14-30\n\nElapsed time: h:mm:ss\n\n"
     with cli._Clock():
         print("lightgbm: 1/2 seeds    10/20 trials", file=sys.stderr)
     assert (
         _shown(capsys)
-        == "lightgbm: 1/2 seeds    10/20 trials\n\nTemps transcorregut: h:mm:ss\n\n"
+        == "lightgbm: 1/2 seeds    10/20 trials\n\nElapsed time: h:mm:ss\n\n"
     )

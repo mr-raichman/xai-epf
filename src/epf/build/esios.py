@@ -65,9 +65,9 @@ def files(folder, span):
     if absent:
         where = f"{relative(folder)}/"
         said = (
-            f"falta 1 any a {where}, {absent[0]}"
+            f"1 year missing in {where}, {absent[0]}"
             if len(absent) == 1
-            else f"falten {len(absent)} anys a {where}, el primer {absent[0]}"
+            else f"{len(absent)} years missing in {where}, the first {absent[0]}"
         )
-        raise Refusal(f'{said}; baixar amb "uv run epf download"')
+        raise Refusal(f'{said}; download with "uv run epf download"')
     return [found[year] for year in _years(span)]

@@ -16,7 +16,7 @@ def _timed(step, *handed):
     """Run the step with the elapsed time on the terminal, and say it finished."""
     with _Clock():
         step(*handed)
-    tell("Finalitzat")
+    tell("Finished")
 
 
 def _do_download():
@@ -53,11 +53,11 @@ def _do_figures(arguments):
     set_name = resolved_set.resolved(arguments.set_name).name
     found = pass_names.named_runs(arguments.smoke, set_name)
     if not found:
-        kind = "d'assaig" if arguments.smoke else "de mesura"
+        kind = "smoke" if arguments.smoke else "measurement"
         runs = paths.relative(paths.runs(arguments.smoke, set_name))
-        raise Refusal(f"no hi ha cap passada {kind} a {runs}/")
+        raise Refusal(f"no {kind} pass in {runs}/")
     where = found[-1]
-    tell(f"Passada {where.name}\n")
+    tell(f"Pass {where.name}\n")
     draw(where)
 
 
@@ -83,7 +83,7 @@ def _notify(name):
     try:
         epf_notify.called(name)
     except OSError as error:
-        tell(f"error: no s'ha pogut avisar del final de {name}: {error}")
+        tell(f"error: could not notify the end of {name}: {error}")
 
 
 def _download(typed):
@@ -160,44 +160,44 @@ def _read(typed, action):
 _COMMAND = Command(
     "epf",
     (
-        Subject("download", _download, "baixa les dades d'ESIOS"),
+        Subject("download", _download, "downloads the data from ESIOS"),
         Subject(
             "dataset",
             _dataset,
-            "crea el dataset a partir dels fitxers baixats, el comprova i fa l'estudi "
-            "d'outliers",
+            "creates the dataset from the downloaded files, checks it and makes the "
+            "outlier study",
         ),
         Subject(
             "run",
             _run,
-            "cerca els hiperparàmetres, entrena els models i descriu el preu amb el "
-            "protocol de Trebbien et al. (2023)",
+            "searches the hyperparameters, trains the models and describes the price "
+            "by the protocol of Trebbien et al. (2023)",
             (
                 Action(
                     "train",
                     options=(
                         Option(
                             "--set",
-                            "l'information set d'aquest nom a information.py",
+                            "the information set of this name in information.py",
                             value="name",
                         ),
                         Option(
                             "--smoke",
-                            "els valors de SMOKE de parameters.py, o de SMOKE_N amb un "
-                            "número, en lloc dels de la mesura",
+                            "the values of SMOKE in parameters.py, or of SMOKE_N with a "
+                            "number, in place of the measurement's",
                             value="variant",
                             optional=True,
                         ),
                         Option(
                             "--family",
-                            "només aquestes famílies o models",
+                            "only these families or models",
                             value="name",
                             many=True,
                         ),
-                        Option("--replace", "substitueix el que hi ha en disc"),
+                        Option("--replace", "replaces what is on disk"),
                         Option(
                             "--continue",
-                            "continua la passada en disc si es pot i, si no, s'atura",
+                            "continues the pass on disk if it can and, if not, stops",
                         ),
                     ),
                 ),
@@ -206,21 +206,20 @@ _COMMAND = Command(
         Subject(
             "figures",
             _figures,
-            "torna a dibuixar les figures i a escriure els números de la passada en "
-            "disc",
+            "draws the figures again and writes the pass's numbers to disk again",
             (
                 Action(
                     "draw",
                     options=(
                         Option(
                             "--set",
-                            "l'information set d'aquest nom a information.py",
+                            "the information set of this name in information.py",
                             value="name",
                         ),
                         Option(
                             "--smoke",
-                            "la passada d'assaig, a assaig_output/, en lloc de la de "
-                            "mesura",
+                            "the smoke pass, in assaig_output/, in place of the "
+                            "measurement's",
                         ),
                     ),
                 ),
@@ -229,27 +228,27 @@ _COMMAND = Command(
         Subject(
             "start",
             _start,
-            'fa "download", "dataset" i "run", en ordre',
+            'runs "download", "dataset" and "run", in order',
             (
                 Action(
                     "chain",
                     options=(
                         Option(
                             "--set",
-                            "l'information set d'aquest nom a information.py",
+                            "the information set of this name in information.py",
                             value="name",
                         ),
                         Option(
                             "--smoke",
-                            "els valors de SMOKE de parameters.py, o de SMOKE_N amb un "
-                            "número, en lloc dels de la mesura",
+                            "the values of SMOKE in parameters.py, or of SMOKE_N with a "
+                            "number, in place of the measurement's",
                             value="variant",
                             optional=True,
                         ),
-                        Option("--replace", "substitueix el que hi ha en disc"),
+                        Option("--replace", "replaces what is on disk"),
                         Option(
                             "--continue",
-                            "continua la passada en disc si es pot i, si no, s'atura",
+                            "continues the pass on disk if it can and, if not, stops",
                         ),
                     ),
                 ),
@@ -264,7 +263,7 @@ def main():
 
     It is 0 where they ran, 2 where refused, 1 where the person answered no and 130
     where stopped with Ctrl+C. A subject writes the elapsed time while it runs and at
-    its end, then `Finalitzat`; a refusal or a stop is told instead.
+    its end, then `Finished`; a refusal or a stop is told instead.
     """
     import sys
 
@@ -279,10 +278,10 @@ def main():
         tell(f"error: {refusal}")
         return 2
     except Declined:
-        tell("Aturat")
+        tell("Stopped")
         return 1
     except KeyboardInterrupt:
-        tell("Aturat")
+        tell("Stopped")
         return 130
     return 0
 
@@ -350,7 +349,7 @@ class _Clock:
         """Torna el temps, separat per una línia en blanc del que hi ha a sobre."""
         newlines = len(self.tail) - len(self.tail.rstrip("\n"))
         seconds = time.monotonic() - self.started
-        return "\n" * (2 - newlines) + f"Temps transcorregut: {_elapsed(seconds)}"
+        return "\n" * (2 - newlines) + f"Elapsed time: {_elapsed(seconds)}"
 
     def _show(self):
         """Escriu el temps a sota, en un terminal i a l'inici d'una línia."""

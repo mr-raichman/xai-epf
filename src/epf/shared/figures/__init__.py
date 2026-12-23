@@ -468,6 +468,6 @@ def draw(where):
 
     complete = _complete(where)
     if not complete:
-        raise Refusal(f"la passada {where.name} no té cap família completa")
+        raise Refusal(f"the pass {where.name} has no complete family")
     numbers = tables.write(where)
     _drawn(where, numbers, complete, figure.family_colours(families.MODELS))
