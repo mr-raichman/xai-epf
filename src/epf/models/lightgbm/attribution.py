@@ -1,8 +1,5 @@
 """L'atribució de l'arbre, TreeSHAP i les seves interaccions, sobre el seu fitxer."""
 
-from epf.contract.explanation import explained_prediction, summed
-from epf.parameters import HOURS_PER_DAY
-
 
 def sums(found, with_interactions):
     """Torna les sumes de l'arbre que es tornen a fer sobre el seu fitxer, `found`.
@@ -11,6 +8,9 @@ def sums(found, with_interactions):
     `with_interactions`, cada fila d'interaccions contra la contribució de la seva
     columna.
     """
+    from epf.contract.explanation import explained_prediction, summed
+    from epf.parameters import HOURS_PER_DAY
+
     found_sums = [
         (
             *summed(found["base"], found["values"], 1),

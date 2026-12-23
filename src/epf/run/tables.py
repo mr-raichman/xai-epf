@@ -4,13 +4,10 @@ Es fan dels fitxers que la passada va desar, i van al costat de les figures.
 """
 
 import numpy as np
-import pandas as pd
 
 from epf import paths
-from epf.contract import measures, metrics
+from epf.contract import measures
 from epf.contract.record import fitted_files
-from epf.outside import json
-from epf.parameters import HOURS_PER_DAY
 from epf.run import families
 
 PART_I_MAIN = "part_i_main.csv"
@@ -59,6 +56,8 @@ def best_fits(where, complete):
     `predicted` i `actual`, `(dies, 24)`, i el que el fitxer porti de `training_mae` i
     `training_mse`. Falla si les files d'un fitxer no són les dels dies que diu.
     """
+    from epf.parameters import HOURS_PER_DAY
+
     found = {}
     for family in complete:
         found[family] = {}
@@ -148,6 +147,8 @@ def _ordered(rows):
 
 def _written(path, rows):
     """Escriu les files d'un fitxer de números, sencer o gens, i en torna la taula."""
+    import pandas as pd
+
     rows = _ordered(rows)
     frame = pd.DataFrame(rows, columns=_COLUMNS)
     for name in _INTEGERS:
@@ -224,6 +225,9 @@ def write(where, main_only=False):
     Torna la taula de cada fitxer pel seu nom. Amb `main_only`, el d'una passada que
     s'atura abans de les figures, només escriu `part_i_main.csv`.
     """
+    from epf.contract import metrics
+    from epf.outside import json
+
     scores = _scores(where)
     complete = [family for family in scores if families.complete(where / family)]
     records = {

@@ -5,7 +5,7 @@ caigués una línia d'un procés.
 """
 
 from epf import Refusal
-from epf.outside import multiprocessing, os, signal, threading, traceback
+from epf.outside import multiprocessing, os, traceback
 
 # Segons que el pare espera que torni alguna tasca abans de tornar-ho a mirar. On una
 # espera no es pot interrompre, com l'adquisició d'un lock fora de POSIX segons la
@@ -43,6 +43,8 @@ def _started(log):
     El procés no fa cas d'un Ctrl+C, que l'atura el pare, i acaba quan el pare ja no hi
     és.
     """
+    from epf.outside import signal, threading
+
     # Amb el Ctrl+C, que arriba a tots els processos, la tasca fallaria i el procés
     # passaria a la següent.
     signal.ignore_interrupt()

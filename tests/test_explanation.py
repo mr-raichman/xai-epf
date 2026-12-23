@@ -1,15 +1,11 @@
-import types
-
 import numpy as np
 import pandas as pd
 import pytest
 
-from epf import Refusal, information
-from epf.contract.explanation import CALENDAR, TOLERANCE, group
-from epf.contract.record import Fitted, priced, save_model
+from epf import Refusal
+from epf.contract.explanation import TOLERANCE
+from epf.contract.record import Fitted, save_model
 from epf.contract.split import _Split
-from epf.models.dnn import attribution as network
-from epf.models.elastic_net import attribution as net
 from epf.models.lightgbm import attribution as tree
 from epf.parameters import HOURS_PER_DAY
 
@@ -123,6 +119,9 @@ def test_explained_days_other_than_the_first_test_days_fail(tmp_path):
 
 
 def test_each_explained_familys_sums_read_its_own_arrays(tmp_path):
+    from epf.models.dnn import attribution as network
+    from epf.models.elastic_net import attribution as net
+
     rng = np.random.default_rng(0)
     # L'arbre a la seva millor configuració: cada fila d'interaccions suma la
     # contribució de la seva columna, aquí posada a la diagonal.
@@ -164,6 +163,10 @@ def test_each_explained_familys_sums_read_its_own_arrays(tmp_path):
 
 def test_a_file_with_a_reference_adds_up_once_the_reference_is_taken_away(tmp_path):
     """El fitxer desa la predicció en preu, i explica la distància a la referència."""
+    import types
+
+    from epf.contract.record import priced
+
     values = np.random.default_rng(0).normal(0, 10, (2 * HOURS_PER_DAY, 20))
     built = types.SimpleNamespace(
         reference=pd.Series([60.0, 70.0, 80.0], index=TEST_DAYS),
@@ -194,6 +197,9 @@ def test_a_file_with_a_reference_adds_up_once_the_reference_is_taken_away(tmp_pa
 
 def test_a_column_s_group_is_its_series_at_its_lag_and_no_other():
     """La demanda del dia abans començava pel nom de la del dia, i n'entrava al grup."""
+    from epf import information
+    from epf.contract.explanation import CALENDAR, group
+
     with_price = information.resolved("WITH_PRICE")
     assert group("demand_fcst_lag1_h05", with_price) == "demand_fcst_lag1"
     assert group("demand_fcst_lag1", with_price) == "demand_fcst_lag1"

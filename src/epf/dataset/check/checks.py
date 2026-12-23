@@ -6,12 +6,6 @@ desplaçarien els retards cap a un dia que no és el que toca, un dia sense les 
 hores desalinearia les hores, i un valor absent es propagaria al model.
 """
 
-import numpy as np
-import pandas as pd
-
-from epf import Refusal
-from epf.parameters import HOURS_PER_DAY
-
 
 def check(table, gaps):
     """Refusa el dataset si no és coherent.
@@ -22,8 +16,14 @@ def check(table, gaps):
     tram de la sèrie, del primer al darrer dia amb algun valor, perquè fora d'ell la
     sèrie no té res.
     """
+    import numpy as np
+    import pandas as pd
+
+    from epf.parameters import HOURS_PER_DAY
 
     def refused(detail):
+        from epf import Refusal
+
         return Refusal(f"el dataset no és coherent: {detail}")
 
     def counted(count, one, many, first=None):

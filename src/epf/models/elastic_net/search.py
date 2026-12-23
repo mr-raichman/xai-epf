@@ -1,8 +1,5 @@
 """La cerca de l'elastic net, sobre la graella d'Uniejewski et al. (2016)."""
 
-import numpy as np
-
-from epf.contract.metrics import mae
 from epf.contract.searches import Searcher
 from epf.models.elastic_net import regression
 from epf.models.elastic_net.hyperparameters import NAME
@@ -33,6 +30,8 @@ def _penalties(X, y):
     Van del que deixa a zero tots els coeficients de les 24 hores cap avall, en sèrie
     geomètrica fins a `_RATIO` d'ell.
     """
+    import numpy as np
+
     found = {}
     for mixing in _MIXINGS:
         largest = regression.largest_penalty(X, y, mixing)
@@ -51,6 +50,8 @@ def _trial(family, drawn, train, validate, seed):
     El càstig del seu pas es calcula sobre les files d'entrenament, `train`. Torna el
     càstig i la barreja, la puntuació i les iteracions del model de cada hora.
     """
+    from epf.contract.metrics import mae
+
     (X, y), (X_validate, y_validate) = train, validate
     mixing, step = drawn
     penalty = float(_penalties(X, y)[mixing][step])

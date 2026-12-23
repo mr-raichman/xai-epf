@@ -2,31 +2,23 @@ import datetime
 import math
 import types
 
-import numpy as np
 import optuna
 import pandas as pd
 import pytest
 
 from epf import Refusal, paths
-from epf.contract import split as split_module
 from epf.contract.searches import (
     Searcher,
     abandoned,
     asked,
     configurations,
-    copied,
     folder,
     opened,
-    record,
     told,
     tried,
-    trials,
 )
 from epf.contract.split import split
 from epf.information import resolved
-from epf.models.dnn import search as dnn
-from epf.models.elastic_net import search as elastic_net
-from epf.models.lightgbm import search as lightgbm
 
 # Un període curt de setmanes senceres, de dimarts a dilluns, amb una setmana suprimida.
 PERIOD = (datetime.date(2019, 1, 1), datetime.date(2019, 7, 29))
@@ -47,6 +39,8 @@ FINGERPRINTS = {
 
 def _table():
     """Torna `(X, y)` de `PERIOD`: una columna que compta els dies, i un preu zero."""
+    import numpy as np
+
     days = pd.date_range(*PERIOD, freq="D")
     return (
         pd.DataFrame({"x": np.arange(len(days), dtype=float)}, index=days),
@@ -227,6 +221,8 @@ def test_a_search_made_with_another_PROJECT_SEED_is_not_continued(
 
 def test_a_search_made_on_another_deal_is_not_continued(tmp_path, monkeypatch):
     """Les setmanes d'una seed canvien amb una altra derivació o una altra NumPy."""
+    from epf.contract import split as split_module
+
     X, y = _table()
     _studied(tmp_path, monkeypatch, X, y)
     real = split_module.seeded
@@ -288,6 +284,8 @@ def test_a_seed_fits_the_best_of_its_search_and_the_date_probe_the_best_alone(
     tmp_path,
 ):
     """La sonda de datació en guarda la millor: amb més, no seria la sonda que diu."""
+    from epf.contract.searches import record
+
     X, y = _table()
     study = _study(
         tmp_path / "seed_0.db",
@@ -312,6 +310,11 @@ def test_a_family_never_searched_fits_once_with_no_numbers():
 
 def test_each_family_searches_its_own_trials_unless_a_number_caps_them():
     """Cinquanta trials de cada família deixaven les graelles a mitges."""
+    from epf.contract.searches import trials
+    from epf.models.dnn import search as dnn
+    from epf.models.elastic_net import search as elastic_net
+    from epf.models.lightgbm import search as lightgbm
+
     searchers = (lightgbm.SEARCH, elastic_net.SEARCH, dnn.SEARCH)
     assert [trials(one, None) for one in searchers] == [288, 150, 100]
     assert [trials(one, 2) for one in searchers] == [2, 2, 2]
@@ -365,6 +368,8 @@ def test_a_wave_told_in_any_order_gives_the_same_next_wave(tmp_path):
 
 def test_a_copy_holds_every_trial_and_is_not_taken_again(tmp_path):
     """El pla de la sonda de datació ve després del de l'arbre, a la mateixa seed."""
+    from epf.contract.searches import copied
+
     X, y = _table()
     parts = split(0, PERIOD, DELETED, 1)
     searcher = _searcher({"value": tuple(range(8))}, [])

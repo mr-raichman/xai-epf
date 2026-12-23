@@ -2,9 +2,6 @@
 
 import collections
 
-from epf.contract.explanation import explained_prediction, summed
-from epf.parameters import HOURS_PER_DAY
-
 # L'atribució de la predicció de cada hora, en EUR/MWh: `base` és `(24,)`, `values`
 # `(files, columnes, 24)`, i `inputs` les entrades explicades, una columna per a cada
 # una de `columns`.
@@ -32,6 +29,9 @@ def sums(found):
     de la base contra la mitjana dels dies d'entrenament només es fa a la passada: el
     fitxer no en desa la predicció.
     """
+    from epf.contract.explanation import explained_prediction, summed
+    from epf.parameters import HOURS_PER_DAY
+
     total, magnitude = summed(found["base"], found["values"], 1)
     return [
         (

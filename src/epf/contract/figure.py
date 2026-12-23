@@ -3,20 +3,13 @@
 Les dels models explicats es dibuixen dels models ajustats que la passada va desar.
 """
 
-import collections
-import math
-
 import numpy as np
 
 from epf import information
 from epf.contract.explanation import CALENDAR, DATE, UNITLESS
 from epf.contract.matrix import DAY_OF_WEEK, DAY_OF_WEEK_COLUMNS, HOUR
-from epf.contract import measures
-from epf.contract.measures import PER_GW
-from epf.contract.record import fitted_files
 from epf.information import KINDS, SERIES
 from epf.outside import matplotlib
-from epf.parameters import HOUR_COLUMNS
 
 
 ### Aspecte ###
@@ -228,6 +221,8 @@ def family_colours(models):
 
     `models` dona les famílies de cada model, en ordre.
     """
+    import collections
+
     taken = collections.Counter()
     found = {}
     for model, families in models.items():
@@ -343,6 +338,8 @@ def panel_grid(count, per_row, aspect, shared_x=False, shared_y=False):
     passen de `count` s'amaguen. Els panells comparteixen els números de l'eix
     horitzontal, `shared_x`, o del vertical, `shared_y`.
     """
+    import math
+
     rows = math.ceil(count / per_row)
     return matplotlib.drawing(
         rows,
@@ -458,6 +455,8 @@ def group_values(model, count):
     calendari, el dia de la setmana, el dilluns 0; cap altre, NaN. La xarxa neuronal
     desa les entrades per dia, i cada dia hi val per les seves 24 files.
     """
+    from epf.parameters import HOUR_COLUMNS
+
     inputs = np.asarray(model["inputs"], dtype=np.float64)
     if len(inputs) < count:
         inputs = np.repeat(inputs, count // len(inputs), axis=0)
@@ -489,6 +488,8 @@ def first_explained(folder):
     En ordre de seed i de configuració: la millor configuració de la primera seed, si
     en té alguna. `None` si cap model no en té.
     """
+    from epf.contract.record import fitted_files
+
     for (seed, _), path in fitted_files(folder).items():
         with np.load(path) as model:
             if np.any(model["values"]):
@@ -514,6 +515,9 @@ def dependence(folder, seed, model, main, secondary, colour):
     llegeixen Trebbien et al. (2023). Un panell per sèrie, `_DEPENDENCE_PER_ROW` per
     fila, a `dependence.svg`.
     """
+    from epf.contract import measures
+    from epf.contract.measures import PER_GW
+
     family = folder.name
     present = measures.present(model)
     if not present:

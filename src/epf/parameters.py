@@ -7,7 +7,6 @@ tots al registre de cada família.
 import datetime
 
 from epf import Refusal
-from epf.outside import hashlib, json
 
 
 ### Calendari ###
@@ -103,6 +102,8 @@ def seeded(label, *parts):
     `PROJECT_SEED` en cridar-la. La seed és de 32 bits, els que admet
     `numpy.random.seed`.
     """
+    from epf.outside import hashlib, json
+
     # La SHA-256 de la llista sencera, i no `SeedSequence`, que omple amb zeros una
     # llista de menys de quatre paraules: `[a, b, c]` i `[a, b, c, 0]` en donarien una.
     return hashlib.number([json.encoded([PROJECT_SEED, label, *parts])], 4)

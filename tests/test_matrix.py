@@ -6,17 +6,8 @@ import pytest
 
 from epf import Refusal, paths
 from epf.contract import matrix, split
-from epf.contract.matrix import (
-    _DAY,
-    DAY_OF_WEEK_COLUMNS,
-    HOUR,
-    _build,
-    _lacking,
-    matrices,
-    _per_hour,
-)
-from epf.dataset import build as dataset
-from epf.information import PRICE, SERIES, _WITH_PRICE, resolved
+from epf.contract.matrix import HOUR, _build, _lacking, matrices
+from epf.information import _WITH_PRICE, PRICE, resolved
 from epf.parameters import HOUR_COLUMNS
 
 # Només el preu, als seus retards.
@@ -80,6 +71,8 @@ def test_a_gap_removes_the_rows_that_need_it_instead_of_shifting_them():
 
 
 def test_the_day_of_week_is_seven_indicators_on_the_delivery_day():
+    from epf.contract.matrix import DAY_OF_WEEK_COLUMNS
+
     X, _ = _build({PRICE: frame_of(range(30))}, PRICE_ONLY)
     day = X.index[5]
     row = X.loc[day, DAY_OF_WEEK_COLUMNS]
@@ -98,6 +91,8 @@ def test_wrong_columns_fail_loudly():
 
 
 def test_the_per_hour_row_carries_its_day_and_its_own_hour():
+    from epf.contract.matrix import _per_hour
+
     X, y = _build({PRICE: frame_of(range(30))}, PRICE_ONLY)
     rows, target = _per_hour(X, y)
     assert len(rows) == len(X) * 24
@@ -157,6 +152,8 @@ def downloaded(tmp_path, monkeypatch):
 
     El conjunt és un preu de tres dies que val `0.1 + 0.2` a la primera hora.
     """
+    from epf.dataset import build as dataset
+
     monkeypatch.setattr(paths, "DOWNLOADS", tmp_path / "downloads")
     monkeypatch.setattr(paths, "DATA", tmp_path / "data")
     monkeypatch.setattr(paths, "DATASET", tmp_path / "data" / "dataset.csv")
@@ -191,6 +188,8 @@ def test_a_dataset_that_is_not_the_one_written_is_refused(downloaded):
 
 def test_the_stored_matrices_read_back_as_the_ones_the_models_read(tmp_path):
     """Una matriu desada que tornés uns altres decimals no ho diria."""
+    from epf.contract.matrix import _DAY
+
     # Valors amb tots els decimals d'un float, com els del dataset.
     found = matrices(
         {name: frame / 7 for name, frame in every_series().items()},
@@ -220,6 +219,8 @@ def test_the_blackout_deletes_its_week_by_the_two_days_that_read_its_schedule():
 
     El dia abans, el llegeixen el 29 i el 30, de la setmana del 29 al 5 de maig.
     """
+    from epf.information import SERIES
+
     period = (datetime.date(2025, 4, 22), datetime.date(2025, 5, 12))
     needed = [(PRICE, 0)] + [
         (name, lag) for name, lags in _WITH_PRICE.series.items() for lag in lags

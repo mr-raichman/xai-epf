@@ -1,13 +1,8 @@
 import numpy as np
-import pandas as pd
 import pytest
 
-from epf.contract.split import split
-from epf.models.lightgbm import search, train
-from epf.models.lightgbm.hyperparameters import MIN_CHILD_WEIGHT, SUBSAMPLE_FREQ
+from epf.models.lightgbm import train
 from epf.models.lightgbm.train import fit_rows
-from epf.outside import lightgbm
-from epf.parameters import DEVELOPMENT, THREADS, seeded
 
 # Les files i les columnes de la matriu on dos ajustos van donar arbres diferents, 1085
 # dies de 24 hores i 98 columnes: una matriu petita no ho destapa mai.
@@ -37,12 +32,18 @@ def test_two_fits_on_the_same_rows_make_the_same_trees():
 
 def test_a_fit_seed_of_2_31_or_more_reaches_lightgbm_as_itself_less_2_32():
     """Retallada a 2^31 - 1, la seed de l'ajust seria la mateixa a dues particions."""
+    from epf.parameters import seeded
+
     seed = next(one for one in range(100) if seeded("fit", one) >= 2**31)
     rng = np.random.default_rng(0)
     X = rng.normal(size=(2000, 5))
     y = X.sum(axis=1) + rng.normal(size=2000)
 
     def predicted(shift):
+        from epf.models.lightgbm.hyperparameters import MIN_CHILD_WEIGHT, SUBSAMPLE_FREQ
+        from epf.outside import lightgbm
+        from epf.parameters import THREADS
+
         return lightgbm.fitted(
             X,
             y,
@@ -61,6 +62,11 @@ def test_a_fit_seed_of_2_31_or_more_reaches_lightgbm_as_itself_less_2_32():
 
 def test_a_trial_and_the_run_hand_the_fit_the_same_seed(monkeypatch):
     """Amb una altra seed, la passada no ajustaria el que la cerca va puntuar."""
+    import pandas as pd
+
+    from epf.contract.split import split
+    from epf.models.lightgbm import search
+    from epf.parameters import DEVELOPMENT
 
     class Stopped(Exception):
         """L'ajust fals s'atura aquí, un cop desada la seed."""

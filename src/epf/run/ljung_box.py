@@ -1,14 +1,5 @@
 """El correlograma dels errors de cada família d'una passada, del test de Ljung-Box."""
 
-import numpy as np
-
-from epf import paths
-from epf.contract import figure
-from epf.outside import json
-from epf.parameters import DAYS_PER_WEEK
-from epf.run import families
-from epf.run.tables import PART_I_SECONDARY
-
 # On cauen el 95 % de les autocorrelacions d'un soroll blanc: dins de ±1.96/√T, amb T la
 # llargada de la sèrie, aquí els dies amb error (Hyndman i Athanasopoulos, 2021).
 _WHITE_NOISE_Z = 1.96
@@ -28,6 +19,15 @@ def report(where, numbers, colours):
     `colours`; marca la distància de la partició i la setmana, i on cauria el 95 % de
     les autocorrelacions si l'error fos soroll blanc.
     """
+    import numpy as np
+
+    from epf import paths
+    from epf.contract import figure
+    from epf.outside import json
+    from epf.parameters import DAYS_PER_WEEK
+    from epf.run import families
+    from epf.run.tables import PART_I_SECONDARY
+
     found = numbers[PART_I_SECONDARY]
     stitched = found[found["seed"].isna()]
     tested = set(stitched.loc[stitched["measure"] == "ljung_box_q", "family"])

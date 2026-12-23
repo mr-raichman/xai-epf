@@ -5,16 +5,11 @@ cerca té tots els trials, mentre les altres seeds encara es cerquen.
 """
 
 import datetime
-import shutil
-import time
 
-from epf import Declined, Refusal, information, parameters, paths
+from epf import Refusal, information, parameters, paths
 from epf.contract import matrix, record, searches
-from epf.contract.searches import configurations
-from epf.contract.split import NO_WHOLE_WEEK, WEEK
 from epf.outside import json, sys
-from epf.parameters import DAYS_PER_WEEK, DEVELOPMENT, THREADS, WORKERS
-from epf.run import families, figures, pool, progress, search, tables
+from epf.run import families, progress, search
 
 # Els valors que una passada llegeix de `parameters.chosen`, els únics que una variant
 # d'assaig pot canviar; la resta s'importen on es fan servir.
@@ -226,6 +221,8 @@ def _replaced(found, smoke, set_name):
     cap, falla si algun no hi és o no és a la carpeta de les passades o de les cerques
     del tipus i del set: no esborra mai res de fora.
     """
+    import shutil
+
     roots = (paths.runs(smoke, set_name), paths.searches(smoke, set_name))
     every = [path for held, _ in found for path in held]
     for path in every:
@@ -254,6 +251,8 @@ def _where(smoke, values, chosen, searched, matrices, fingerprints, answer):
     `continue`, respon les preguntes sense terminal com les opcions del seu nom, i
     `None` les fa. Refusa sense terminal o sense resposta, i llavors no esborra res.
     """
+    from epf import Declined
+
     set_name = matrices.information.name
     found = _on_disk(smoke, values, searched, matrices, fingerprints)
     if not found:
@@ -344,6 +343,9 @@ def _said(deleted):
     Primer quants són, i quantes setmanes de quantes; després, una línia per tram de
     dies seguits amb el mateix motiu.
     """
+    from epf.contract.split import NO_WHOLE_WEEK, WEEK
+    from epf.parameters import DAYS_PER_WEEK, DEVELOPMENT
+
     days = (DEVELOPMENT[1] - DEVELOPMENT[0]).days + 1
     weeks = sum(why != NO_WHOLE_WEEK for why in deleted.values()) // DAYS_PER_WEEK
     lines = [
@@ -378,6 +380,8 @@ def _train(family, folder, seed, configuration, explained_days, fingerprints, se
     unes matrius o unes biblioteques que no són els de `fingerprints`, les empremtes amb
     què es va començar o continuar la passada.
     """
+    import time
+
     built = record.built_for(set_name, fingerprints)
     train = _trainer(family)[1]
     # Amb la diferència d'UTC, perquè l'hora local sola es repeteix quan s'endarrereix
@@ -531,6 +535,8 @@ class _Run:
         study de la seed a la passada, a la carpeta de la família que el va fer, si
         encara no hi és.
         """
+        from epf.contract.searches import configurations
+
         made = None
         if self.kept[family]:
             searched_as = self.plans[family]["searched_as"]
@@ -689,6 +695,9 @@ def main(arguments):
     refús si alguna seed ha fallat, i amb un `RuntimeError` si, sense cap fallada, a
     alguna família li falta el pla d'una seed o un ajust.
     """
+    from epf.parameters import THREADS, WORKERS
+    from epf.run import figures, pool, tables
+
     values = parameters.chosen(arguments.smoke, _READ)
     information_set = information.resolved(arguments.set_name)
     matrices = matrix.matrices(matrix.series(), information_set)

@@ -3,15 +3,13 @@
 Cada seed hi compta una vegada, la mitjana de les seves configuracions, totes igual.
 """
 
-import collections
 import itertools
 import math
 
 import numpy as np
 
 from epf import information
-from epf.contract.explanation import CALENDAR, DATE, UNITLESS
-from epf.contract.metrics import sample_spread
+from epf.contract.explanation import UNITLESS
 from epf.information import KINDS, SERIES
 from epf.outside import scipy
 from epf.parameters import HOUR_COLUMNS, HOURS_PER_DAY
@@ -76,6 +74,8 @@ def ordered(names):
 
     Les matrius barregen el calendari amb les sèries.
     """
+    from epf.contract.explanation import CALENDAR, DATE
+
     names = [str(name) for name in names]
     last = [name for name in (CALENDAR, DATE) if name in names]
     return [name for name in names if name not in last] + last
@@ -227,6 +227,8 @@ def part_ii_main(models, roles):
     cada troballa de la família, com una seed que no la mostra: un pendent de 0 o dos
     grups empatats.
     """
+    from epf.contract.metrics import sample_spread
+
     rows = []
 
     def add(measure, family, value, unit=UNITLESS, **keys):
@@ -480,6 +482,8 @@ def part_ii_secondary(models, stabilities, counters):
     llegeix; dos grups empatats en un model hi compten com un canvi d'ordre al ritme de
     canvis.
     """
+    import collections
+
     rows = []
 
     def add(measure, family, value, unit=UNITLESS, **keys):

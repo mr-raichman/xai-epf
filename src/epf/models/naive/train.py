@@ -5,10 +5,6 @@ No s'ajusta res: cada una copia un dia que ja es coneixia. Es puntuen i no s'exp
 
 import numpy as np
 
-from epf import paths
-from epf.contract import matrix
-from epf.contract.record import Fitted, save_model
-
 # Dies en què la predicció similar pren el dia anterior; la resta prenen la setmana
 # anterior. Dilluns és 0.
 _WEEKDAYS_FROM_YESTERDAY = (1, 2, 3, 4)
@@ -80,6 +76,8 @@ def _fitted(family, price, y, parts):
     dies d'entrenament de la matriu, `training_mae` i `training_mse`, en EUR/MWh i en
     (EUR/MWh)².
     """
+    from epf.contract.record import Fitted
+
     forecast, _, denominator = _FORECASTS[family]
     arrays = {}
     if denominator == "main":
@@ -102,6 +100,10 @@ def train(family, folder, seed, configuration, explained_days, built):
     `explained_days` no hi fa res, perquè la família no explica res, i `built` són les
     matrius de la passada.
     """
+    from epf import paths
+    from epf.contract import matrix
+    from epf.contract.record import save_model
+
     # El preu es copia de la sèrie, i no de la matriu, on la setmana anterior no és cap
     # entrada.
     price, y = built.price, built.actual

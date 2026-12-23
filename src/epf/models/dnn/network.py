@@ -4,13 +4,13 @@ Les entrades i l'ajust, sobre la matriu diària; la xarxa es construeix com al c
 l'article.
 """
 
-from epf.contract.matrix import DAY_OF_WEEK, DAY_OF_WEEK_COLUMNS
-from epf.models.dnn.hyperparameters import EPOCHS, PATIENCE, PATIENCE_BATCH
-from epf.parameters import seeded
+from epf.models.dnn.hyperparameters import EPOCHS
 
 
 def inputs(X):
     """Torna les entrades de la xarxa, `X` amb `DAY_OF_WEEK` per les set dummies."""
+    from epf.contract.matrix import DAY_OF_WEEK, DAY_OF_WEEK_COLUMNS
+
     found = X.drop(columns=DAY_OF_WEEK_COLUMNS).astype(float)
     # El dia de la setmana del dia que es prediu, de dilluns 0 a diumenge 6, en una sola
     # columna com al codi de l'article, que per error hi posa una funció del número de
@@ -27,6 +27,8 @@ def _patience_at(batch):
     Són les èpoques que fan tantes actualitzacions dels pesos com `PATIENCE` èpoques a
     `PATIENCE_BATCH`.
     """
+    from epf.models.dnn.hyperparameters import PATIENCE, PATIENCE_BATCH
+
     return PATIENCE * batch // PATIENCE_BATCH
 
 
@@ -63,6 +65,7 @@ def fit_rows(
     pèrdua de validació de Keras.
     """
     from epf.outside import keras
+    from epf.parameters import seeded
 
     (X, y), (X_validate, y_validate) = train, validate
     return keras.fitted(

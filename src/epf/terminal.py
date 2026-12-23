@@ -6,7 +6,7 @@ torna a escriure cada segon, de manera que es veu que no s'ha penjat.
 
 import time
 
-from epf.outside import os, sys
+from epf.outside import sys
 
 # Puja el cursor n línies, i esborra del cursor al final de la pantalla.
 UP = "\x1b[{}A"
@@ -15,7 +15,7 @@ ERASE_BELOW = "\x1b[J"
 
 def live():
     """Diu si stderr és un terminal que actua sobre els codis del cursor."""
-    from epf.outside import ctypes
+    from epf.outside import ctypes, os
 
     if not sys.stderr_is_terminal():
         return False

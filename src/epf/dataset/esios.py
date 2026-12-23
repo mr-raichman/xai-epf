@@ -7,8 +7,7 @@ import pathlib
 import pandas as pd
 
 from epf import Refusal
-from epf.outside import json, zoneinfo
-from epf.parameters import HOUR_COLUMNS, HOURS_PER_DAY
+from epf.outside import zoneinfo
 from epf.paths import KEYS, relative
 
 # Hora local que falta l'últim diumenge de març i es repeteix l'últim d'octubre.
@@ -125,6 +124,8 @@ def files(folder, span):
 
 def values(paths):
     """Torna tots els valors dels fitxers baixats d'un indicador, `paths`."""
+    from epf.outside import json
+
     return [value for path in paths for value in json.read(path)["indicator"]["values"]]
 
 
@@ -163,6 +164,7 @@ def _repair_dst(hours):
     altre nombre d'hores.
     """
     from epf.outside import statistics
+    from epf.parameters import HOURS_PER_DAY
 
     if len(hours) == HOURS_PER_DAY:
         return hours
@@ -196,6 +198,8 @@ def hourly(values, anchor=None):
     d'un indicador servit per quarts d'hora; i dos valors al mateix instant, que d'una
     sola geografia són una hora repetida i sumats la doblarien.
     """
+    from epf.parameters import HOUR_COLUMNS
+
     if not values:
         return pd.DataFrame(
             columns=HOUR_COLUMNS, index=pd.DatetimeIndex([], name="day")

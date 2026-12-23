@@ -1,11 +1,9 @@
 """Les figures de cada sèrie del dataset: cada valor horari i els seus histogrames."""
 
 import numpy as np
-import pandas as pd
 
 from epf import information, paths
 from epf.contract import figure
-from epf.parameters import HOURS_PER_DAY
 
 # L'alçada de la figura, en mm.
 _HEIGHT = 46
@@ -32,6 +30,10 @@ def draw(name, frame):
     La figura va a la carpeta de la sèrie, `<sèrie>.svg`, i una hora absent, com les de
     l'apagada, hi talla la línia en lloc d'unir-ne les veïnes.
     """
+    import pandas as pd
+
+    from epf.parameters import HOURS_PER_DAY
+
     instants = frame.index.repeat(HOURS_PER_DAY) + pd.to_timedelta(
         np.tile(np.arange(HOURS_PER_DAY), len(frame)), unit="h"
     )

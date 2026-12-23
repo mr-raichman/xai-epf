@@ -1,16 +1,6 @@
 """La passada de l'elastic net d'Uniejewski et al. (2016)."""
 
-import numpy as np
-
-from epf import paths
-from epf.contract import matrix
-from epf.contract.explanation import (
-    TRANSFORMED_TOLERANCE,
-    TRANSFORMED_UNITS,
-    group,
-)
-from epf.contract.record import STOPPED, Fitted, priced, save_model
-from epf.models.elastic_net import attribution, regression
+from epf.models.elastic_net import regression
 from epf.models.elastic_net.hyperparameters import MAX_ITER, NAME
 from epf.models.elastic_net.scaling import NORMAL_CONSISTENCY
 from epf.parameters import THREADS
@@ -41,6 +31,12 @@ def _fitted(X, y, parts, explained, numbers, information_set):
     El càstig i la barreja són els de `numbers`, i els grups de les columnes, els de
     l'information set resolt `information_set`.
     """
+    import numpy as np
+
+    from epf.contract.explanation import TRANSFORMED_TOLERANCE, TRANSFORMED_UNITS, group
+    from epf.contract.record import Fitted
+    from epf.models.elastic_net import attribution
+
     training, test, shown = (
         X.index.isin(days) for days in (parts.training, parts.test, explained)
     )
@@ -81,6 +77,10 @@ def train(family, folder, seed, configuration, explained_days, built):
     `explained_days` són els dies de prova que s'expliquen, tots amb `None`, i `built`
     les matrius de la passada. Torna com s'ha aturat l'ajust, en una línia.
     """
+    from epf import paths
+    from epf.contract import matrix
+    from epf.contract.record import STOPPED, priced, save_model
+
     X, y = built.hourly
     parts = matrix.partition(built, seed)
     explained = parts.test if explained_days is None else parts.test[:explained_days]

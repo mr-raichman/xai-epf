@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from epf.contract import figure, measures
+from epf.contract import figure
 
 # Panells de les interaccions per fila, i l'alçada de cada un entre la seva amplada.
 _INTERACTIONS_PER_ROW = 2
@@ -19,6 +19,8 @@ def _interactions(folder, seed, model, main, colour):
     `main`: la suma de les de les columnes del grup, el doble, amb el color del valor
     del grup a l'hora de la fila.
     """
+    from epf.contract import measures
+
     family = folder.name
     groups = np.array([str(group) for group in model["groups"]])
     rows = model["interaction_rows"]

@@ -1,23 +1,14 @@
 import datetime
-import io
 import json
-import math
-import shutil
-import sys
 import types
 
-import numpy as np
-import optuna
 import pandas as pd
 import pytest
 
-from epf import Declined, Refusal, information, parameters, paths
-from epf.contract import matrix, record, searches
-from epf.outside import json as outside_json
-from epf.outside import os as outside_os
+from epf import Declined, Refusal, paths
+from epf.contract import searches
 from epf.outside import sys as outside_sys
-from epf.parameters import DEVELOPMENT
-from epf.run import families, figures, pool, run, search, tables
+from epf.run import figures, run, tables
 
 # La graella de la cerca falsa, amb més punts que trials: cap trial continuat no en
 # torna a fer cap.
@@ -42,6 +33,16 @@ def fake(tmp_path, monkeypatch):
     canvia aquí: `WORKERS` alhora, la més antiga primer. La comanda té un terminal, on
     `typed` escriu les respostes. Torna l'estat, amb `main`, que en fa una.
     """
+    import io
+    import sys
+
+    import numpy as np
+
+    from epf import information, parameters
+    from epf.contract import matrix, record
+    from epf.parameters import DEVELOPMENT
+    from epf.run import families, pool, search
+
     state = types.SimpleNamespace(
         calls=[],
         failing={},
@@ -69,6 +70,8 @@ def fake(tmp_path, monkeypatch):
         return None if family == "third" else "aturat"
 
     def trial(family, drawn, train, validate, seed):
+        import math
+
         order = sum(call[:3] == ("trial", family, seed) for call in state.calls)
         state.calls.append(("trial", family, seed, drawn))
         raised(family, seed, "trial")
@@ -210,6 +213,8 @@ def _recorded(family, where=None):
 
 def _raw(store, seed):
     """Torna el study de `first` a `seed` de `store`, com el veu Optuna."""
+    import optuna
+
     return optuna.load_study(
         study_name=f"first_seed_{seed}", storage=f"sqlite:///{store}"
     )
@@ -444,6 +449,8 @@ def test_a_killed_run_is_continued_each_family_on_the_plan_it_recorded(fake, cap
 
 def test_a_search_made_again_never_changes_a_recorded_plan(fake):
     """Esborrada i feta de nou, una cerca tornaria a fer els plans ja desats."""
+    import shutil
+
     fake.failing = {("second", 0, "fit"): RuntimeError}
     with pytest.raises(Refusal, match="no és acabada"):
         fake.main()
@@ -514,6 +521,8 @@ def test_continue_answers_the_question_on_other_code_without_a_terminal(
 
 def test_a_run_recorded_without_each_fits_code_is_continued(fake):
     """Cap passada d'abans que es desés el codi de cada ajust no en té cap."""
+    from epf.outside import json as outside_json
+
     _failed_once(fake)
     for family in ("first", "second", "third"):
         path = paths.next_run(True, SET, MINUTE) / family / paths.FAMILY_RECORD
@@ -553,6 +562,8 @@ def test_each_fits_seconds_are_kept_as_soon_as_it_returns(fake):
 
 
 def test_each_fit_records_its_start_and_load_beside_its_seconds(fake, monkeypatch):
+    from epf.outside import os as outside_os
+
     monkeypatch.setattr(outside_os, "machine_load", lambda: (1.0, 2.0, 3.0))
     fake.main()
     started = MINUTE.astimezone().isoformat(timespec="seconds")

@@ -1,13 +1,7 @@
-import keras
 import numpy as np
-import pandas as pd
 import pytest
 
-from epf.contract.matrix import DAY_OF_WEEK_COLUMNS
-from epf.contract.split import split
-from epf.models.dnn import attribution, network, search
-from epf.models.dnn import train as dnn
-from epf.parameters import DEVELOPMENT, HOUR_COLUMNS
+from epf.models.dnn import network
 
 # Una xarxa petita i un entrenament curt: el que es comprova és la suma, que no depèn de
 # com d'ajustada estigui.
@@ -24,6 +18,11 @@ def rows(count, seed=0):
 
     La xarxa llegeix les set dummies en una sola columna.
     """
+    import pandas as pd
+
+    from epf.contract.matrix import DAY_OF_WEEK_COLUMNS
+    from epf.parameters import HOUR_COLUMNS
+
     rng = np.random.default_rng(seed)
     X = pd.DataFrame(
         rng.normal(50, 20, size=(count, 6)), columns=[f"x{n}" for n in range(6)]
@@ -40,6 +39,8 @@ def rows(count, seed=0):
 
 
 def test_the_base_and_contributions_add_up_to_the_prediction():
+    from epf.models.dnn import attribution
+
     # La base i les contribucions de DeepExplainer contra la predicció de la xarxa, a
     # través de la normalització per lots de l'entrada.
     X, y = rows(150)
@@ -61,6 +62,10 @@ def test_the_base_and_contributions_add_up_to_the_prediction():
 
 def test_a_trial_and_the_run_hand_the_networks_fit_the_same_seed(monkeypatch):
     """Amb una altra seed, la passada no ajustaria el que la cerca va puntuar."""
+    from epf.contract.split import split
+    from epf.models.dnn import search
+    from epf.models.dnn import train as dnn
+    from epf.parameters import DEVELOPMENT
 
     class Stopped(Exception):
         """L'ajust fals s'atura aquí, un cop desada la seed."""
@@ -85,6 +90,8 @@ def test_a_trial_and_the_run_hand_the_networks_fit_the_same_seed(monkeypatch):
 
 def test_a_fit_waits_as_many_weight_updates_at_any_batch(monkeypatch):
     """A batch 256, 50 èpoques aturaven una xarxa encara al seu altiplà inicial."""
+    import keras
+
     assert [network._patience_at(batch) for batch in (32, 64, 128, 256)] == [
         50,
         100,

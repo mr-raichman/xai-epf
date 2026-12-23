@@ -2,13 +2,6 @@
 
 import collections
 
-import numpy as np
-import pandas as pd
-
-from epf.contract.explanation import summed
-from epf.contract.matrix import HOUR
-from epf.models.elastic_net.regression import by_hour, design
-
 # L'atribució de cada fila, a l'espai transformat: les contribucions per columna, la
 # base de l'hora de la fila i la predicció de la fila al mateix espai, que és la que
 # base més contribucions ha de tornar.
@@ -23,7 +16,11 @@ def attribute_rows(model, X):
     no en EUR/MWh: `sinh` no és lineal i no en surt cap versió exacta. Una columna que
     el model d'una hora no porta hi té zero.
     """
-    from epf.models.elastic_net.regression import linear
+    import numpy as np
+    import pandas as pd
+
+    from epf.contract.matrix import HOUR
+    from epf.models.elastic_net.regression import by_hour, design, linear
 
     columns = [column for column in X.columns if column != HOUR]
     values = np.zeros((len(X), len(columns)))
@@ -46,4 +43,6 @@ def attribute_rows(model, X):
 
 def sums(found):
     """Torna la suma de l'elastic net sobre el seu fitxer, a l'espai transformat."""
+    from epf.contract.explanation import summed
+
     return [(*summed(found["base"], found["values"], 1), found["transformed"])]

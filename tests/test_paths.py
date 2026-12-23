@@ -1,16 +1,11 @@
-import datetime
-import json
-
-import pytest
-
-from epf import paths
-from epf.contract import writable
-
-
 def test_a_new_run_is_named_by_its_set_and_day_and_listed_with_its_kind_and_set_alone(
     tmp_path, monkeypatch
 ):
     """Un nom equivocat no fallaria: faria continuar una altra passada."""
+    import datetime
+
+    from epf import paths
+
     monkeypatch.setattr(paths, "_OUTPUT", tmp_path / "output")
     monkeypatch.setattr(paths, "_SMOKE_OUTPUT", tmp_path / "assaig_output")
     minute = datetime.datetime(2026, 10, 22, 14, 30, 59)
@@ -31,5 +26,11 @@ def test_a_new_run_is_named_by_its_set_and_day_and_listed_with_its_kind_and_set_
 
 
 def test_a_value_json_cannot_write_fails_and_is_not_silently_dropped():
+    import json
+
+    import pytest
+
+    from epf.contract import writable
+
     with pytest.raises(TypeError):
         json.dumps(writable.plain({"bad": object()}))

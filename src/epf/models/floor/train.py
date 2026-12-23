@@ -3,13 +3,6 @@
 Un polinomi cúbic de la càrrega residual prevista a l'hora. Es puntua i no s'explica.
 """
 
-import numpy as np
-import pandas as pd
-
-from epf import paths
-from epf.contract import matrix
-from epf.contract.record import Fitted, save_model
-
 # Nom del model i de la seva família.
 _NAME = "floor"
 
@@ -38,6 +31,10 @@ def _fitted(X, y, parts):
 
     Torna també els coeficients i les files d'entrenament, per dibuixar-ne el cúbic.
     """
+    import numpy as np
+
+    from epf.contract.record import Fitted
+
     training, test = X.index.isin(parts.training), X.index.isin(parts.test)
     demand, wind, solar = _READS
     load = (X[demand] - X[wind] - X[solar]).to_numpy()
@@ -59,6 +56,12 @@ def train(family, folder, seed, configuration, explained_days, built):
     `explained_days` no hi fa res, perquè la família no explica res, i `built` són les
     matrius de la passada.
     """
+    import pandas as pd
+
+    from epf import paths
+    from epf.contract import matrix
+    from epf.contract.record import save_model
+
     X, _ = built.hourly
     # El preu de cada fila, que el sòl prediu també on les altres famílies prediuen la
     # distància a la referència.

@@ -1,17 +1,11 @@
 import numpy as np
-import pandas as pd
 import pytest
-from sklearn.linear_model import ElasticNetCV
 
 from epf import Refusal
-from epf.contract.matrix import HOUR, matrices
-from epf.information import PRICE, resolved
+from epf.contract.matrix import HOUR
 from epf.models.elastic_net.attribution import attribute_rows
-from epf.models.elastic_net import regression
-from epf.models.elastic_net.regression import _prepared, by_hour, fit_rows, predict_rows
+from epf.models.elastic_net.regression import _prepared, by_hour, fit_rows
 from epf.models.elastic_net.scaling import Scaler
-from epf.models.elastic_net.search import _penalties
-from epf.parameters import HOUR_COLUMNS
 
 PENALTY, MIXING = 0.01, 0.5
 
@@ -22,10 +16,17 @@ NIGHT, EVENING = (0, 1, 2, 3, 4, 5, 23), 20
 
 def per_hour_table(days=120, seed=0):
     """Torna la matriu per hora d'unes sèries sintètiques."""
+    import pandas as pd
+
+    from epf.contract.matrix import matrices
+    from epf.information import PRICE, resolved
+
     rng = np.random.default_rng(seed)
     index = pd.date_range("2021-01-01", periods=days, freq="D", name="day")
 
     def frame(values):
+        from epf.parameters import HOUR_COLUMNS
+
         return pd.DataFrame(values, index=index, columns=HOUR_COLUMNS)
 
     solar = rng.uniform(0, 8000, (days, 24))
@@ -107,6 +108,8 @@ def test_moving_one_column_of_a_row_moves_only_its_own_contribution():
 
 
 def test_the_base_and_the_contributions_return_the_rows_own_prediction():
+    from epf.models.elastic_net.regression import predict_rows
+
     # Dos camins independents: les contribucions surten de `coef_` i `intercept_`, la
     # predicció de `predict`, i `sinh` torna aquesta al preu que dona el model.
     X, y = per_hour_table()
@@ -126,6 +129,10 @@ def test_each_sequence_starts_at_the_smallest_penalty_that_empties_every_hour():
 
     Com una escala sense centrar o d'una sola hora; la graella semblaria igual de bona.
     """
+    from sklearn.linear_model import ElasticNetCV
+
+    from epf.models.elastic_net.search import _penalties
+
     # Que una mica per sota el model ja no sigui buit no es pot comprovar ajustant: el
     # solucionador torna el model buit mentre la diferència li cap a la tolerància. Es
     # compara amb el primer càstig de `ElasticNetCV`, hora per hora.
@@ -194,6 +201,8 @@ def test_the_fallback_still_refuses_a_column_that_never_moves():
 
 @pytest.mark.parametrize("ceiling, why", [(1, "ceiling"), (None, "tolerance")])
 def test_a_fits_stop_follows_from_its_hours_iterations(monkeypatch, ceiling, why):
+    from epf.models.elastic_net import regression
+
     if ceiling is not None:
         monkeypatch.setattr(regression, "MAX_ITER", ceiling)
     X, y = per_hour_table()

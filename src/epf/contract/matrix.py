@@ -10,10 +10,10 @@ import collections
 import numpy as np
 import pandas as pd
 
-from epf import Refusal, paths
+from epf import paths
 from epf.contract import split
-from epf.information import KINDS, PRICE, REFERENCE_LAG, SERIES, column
-from epf.outside import hashlib, json
+from epf.information import PRICE, REFERENCE_LAG, column
+from epf.outside import json
 from epf.parameters import DAYS_PER_WEEK, DEVELOPMENT, HOUR_COLUMNS, HOURS_PER_DAY
 
 _DAY = "day"
@@ -97,6 +97,8 @@ def _refuse_stale():
     Una baixada torna a escriure el fitxer de cada any que encara no és complet, de
     manera que una baixada que no s'ha seguit d'`epf dataset` també es refusa.
     """
+    from epf import Refusal
+
     again = 'recrear amb "uv run epf dataset"'
     if not (paths.DATASET.is_file() and paths.DATASET_RECORD.is_file()):
         raise Refusal(
@@ -182,6 +184,8 @@ def matrices(series, information_set):
     un information set que en té, no hi és. Els dies suprimits són els de `DEVELOPMENT`
     que no es reparteixen, com diu `split.deleted`.
     """
+    from epf.information import KINDS, SERIES
+
     lags, weights = information_set.series, information_set.reference
     X, price = _build(series, lags)
     reference = None
@@ -227,6 +231,8 @@ def fingerprint(built):
     el preu de les seves files, la sèrie del preu i la referència; i els dies suprimits
     amb el seu motiu.
     """
+    from epf.outside import hashlib
+
     return hashlib.hexdigest(_fingerprinted(built))
 
 

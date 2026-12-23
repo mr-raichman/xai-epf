@@ -11,7 +11,7 @@ import collections
 import numpy as np
 import pandas as pd
 
-from epf.parameters import DAYS_PER_WEEK, SHARES, seeded
+from epf.parameters import DAYS_PER_WEEK, SHARES
 
 # Els dies de cada part d'una partició, en l'ordre en què es reparteixen les setmanes.
 _Split = collections.namedtuple("_Split", "training validation test")
@@ -51,6 +51,8 @@ def _deal(seed, period, deleted, shares):
     validació i a la prova, la seva part de `shares` arrodonida, i a l'entrenament, la
     resta.
     """
+    from epf.parameters import seeded
+
     days = pd.date_range(*period, freq="D")
     weeks = len(days) // DAYS_PER_WEEK
     days = days[: weeks * DAYS_PER_WEEK]

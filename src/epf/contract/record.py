@@ -4,12 +4,9 @@ import collections
 
 import numpy as np
 
-from epf import Refusal, information, paths
+from epf import Refusal, paths
 from epf.contract import matrix
-from epf.contract.explanation import check, read_back
-from epf.contract.metrics import scored
-from epf.outside import hashlib, json
-from epf.parameters import HOURS_PER_DAY
+from epf.outside import hashlib
 
 # El que surt d'ajustar una família en una seed i una configuració: la predicció i el
 # preu de les files de prova en el mateix ordre, el que es desa de l'explicació, el
@@ -75,6 +72,8 @@ def fingerprints(built):
     La del dataset és la que desa `output/data/dataset.json`, i la de les matrius, la
     de `built`, com la fa `matrix.fingerprint`.
     """
+    from epf.outside import json
+
     dataset = json.read(paths.DATASET_RECORD)["dataset"]
     return {
         "code": _code(paths.PACKAGE),
@@ -103,6 +102,8 @@ def built_for(set_name, started):
     Les fa del dataset, i refusa la tasca com `_refuse_changed` amb les empremtes
     `started`.
     """
+    from epf import information
+
     built = matrix.matrices(matrix.series(), information.resolved(set_name))
     _refuse_changed(started, built)
     return built
@@ -133,6 +134,8 @@ def priced(fitted, built, days):
     suma, el preu real el de les matrius, `built`, i el model ajustat desa la referència
     de cada fila. Sense referència, torna `fitted` tal qual.
     """
+    from epf.parameters import HOURS_PER_DAY
+
     if built.reference is None:
         return fitted
     reference = np.repeat(built.reference.loc[days].to_numpy(), HOURS_PER_DAY)
@@ -153,6 +156,9 @@ def save_model(path, parts, explained, fitted, rank):
     no en desa cap ni es comprova. Les puntuacions són l'R² i el MAE. Les taules de més
     d'una dimensió es desen en `float32`. `rank` és el lloc de la configuració.
     """
+    from epf.contract.explanation import check, read_back
+    from epf.contract.metrics import scored
+
     if explained is not None:
         check(fitted, rank)
     scores = scored(fitted.predicted, fitted.actual)

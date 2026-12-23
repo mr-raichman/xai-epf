@@ -1,7 +1,6 @@
 """La cerca de Trebbien et al. (2023), dins d'una passada."""
 
-from epf.contract import matrix, record, searches
-from epf.outside import optuna
+from epf.contract import searches
 
 
 def searcher_of(family):
@@ -25,6 +24,8 @@ def _trial(family, seed, drawn, fingerprints, set_name):
     es va començar o continuar la passada, les matrius les de l'information set
     `set_name`.
     """
+    from epf.contract import matrix, record
+
     built = record.built_for(set_name, fingerprints)
     searcher = searcher_of(family)
     X, y = getattr(built, searcher.matrix)
@@ -49,6 +50,8 @@ class Search:
         un study fet d'una altra manera abans de desar cap registre, i desa el de cada
         seed que ja té tots els seus trials.
         """
+        from epf.outside import optuna
+
         # Al pare, cada study que crea seria una línia d'Optuna a sobre del bloc.
         optuna.quiet()
         self.smoke, self.fingerprints = smoke, fingerprints

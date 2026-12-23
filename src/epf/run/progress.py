@@ -1,7 +1,6 @@
 """El bloc que mostra una passada mentre es fa."""
 
-from epf.outside import os, sys
-from epf.terminal import ERASE_BELOW, UP, live
+from epf.outside import sys
 
 # El final d'una línia tallada.
 _MORE = "..."
@@ -90,6 +89,8 @@ class Block:
     """
 
     def __init__(self, title, planned):
+        from epf.terminal import live
+
         self.title = title
         self.units = {
             family: {
@@ -230,6 +231,8 @@ class Block:
 
         Amb `whole`, quan ja no s'ha de tornar a escriure, les línies van senceres.
         """
+        from epf.outside import os
+
         lines = self._lines()
         if not whole:
             # Una línia que es partís en dues files faria pujar el cursor massa poc, i
@@ -241,4 +244,6 @@ class Block:
 
     def _erased(self):
         """Torna el que puja el cursor a l'inici del bloc escrit i l'esborra."""
+        from epf.terminal import ERASE_BELOW, UP
+
         return UP.format(self.shown) + "\r" + ERASE_BELOW if self.shown else ""

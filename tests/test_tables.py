@@ -1,16 +1,14 @@
-import numpy as np
-
-from epf import paths
-from epf.outside import json
-from epf.run import tables
-
-
 def _family(where, family, fits, **fields):
     """Desa a la passada `where` una família completa, els seus models de `fits`.
 
     Cada model ajustat, per `(seed, configuració)`, porta el seu R² i el seu MAE; el
     registre, també `fields`.
     """
+    import numpy as np
+
+    from epf import paths
+    from epf.outside import json
+
     seeds = sorted({seed for seed, _ in fits})
     json.write(
         where / family / paths.FAMILY_RECORD,
@@ -37,6 +35,8 @@ def _family(where, family, fits, **fields):
 
 def test_the_numbers_go_by_measure_and_family_their_keys_integers(tmp_path):
     """pandas escriu una columna d'enters amb alguna casella buida com a decimals."""
+    from epf.run import tables
+
     # Desades en un altre ordre que el del fitxer.
     _family(
         tmp_path,

@@ -1,10 +1,6 @@
-import os
-import subprocess
-import sys
-
 import pytest
 
-from epf import Refusal, parameters
+from epf import parameters
 from epf.run import run
 
 
@@ -21,6 +17,8 @@ def test_a_run_s_values_hold_no_smoke_variant():
 @pytest.mark.parametrize("name", ["DEVELOPMENT", "THREADS"])
 def test_a_variant_changing_a_value_no_command_reads_is_refused(monkeypatch, name):
     """Una variant canviava `THREADS` als processos, i no a l'arbre ni als studies."""
+    from epf import Refusal
+
     monkeypatch.setitem(parameters._SMOKES, "SMOKE_9", {"SEEDS": (0,), name: ()})
     with pytest.raises(Refusal, match=f"SMOKE_9 canvia {name}, que cap comanda"):
         parameters.chosen("SMOKE_9", run._READ)
@@ -28,6 +26,10 @@ def test_a_variant_changing_a_value_no_command_reads_is_refused(monkeypatch, nam
 
 def test_a_seed_is_the_same_in_a_fresh_interpreter_whatever_its_hash_seed():
     """El `hash` d'un text canvia d'un procés a un altre, i amb ell la seed."""
+    import os
+    import subprocess
+    import sys
+
     code = "from epf.parameters import seeded; print(seeded('sampler', 'dnn', 3, 7))"
     found = {
         subprocess.run(

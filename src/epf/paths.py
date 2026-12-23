@@ -2,8 +2,6 @@
 
 import pathlib
 
-from epf.outside import hashlib
-
 # L'arrel del repositori, de la qual surt cada camí: la carpeta que conté `src/`, on hi ha
 # el paquet, perquè uv l'instal·la editable; instal·lat d'una altra manera, seria
 # `site-packages`.
@@ -87,6 +85,8 @@ def relative(path):
 
 def digest(path):
     """Torna la SHA-256 d'un fitxer, en hexadecimal."""
+    from epf.outside import hashlib
+
     return hashlib.hexdigest([path.read_bytes()])
 
 

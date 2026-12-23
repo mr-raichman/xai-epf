@@ -1,5 +1,4 @@
 import re
-import unicodedata
 
 import pytest
 
@@ -25,6 +24,8 @@ LINE_BREAK = re.compile(r"\s*\n\s*(?:#\s*)?")
 
 def keys(text):
     """Torna la clau de cada cita del text, el primer cognom sense accents i l'any."""
+    import unicodedata
+
     flat = LINE_BREAK.sub(" ", text)
     found = set()
     for citation in CITATIONS:

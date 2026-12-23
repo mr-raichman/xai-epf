@@ -16,11 +16,10 @@ import math
 from collections.abc import Callable
 from typing import NamedTuple
 
-from epf import Refusal, paths
-from epf.contract import matrix, writable
-from epf.information import recorded
-from epf.outside import hashlib, json, optuna
-from epf.parameters import DEVELOPMENT, PROJECT_SEED, SHARES
+from epf import paths
+from epf.contract import writable
+from epf.outside import json, optuna
+from epf.parameters import PROJECT_SEED
 
 # Els fitxers d'una cerca, per seed: el study d'Optuna i el registre del que ha triat.
 STUDY = "seed_{seed}.db"
@@ -61,6 +60,9 @@ def _dealt(seed, built):
     Les parts són l'entrenament, la validació i la prova de la partició de les matrius
     `built`.
     """
+    from epf.contract import matrix
+    from epf.outside import hashlib
+
     parts = matrix.partition(built, seed)
     return hashlib.hexdigest(
         [json.encoded([days.strftime("%Y-%m-%d").tolist() for days in parts])]
@@ -73,6 +75,9 @@ def _made_on(columns, built, seed):
     Són l'information set de les matrius `built`, les columnes de la matriu, `columns`,
     la partició, sense els seus dies suprimits, i els dies que la seed hi reparteix.
     """
+    from epf.information import recorded
+    from epf.parameters import DEVELOPMENT, SHARES
+
     return writable.plain(
         {
             "information": recorded(built.information),
@@ -147,6 +152,8 @@ def opened(store, family, searcher, seed, columns, built, matrices):
     empremta. Refusa un study fet d'una altra manera, com diu `made_otherwise`. D'una
     graella, torna a posar a la cua el punt de cada trial fallat sense divergir.
     """
+    from epf import Refusal
+
     study = optuna.created(store, family, seed, searcher.grid)
     if not study.count():
         study.keep("made_on", _made_on(columns, built, seed))

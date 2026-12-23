@@ -5,11 +5,9 @@ L'informe no refusa res i no porta cap llindar.
 
 import numpy as np
 import pandas as pd
-from numpy.lib.stride_tricks import sliding_window_view
 
 from epf import paths
 from epf.contract import figure
-from epf.contract.matrix import HOUR
 from epf.parameters import HOURS_PER_DAY
 
 # Veïns d'un valor, a cada costat: les hores adjacents de la sèrie cronològica, un dia
@@ -43,6 +41,8 @@ def _window_median_mad(values, half_width):
     La finestra té `half_width` valors a cada costat, i els extrems, sense finestra
     completa, valen NaN.
     """
+    from numpy.lib.stride_tricks import sliding_window_view
+
     values = np.asarray(values, dtype=float)
     windows = sliding_window_view(values, 2 * half_width + 1)
     median = np.median(windows, axis=-1)
@@ -146,6 +146,8 @@ def draw(name, title, frame, by_hours, by_days):
     del voltant, `by_days`, en el temps, amb les `_HIGHEST` més altes de cada
     neighbourhood en vermell.
     """
+    from epf.contract.matrix import HOUR
+
     drawing = figure.canvas(2, 1, _HEIGHT)
     top, bottom = drawing.panels
 

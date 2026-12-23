@@ -1,17 +1,10 @@
 """El dataset, `output/data/dataset.csv`, fet dels fitxers d'ESIOS baixats."""
 
-import datetime
-
-import numpy as np
 import pandas as pd
 
 from epf import Refusal, information, paths
-from epf.dataset import esios, figures
-from epf.dataset.check import checks, outliers
-from epf.dataset.esios import Indicator
-from epf.information import KINDS, REFERENCE_LAG
-from epf.outside import sys
-from epf.parameters import DAYS_PER_WEEK, DEVELOPMENT, HOURS_PER_DAY
+from epf.dataset import esios
+from epf.information import KINDS
 
 # Les dues columnes que diuen de quin dia local i de quina hora és cada fila.
 _DAY, _HOUR = "day", "hour"
@@ -38,6 +31,11 @@ def _span(sets):
     els de la referència inclosos, o, si és més curt, la setmana que copia la predicció
     ingènua de la setmana anterior.
     """
+    import datetime
+
+    from epf.information import REFERENCE_LAG
+    from epf.parameters import DAYS_PER_WEEK, DEVELOPMENT
+
     lags = [
         lag for one in sets.values() for read in one.series.values() for lag in read
     ]
@@ -58,6 +56,8 @@ def _declared():
     L'àncora és el primer, perquè `_indicators` l'ha de llegir abans que els que hi
     estan ancorats.
     """
+    from epf.dataset.esios import Indicator
+
     schedule = KINDS["schedule"]
     found = {
         _ANCHOR: Indicator(
@@ -87,6 +87,8 @@ def download():
     no, escriu a stderr un encapçalament, quants fitxers ha baixat de cada indicador i
     cada fitxer que ESIOS ha refusat. Si n'hi ha cap, acaba amb un refús que els compta.
     """
+    from epf.outside import sys
+
     if not any(esios.missing(paths.DOWNLOADS / name, _SPAN) for name in _INDICATORS):
         sys.tell(
             f"Els {len(_INDICATORS)} indicadors ja estan baixats de {_SPAN[0]} a "
@@ -177,6 +179,10 @@ def _table(found):
     Va del primer dia que té alguna sèrie a l'últim, i cada columna és buida fora del
     tram de la seva sèrie.
     """
+    import numpy as np
+
+    from epf.parameters import HOURS_PER_DAY
+
     days = pd.date_range(
         min(frame.index[0] for frame in found.values()),
         max(frame.index[-1] for frame in found.values()),
@@ -201,6 +207,7 @@ def _write(rows, read):
     porta l'empremta de cada fitxer de `read`, pel seu camí sota `output/downloads/`, i
     la del dataset.
     """
+    from epf.dataset.check import checks
     from epf.outside import json
 
     paths.DATA.mkdir(parents=True, exist_ok=True)
@@ -232,6 +239,9 @@ def main():
     El comprova i l'escriu, i en desa les figures i l'estudi d'outliers de cada sèrie.
     Refusa el que refusen el lector d'ESIOS o les comprovacions.
     """
+    from epf.dataset import figures
+    from epf.dataset.check import outliers
+
     frames, read = _indicators(paths.DOWNLOADS)
     found = _series(frames)
     _write(_table(found), read)

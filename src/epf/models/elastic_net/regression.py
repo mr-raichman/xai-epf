@@ -13,12 +13,9 @@ Tot és sobre files donades, les d'entrenament d'una seed.
 import collections
 
 import numpy as np
-import pandas as pd
 
-from epf.contract.matrix import DAY_OF_WEEK_COLUMNS, HOUR
-from epf.models.elastic_net.hyperparameters import MAX_ITER, NAME
-from epf.models.elastic_net.scaling import Scaler
-from epf.parameters import HOURS_PER_DAY
+from epf.contract.matrix import HOUR
+from epf.models.elastic_net.hyperparameters import MAX_ITER
 
 # El model d'una hora i el que cal per llegir-lo. `model` són els coeficients, el terme
 # constant i les iteracions de la recta ajustada, `sklearn.Fit`, i `columns` les de la
@@ -61,6 +58,9 @@ def _prepared(rows, target):
     típica, que és la solar dels vespres d'estiu: la transformació de Lago et al. (2021)
     la refusaria.
     """
+    from epf.contract.matrix import DAY_OF_WEEK_COLUMNS
+    from epf.models.elastic_net.scaling import Scaler
+
     moving = [
         column
         for column in rows.columns
@@ -94,6 +94,8 @@ def _fit_hour(rows, target, penalty, mixing):
 
 def by_hour(X):
     """Torna les posicions de les files de cada hora."""
+    from epf.parameters import HOURS_PER_DAY
+
     hours = X[HOUR].to_numpy()
     return [np.flatnonzero(hours == hour) for hour in range(HOURS_PER_DAY)]
 
@@ -148,6 +150,10 @@ def linear(model, matrix):
 
 def predict_rows(model, X):
     """Torna la predicció de cada fila en EUR/MWh, del model de la seva hora."""
+    import pandas as pd
+
+    from epf.models.elastic_net.hyperparameters import NAME
+
     predicted = np.empty(len(X))
     for fitted, rows in zip(model, by_hour(X), strict=True):
         if len(rows):

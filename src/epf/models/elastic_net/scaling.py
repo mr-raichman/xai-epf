@@ -6,8 +6,6 @@ es prediuen.
 
 import numpy as np
 
-from epf import Refusal
-
 # La mediana de les desviacions absolutes dividida per aquesta constant estima la
 # desviació típica d'una normal. És la de `statsmodels.robust.mad`, que fa servir el
 # codi de l'article encara que l'article només digui "MAD".
@@ -26,6 +24,8 @@ class _Median:
     """
 
     def __init__(self, values, names, std_where_flat=False):
+        from epf import Refusal
+
         self.median = np.median(values, axis=0)
         scale = np.median(np.abs(values - self.median), axis=0) / NORMAL_CONSISTENCY
         if std_where_flat:

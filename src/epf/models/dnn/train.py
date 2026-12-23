@@ -1,12 +1,6 @@
 """La passada de la xarxa neuronal."""
 
-import numpy as np
-
-from epf import paths
-from epf.contract import matrix
-from epf.contract.explanation import PRICE_UNITS, TOLERANCE, group, summed
-from epf.contract.record import STOPPED, Fitted, priced, save_model
-from epf.models.dnn import attribution, network
+from epf.models.dnn import network
 from epf.models.dnn.hyperparameters import FIXED
 
 # Nom del model i de la seva família.
@@ -33,6 +27,12 @@ def _fitted(X, y, parts, explained, seed, numbers, information_set):
     Explica la predicció de cada hora contra els dies d'entrenament, cada columna en el
     seu grup de l'information set resolt `information_set`.
     """
+    import numpy as np
+
+    from epf.contract.explanation import PRICE_UNITS, TOLERANCE, group, summed
+    from epf.contract.record import Fitted
+    from epf.models.dnn import attribution
+
     training, validation, test, shown = (
         X.index.isin(days) for days in (*parts, explained)
     )
@@ -82,6 +82,10 @@ def train(family, folder, seed, configuration, explained_days, built):
     `explained_days` són els dies de prova que s'expliquen, tots amb `None`, i `built`
     les matrius de la passada. Torna com s'ha aturat l'ajust, en una línia.
     """
+    from epf import paths
+    from epf.contract import matrix
+    from epf.contract.record import STOPPED, priced, save_model
+
     X, y = built.daily
     parts = matrix.partition(built, seed)
     explained = parts.test if explained_days is None else parts.test[:explained_days]

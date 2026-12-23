@@ -1,6 +1,6 @@
 """Les famílies, pels noms que pren `--family`, i quan una passada és acabada."""
 
-from epf import Refusal, paths
+from epf import paths
 from epf.outside import json
 
 # Each family, in the order they are run, shown and written everywhere, with the model
@@ -33,6 +33,8 @@ def named(names):
     `lightgbm` vol dir l'arbre i la seva sonda de datació. Refusa un nom que no és cap
     família ni cap model.
     """
+    from epf import Refusal
+
     if names is None:
         return list(EVERY)
     unknown = [name for name in names if name not in MODELS and name not in EVERY]

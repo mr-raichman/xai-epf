@@ -1,17 +1,16 @@
-import json
-
 import pandas as pd
 import pytest
 
 from epf import Refusal
 from epf.dataset import build, esios
-from epf.parameters import HOUR_COLUMNS
 
 DAYS = pd.date_range("2024-03-04", periods=3, freq="D", name="day")
 
 
 def test_each_series_is_the_sum_of_its_indicators():
     """Una sèrie que perdés un indicador seguiria tenint la forma d'una sèrie."""
+    from epf.parameters import HOUR_COLUMNS
+
     # Cada indicador val el seu número d'ESIOS a totes les hores.
     frames = {
         name: pd.DataFrame(float(indicator.id), index=DAYS, columns=HOUR_COLUMNS)
@@ -55,6 +54,8 @@ def test_a_forecast_served_for_another_geography_too_is_refused():
 
 def test_an_indicator_with_no_value_is_refused_by_name(tmp_path, monkeypatch):
     """Sense cap valor, un indicador ancorat no rebia els zeros de l'àncora."""
+    import json
+
     monkeypatch.setattr(
         build,
         "_INDICATORS",

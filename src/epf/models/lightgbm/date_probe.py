@@ -9,18 +9,9 @@ fa. S'ajusta amb la millor configuració de cada seed de la cerca de l'arbre, de
 que només el comptador la separa de l'arbre amb què es compara.
 """
 
-import numpy as np
-import pandas as pd
-
-from epf import paths
-from epf.contract import matrix
-from epf.contract.explanation import DATE, group
-from epf.contract.record import priced, save_model
 from epf.models.lightgbm import hyperparameters
 from epf.models.lightgbm.hyperparameters import DAY_COUNTER
 from epf.models.lightgbm.train import FAMILIES as TREE
-from epf.models.lightgbm.train import fitted, said
-from epf.parameters import DEVELOPMENT
 
 # Nom de la família.
 _NAME = "date_probe"
@@ -45,6 +36,16 @@ def train(family, folder, seed, configuration, explained_days, built):
     `explained_days` són els dies de prova que s'expliquen, tots amb `None`, i `built`
     les matrius de la passada. Torna com s'ha aturat l'ajust, com el de l'arbre.
     """
+    import numpy as np
+    import pandas as pd
+
+    from epf import paths
+    from epf.contract import matrix
+    from epf.contract.explanation import DATE, group
+    from epf.contract.record import priced, save_model
+    from epf.models.lightgbm.train import fitted, said
+    from epf.parameters import DEVELOPMENT
+
     rows, y = built.hourly
     counter = (rows.index - pd.Timestamp(DEVELOPMENT[0])).days
     X = rows.assign(**{DAY_COUNTER: counter.to_numpy()})

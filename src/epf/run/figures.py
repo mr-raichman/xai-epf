@@ -5,14 +5,11 @@ hi surten són els dels seus fitxers.
 """
 
 import numpy as np
-import pandas as pd
 
-from epf import Refusal, information, parameters, paths
+from epf import Refusal, paths
 from epf.contract import figure, measures
 from epf.contract.explanation import PRICE_UNITS
-from epf.outside import json, sys
-from epf.parameters import HOURS_PER_DAY
-from epf.run import families, ljung_box, tables
+from epf.run import families, tables
 
 # Els panells per fila de l'rMAE per franges, i l'alçada de cada un entre la seva
 # amplada.
@@ -123,6 +120,8 @@ def _breakdowns(where, secondary, complete, colours):
     divideix. Les hores, d'1 a 24, i els decils, pel seu límit de dalt. Sense la còpia,
     no en dibuixa cap.
     """
+    import pandas as pd
+
     for name, (measure, key, xlabel) in _BREAKDOWNS.items():
         found = {
             family: figure.rows(secondary, measure, family).dropna(subset=[key])
@@ -257,6 +256,8 @@ def _beeswarm(where, interpreted):
     l'hora de la fila entre els quantils de `_BEESWARM_RANGE`, i el grup que més pesa, a
     dalt, com el resum per grups de Pesenti i O'Sullivan (2026).
     """
+    from epf import parameters
+
     drawing = figure.panel_grid(len(interpreted), 1, _BEESWARM_ASPECT)
     rng = np.random.default_rng(parameters.seeded("beeswarm"))
     for panel, family in zip(drawing.panels, interpreted, strict=True):
@@ -340,6 +341,8 @@ def _late_against_own(where, secondary, interpreted):
     llegenda, en grisos, perquè travessa famílies. Sense el preu del dia abans, no la
     dibuixa.
     """
+    from epf.parameters import HOURS_PER_DAY
+
     shown = [
         family
         for family in interpreted
@@ -396,6 +399,9 @@ def _drawn(where, numbers, complete, colours):
 
     Les de les famílies completes, `complete`, del color de cada una de `colours`.
     """
+    from epf.outside import json
+    from epf.run import ljung_box
+
     explained = numbers[tables.PART_II_MAIN], numbers[tables.PART_II_SECONDARY]
     interpreted = [
         family
@@ -436,6 +442,9 @@ def main(arguments):
     seves famílies completes. Refusa un information set que no existeix i que no hi
     hagi cap passada.
     """
+    from epf import information
+    from epf.outside import sys
+
     set_name = information.resolved(arguments.set_name).name
     found = paths.named_runs(arguments.smoke, set_name)
     if not found:

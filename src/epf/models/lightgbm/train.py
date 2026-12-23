@@ -5,11 +5,6 @@ Un sol model per a les 24 hores, que rep l'hora com a columna.
 
 import numpy as np
 
-from epf import paths
-from epf.contract import matrix
-from epf.contract.explanation import PRICE_UNITS, TOLERANCE, group
-from epf.contract.record import STOPPED, Fitted, priced, save_model
-from epf.models.lightgbm import attribution
 from epf.models.lightgbm.hyperparameters import (
     MIN_CHILD_WEIGHT,
     MOST_TREES,
@@ -17,7 +12,7 @@ from epf.models.lightgbm.hyperparameters import (
     PATIENCE,
     SUBSAMPLE_FREQ,
 )
-from epf.parameters import INTERACTION_ROWS, THREADS, seeded
+from epf.parameters import THREADS, seeded
 
 # La família, com la planifica una passada: tots els números fixos que llegeixen els
 # seus trials i els seus ajustos, i les `BEST` millors diferents de cada seed de la seva
@@ -94,6 +89,8 @@ def _stopped(trees):
 
 def said(trees):
     """Torna com s'ha aturat un ajust que es queda `trees` arbres, en una línia."""
+    from epf.contract.record import STOPPED
+
     why, grown = _stopped(trees)
     return f"{grown} arbres, el millor el {trees}; {STOPPED[why]}"
 
@@ -106,6 +103,11 @@ def fitted(X, y, groups, parts, explained, seed, numbers, with_interactions):
     `INTERACTION_ROWS` d'aquelles files. `groups` és el grup de cada columna de `X`, i
     `numbers` el punt de la configuració.
     """
+    from epf.contract.explanation import PRICE_UNITS, TOLERANCE
+    from epf.contract.record import Fitted
+    from epf.models.lightgbm import attribution
+    from epf.parameters import INTERACTION_ROWS
+
     training, validation, test, shown = (
         X.index.isin(days) for days in (*parts, explained)
     )
@@ -160,6 +162,11 @@ def train(family, folder, seed, configuration, explained_days, built):
     `explained_days` són els dies de prova que s'expliquen, tots amb `None`, i `built`
     les matrius de la passada. Torna com s'ha aturat l'ajust, com `said`.
     """
+    from epf import paths
+    from epf.contract import matrix
+    from epf.contract.explanation import group
+    from epf.contract.record import priced, save_model
+
     X, y = built.hourly
     groups = np.array([group(column, built.information) for column in X.columns])
     parts = matrix.partition(built, seed)

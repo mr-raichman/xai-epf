@@ -7,9 +7,6 @@ amb el mateix marge més el que hi pot haver mogut l'arrodoniment a `float32`.
 
 import numpy as np
 
-from epf import Refusal, information
-from epf.parameters import HOUR_COLUMNS
-
 # Les unitats d'una contribució: un preu, o un preu a l'espai de la transformació de
 # Lago et al. (2021), on la base més les contribucions no són un preu. I les d'una
 # columna que no en té cap, com el calendari.
@@ -44,6 +41,9 @@ def group(column, information_set):
     les seves hores, `price_lag1_h05`, i cap altra. Una columna que només afegeix un
     model en dona el grup ell mateix.
     """
+    from epf import information
+    from epf.parameters import HOUR_COLUMNS
+
     for name, lags in information_set.series.items():
         for lag in lags:
             found = information.column(name, lag)
@@ -59,6 +59,8 @@ def check(fitted, rank):
     La base més les contribucions no se'n pot allunyar més que el marge del seu espai,
     `fitted.tolerance`. `rank` és el lloc de la configuració, que diu el missatge.
     """
+    from epf import Refusal
+
     if fitted.gap > fitted.tolerance:
         raise Refusal(
             f"l'explicació de la configuració {rank} no torna la predicció: se "

@@ -4,10 +4,9 @@ import math
 
 import numpy as np
 
-from epf import Refusal
 from epf.contract.explanation import PRICE_UNITS, UNITLESS
 from epf.outside import scipy
-from epf.parameters import DAYS_PER_WEEK, DEVELOPMENT, HOURS_PER_DAY
+from epf.parameters import DAYS_PER_WEEK, DEVELOPMENT
 
 # Les mètriques principals de la Part I.
 _MAIN = ("r2", "mae", "rmae")
@@ -89,6 +88,8 @@ def scored(predicted, actual):
     Falla amb un preu real absent, i refusa una predicció que no és un número finit: un
     sol NaN tornaria NaN totes dues puntuacions sense dir-ho.
     """
+    from epf import Refusal
+
     predicted, actual = np.asarray(predicted), np.asarray(actual)
     _fail_on_absent(actual)
     wrong = int((~np.isfinite(predicted)).sum())
@@ -346,6 +347,8 @@ def part_i_secondary(best, roles):
     val NaN. Cada fila és un diccionari amb les claus que s'hi apliquen. Falla si una
     família i la còpia que la divideix no tenen els mateixos dies de prova a una seed.
     """
+    from epf.parameters import HOURS_PER_DAY
+
     main = next(
         (family for family in best if roles[family].get("denominator") == "main"), None
     )
