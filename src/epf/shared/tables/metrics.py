@@ -154,7 +154,7 @@ def _ljung_box(series, lags=_LAGS):
     for lag in range(lags + 1):
         products = x[lag:] * x[: len(x) - lag]
         pairs = ~np.isnan(products)
-        # Among the pairs plus the lag, as R's `acf`, which with no empty day is the
+        # Over the pairs plus the lag, as R's `acf`, which with no empty day is the
         # length of the series.
         covariances.append(products[pairs].sum() / (pairs.sum() + lag))
     correlations = np.clip(np.array(covariances[1:]) / covariances[0], -1, 1)

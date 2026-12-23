@@ -220,7 +220,7 @@ def _on_disk(smoke, values, searched, matrices, fingerprints):
     """Return what a new pass would replace: of each thing, the paths and a line.
 
     It is everything in the folder of the passes of the kind, and each study the pass
-    would open, from the families of `searched` to the seeds of `values`, the values of
+    would open, of the families of `searched` at the seeds of `values`, the values of
     `parameters.chosen`, that was made otherwise, with its record. A pass that could be
     continued says how far each family has got, and whether it was begun with different
     code, and one that could not, why. It reads the studies that are there and creates
@@ -898,7 +898,7 @@ def _aligned(columns):
 
 
 class _Block:
-    """The block of a pass, which it writes to stderr.
+    """The block of a pass, which writes to stderr.
 
     `title` goes on the first line, and below it, each seed that fails, whole; the block
     that is written again is the families' lines. `planned` are the seeds of each
@@ -989,8 +989,8 @@ class _Block:
     def close(self):
         """Leave the final state, with the lines whole in a terminal.
 
-        No process does anything in it any more: either they have finished, or a Ctrl+C
-        has stopped them.
+        No process does anything in it: either they have finished, or a Ctrl+C has
+        stopped them.
         """
         self.working = dict.fromkeys(self.working, 0)
         if self.live:

@@ -166,7 +166,7 @@ _STYLE = {
     "svg_text_as_paths": _SVG_TEXT_AS_PATHS,
     # The formulas, like R² or σ, in the text's font.
     "formula_font": _FONT,
-    # Each digit in full, without a common offset at the end of the axis.
+    # Each number in full, without a common offset at the end of the axis.
     "common_offset": False,
     "scale": _SCALE,
     "line_width": _LINE_WIDTH,

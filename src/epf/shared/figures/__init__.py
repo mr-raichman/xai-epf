@@ -45,8 +45,8 @@ _DENSITY_BINS = 80
 _FAMILY_ASPECT = 0.32
 
 # The beeswarm by groups: the height of a panel over its width, the dispersion of the
-# points around a group's row, the diameter of a point in points, by eye, among those
-# of 0.55 to 2 that were tried for it, and the quantiles of the group's value between
+# points around a group's row, the diameter of a point in points, by eye, between those
+# of 0.55 and 2 that were tried for it, and the quantiles of the group's value between
 # which the colour scale goes.
 _BEESWARM_ASPECT = 0.3
 _BEESWARM_JITTER = 0.3

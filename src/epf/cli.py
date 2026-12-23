@@ -206,7 +206,7 @@ _COMMAND = Command(
         Subject(
             "figures",
             _figures,
-            "draws the figures again and writes the pass's numbers to disk again",
+            "draws the figures again and writes the numbers of the pass on disk again",
             (
                 Action(
                     "draw",
