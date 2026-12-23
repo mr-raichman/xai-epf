@@ -46,8 +46,8 @@ def _do_figures(arguments):
     seves famílies completes. Refusa un information set que no existeix i que no hi
     hagi cap passada.
     """
-    from epf import pass_names, paths, resolved_set
-    from epf.run.figures import draw
+    from epf.shared import pass_names, paths, resolved_set
+    from epf.shared.figures import draw
 
     set_name = resolved_set.resolved(arguments.set_name).name
     found = pass_names.named_runs(arguments.smoke, set_name)
@@ -304,7 +304,7 @@ class _Clock:
     def __init__(self):
         from epf.outside import threading
         from epf.outside.sys import make_stderr
-        from epf.terminal import live
+        from epf.shared.terminal import live
 
         self.stderr = make_stderr(self)
         self.live = live()
@@ -360,7 +360,7 @@ class _Clock:
 
     def _hide(self):
         """Esborra el temps i torna el cursor on era abans d'escriure'l."""
-        from epf.terminal import ERASE_BELOW, UP
+        from epf.shared.terminal import ERASE_BELOW, UP
 
         if self.shown is not None:
             # Amb 0, el codi per pujar el cursor en puja una.

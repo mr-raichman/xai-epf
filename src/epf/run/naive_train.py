@@ -100,7 +100,7 @@ def train(family, folder, seed, configuration, explained_days, built):
     `explained_days` no hi fa res, perquè la família no explica res, i `built` són les
     matrius de la passada.
     """
-    from epf import family_files
+    from epf.shared import family_files
     from epf.run.shared import partition
     from epf.run.shared.record import save_model
 

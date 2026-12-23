@@ -4,7 +4,7 @@ import types
 import pytest
 
 from epf import Refusal, cli
-from epf.run import figures, tables
+from epf.shared import figures, tables
 
 MINUTE = datetime.datetime(2026, 10, 22, 14, 30)
 
@@ -12,7 +12,7 @@ MINUTE = datetime.datetime(2026, 10, 22, 14, 30)
 @pytest.fixture
 def kinds(tmp_path, monkeypatch):
     """Posa les passades a `tmp_path`, i torna les que es dibuixen."""
-    from epf import paths
+    from epf.shared import paths
 
     monkeypatch.setattr(paths, "_OUTPUT", tmp_path / "output")
     monkeypatch.setattr(paths, "_SMOKE_OUTPUT", tmp_path / "assaig_output")
@@ -23,7 +23,7 @@ def kinds(tmp_path, monkeypatch):
 
 def test_each_kind_draws_its_own_run(kinds):
     """Una passada de l'altre tipus semblaria la que es demanava."""
-    from epf import pass_names
+    from epf.shared import pass_names
 
     for smoke in (False, True):
         pass_names.next_run(smoke, "WITH_PRICE", MINUTE).mkdir(parents=True)
@@ -44,7 +44,7 @@ def _family(where, name, saved):
     """Desa a `where` una família de dues seeds, amb els fitxers de les de `saved`."""
     import numpy as np
 
-    from epf import family_files
+    from epf.shared import family_files
     from epf.outside import json
 
     folder = where / name

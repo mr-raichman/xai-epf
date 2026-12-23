@@ -9,9 +9,9 @@ def group(column, information_set):
     les seves hores, `price_lag1_h05`, i cap altra. Una columna que només afegeix un
     model en dona el grup ell mateix.
     """
-    from epf import series_column
-    from epf.contract.seriesless_groups import CALENDAR
-    from epf.hour_columns import HOUR_COLUMNS
+    from epf.shared import series_column
+    from epf.shared.seriesless_groups import CALENDAR
+    from epf.shared.hour_columns import HOUR_COLUMNS
 
     for name, lags in information_set.series.items():
         for lag in lags:

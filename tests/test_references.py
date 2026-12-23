@@ -2,7 +2,7 @@ import re
 
 import pytest
 
-from epf import paths
+from epf.shared import paths
 
 REFERENCES = paths._ROOT / "references.bib"
 

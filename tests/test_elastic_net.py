@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 
 from epf import Refusal
-from epf.contract.calendar_columns import HOUR
+from epf.shared.calendar_columns import HOUR
 from epf.run.regression import _by_hour, _prepared, _Scaler, attribute_rows, fit_rows
 
 PENALTY, MIXING = 0.01, 0.5
@@ -17,14 +17,14 @@ def per_hour_table(days=120, seed=0):
     import pandas as pd
 
     from epf.run.matrix import matrices
-    from epf.information import PRICE
-    from epf.resolved_set import resolved
+    from epf.shared.information import PRICE
+    from epf.shared.resolved_set import resolved
 
     rng = np.random.default_rng(seed)
     index = pd.date_range("2021-01-01", periods=days, freq="D", name="day")
 
     def frame(values):
-        from epf.hour_columns import HOUR_COLUMNS
+        from epf.shared.hour_columns import HOUR_COLUMNS
 
         return pd.DataFrame(values, index=index, columns=HOUR_COLUMNS)
 

@@ -5,9 +5,10 @@ import types
 import pandas as pd
 import pytest
 
-from epf import Declined, Refusal, family_files, pass_names, paths, run
+from epf import Declined, Refusal, run
+from epf.shared import family_files, figures, pass_names, paths
 from epf.outside import sys as outside_sys
-from epf.run import figures, number_files
+from epf.shared.shared import number_files
 
 # La graella de la cerca falsa, amb més punts que trials: cap trial continuat no en
 # torna a fer cap.
@@ -37,8 +38,9 @@ def fake(tmp_path, monkeypatch):
 
     import numpy as np
 
-    from epf import parameters, resolved_set
-    from epf.run import day_files, families, matrix, pass_fingerprints, pool, searches
+    from epf import parameters
+    from epf.shared import families, resolved_set
+    from epf.run import day_files, matrix, pass_fingerprints, pool, searches
     from epf.parameters import DEVELOPMENT
 
     state = types.SimpleNamespace(

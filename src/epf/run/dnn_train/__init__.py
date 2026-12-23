@@ -12,7 +12,7 @@ def _fitted(X, y, parts, explained, seed, numbers, information_set):
     """
     import numpy as np
 
-    from epf.contract.units import PRICE_UNITS
+    from epf.shared.units import PRICE_UNITS
     from epf.run.shared.additivity_tolerance import TOLERANCE
     from epf.run.shared.column_group import group
     from epf.run.dnn_train import attribution
@@ -67,7 +67,7 @@ def train(family, folder, seed, configuration, explained_days, built):
     `explained_days` són els dies de prova que s'expliquen, tots amb `None`, i `built`
     les matrius de la passada. Torna com s'ha aturat l'ajust, en una línia.
     """
-    from epf import family_files
+    from epf.shared import family_files
     from epf.run.shared import partition
     from epf.run.shared.record import save_model
     from epf.run.shared.priced import priced
@@ -98,7 +98,7 @@ def _sums(found):
     de la base contra la mitjana dels dies d'entrenament només es fa a la passada: el
     fitxer no en desa la predicció.
     """
-    from epf.hours_per_day import HOURS_PER_DAY
+    from epf.shared.hours_per_day import HOURS_PER_DAY
     from epf.run.shared.explained_prediction import explained_prediction
 
     total, magnitude = summed(found["base"], found["values"], 1)

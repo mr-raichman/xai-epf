@@ -20,8 +20,8 @@ def rows(count, seed=0):
     """
     import pandas as pd
 
-    from epf.contract.calendar_columns import DAY_OF_WEEK_COLUMNS
-    from epf.hour_columns import HOUR_COLUMNS
+    from epf.shared.calendar_columns import DAY_OF_WEEK_COLUMNS
+    from epf.shared.hour_columns import HOUR_COLUMNS
 
     rng = np.random.default_rng(seed)
     X = pd.DataFrame(

@@ -26,7 +26,7 @@ def built_for(set_name, started):
     Les fa del dataset, i refusa la tasca com `_refuse_changed` amb les empremtes
     `started`.
     """
-    from epf import resolved_set
+    from epf.shared import resolved_set
     from epf.run import day_files, matrix
 
     built = matrix.matrices(day_files.series(), resolved_set.resolved(set_name))

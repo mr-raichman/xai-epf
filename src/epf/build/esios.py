@@ -57,7 +57,7 @@ def files(folder, span):
     Refusa una carpeta a la qual falta algun any de `span`.
     """
     from epf import Refusal
-    from epf.paths import relative
+    from epf.shared.paths import relative
 
     found = {int(path.stem): path for path in pathlib.Path(folder).glob("????.json")}
     absent = [year for year in _years(span) if year not in found]

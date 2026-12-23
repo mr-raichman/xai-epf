@@ -6,7 +6,7 @@ def _family(where, family, fits, **fields):
     """
     import numpy as np
 
-    from epf import family_files
+    from epf.shared import family_files
     from epf.outside import json
 
     seeds = sorted({seed for seed, _ in fits})
@@ -35,7 +35,8 @@ def _family(where, family, fits, **fields):
 
 def test_the_numbers_go_by_measure_and_family_their_keys_integers(tmp_path):
     """pandas escriu una columna d'enters amb alguna casella buida com a decimals."""
-    from epf.run import number_files, tables
+    from epf.shared.shared import number_files
+    from epf.shared import tables
 
     # Desades en un altre ordre que el del fitxer.
     _family(

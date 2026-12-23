@@ -51,7 +51,7 @@ def fit_rows(
     """
     from epf.run.shared.inputs import inputs
     from epf.outside import keras
-    from epf.seeded import seeded
+    from epf.shared.seeded import seeded
 
     (X, y), (X_validate, y_validate) = train, validate
     return keras.fitted(

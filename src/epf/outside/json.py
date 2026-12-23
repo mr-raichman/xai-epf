@@ -10,8 +10,7 @@ def read(path):
 
 def write(path, content):
     """Escriu el registre `content` a JSON, sencer o gens."""
-    from epf import write_whole
-    from epf.contract import writable
+    from epf.shared import writable, write_whole
 
     path.parent.mkdir(parents=True, exist_ok=True)
     write_whole.write_whole(path, json.dumps(writable.plain(content), indent=2) + "\n")

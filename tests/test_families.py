@@ -1,11 +1,10 @@
-from epf import family_files
+from epf.shared import completion, family_files
 from epf.outside import json
-from epf.run import completion
 
 
 def test_every_family_has_its_train_and_a_searched_one_its_search():
     """Un mòdul mogut deixa el seu nom vell en una branca que cap linter no llegeix."""
-    from epf.run import families
+    from epf.shared import families
     from epf import run
 
     for family in families.EVERY:

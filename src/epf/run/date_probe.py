@@ -41,10 +41,10 @@ def train(family, folder, seed, configuration, explained_days, built):
     import numpy as np
     import pandas as pd
 
-    from epf import family_files
+    from epf.shared import family_files
     from epf.run.shared import partition
     from epf.run.shared.record import save_model
-    from epf.contract.seriesless_groups import DATE
+    from epf.shared.seriesless_groups import DATE
     from epf.run.shared.column_group import group
     from epf.run.attribution import fitted
     from epf.run.stop import said

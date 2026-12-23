@@ -5,12 +5,13 @@ import collections
 import numpy as np
 import pandas as pd
 
-from epf import Refusal, information, paths
+from epf import Refusal
+from epf.shared import information, paths
 from epf.build import esios
-from epf.hours_per_day import HOURS_PER_DAY
-from epf.information import KINDS
+from epf.shared.hours_per_day import HOURS_PER_DAY
+from epf.shared.information import KINDS
 from epf.outside import json
-from epf.paths import KEYS
+from epf.shared.paths import KEYS
 
 # Les dues columnes que diuen de quin dia local i de quina hora és cada fila.
 _DAY, _HOUR = "day", "hour"
@@ -47,8 +48,8 @@ def _span(sets):
     """
     import datetime
 
-    from epf.days_per_week import DAYS_PER_WEEK
-    from epf.information import REFERENCE_LAG
+    from epf.shared.days_per_week import DAYS_PER_WEEK
+    from epf.shared.information import REFERENCE_LAG
     from epf.parameters import DEVELOPMENT
 
     lags = [
@@ -68,7 +69,7 @@ def _in_dataset():
     Són el preu, cada sèrie que llegeix algun information set i la que pesa la
     referència, si algun en té.
     """
-    from epf.information import PRICE, SERIES, every
+    from epf.shared.information import PRICE, SERIES, every
 
     sets = every().values()
     read = {PRICE} | {name for one in sets for name in one.series}
@@ -233,7 +234,7 @@ def _write(rows, read):
     porta l'empremta de cada fitxer de `read`, pel seu camí sota `output/downloads/`, i
     la del dataset.
     """
-    from epf import file_digest, partial_file
+    from epf.shared import file_digest, partial_file
 
     paths.DATA.mkdir(parents=True, exist_ok=True)
     partial = partial_file.partial(paths.DATASET)
@@ -372,7 +373,7 @@ def _api_key(name, path=KEYS):
 
     Refusa un fitxer que no existeix o que no té la línia.
     """
-    from epf.paths import relative
+    from epf.shared.paths import relative
 
     try:
         lines = path.read_text(encoding="utf-8").splitlines()

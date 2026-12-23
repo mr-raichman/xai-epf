@@ -1,14 +1,14 @@
 import numpy as np
 import pytest
 
-from epf.contract.measures import summarised
-from epf.hour_columns import HOUR_COLUMNS
-from epf.run.part_ii_main import part_ii_main
-from epf.run.part_ii_secondary import part_ii_secondary
+from epf.shared.tables.measures import summarised
+from epf.shared.hour_columns import HOUR_COLUMNS
+from epf.shared.tables.part_ii_main import part_ii_main
+from epf.shared.tables.part_ii_secondary import part_ii_secondary
 
 
 def test_a_group_sums_its_columns_before_the_absolute_value():
-    from epf.contract.measures import _importances
+    from epf.shared.tables.measures import _importances
 
     # Dues columnes del mateix grup que s'anul·len: per columna pesen, com a grup no.
     values = np.array([[1.0, -1.0, 2.0], [1.0, -1.0, -2.0]])
@@ -18,8 +18,8 @@ def test_a_group_sums_its_columns_before_the_absolute_value():
 
 
 def test_the_networks_forecast_is_paired_with_its_own_hour():
-    from epf.contract.contribution_pairs import pairs
-    from epf.contract.contributions import contributions
+    from epf.shared.shared.contribution_pairs import pairs
+    from epf.shared.shared.contributions import contributions
 
     # La contribució de la columna de l'hora k a la sortida de l'hora h val 100 k + h:
     # la parella a l'hora només ha de prendre les de k igual a h. Una altra columna al
@@ -176,7 +176,7 @@ def test_a_partner_counts_where_it_is_among_a_seed_s_three_strongest():
 
 
 def test_a_seed_s_stability_by_hand():
-    from epf.run.tables import _stability
+    from epf.shared.tables import _stability
 
     # Dos models, dues files, un grup: 1 i 3, i 3 i 3. Desviació mostral de cada fila,
     # √2 i 0, de mitjana √2 / 2; contribució absoluta mitjana (1 + 3 + 3 + 3) / 4.
@@ -191,7 +191,7 @@ def test_a_seed_s_stability_by_hand():
 
 def test_a_group_order_writes_a_tie_as_one():
     """L'elastic net deixa dos grups a zero, i cap no va per sobre de l'altre."""
-    from epf.run.part_ii_secondary import _order
+    from epf.shared.tables.part_ii_secondary import _order
 
     assert _order({"a": 0.25, "b": 0.5, "c": 0.25}) == "b > a = c"
 
@@ -298,7 +298,7 @@ def test_the_late_evening_and_the_own_hour_by_hand():
 
 
 def test_the_date_probe_s_counter_share_by_hand():
-    from epf.contract.measures import counter_share
+    from epf.shared.tables.measures import counter_share
 
     # Mitjanes del valor absolut 1, 2 i 2: la part del comptador és 2 de 5.
     model = {

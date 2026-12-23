@@ -10,7 +10,7 @@ from epf import Refusal
 from epf.run.searches import opened, told
 from epf.run.shared.partition.split import split
 from epf.run.searcher import Searcher
-from epf.resolved_set import resolved
+from epf.shared.resolved_set import resolved
 from epf.run import _abandoned, _asked, _configurations, _folder, _tried
 
 # Un període curt de setmanes senceres, de dimarts a dilluns, amb una setmana suprimida.
@@ -168,7 +168,7 @@ def test_a_requeued_point_left_running_is_queued_again(tmp_path):
 
 def _studied(tmp_path, monkeypatch, X, y):
     """Torna el study d'una cerca de dos trials de `fake` a la seed 0, a l'assaig."""
-    from epf import paths
+    from epf.shared import paths
 
     monkeypatch.setattr(paths, "_SMOKE_OUTPUT", tmp_path)
     where = _folder(True, "WITH_PRICE", "fake")
@@ -365,7 +365,7 @@ def test_a_wave_told_in_any_order_gives_the_same_next_wave(tmp_path):
 
 def test_a_copy_holds_every_trial_and_is_not_taken_again(tmp_path):
     """El pla de la sonda de datació ve després del de l'arbre, a la mateixa seed."""
-    from epf import partial_file
+    from epf.shared import partial_file
     from epf.run.study_copy import copied
 
     X, y = _table()

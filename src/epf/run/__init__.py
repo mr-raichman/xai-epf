@@ -6,15 +6,9 @@ cerca té tots els trials, mentre les altres seeds encara es cerquen.
 
 import datetime
 
-from epf import Refusal, family_files, parameters, pass_names, paths
-from epf.run import (
-    completion,
-    day_files,
-    families,
-    pass_fingerprints,
-    searches,
-    task_matrices,
-)
+from epf import Refusal, parameters
+from epf.shared import completion, families, family_files, pass_names, paths
+from epf.run import day_files, pass_fingerprints, searches, task_matrices
 from epf.outside import json, optuna, os, sys
 
 # Els valors que una passada llegeix de `parameters.chosen`, els únics que una variant
@@ -411,7 +405,7 @@ def _said(deleted):
     dies seguits amb el mateix motiu.
     """
     from epf.run.deletion_reasons import NO_WHOLE_WEEK, WEEK
-    from epf.days_per_week import DAYS_PER_WEEK
+    from epf.shared.days_per_week import DAYS_PER_WEEK
     from epf.parameters import DEVELOPMENT
 
     days = (DEVELOPMENT[1] - DEVELOPMENT[0]).days + 1
@@ -516,7 +510,7 @@ class _Run:
         La cerca refusa abans que s'escrigui res de la passada. Escriu el registre de
         cada família que encara no en té, i el bloc es mostra des d'aquí.
         """
-        from epf import information
+        from epf.shared import information
 
         self.where, self.values, self.chosen = where, values, chosen
         self.fingerprints = fingerprints
@@ -759,8 +753,8 @@ def main(arguments):
     refús si alguna seed ha fallat, i amb un `RuntimeError` si, sense cap fallada, a
     alguna família li falta el pla d'una seed o un ajust.
     """
-    from epf import resolved_set
-    from epf.run import figures, matrix, pool, tables
+    from epf.shared import figures, resolved_set, tables
+    from epf.run import matrix, pool
     from epf.parameters import THREADS, WORKERS
 
     values = parameters.chosen(arguments.smoke, _READ)
@@ -824,7 +818,7 @@ def _named(names):
     `lightgbm` vol dir l'arbre i la seva sonda de datació. Refusa un nom que no és cap
     família ni cap model.
     """
-    from epf.run.families import EVERY, MODELS
+    from epf.shared.families import EVERY, MODELS
 
     if names is None:
         return list(EVERY)
@@ -916,7 +910,7 @@ class _Block:
     """
 
     def __init__(self, title, planned):
-        from epf.terminal import live
+        from epf.shared.terminal import live
 
         self.title = title
         self.units = {
@@ -1069,7 +1063,7 @@ class _Block:
 
     def _erased(self):
         """Torna el que puja el cursor a l'inici del bloc escrit i l'esborra."""
-        from epf.terminal import ERASE_BELOW, UP
+        from epf.shared.terminal import ERASE_BELOW, UP
 
         return UP.format(self.shown) + "\r" + ERASE_BELOW if self.shown else ""
 

@@ -35,7 +35,7 @@ def created(store, family, seed, grid):
     arguments of TPE are the defaults of Optuna 2.10.0, with which Marcjasz et al.
     (2023) searched; the rest of it is that of the Optuna of the day.
     """
-    from epf.seeded import seeded
+    from epf.shared.seeded import seeded
 
     study = optuna.create_study(
         study_name=_name(family, seed),

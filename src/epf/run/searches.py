@@ -9,7 +9,7 @@ and the fingerprints of what made it. Once a seed has all its trials, its record
 them all, from the best, in the form a fit takes them.
 """
 
-from epf.contract import writable
+from epf.shared import writable
 from epf.parameters import PROJECT_SEED
 
 
@@ -34,7 +34,7 @@ def _made_on(columns, built, seed):
     Són l'information set de les matrius `built`, les columnes de la matriu, `columns`,
     la partició, sense els seus dies suprimits, i els dies que la seed hi reparteix.
     """
-    from epf.information import recorded
+    from epf.shared.information import recorded
     from epf.parameters import DEVELOPMENT, SHARES
 
     return writable.plain(
@@ -88,7 +88,8 @@ def opened(store, family, searcher, seed, columns, built, matrices):
     empremta. Refusa un study fet d'una altra manera, com diu `made_otherwise`. D'una
     graella, torna a posar a la cua el punt de cada trial fallat sense divergir.
     """
-    from epf import Refusal, paths
+    from epf import Refusal
+    from epf.shared import paths
     from epf.outside import optuna
 
     study = optuna.created(store, family, seed, searcher.grid)

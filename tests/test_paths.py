@@ -4,7 +4,7 @@ def test_a_new_run_is_named_by_its_set_and_day_and_listed_with_its_kind_and_set_
     """Un nom equivocat no fallaria: faria continuar una altra passada."""
     import datetime
 
-    from epf import pass_names, paths
+    from epf.shared import pass_names, paths
 
     monkeypatch.setattr(paths, "_OUTPUT", tmp_path / "output")
     monkeypatch.setattr(paths, "_SMOKE_OUTPUT", tmp_path / "assaig_output")
@@ -30,7 +30,7 @@ def test_a_value_json_cannot_write_fails_and_is_not_silently_dropped():
 
     import pytest
 
-    from epf.contract import writable
+    from epf.shared import writable
 
     with pytest.raises(TypeError):
         json.dumps(writable.plain({"bad": object()}))

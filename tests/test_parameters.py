@@ -1,6 +1,7 @@
 import pytest
 
-from epf import parameters, run, seeded
+from epf import parameters, run
+from epf.shared import seeded
 
 
 def test_a_run_s_values_hold_no_smoke_variant():
@@ -29,7 +30,7 @@ def test_a_seed_is_the_same_in_a_fresh_interpreter_whatever_its_hash_seed():
     import subprocess
     import sys
 
-    code = "from epf.seeded import seeded; print(seeded('sampler', 'dnn', 3, 7))"
+    code = "from epf.shared.seeded import seeded; print(seeded('sampler', 'dnn', 3, 7))"
     found = {
         subprocess.run(
             [sys.executable, "-c", code],

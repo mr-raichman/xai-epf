@@ -50,7 +50,7 @@ def fingerprints(built):
     La del dataset és la que desa `output/data/dataset.json`, i la de les matrius, la
     de `built`.
     """
-    from epf import paths
+    from epf.shared import paths
     from epf.outside import json
     from epf.run.pass_fingerprints import matrices_fingerprint
 

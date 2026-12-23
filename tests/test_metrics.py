@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 from scipy import stats
 
-from epf.contract.metrics import _ljung_box, _one_seed, part_i_main
+from epf.shared.tables.metrics import _ljung_box, _one_seed, part_i_main
 
 
 def test_a_score_refuses_a_prediction_that_is_not_a_number_and_fails_a_missing_price():
@@ -84,7 +84,7 @@ def test_without_gaps_the_statistic_is_the_usual_ljung_box():
     """Un estadístic mal calculat donaria un valor p plausible."""
     from statsmodels.stats.diagnostic import acorr_ljungbox
 
-    from epf.contract.metrics import _LAGS
+    from epf.shared.tables.metrics import _LAGS
 
     # Una AR(1) de coeficient 0.3: una implementació que no és la del projecte ha de
     # donar el mateix estadístic i el mateix valor p.
@@ -111,7 +111,7 @@ def test_a_missing_day_is_left_out_of_its_pairs_as_r_does():
 
 def test_each_day_comes_from_the_first_seed_that_tests_it():
     """Un dia d'una altra seed donaria un valor p plausible sobre una altra sèrie."""
-    from epf.contract.metrics import _daily_errors
+    from epf.shared.tables.metrics import _daily_errors
 
     first = (np.array(["2020-01-01", "2020-01-02"], dtype="datetime64[D]"), 1.0)
     second = (np.array(["2020-01-02", "2020-01-04"], dtype="datetime64[D]"), 2.0)
@@ -161,7 +161,7 @@ def test_the_correlations_and_cov_e_match_other_implementations():
 
 
 def test_a_forecast_on_any_of_the_tied_true_hours_hits_the_extreme():
-    from epf.contract.metrics import _extremes
+    from epf.shared.tables.metrics import _extremes
 
     # Dos dies a 50, a zero de les 10 a les 15 i a 100 a les 20. El primer previst té
     # el mínim a les 14, una de les zero, i el màxim a les 19: 0 + 1 hores, 0 + 50
@@ -197,7 +197,7 @@ def _secondary(rows, measure, family=None, **keys):
 
 def test_the_secondary_metrics_against_the_copies_by_hand():
     """La sonda de datació no entra entre les millors, i pot quedar-ne per sota."""
-    from epf.contract.metrics import part_i_secondary
+    from epf.shared.tables.metrics import part_i_secondary
 
     # Seed 0 al 2019 i seed 1 al 2020, dos dies cada una. Errors constants: l'arbre 1
     # i 3, la sonda 0.5, la còpia de la setmana -2, la del dia 4. rMAE sobre la del dia
@@ -250,7 +250,7 @@ def test_the_secondary_metrics_against_the_copies_by_hand():
 
 
 def test_the_dm_tests_by_hand():
-    from epf.contract.metrics import _diebold_mariano
+    from epf.shared.tables.metrics import _diebold_mariano
 
     # Errors de la primera 2, 4 i 6 a totes les hores, i de la segona 1: diferències
     # 1, 3 i 5, mitjana 3, variància sense corregir 8 / 3, i l'estadístic
@@ -264,7 +264,7 @@ def test_the_dm_tests_by_hand():
 
 
 def test_the_corrected_t_test_by_hand():
-    from epf.contract.metrics import _corrected_t_test
+    from epf.shared.tables.metrics import _corrected_t_test
 
     # Quatre seeds, diferències 1, 2, 3 i 6: mitjana 3, variància mostral 14 / 3, i la
     # proporció de setmanes de la partició, 80 de prova sobre 193 + 129.
@@ -293,7 +293,7 @@ def _parted(days, errors, weeks):
 
 
 def test_each_pair_is_tested_both_ways_by_dm_once_by_the_t_test():
-    from epf.contract.metrics import part_i_tests
+    from epf.shared.tables.metrics import part_i_tests
 
     first, second = ["2019-01-01", "2019-01-02"], ["2020-01-07", "2020-01-08"]
     best = {

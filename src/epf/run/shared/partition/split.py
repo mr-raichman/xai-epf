@@ -10,7 +10,7 @@ import collections
 
 import numpy as np
 
-from epf.days_per_week import DAYS_PER_WEEK
+from epf.shared.days_per_week import DAYS_PER_WEEK
 from epf.parameters import SHARES
 
 # Els dies de cada part d'una partició, en l'ordre en què es reparteixen les setmanes.
@@ -28,7 +28,7 @@ def _deal(seed, period, deleted, shares):
     """
     import pandas as pd
 
-    from epf.seeded import seeded
+    from epf.shared.seeded import seeded
 
     days = pd.date_range(*period, freq="D")
     weeks = len(days) // DAYS_PER_WEEK
