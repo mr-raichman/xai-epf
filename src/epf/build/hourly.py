@@ -12,17 +12,17 @@ def _repair_dst(hours):
     missing, and that of 25 merges the two repeated hours into their mean. It fails with
     a day of any other number of hours.
     """
-    from epf.shared.calendar.hours_per_day import HOURS_PER_DAY
     from epf.outside import statistics
+    from epf.shared.calendar.hours_per_day import HOURS_PER_DAY
 
     if len(hours) == HOURS_PER_DAY:
         return hours
     if len(hours) == HOURS_PER_DAY - 1:
         inserted = statistics.mean(hours[_DST_HOUR - 1 : _DST_HOUR + 1])
-        return hours[:_DST_HOUR] + [inserted] + hours[_DST_HOUR:]
+        return [*hours[:_DST_HOUR], inserted, *hours[_DST_HOUR:]]
     if len(hours) == HOURS_PER_DAY + 1:
         merged = statistics.mean(hours[_DST_HOUR : _DST_HOUR + 2])
-        return hours[:_DST_HOUR] + [merged] + hours[_DST_HOUR + 2 :]
+        return [*hours[:_DST_HOUR], merged, *hours[_DST_HOUR + 2 :]]
     raise ValueError(f"a day of {len(hours)} hours")
 
 
@@ -52,8 +52,8 @@ def hourly(values, anchor=None):
     import pandas as pd
 
     from epf import Refusal
-    from epf.shared.calendar.hour_columns import HOUR_COLUMNS
     from epf.outside import zoneinfo
+    from epf.shared.calendar.hour_columns import HOUR_COLUMNS
 
     if not values:
         return pd.DataFrame(

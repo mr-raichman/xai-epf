@@ -18,8 +18,8 @@ def _fingerprinted(built):
     import numpy as np
     import pandas as pd
 
-    from epf.shared import writable
     from epf.outside import json
+    from epf.shared import writable
 
     (X, y), (rows, target) = built.daily, built.hourly
     for part in (X, y, rows, target, built.actual, built.price, built.reference):

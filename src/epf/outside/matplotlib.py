@@ -8,13 +8,13 @@ A colour is `(red, green, blue)`, or with a fourth number its opacity, each from
 A size is in points, unless it says inches, and a pattern is `"solid"` or `"dashed"`.
 """
 
-import matplotlib
+import matplotlib as mpl
 
 # The engine without a window, chosen before `pyplot` is imported: whoever imports this
 # module has it chosen.
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-from matplotlib.ticker import ScalarFormatter  # noqa: E402
+mpl.use("Agg")
+import matplotlib.pyplot as plt
+from matplotlib.ticker import ScalarFormatter
 
 _PATTERNS = {"solid": "-", "dashed": "--"}
 # The place of what is drawn `on_top`: over lines and points, which take the ones below.
@@ -150,7 +150,7 @@ def sampled(name, start, stop, steps):
     """
     import numpy as np
 
-    return matplotlib.colormaps[name](np.linspace(start, stop, steps))
+    return mpl.colormaps[name](np.linspace(start, stop, steps))
 
 
 def scale(name, colours):
@@ -160,7 +160,7 @@ def scale(name, colours):
     """
     from matplotlib.colors import LinearSegmentedColormap
 
-    matplotlib.colormaps.register(LinearSegmentedColormap.from_list(name, colours))
+    mpl.colormaps.register(LinearSegmentedColormap.from_list(name, colours))
     return name
 
 

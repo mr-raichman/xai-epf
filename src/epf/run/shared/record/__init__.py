@@ -21,9 +21,9 @@ def save_model(path, parts, explained, fitted, rank):
     """
     import numpy as np
 
-    from epf.shared.whole_files import partial_file
     from epf.run.shared.record.explanation import read_back
     from epf.run.shared.record.scored import scored
+    from epf.shared.whole_files import partial_file
 
     if explained is not None:
         _check(fitted, rank)

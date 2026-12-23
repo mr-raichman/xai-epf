@@ -5,8 +5,8 @@ def pairs(model, values, name):
     """Return the value of the group `name` and its contribution at each row's hour."""
     import numpy as np
 
-    from epf.shared.shared.saved_explanations.group_members import members
     from epf.shared.calendar.hour_columns import HOUR_COLUMNS
+    from epf.shared.shared.saved_explanations.group_members import members
 
     inputs = model["inputs"]
     found = members(model, name)

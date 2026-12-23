@@ -6,12 +6,12 @@ import numpy as np
 import pandas as pd
 
 from epf import Refusal
-from epf.shared.information_sets import information
-from epf.shared import paths
 from epf.build import esios
-from epf.shared.calendar.hours_per_day import HOURS_PER_DAY
-from epf.shared.information_sets.information import KINDS
 from epf.outside import json
+from epf.shared import paths
+from epf.shared.calendar.hours_per_day import HOURS_PER_DAY
+from epf.shared.information_sets import information
+from epf.shared.information_sets.information import KINDS
 from epf.shared.paths import KEYS
 
 # The two columns that say which local day and which hour each row is.
@@ -47,17 +47,17 @@ def _span(sets):
     `sets`, those of the reference included, or, if it is shorter, the week that the
     naive forecast copies of the week before.
     """
-    import datetime
+    import datetime as dt
 
+    from epf.parameters import DEVELOPMENT
     from epf.shared.calendar.days_per_week import DAYS_PER_WEEK
     from epf.shared.information_sets.information import REFERENCE_LAG
-    from epf.parameters import DEVELOPMENT
 
     lags = [
         lag for one in sets.values() for read in one.series.values() for lag in read
     ]
     lags += [REFERENCE_LAG for one in sets.values() if one.reference]
-    before = datetime.timedelta(days=max([*lags, DAYS_PER_WEEK]))
+    before = dt.timedelta(days=max([*lags, DAYS_PER_WEEK]))
     return DEVELOPMENT[0] - before, DEVELOPMENT[1]
 
 

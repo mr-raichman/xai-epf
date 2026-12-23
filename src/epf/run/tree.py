@@ -26,9 +26,9 @@ def fit_rows(
     each `X` of `predicting`, and, with `explaining`, the attribution of the prediction
     of its rows and, with `interacting`, the interactions of those of these.
     """
-    from epf.run.hyperparameters import MIN_CHILD_WEIGHT, PATIENCE_TREES, SUBSAMPLE_FREQ
     from epf.outside import lightgbm
     from epf.parameters import THREADS
+    from epf.run.hyperparameters import MIN_CHILD_WEIGHT, PATIENCE_TREES, SUBSAMPLE_FREQ
     from epf.shared.seeded import seeded
 
     return lightgbm.fitted(

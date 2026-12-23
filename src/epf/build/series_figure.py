@@ -13,11 +13,11 @@ def draw(name, frame):
     import numpy as np
     import pandas as pd
 
-    from epf.shared.look import figure, unit_label
-    from epf.shared.information_sets import information
-    from epf.shared import paths
     from epf.build.title import title
+    from epf.shared import paths
     from epf.shared.calendar.hours_per_day import HOURS_PER_DAY
+    from epf.shared.information_sets import information
+    from epf.shared.look import figure, unit_label
 
     instants = frame.index.repeat(HOURS_PER_DAY) + pd.to_timedelta(
         np.tile(np.arange(HOURS_PER_DAY), len(frame)), unit="h"

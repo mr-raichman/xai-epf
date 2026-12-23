@@ -47,8 +47,8 @@ def _do_figures(arguments):
     there is no pass.
     """
     from epf.shared import pass_names, paths
-    from epf.shared.information_sets import resolved_set
     from epf.shared.figures import draw
+    from epf.shared.information_sets import resolved_set
 
     set_name = resolved_set.resolved(arguments.set_name).name
     found = pass_names.named_runs(arguments.lean, set_name)

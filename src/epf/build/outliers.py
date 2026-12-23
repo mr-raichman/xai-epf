@@ -6,9 +6,9 @@ The report refuses nothing and carries no threshold.
 import numpy as np
 import pandas as pd
 
-from epf.shared.look import figure
 from epf.shared import paths
 from epf.shared.calendar.hours_per_day import HOURS_PER_DAY
+from epf.shared.look import figure
 
 # Neighbours of a value, on each side: the adjacent hours of the chronological series, a
 # day centred on the hour, and the same hour of the surrounding days, each day of the
@@ -147,8 +147,8 @@ def draw(name, title, frame, by_hours, by_days):
     surrounding days, `by_days`, in time, with the `_HIGHEST` highest of each
     neighbourhood in red.
     """
-    from epf.shared.look import figure_labels, unit_label
     from epf.shared.calendar.calendar_columns import HOUR
+    from epf.shared.look import figure_labels, unit_label
 
     drawing = figure.canvas(2, 1, _HEIGHT)
     top, bottom = drawing.panels

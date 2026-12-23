@@ -59,9 +59,9 @@ def train(family, folder, seed, configuration, explained_days, built):
     """
     import pandas as pd
 
-    from epf.shared.family_folders import family_files
     from epf.run.shared import partition
     from epf.run.shared.record import save_model
+    from epf.shared.family_folders import family_files
 
     X, _ = built.hourly
     # The price of each row, which the floor predicts also where the other families

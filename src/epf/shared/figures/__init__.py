@@ -7,8 +7,8 @@ numbers that appear in them are those of its files.
 import numpy as np
 
 from epf.shared import families
-from epf.shared.look import figure, figure_labels, unit_label
 from epf.shared.figures import measure_number, measure_rows
+from epf.shared.look import figure, figure_labels, unit_label
 from epf.shared.units import PRICE_UNITS
 
 # The panels per row of the rMAE by breakdown, and the height of each one over its
@@ -262,9 +262,9 @@ def _beeswarm(where, interpreted):
     most, at the top, as the summary by groups of Pesenti and O'Sullivan (2026).
     """
     from epf.shared import seeded
-    from epf.shared.shared.saved_explanations import contributions
-    from epf.shared.groups import group_order
     from epf.shared.figures import first_explained, group_values
+    from epf.shared.groups import group_order
+    from epf.shared.shared.saved_explanations import contributions
 
     drawing = figure.panel_grid(len(interpreted), 1, _BEESWARM_ASPECT)
     rng = np.random.default_rng(seeded.seeded("beeswarm"))
@@ -428,8 +428,8 @@ def _drawn(where, numbers, complete, colours):
 
     Those of the complete families, `complete`, of each one's colour from `colours`.
     """
-    from epf.shared.family_folders import family_files
     from epf.outside import json
+    from epf.shared.family_folders import family_files
     from epf.shared.figures import ljung_box
     from epf.shared.shared import number_files
 

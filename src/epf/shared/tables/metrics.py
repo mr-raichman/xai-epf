@@ -4,10 +4,10 @@ import math
 
 import numpy as np
 
-from epf.shared.units import PRICE_UNITS, UNITLESS
-from epf.shared.calendar.days_per_week import DAYS_PER_WEEK
 from epf.outside import scipy
 from epf.parameters import DEVELOPMENT
+from epf.shared.calendar.days_per_week import DAYS_PER_WEEK
+from epf.shared.units import PRICE_UNITS, UNITLESS
 
 # The main metrics of Part I.
 _MAIN = ("r2", "mae", "rmae")

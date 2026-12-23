@@ -101,9 +101,9 @@ def train(family, folder, seed, configuration, explained_days, built):
     `explained_days` does nothing there, because the family explains nothing, and
     `built` are the pass's matrices.
     """
-    from epf.shared.family_folders import family_files
     from epf.run.shared import partition
     from epf.run.shared.record import save_model
+    from epf.shared.family_folders import family_files
 
     # The price is copied from the series, and not from the matrix, where the week
     # before is no input.

@@ -26,8 +26,8 @@ def built_for(set_name, started):
     It makes them from the dataset, and refuses the task as `_refuse_changed` does with
     the fingerprints `started`.
     """
-    from epf.shared.information_sets import resolved_set
     from epf.run import day_files, matrix
+    from epf.shared.information_sets import resolved_set
 
     built = matrix.matrices(day_files.series(), resolved_set.resolved(set_name))
     _refuse_changed(started, built)

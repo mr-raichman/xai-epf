@@ -21,12 +21,12 @@ def report(where, numbers, colours):
     """
     import numpy as np
 
-    from epf.shared import families
-    from epf.shared.family_folders import family_files
-    from epf.shared.look import figure, figure_labels, unit_label
-    from epf.shared.calendar.days_per_week import DAYS_PER_WEEK
     from epf.outside import json
+    from epf.shared import families
+    from epf.shared.calendar.days_per_week import DAYS_PER_WEEK
+    from epf.shared.family_folders import family_files
     from epf.shared.figures.ljung_box import p_value
+    from epf.shared.look import figure, figure_labels, unit_label
     from epf.shared.shared.number_files import PART_I_SECONDARY
 
     found = numbers[PART_I_SECONDARY]

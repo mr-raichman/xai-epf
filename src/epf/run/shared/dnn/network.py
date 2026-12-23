@@ -49,8 +49,8 @@ def fit_rows(
     attribution of the prediction of `X` against the mean of that of `background`, and,
     with `scoring`, Keras's validation loss.
     """
-    from epf.run.shared.dnn.inputs import inputs
     from epf.outside import keras
+    from epf.run.shared.dnn.inputs import inputs
     from epf.shared.seeded import seeded
 
     (X, y), (X_validate, y_validate) = train, validate

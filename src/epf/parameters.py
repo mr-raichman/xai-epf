@@ -5,7 +5,7 @@ of this module in capitals with no underscore before it, which is how `chosen` f
 them all for a pass to save in each family's record.
 """
 
-import datetime
+import datetime as dt
 
 from epf import Refusal
 
@@ -14,7 +14,7 @@ from epf import Refusal
 # The period that is described, from the first day of the D+1 forecasts to the last
 # Monday of the downloaded data, in weeks from Tuesday to Monday. Every choice is made
 # within it.
-DEVELOPMENT = (datetime.date(2019, 1, 1), datetime.date(2026, 9, 28))
+DEVELOPMENT = (dt.date(2019, 1, 1), dt.date(2026, 9, 28))
 
 # Percentages of the weeks that go to training, to validation and to test, those of
 # Trebbien et al. (2023).

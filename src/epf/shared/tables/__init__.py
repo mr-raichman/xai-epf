@@ -5,8 +5,8 @@ They are made from the files the pass saved, and go beside the figures.
 
 import numpy as np
 
-from epf.shared.family_folders.fitted_files import fitted_files
 from epf.shared import families
+from epf.shared.family_folders.fitted_files import fitted_files
 
 # The columns of every file, and those that are integers, which with an empty cell
 # pandas would write as decimals, `3.0`.
@@ -186,9 +186,8 @@ def write(where, main_only=False):
     It returns the table of each file by its name. With `main_only`, that of a pass that
     stops before the figures, it writes only `part_i_main.csv`.
     """
-    from epf.shared.family_folders import completion, family_files
-    from epf.shared.tables import metrics, part_ii_main, part_ii_secondary
     from epf.outside import json
+    from epf.shared.family_folders import completion, family_files
     from epf.shared.family_folders.best_fits import best_fits
     from epf.shared.shared.number_files import (
         PART_I_MAIN,
@@ -196,6 +195,7 @@ def write(where, main_only=False):
         PART_II_MAIN,
         PART_II_SECONDARY,
     )
+    from epf.shared.tables import metrics, part_ii_main, part_ii_secondary
 
     scores = _scores(where)
     complete = [family for family in scores if completion.complete(where / family)]

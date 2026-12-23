@@ -4,13 +4,13 @@ Searches and fits with a single pool: a seed of a family is fitted as soon as it
 has all the trials, while the other seeds are still being searched.
 """
 
-import datetime
+import datetime as dt
 
 from epf import Refusal, parameters
-from epf.shared.family_folders import completion, family_files
-from epf.shared import families, pass_names, paths
-from epf.run import day_files, pass_fingerprints, searches, task_matrices
 from epf.outside import json, optuna, os, sys
+from epf.run import day_files, pass_fingerprints, searches, task_matrices
+from epf.shared import families, pass_names, paths
+from epf.shared.family_folders import completion, family_files
 
 # The values a pass reads from `parameters.chosen`, the only ones a lean variant can
 # change; the rest are imported where they are used.
@@ -86,12 +86,12 @@ def _train_tree(family, folder, seed, configuration, explained_days, built):
     """
     import numpy as np
 
-    from epf.run.shared import partition
-    from epf.run.shared.record import save_model
-    from epf.shared.groups.column_group import group
     from epf.run.attribution import fitted
-    from epf.run.stop import said
+    from epf.run.shared import partition
     from epf.run.shared.priced import priced
+    from epf.run.shared.record import save_model
+    from epf.run.stop import said
+    from epf.shared.groups.column_group import group
 
     X, y = built.hourly
     groups = np.array([group(column, built.information) for column in X.columns])
@@ -271,9 +271,11 @@ def _on_disk(lean, values, searched, matrices, fingerprints):
             found.append(
                 (
                     [store] + ([kept] if kept.exists() else []),
-                    f"{paths.relative(store)}: "
-                    f"{_counted(study.count(), 'trial', 'trials')}, "
-                    f"made {why}",
+                    (
+                        f"{paths.relative(store)}: "
+                        f"{_counted(study.count(), 'trial', 'trials')}, "
+                        f"made {why}"
+                    ),
                 )
             )
     return found
@@ -322,7 +324,7 @@ def _where(lean, values, chosen, searched, matrices, fingerprints, answer):
     set_name = matrices.information.name
     found = _on_disk(lean, values, searched, matrices, fingerprints)
     if not found:
-        return pass_names.next_run(lean, set_name, datetime.datetime.now())
+        return pass_names.next_run(lean, set_name, dt.datetime.now())
     sys.tell("\n\n".join(line for _, line in found) + "\n")
     flag = f"--{answer}" if answer else None
     if flag is None and not sys.interactive():
@@ -332,7 +334,7 @@ def _where(lean, values, chosen, searched, matrices, fingerprints, answer):
     replaced = _answered("Replace what is on disk? [y/n] ", flag, answer == "replace")
     if replaced:
         _replaced(found, lean, set_name)
-        return pass_names.next_run(lean, set_name, datetime.datetime.now())
+        return pass_names.next_run(lean, set_name, dt.datetime.now())
     latest = _continuable(lean, set_name, chosen, fingerprints)
     if latest is None:
         raise Declined
@@ -405,15 +407,17 @@ def _said(deleted):
     First how many they are, and how many weeks of how many; then, a line per stretch of
     consecutive days with the same reason.
     """
+    from epf.parameters import DEVELOPMENT
     from epf.run.deletion_reasons import NO_WHOLE_WEEK, WEEK
     from epf.shared.calendar.days_per_week import DAYS_PER_WEEK
-    from epf.parameters import DEVELOPMENT
 
     days = (DEVELOPMENT[1] - DEVELOPMENT[0]).days + 1
     weeks = sum(why != NO_WHOLE_WEEK for why in deleted.values()) // DAYS_PER_WEEK
     lines = [
-        f"{_counted(len(deleted), 'deleted day', 'deleted days')} of the period, "
-        f"{_counted(weeks, 'week', 'weeks')} of {days // DAYS_PER_WEEK}"
+        (
+            f"{_counted(len(deleted), 'deleted day', 'deleted days')} of the period, "
+            f"{_counted(weeks, 'week', 'weeks')} of {days // DAYS_PER_WEEK}"
+        )
     ]
     stretches = []
     for day, why in deleted.items():
@@ -449,7 +453,7 @@ def _train(family, folder, seed, configuration, explained_days, fingerprints, se
     train = _trainer(family)[1]
     # With the difference from UTC, because local time alone repeats when the clock goes
     # back in October.
-    started = datetime.datetime.now().astimezone().isoformat(timespec="seconds")
+    started = dt.datetime.now().astimezone().isoformat(timespec="seconds")
     # Each task has a new process, which imports it before: the seconds are those of the
     # fit alone.
     clock = time.time()
@@ -753,10 +757,10 @@ def main(arguments):
     failed, and with a `RuntimeError` if, without any failure, some family lacks the
     plan of a seed or a fit.
     """
+    from epf.parameters import THREADS, WORKERS
+    from epf.run import matrix, pool
     from epf.shared import figures, tables
     from epf.shared.information_sets import resolved_set
-    from epf.run import matrix, pool
-    from epf.parameters import THREADS, WORKERS
 
     values = parameters.chosen(arguments.lean, _READ)
     information_set = resolved_set.resolved(arguments.set_name)

@@ -11,8 +11,8 @@ def group_values(model, count):
     import numpy as np
 
     from epf.shared.calendar.calendar_columns import DAY_OF_WEEK
-    from epf.shared.groups.seriesless_groups import CALENDAR
     from epf.shared.calendar.hour_columns import HOUR_COLUMNS
+    from epf.shared.groups.seriesless_groups import CALENDAR
 
     inputs = np.asarray(model["inputs"], dtype=np.float64)
     if len(inputs) < count:

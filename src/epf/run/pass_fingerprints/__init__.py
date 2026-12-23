@@ -50,9 +50,9 @@ def fingerprints(built):
     The dataset's is the one `output/data/dataset.json` saves, and the matrices', that
     of `built`.
     """
-    from epf.shared import paths
     from epf.outside import json
     from epf.run.pass_fingerprints import matrices_fingerprint
+    from epf.shared import paths
 
     dataset = json.read(paths.DATASET_RECORD)["dataset"]
     return {

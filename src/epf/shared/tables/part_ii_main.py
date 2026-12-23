@@ -18,10 +18,10 @@ def part_ii_main(models, roles):
     """
     import itertools
 
+    from epf.shared.calendar.hours_per_day import HOURS_PER_DAY
     from epf.shared.shared.interaction_partners import PARTNERS
     from epf.shared.tables.sample_spread import sample_spread
     from epf.shared.units import UNITLESS
-    from epf.shared.calendar.hours_per_day import HOURS_PER_DAY
 
     rows = []
 

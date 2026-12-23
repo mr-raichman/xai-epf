@@ -9,11 +9,11 @@ def _fitted(X, y, parts, explained, numbers, information_set):
     """
     import numpy as np
 
-    from epf.shared.units import TRANSFORMED_UNITS
-    from epf.run.shared.additivity.additivity_tolerance import TRANSFORMED_TOLERANCE
-    from epf.shared.groups.column_group import group
     from epf.run import regression
+    from epf.run.shared.additivity.additivity_tolerance import TRANSFORMED_TOLERANCE
     from epf.run.shared.fitted_model import Fitted
+    from epf.shared.groups.column_group import group
+    from epf.shared.units import TRANSFORMED_UNITS
 
     training, test, shown = (
         X.index.isin(days) for days in (parts.training, parts.test, explained)
@@ -55,11 +55,11 @@ def train(family, folder, seed, configuration, explained_days, built):
     `explained_days` are the test days that are explained, all with `None`, and `built`
     the pass's matrices. It returns how the fit stopped, in a line.
     """
-    from epf.shared.family_folders import family_files
     from epf.run.shared import partition
-    from epf.run.shared.record import save_model
     from epf.run.shared.priced import priced
+    from epf.run.shared.record import save_model
     from epf.run.shared.stop_reasons import STOPPED
+    from epf.shared.family_folders import family_files
 
     X, y = built.hourly
     parts = partition.partition(built, seed)

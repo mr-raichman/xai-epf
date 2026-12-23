@@ -4,7 +4,7 @@ The market counts its days and its hours in one zone. Its answers are dates, ins
 and hours as pandas and the standard library hold them, never the zone itself.
 """
 
-import datetime
+import datetime as dt
 import zoneinfo
 
 import pandas as pd
@@ -15,12 +15,12 @@ _MARKET = zoneinfo.ZoneInfo("Europe/Madrid")
 
 def market_midnight(day):
     """Return the first instant of the date `day` in the market's zone."""
-    return datetime.datetime.combine(day, datetime.time(), _MARKET)
+    return dt.datetime.combine(day, dt.time(), _MARKET)
 
 
 def market_time(timestamp):
     """Return the instant of the POSIX `timestamp` as the market's clock tells it."""
-    return datetime.datetime.fromtimestamp(timestamp, _MARKET)
+    return dt.datetime.fromtimestamp(timestamp, _MARKET)
 
 
 def market_dates(instants):

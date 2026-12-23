@@ -1,7 +1,7 @@
 """The fixed numbers every trial and fit of the network reads, by their names."""
 
-from epf.run.hyperparameters import EPOCHS, PATIENCE_BATCH, PATIENCE_EPOCHS
 from epf.parameters import THREADS
+from epf.run.hyperparameters import EPOCHS, PATIENCE_BATCH, PATIENCE_EPOCHS
 
 FIXED = {
     "epochs": EPOCHS,

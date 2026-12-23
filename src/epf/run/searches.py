@@ -9,8 +9,8 @@ and the fingerprints of what made it. Once a seed has all its trials, its record
 them all, from the best, in the form a fit takes them.
 """
 
-from epf.shared import writable
 from epf.parameters import PROJECT_SEED
+from epf.shared import writable
 
 
 def _dealt(seed, built):
@@ -19,8 +19,8 @@ def _dealt(seed, built):
     The parts are the training, the validation and the test of the partition of the
     matrices `built`.
     """
-    from epf.run.shared import partition
     from epf.outside import hashlib, json
+    from epf.run.shared import partition
 
     parts = partition.partition(built, seed)
     return hashlib.hexdigest(
@@ -35,8 +35,8 @@ def _made_on(columns, built, seed):
     `columns`, the partition, without its deleted days, and the days the seed splits in
     it.
     """
-    from epf.shared.information_sets.information import recorded
     from epf.parameters import DEVELOPMENT, SHARES
+    from epf.shared.information_sets.information import recorded
 
     return writable.plain(
         {
@@ -90,8 +90,8 @@ def opened(store, family, searcher, seed, columns, built, matrices):
     in the queue the point of each trial failed without diverging.
     """
     from epf import Refusal
-    from epf.shared import paths
     from epf.outside import optuna
+    from epf.shared import paths
 
     study = optuna.created(store, family, seed, searcher.grid)
     if not study.count():

@@ -41,8 +41,8 @@ def _trial(family, drawn, train, validate, seed):
     validation, `validate`, stops improving, as in the pass. It returns the point, the
     score and the trees it keeps.
     """
-    from epf.run.shared.mae import mae
     from epf.run.hyperparameters import MOST_TREES
+    from epf.run.shared.mae import mae
     from epf.run.tree import fit_rows
 
     (X, y), (X_validate, y_validate) = train, validate

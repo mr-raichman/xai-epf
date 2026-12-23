@@ -3,8 +3,8 @@
 Its plan, the fits it misses and whether it is complete.
 """
 
-from epf.shared.family_folders import family_files
 from epf.outside import json
+from epf.shared.family_folders import family_files
 
 
 def recorded(folder):

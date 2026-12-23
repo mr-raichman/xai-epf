@@ -1,11 +1,11 @@
 """The files downloaded of an ESIOS indicator, one a year: those a span misses or reads."""
 
-import datetime
+import datetime as dt
 import pathlib
 
 # Time after the last day that is read of a year, from which on its file is taken as
 # complete.
-_PUBLICATION_MARGIN = datetime.timedelta(days=2)
+_PUBLICATION_MARGIN = dt.timedelta(days=2)
 
 
 def _years(span):
@@ -20,8 +20,8 @@ def _periods(span):
     asked for whole.
     """
     for year in _years(span):
-        last = datetime.date(year, 12, 31)
-        yield str(year), datetime.date(year, 1, 1), last, min(last, span[1])
+        last = dt.date(year, 12, 31)
+        yield str(year), dt.date(year, 1, 1), last, min(last, span[1])
 
 
 def _is_complete(path, last):
@@ -30,10 +30,7 @@ def _is_complete(path, last):
 
     if not path.exists():
         return False
-    closed = (
-        zoneinfo.market_midnight(last + datetime.timedelta(days=1))
-        + _PUBLICATION_MARGIN
-    )
+    closed = zoneinfo.market_midnight(last + dt.timedelta(days=1)) + _PUBLICATION_MARGIN
     return zoneinfo.market_time(path.stat().st_mtime) >= closed
 
 

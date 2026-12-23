@@ -17,8 +17,8 @@ def _refuse_stale():
     download not followed by `epf dataset` is refused too.
     """
     from epf import Refusal
-    from epf.shared import file_digest
     from epf.outside import json
+    from epf.shared import file_digest
 
     again = 'recreate with "uv run epf dataset"'
     if not (paths.DATASET.is_file() and paths.DATASET_RECORD.is_file()):
@@ -85,9 +85,9 @@ def write(found, folder):
     """
     import numpy as np
 
-    from epf.shared.whole_files import write_whole
     from epf.shared.calendar.hours_per_day import HOURS_PER_DAY
     from epf.shared.information_sets.information import PRICE
+    from epf.shared.whole_files import write_whole
 
     X, rows = found.daily[0], found.hourly[0]
     daily = X.join(found.actual.add_prefix(f"{PRICE}_"))

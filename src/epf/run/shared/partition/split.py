@@ -10,8 +10,8 @@ import collections
 
 import numpy as np
 
-from epf.shared.calendar.days_per_week import DAYS_PER_WEEK
 from epf.parameters import SHARES
+from epf.shared.calendar.days_per_week import DAYS_PER_WEEK
 
 # The days of each part of a partition, in the order in which the weeks are split.
 _Split = collections.namedtuple("_Split", "training validation test")

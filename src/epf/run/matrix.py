@@ -122,8 +122,8 @@ def matrices(series, information_set):
     information set that has one, is not there. The deleted days are those of
     `DEVELOPMENT` that are not split, as `_deleted` says.
     """
-    from epf.shared.information_sets.information import KINDS, SERIES
     from epf.parameters import DEVELOPMENT
+    from epf.shared.information_sets.information import KINDS, SERIES
 
     lags, weights = information_set.series, information_set.reference
     X, price = _build(series, lags)

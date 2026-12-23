@@ -2,11 +2,11 @@
 
 import numpy as np
 
-from epf.shared.information_sets import information, series_column
-from epf.shared.shared.saved_explanations.contributions import contributions
-from epf.shared.shared.dependence_groups import present
-from epf.shared.shared.saved_explanations.group_members import members
 from epf.shared.groups.group_order import ordered
+from epf.shared.information_sets import information, series_column
+from epf.shared.shared.dependence_groups import present
+from epf.shared.shared.saved_explanations.contributions import contributions
+from epf.shared.shared.saved_explanations.group_members import members
 
 # The group of the day before's price, and its hours 22 to 24, 21 to 23 counted from
 # 0: the evening that Uniejewski et al. (2016) find chosen more than the hour itself.

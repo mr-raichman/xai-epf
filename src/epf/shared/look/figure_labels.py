@@ -3,11 +3,11 @@
 A group of columns, with its unit, a column of the calendar and a family.
 """
 
-from epf.shared.groups import series_groups
 from epf.shared.calendar.calendar_columns import DAY_OF_WEEK, DAY_OF_WEEK_COLUMNS, HOUR
+from epf.shared.groups import series_groups
 from epf.shared.groups.seriesless_groups import CALENDAR, DATE
-from epf.shared.units import UNITLESS
 from epf.shared.information_sets.information import KINDS, SERIES
+from epf.shared.units import UNITLESS
 
 # Each group some information set makes, with its series and its lag.
 _GROUPS = series_groups.groups()

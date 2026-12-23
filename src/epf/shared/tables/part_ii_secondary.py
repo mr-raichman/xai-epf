@@ -25,8 +25,8 @@ def part_ii_secondary(models, stabilities, counters):
     """
     import collections
 
-    from epf.shared.units import UNITLESS
     from epf.shared.shared.spearman_pairs import spearman_pairs
+    from epf.shared.units import UNITLESS
 
     rows = []
 

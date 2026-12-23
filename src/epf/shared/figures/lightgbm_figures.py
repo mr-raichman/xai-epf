@@ -17,10 +17,10 @@ def _interactions(folder, seed, model, main, colour):
     `main`: the sum of those of the group's columns, doubled, with the colour of the
     group's value at the row's hour.
     """
-    from epf.shared.shared.saved_explanations import contributions, group_members
-    from epf.shared.shared import dependence_groups, interaction_partners, per_gw
-    from epf.shared.look import figure, figure_labels, unit_label
     from epf.shared.figures import group_values, measure_rows
+    from epf.shared.look import figure, figure_labels, unit_label
+    from epf.shared.shared import dependence_groups, interaction_partners, per_gw
+    from epf.shared.shared.saved_explanations import contributions, group_members
 
     family = folder.name
     groups = np.array([str(group) for group in model["groups"]])
