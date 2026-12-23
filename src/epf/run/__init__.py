@@ -753,9 +753,11 @@ def main(arguments):
     changes. It draws the figures if no seed failed, and if not, writes its main metrics
     of Part I. It refuses before writing the pass what it cannot do; a refused study
     leaves in the folder of the searches those opened before, new and without any trial,
-    which the next pass restarts on opening them. It ends with a refusal if some seed
-    failed, and with a `RuntimeError` if, without any failure, some family lacks the
-    plan of a seed or a fit.
+    which the next pass restarts on opening them. If some seed failed, it ends once the
+    others are finished: with the first bug that failed one, as a continued pass fits
+    what is missing once it is fixed, or, without any bug, with a refusal. It ends with
+    a `RuntimeError` if, without any failure, some family lacks the plan of a seed or a
+    fit.
     """
     from epf.parameters import THREADS, WORKERS
     from epf.run import matrix, pool
@@ -783,6 +785,7 @@ def main(arguments):
     if said:
         sys.tell("\n".join(said) + "\n")
     run = _Run(where, arguments.lean, values, chosen, fingerprints, matrices)
+    bugs = []
     pool.done(
         run.tasks(),
         WORKERS,
@@ -791,12 +794,17 @@ def main(arguments):
         run.block,
         run.returned,
         run.failed,
+        bugs.append,
     )
     if run.block.failed:
         tables.write(where, main_only=True)
         counted = _counted_failed(run.block.failed, families.EVERY)
         log = paths.relative(where / _WORKERS_LOG)
-        raise Refusal(f"the pass {where.name} is not finished: {counted}; read {log}")
+        unfinished = f"the pass {where.name} is not finished: {counted}; read {log}"
+        if bugs:
+            bugs[0].add_note(unfinished)
+            raise bugs[0]
+        raise Refusal(unfinished)
     undone = run.undone()
     if undone:
         tables.write(where, main_only=True)

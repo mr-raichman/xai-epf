@@ -16,13 +16,22 @@ _WAIT = 1
 class _Failure(Exception):
     """The failure of a task that is not a refusal, with the traceback of its process.
 
-    Also that of a task that a dead process left undone, as one the system kills. `line`
-    is the error's class and message.
+    `line` is the error's class and message.
     """
 
     def __init__(self, line, trace):
         super().__init__(line, trace)
         self.line, self.trace = line, trace
+
+    def __str__(self):
+        return self.line
+
+
+class _Undone(_Failure):
+    """That of a task that a dead process left undone, as one the system kills.
+
+    It is no bug of the task.
+    """
 
 
 def _environment(threads):
@@ -60,14 +69,18 @@ def _orphaned():
 
 
 def _task(function, *arguments):
-    """Run a task; a failure that is not a refusal comes out of it as a `_Failure`."""
+    """Run a task; a failure that is not a refusal comes out of it as a `_Failure`.
+
+    As text it always reaches the parent: an exception that cannot be made again there,
+    as one whose class takes other arguments than its message, breaks the pool.
+    """
     try:
         return function(*arguments)
     except Refusal:
         raise
     except Exception as error:
         trace = traceback.told(error)
-        raise _Failure(f"{type(error).__name__}: {error}", trace) from None
+        raise _Failure(f"{type(error).__name__}: {error}", trace) from error
 
 
 def _logged(log, label, message, trace):
@@ -109,7 +122,9 @@ def _fed(pool, tasks, workers, block, log, on_failure):
     return False
 
 
-def done(tasks, workers, threads, log, block, on_return=None, on_failure=None):
+def done(
+    tasks, workers, threads, log, block, on_return=None, on_failure=None, on_bug=None
+):
     """Run the tasks in `workers` processes of `threads` threads each.
 
     Each task is `((family, seed, kind, number), function, arguments)`: the kind,
@@ -119,12 +134,14 @@ def done(tasks, workers, threads, log, block, on_return=None, on_failure=None):
     returns, and there are never more at once. A task `None` means that none is ready
     yet, and another is read when another one returns; if none is running, it ends. It
     returns the result of each label that returned. A task that fails does not stop the
-    others, and a Ctrl+C ends them all at once, as an exception of `on_return` or of
-    `on_failure` does. Each task is counted in `block` when it begins; each one returned
-    calls `on_return(label, result)` and is counted there, and each one failed calls
-    `on_failure(label)` and counts its seed there as failed; the block is closed on
-    ending. A dead process, as one the system kills, breaks the pool: the running tasks
-    fail, the one the pool no longer accepts too, and no more are read. The output of
+    others, and a Ctrl+C ends them all at once, as an exception of `on_return`, of
+    `on_failure` or of `on_bug` does. Each task is counted in `block` when it begins;
+    each one returned calls `on_return(label, result)` and is counted there, and each
+    one failed calls `on_failure(label)` and counts its seed there as failed; the block
+    is closed on ending. One failed by a bug, neither a refusal nor a dead process,
+    calls `on_bug(error)` too, the error to be raised, with a note of the task it is of.
+    A dead process, as one the system kills, breaks the pool: the running tasks fail,
+    the one the pool no longer accepts too, and no more are read. The output of
     the processes is added to `log`, and each failure too, a refusal by its message and
     any other by its traceback. It leaves the threads' limit in the environment of this
     process. Each task has a new process.
@@ -135,13 +152,13 @@ def done(tasks, workers, threads, log, block, on_return=None, on_failure=None):
     tasks = iter(tasks)
     results, broken = {}, False
     with concurrent.make_pool(
-        workers, _started, str(log), _environment(threads), _Failure
+        workers, _started, str(log), _environment(threads), _Undone
     ) as pool:
         try:
             broken = _fed(pool, tasks, workers, block, log, on_failure)
             while len(pool):
                 for label, result, error in pool.settled(_WAIT):
-                    family, seed, kind, _ = label
+                    family, seed, kind, number = label
                     trace = None
                     if error is None:
                         results[label] = result
@@ -164,6 +181,9 @@ def done(tasks, workers, threads, log, block, on_return=None, on_failure=None):
                     _logged(log, label, message, trace)
                     if on_failure is not None:
                         on_failure(label)
+                    if on_bug is not None and not isinstance(error, (Refusal, _Undone)):
+                        error.add_note(f"{family} seed {seed} {kind} {number} failed")
+                        on_bug(error)
                     block.fail(family, seed, message)
                     # After counting the failure, so that the seed gives no more.
                     broken = broken or _fed(

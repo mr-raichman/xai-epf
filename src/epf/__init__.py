@@ -6,8 +6,8 @@ class Refusal(ValueError):
 
     The reason goes in the message, and it is caused by the data, the parameters, what
     was typed or the failures, which have already been shown. The command line writes it
-    as `error: <message>`; any other exception is an error of the code, and it shows its
-    traceback.
+    as `error: <message>`; any other exception is an error of the code, that of a failed
+    task among them, and it shows its traceback.
     """
 
 

@@ -78,13 +78,10 @@ class _Pool:
         )
         for future in ready:
             label = self._running.pop(future)
-            result, error = None, None
-            try:
-                result = future.result()
-            except concurrent.futures.BrokenExecutor as raised:
-                error = self._told(raised)
-            except Exception as raised:
-                error = raised
+            error = future.exception()
+            result = future.result() if error is None else None
+            if isinstance(error, concurrent.futures.BrokenExecutor):
+                error = self._told(error)
             yield label, result, error
 
     def _told(self, error):
