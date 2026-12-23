@@ -6,7 +6,7 @@ cerca té tots els trials, mentre les altres seeds encara es cerquen.
 
 import datetime
 
-from epf import Refusal, information, parameters, paths
+from epf import Refusal, family_files, information, parameters, pass_names, paths
 from epf.contract import day_files, searches
 from epf.outside import json, optuna, os, sys
 from epf.run import completion, families, pass_fingerprints, task_matrices
@@ -42,6 +42,11 @@ _KINDS = ("trial", "fit")
 # Els fitxers d'una cerca, per seed: el study d'Optuna i el registre del que ha triat.
 _STUDY = "seed_{seed}.db"
 _RECORD = "seed_{seed}.json"
+
+# El fitxer on cada procés d'una passada escriu la seva sortida, i on van les traces de
+# les seves fallades i el que en diu el pare: cada trial que divergeix, cada ajust que
+# s'atura i cada cerca acabada.
+_WORKERS_LOG = "workers.log"
 
 
 def _trainer(family):
@@ -103,7 +108,7 @@ def _otherwise(where, smoke, fingerprints):
     una figura o un flux ja fet, ho ha de saber qui la continua.
     """
     differ, begun = set(), set()
-    for path in sorted(where.glob(f"*/{paths.FAMILY_RECORD}")):
+    for path in sorted(where.glob(f"*/{family_files.FAMILY_RECORD}")):
         made = json.read(path)
         differ |= {
             name
@@ -128,7 +133,7 @@ def _other_code(where, fingerprints):
     """Diu si alguna família d'una passada es va començar amb un altre codi."""
     return any(
         json.read(path).get("code") != fingerprints["code"]
-        for path in where.glob(f"*/{paths.FAMILY_RECORD}")
+        for path in where.glob(f"*/{family_files.FAMILY_RECORD}")
     )
 
 
@@ -186,7 +191,7 @@ def _on_disk(smoke, values, searched, matrices, fingerprints):
     found = []
     set_name = matrices.information.name
     readable, _ = _readable(families.EVERY, matrices)
-    named = paths.named_runs(smoke, set_name)
+    named = pass_names.named_runs(smoke, set_name)
     runs = paths.runs(smoke, set_name)
     for path in sorted(runs.iterdir()) if runs.exists() else []:
         shown = paths.relative(path) + ("/" if path.is_dir() else "")
@@ -277,7 +282,7 @@ def _where(smoke, values, chosen, searched, matrices, fingerprints, answer):
     set_name = matrices.information.name
     found = _on_disk(smoke, values, searched, matrices, fingerprints)
     if not found:
-        return paths.next_run(smoke, set_name, datetime.datetime.now())
+        return pass_names.next_run(smoke, set_name, datetime.datetime.now())
     sys.tell("\n\n".join(line for _, line in found) + "\n")
     flag = f"--{answer}" if answer else None
     if flag is None and not sys.interactive():
@@ -289,7 +294,7 @@ def _where(smoke, values, chosen, searched, matrices, fingerprints, answer):
     )
     if replaced:
         _replaced(found, smoke, set_name)
-        return paths.next_run(smoke, set_name, datetime.datetime.now())
+        return pass_names.next_run(smoke, set_name, datetime.datetime.now())
     latest = _continuable(smoke, set_name, chosen, fingerprints)
     if latest is None:
         raise Declined
@@ -328,7 +333,7 @@ def _continuable(smoke, set_name, chosen, fingerprints):
     `chosen`, les triades, hi són completes, o si es va començar d'una altra manera, com
     diu `_otherwise`.
     """
-    named = paths.named_runs(smoke, set_name)
+    named = pass_names.named_runs(smoke, set_name)
     if not named:
         return None
     latest = named[-1]
@@ -423,7 +428,7 @@ def _ordered(by_seed):
 
 def _planned(folder, seed, configurations):
     """Desa al registre d'una família el pla d'una seed, que ja no canvia."""
-    path = folder / paths.FAMILY_RECORD
+    path = folder / family_files.FAMILY_RECORD
     found = json.read(path)
     found["configurations"][str(seed)] = configurations
     found["configurations"] = _ordered(found["configurations"])
@@ -437,7 +442,7 @@ def _timed(folder, seed, rank, seconds, code, started, load):
     màquina quan ha tornat, `load`, cada un al costat dels dels altres ajustos, per
     seed i lloc.
     """
-    path = folder / paths.FAMILY_RECORD
+    path = folder / family_files.FAMILY_RECORD
     found = json.read(path)
     # El registre d'una passada començada abans que es desessin.
     for field in ("codes", "started", "load"):
@@ -482,7 +487,7 @@ class _Run:
             values["TRIALS"],
             matrices,
             fingerprints,
-            where / paths.WORKERS_LOG,
+            where / _WORKERS_LOG,
         )
         where.mkdir(parents=True, exist_ok=True)
         day_files.write(matrices, where)
@@ -491,7 +496,7 @@ class _Run:
         for family in chosen:
             if completion.recorded(where / family) is None:
                 json.write(
-                    where / family / paths.FAMILY_RECORD,
+                    where / family / family_files.FAMILY_RECORD,
                     {
                         "family": family,
                         "smoke": smoke,
@@ -660,7 +665,7 @@ class _Run:
                 os.machine_load(),
             )
             if said is not None:
-                with open(self.where / paths.WORKERS_LOG, "a", encoding="utf-8") as log:
+                with open(self.where / _WORKERS_LOG, "a", encoding="utf-8") as log:
                     log.write(f"{family} seed {seed} fit {rank}: {said}\n")
             return
         if self.searching.returned(label, result) is None:
@@ -742,7 +747,7 @@ def main(arguments):
         run.tasks(),
         WORKERS,
         THREADS,
-        where / paths.WORKERS_LOG,
+        where / _WORKERS_LOG,
         run.block,
         run.returned,
         run.failed,
@@ -750,7 +755,7 @@ def main(arguments):
     if run.block.failed:
         tables.write(where, main_only=True)
         counted = _counted_failed(run.block.failed, families.EVERY)
-        log = paths.relative(where / paths.WORKERS_LOG)
+        log = paths.relative(where / _WORKERS_LOG)
         raise Refusal(f"la passada {where.name} no és acabada: {counted}; llegir {log}")
     undone = run.undone()
     if undone:

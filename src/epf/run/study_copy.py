@@ -7,12 +7,12 @@ def copied(store, path):
     La còpia la fa SQLite, que llegeix el study com qualsevol connexió seva, sencer o
     gens; i s'escriu a `<nom>.part` abans de portar el seu nom.
     """
-    from epf import paths
+    from epf import partial_file
 
     if path.exists():
         return
     path.parent.mkdir(parents=True, exist_ok=True)
-    partial = paths.partial(path)
+    partial = partial_file.partial(path)
     partial.unlink(missing_ok=True)
     # No els bytes del fitxer, que copiats a mig escriure o amb el diari que els desfà
     # al costat s'obririen sense cap error amb trials a mitges.

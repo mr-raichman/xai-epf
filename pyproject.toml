@@ -212,6 +212,8 @@ deletion_reasons = ["WEEK", "NO_WHOLE_WEEK"]
 searches = ["opened", "made_otherwise", "told", "record"]
 pass_fingerprints = ["fingerprints", "DIFFERENT"]
 parameters = ["DEVELOPMENT", "SHARES", "SEEDS", "PROJECT_SEED", "TRIALS", "BEST", "EXPLAINED_DAYS", "INTERACTION_ROWS", "WORKERS", "THREADS", "chosen", "variant", "flag"]
+paths = ["PACKAGE", "DATA", "DATASET", "DATASET_RECORD", "DATA_FIGURES"]
+family_files = ["MODEL", "FAMILY_RECORD"]
 calendar_columns = ["HOUR", "DAY_OF_WEEK", "DAY_OF_WEEK_COLUMNS"]
 
 [tool.python-praxis.set-aside]

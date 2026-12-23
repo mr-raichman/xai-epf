@@ -202,7 +202,7 @@ def test_the_stored_matrices_read_back_as_the_ones_the_models_read(tmp_path):
         ("hourly", found.hourly, [PRICE]),
     ):
         stored = pd.read_csv(
-            tmp_path / paths.MATRIX.format(name=name),
+            tmp_path / day_files._MATRIX.format(name=name),
             index_col=_DAY,
             parse_dates=[_DAY],
             float_precision="round_trip",

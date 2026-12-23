@@ -6,12 +6,12 @@ def _family(where, family, fits, **fields):
     """
     import numpy as np
 
-    from epf import paths
+    from epf import family_files
     from epf.outside import json
 
     seeds = sorted({seed for seed, _ in fits})
     json.write(
-        where / family / paths.FAMILY_RECORD,
+        where / family / family_files.FAMILY_RECORD,
         {
             "configurations": {
                 str(seed): [{"rank": rank} for one, rank in fits if one == seed]
@@ -27,7 +27,7 @@ def _family(where, family, fits, **fields):
     )
     for (seed, rank), (r2, mae) in fits.items():
         np.savez(
-            where / family / paths.MODEL.format(seed=seed, rank=rank),
+            where / family / family_files.MODEL.format(seed=seed, rank=rank),
             r2=np.float64(r2),
             mae=np.float64(mae),
         )

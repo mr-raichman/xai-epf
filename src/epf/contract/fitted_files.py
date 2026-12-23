@@ -6,10 +6,10 @@ def fitted_files(folder):
 
     En ordre de seed i de configuració, del primer de la primera seed, la seva millor.
     """
-    from epf import paths
+    from epf import family_files
 
     found = {
         tuple(int(part) for part in path.stem.split("_")[1:]): path
-        for path in folder.glob(paths.MODEL.format(seed="*", rank="*"))
+        for path in folder.glob(family_files.MODEL.format(seed="*", rank="*"))
     }
     return dict(sorted(found.items()))

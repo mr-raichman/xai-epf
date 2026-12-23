@@ -413,7 +413,7 @@ def _drawn(where, numbers, complete, colours):
 
     Les de les famílies completes, `complete`, del color de cada una de `colours`.
     """
-    from epf import paths
+    from epf import family_files
     from epf.outside import json
     from epf.run import ljung_box, number_files
 
@@ -424,7 +424,7 @@ def _drawn(where, numbers, complete, colours):
     interpreted = [
         family
         for family in complete
-        if json.read(where / family / paths.FAMILY_RECORD).get("interpreted")
+        if json.read(where / family / family_files.FAMILY_RECORD).get("interpreted")
     ]
     for family in complete:
         _model_figures(where, family, explained, colours[family])

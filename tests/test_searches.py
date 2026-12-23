@@ -6,7 +6,7 @@ import optuna
 import pandas as pd
 import pytest
 
-from epf import Refusal, paths
+from epf import Refusal
 from epf.contract.searches import opened, told
 from epf.contract.split import split
 from epf.information import resolved
@@ -168,6 +168,8 @@ def test_a_requeued_point_left_running_is_queued_again(tmp_path):
 
 def _studied(tmp_path, monkeypatch, X, y):
     """Torna el study d'una cerca de dos trials de `fake` a la seed 0, a l'assaig."""
+    from epf import paths
+
     monkeypatch.setattr(paths, "_SMOKE_OUTPUT", tmp_path)
     where = _folder(True, "WITH_PRICE", "fake")
     where.mkdir(parents=True)
@@ -361,6 +363,7 @@ def test_a_wave_told_in_any_order_gives_the_same_next_wave(tmp_path):
 
 def test_a_copy_holds_every_trial_and_is_not_taken_again(tmp_path):
     """El pla de la sonda de datació ve després del de l'arbre, a la mateixa seed."""
+    from epf import partial_file
     from epf.run.study_copy import copied
 
     X, y = _table()
@@ -376,4 +379,4 @@ def test_a_copy_holds_every_trial_and_is_not_taken_again(tmp_path):
         for study in (_raw(store), _raw(path))
     ]
     assert len(found[1]) == 3 and found[1] == found[0][:3]
-    assert not paths.partial(path).exists()
+    assert not partial_file.partial(path).exists()

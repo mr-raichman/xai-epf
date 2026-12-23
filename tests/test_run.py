@@ -5,7 +5,7 @@ import types
 import pandas as pd
 import pytest
 
-from epf import Declined, Refusal, paths
+from epf import Declined, Refusal, family_files, pass_names, paths
 from epf.outside import sys as outside_sys
 from epf.run import figures, number_files, run
 
@@ -64,7 +64,7 @@ def fake(tmp_path, monkeypatch):
     def train(family, folder, seed, configuration, explained_days, built):
         state.calls.append(("fit", family, seed, configuration.get("numbers")))
         raised(family, seed, "fit")
-        path = folder / paths.MODEL.format(seed=seed, rank=configuration["rank"])
+        path = folder / family_files.MODEL.format(seed=seed, rank=configuration["rank"])
         np.savez(path, r2=np.float64(0.5), mae=np.float64(1.0))
         return None if family == "third" else "aturat"
 
@@ -202,13 +202,13 @@ def fake(tmp_path, monkeypatch):
 
 def _name():
     """Torna el nom de la passada d'assaig que comença a `MINUTE`."""
-    return paths.next_run(True, SET, MINUTE).name
+    return pass_names.next_run(True, SET, MINUTE).name
 
 
 def _recorded(family, where=None):
     """Torna el registre d'una família a la passada `where`, la de `MINUTE` sense."""
-    where = where or paths.next_run(True, SET, MINUTE)
-    path = where / family / paths.FAMILY_RECORD
+    where = where or pass_names.next_run(True, SET, MINUTE)
+    path = where / family / family_files.FAMILY_RECORD
     return json.loads(path.read_text(encoding="utf-8"))
 
 
@@ -230,7 +230,7 @@ def _ranked(seed):
 
 def test_each_searched_seed_s_study_is_copied_into_its_searcher_s_folder(fake):
     fake.main()
-    where = paths.next_run(True, SET, MINUTE)
+    where = pass_names.next_run(True, SET, MINUTE)
     for seed in (0, 1):
         name = run._STUDY.format(seed=seed)
         found = [
@@ -308,7 +308,7 @@ def test_a_seeds_next_wave_is_asked_once_its_last_has_returned_whole(fake, monke
 def test_the_log_holds_a_line_a_seeds_search_and_a_fit_that_stopped(fake):
     """Un ajust aturat pel sostre no es veia enlloc."""
     fake.main()
-    log = paths.runs(True, SET) / _name() / paths.WORKERS_LOG
+    log = paths.runs(True, SET) / _name() / run._WORKERS_LOG
     assert log.read_text(encoding="utf-8").splitlines() == [
         "first seed 0: cerca acabada amb els seus 4 trials",
         "first seed 0 fit 0: aturat",
@@ -375,7 +375,7 @@ def test_a_diverged_trial_counts_and_its_seed_ranks_the_others(fake):
     found = json.loads(store.with_suffix(".json").read_text(encoding="utf-8"))
     assert found["trials"] == 4 and len(found["ranked"]) == 3
     assert len(_recorded("first")["configurations"]["0"]) == 2
-    log = paths.runs(True, SET) / _name() / paths.WORKERS_LOG
+    log = paths.runs(True, SET) / _name() / run._WORKERS_LOG
     assert "first seed 0 trial 1 ha divergit: nan\n" in log.read_text(encoding="utf-8")
 
 
@@ -526,7 +526,9 @@ def test_a_run_recorded_without_each_fits_code_is_continued(fake):
 
     _failed_once(fake)
     for family in ("first", "second", "third"):
-        path = paths.next_run(True, SET, MINUTE) / family / paths.FAMILY_RECORD
+        path = (
+            pass_names.next_run(True, SET, MINUTE) / family / family_files.FAMILY_RECORD
+        )
         found = json.loads(path.read_text(encoding="utf-8"))
         del found["codes"]
         outside_json.write(path, found)
@@ -585,7 +587,7 @@ def test_a_family_reading_a_search_none_makes_ends_in_an_error(fake, monkeypatch
     with pytest.raises(RuntimeError, match="1 família no és completa, second$"):
         fake.main()
     assert not drawn
-    assert (paths.next_run(True, SET, MINUTE) / number_files.PART_I_MAIN).exists()
+    assert (pass_names.next_run(True, SET, MINUTE) / number_files.PART_I_MAIN).exists()
 
 
 def test_a_fit_that_saves_no_file_is_not_taken_for_done(fake, monkeypatch):
@@ -658,17 +660,17 @@ def test_without_a_terminal_or_an_answer_nothing_goes(
     fake.typed(typed)
     with pytest.raises(Refusal, match=f"^{why}"):
         fake.main()
-    assert paths.named_runs(True, SET) == [paths.next_run(True, SET, MINUTE)]
+    assert pass_names.named_runs(True, SET) == [pass_names.next_run(True, SET, MINUTE)]
 
 
 def test_an_n_with_no_run_to_continue_stops_and_keeps_what_is_on_disk(fake):
     fake.main()
-    first = paths.next_run(True, SET, MINUTE)
+    first = pass_names.next_run(True, SET, MINUTE)
     kept = first.rename(first.with_name("kept"))
     fake.typed("n\n")
     with pytest.raises(Declined):
         fake.main()
-    assert kept.exists() and not paths.named_runs(True, SET)
+    assert kept.exists() and not pass_names.named_runs(True, SET)
 
 
 @pytest.mark.parametrize("code", ["codi", "editat"], ids=["el codi", "un altre codi"])
@@ -721,7 +723,7 @@ def test_a_run_with_a_failed_seed_leaves_the_others_numbers(fake):
     fake.failing = {("second", 0, "fit"): RuntimeError}
     with pytest.raises(Refusal, match="no és acabada"):
         fake.main()
-    path = paths.next_run(True, SET, MINUTE) / number_files.PART_I_MAIN
+    path = pass_names.next_run(True, SET, MINUTE) / number_files.PART_I_MAIN
     rows = [row.split(",") for row in path.read_text(encoding="utf-8").splitlines()]
     assert [[row[1], row[3], row[4]] for row in rows if row[0] == "r2"] == [
         ["first", "0", "0"],
@@ -740,8 +742,8 @@ def test_a_set_s_run_replaces_its_own_run_and_studies_alone(fake):
     for _ in range(2):
         fake.main(set_name="WITHOUT_PRICE", answer="replace")
     for set_name in (SET, "WITHOUT_PRICE"):
-        assert paths.named_runs(True, set_name) == [
-            paths.next_run(True, set_name, MINUTE)
+        assert pass_names.named_runs(True, set_name) == [
+            pass_names.next_run(True, set_name, MINUTE)
         ]
         assert (run._folder("SMOKE", set_name, "first") / "seed_0.db").exists()
 

@@ -4,6 +4,10 @@ from epf import paths
 
 _DAY = "day"
 
+# Cada matriu que van llegir els models d'una passada, la diària i la per hora, a dalt
+# de la passada.
+_MATRIX = "matrix_{name}.csv"
+
 
 def _refuse_stale():
     """Refusa un dataset que no hi és o que no és el dels fitxers d'ara.
@@ -12,7 +16,7 @@ def _refuse_stale():
     Una baixada torna a escriure el fitxer de cada any que encara no és complet, de
     manera que una baixada que no s'ha seguit d'`epf dataset` també es refusa.
     """
-    from epf import Refusal
+    from epf import Refusal, file_digest
     from epf.outside import json
 
     again = 'recrear amb "uv run epf dataset"'
@@ -26,7 +30,7 @@ def _refuse_stale():
         name
         for name, digest in record["files"].items()
         if not (paths.DOWNLOADS / name).is_file()
-        or paths.digest(paths.DOWNLOADS / name) != digest
+        or file_digest.digest(paths.DOWNLOADS / name) != digest
     ]
     if changed:
         first = paths.relative(paths.DOWNLOADS / changed[0])
@@ -37,7 +41,7 @@ def _refuse_stale():
             f"hi són, el primer {first}"
         )
         raise Refusal(f"el dataset és desfasat: {counted}; {again}")
-    if paths.digest(paths.DATASET) != record["dataset"]:
+    if file_digest.digest(paths.DATASET) != record["dataset"]:
         raise Refusal(
             f"{paths.relative(paths.DATASET)} ha canviat des que es va fer; {again}"
         )
@@ -79,6 +83,7 @@ def write(found, folder):
     """
     import numpy as np
 
+    from epf import write_whole
     from epf.hours_per_day import HOURS_PER_DAY
     from epf.information import PRICE
 
@@ -91,6 +96,8 @@ def write(found, folder):
             reference=np.repeat(found.reference.to_numpy(), HOURS_PER_DAY)
         )
     for name, frame in (("daily", daily), ("hourly", hourly)):
-        path = folder / paths.MATRIX.format(name=name)
+        path = folder / _MATRIX.format(name=name)
         if not path.exists():
-            paths.write_whole(path, frame.to_csv(index_label=_DAY, lineterminator="\n"))
+            write_whole.write_whole(
+                path, frame.to_csv(index_label=_DAY, lineterminator="\n")
+            )

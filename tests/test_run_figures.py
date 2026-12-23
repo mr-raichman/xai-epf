@@ -3,7 +3,7 @@ import types
 
 import pytest
 
-from epf import Refusal, cli, paths
+from epf import Refusal, cli
 from epf.run import figures, tables
 
 MINUTE = datetime.datetime(2026, 10, 22, 14, 30)
@@ -12,6 +12,8 @@ MINUTE = datetime.datetime(2026, 10, 22, 14, 30)
 @pytest.fixture
 def kinds(tmp_path, monkeypatch):
     """Posa les passades a `tmp_path`, i torna les que es dibuixen."""
+    from epf import paths
+
     monkeypatch.setattr(paths, "_OUTPUT", tmp_path / "output")
     monkeypatch.setattr(paths, "_SMOKE_OUTPUT", tmp_path / "assaig_output")
     drawn = []
@@ -21,12 +23,14 @@ def kinds(tmp_path, monkeypatch):
 
 def test_each_kind_draws_its_own_run(kinds):
     """Una passada de l'altre tipus semblaria la que es demanava."""
+    from epf import pass_names
+
     for smoke in (False, True):
-        paths.next_run(smoke, "WITH_PRICE", MINUTE).mkdir(parents=True)
+        pass_names.next_run(smoke, "WITH_PRICE", MINUTE).mkdir(parents=True)
     for smoke in (False, True):
         cli._do_figures(types.SimpleNamespace(smoke=smoke, set_name="WITH_PRICE"))
     assert kinds == [
-        paths.next_run(smoke, "WITH_PRICE", MINUTE) for smoke in (False, True)
+        pass_names.next_run(smoke, "WITH_PRICE", MINUTE) for smoke in (False, True)
     ]
 
 
@@ -40,11 +44,12 @@ def _family(where, name, saved):
     """Desa a `where` una família de dues seeds, amb els fitxers de les de `saved`."""
     import numpy as np
 
+    from epf import family_files
     from epf.outside import json
 
     folder = where / name
     json.write(
-        folder / paths.FAMILY_RECORD,
+        folder / family_files.FAMILY_RECORD,
         {
             "configurations": {"0": [{"rank": 0}], "1": [{"rank": 0}]},
             "settings": {"SEEDS": [0, 1]},
@@ -52,7 +57,9 @@ def _family(where, name, saved):
         },
     )
     for seed in saved:
-        np.savez(folder / paths.MODEL.format(seed=seed, rank=0), predicted=np.zeros(1))
+        np.savez(
+            folder / family_files.MODEL.format(seed=seed, rank=0), predicted=np.zeros(1)
+        )
 
 
 def test_a_run_is_drawn_without_its_incomplete_family(tmp_path, monkeypatch):

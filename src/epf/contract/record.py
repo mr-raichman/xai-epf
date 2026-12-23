@@ -20,7 +20,7 @@ def save_model(path, parts, explained, fitted, rank):
     """
     import numpy as np
 
-    from epf import paths
+    from epf import partial_file
     from epf.contract.explanation import read_back
     from epf.contract.scored import scored
 
@@ -46,7 +46,7 @@ def save_model(path, parts, explained, fitted, rank):
             else value
         )
     path.parent.mkdir(parents=True, exist_ok=True)
-    partial = paths.partial(path)
+    partial = partial_file.partial(path)
     with open(partial, "wb") as handle:
         np.savez(handle, **arrays)
     if fitted.stored is not None:

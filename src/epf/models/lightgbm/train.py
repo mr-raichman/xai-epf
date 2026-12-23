@@ -9,7 +9,7 @@ def train(family, folder, seed, configuration, explained_days, built):
     """
     import numpy as np
 
-    from epf import paths
+    from epf import family_files
     from epf.contract import partition
     from epf.contract.record import save_model
     from epf.models.column_group import group
@@ -33,6 +33,6 @@ def train(family, folder, seed, configuration, explained_days, built):
         with_interactions=rank == 0,
     )
     found = priced(found, built, parts.test)
-    path = folder / paths.MODEL.format(seed=seed, rank=rank)
+    path = folder / family_files.MODEL.format(seed=seed, rank=rank)
     save_model(path, parts, explained, found, rank)
     return said(int(found.arrays["trees"]))

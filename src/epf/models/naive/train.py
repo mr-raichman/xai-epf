@@ -100,7 +100,7 @@ def train(family, folder, seed, configuration, explained_days, built):
     `explained_days` no hi fa res, perquè la família no explica res, i `built` són les
     matrius de la passada.
     """
-    from epf import paths
+    from epf import family_files
     from epf.contract import partition
     from epf.contract.record import save_model
 
@@ -110,5 +110,5 @@ def train(family, folder, seed, configuration, explained_days, built):
     parts = partition.partition(built, seed)
     rank = configuration["rank"]
     fitted = _fitted(family, price, y, parts)
-    path = folder / paths.MODEL.format(seed=seed, rank=rank)
+    path = folder / family_files.MODEL.format(seed=seed, rank=rank)
     save_model(path, parts, None, fitted, rank)

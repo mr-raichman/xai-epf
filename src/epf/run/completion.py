@@ -3,7 +3,7 @@
 Its plan, the fits it misses and whether it is complete.
 """
 
-from epf import paths
+from epf import family_files
 from epf.outside import json
 
 
@@ -12,7 +12,7 @@ def recorded(folder):
 
     El pla són les configuracions de cada seed.
     """
-    path = folder / paths.FAMILY_RECORD
+    path = folder / family_files.FAMILY_RECORD
     if not path.exists():
         return None
     found = json.read(path)["configurations"]
@@ -26,7 +26,7 @@ def missing(folder):
     Cada una, amb les configuracions que no tenen el seu fitxer, o el tenen sense els
     seus segons al registre.
     """
-    path = folder / paths.FAMILY_RECORD
+    path = folder / family_files.FAMILY_RECORD
     timed = json.read(path)["seconds"]
     found = {}
     for seed, planned in recorded(folder).items():
@@ -35,7 +35,9 @@ def missing(folder):
             for one in planned
             # El fitxer es desa al procés de l'ajust, i els segons al pare quan torna:
             # un Ctrl+C entre tots dos deixava un ajust que no es tornava a fer.
-            if not (folder / paths.MODEL.format(seed=seed, rank=one["rank"])).exists()
+            if not (
+                folder / family_files.MODEL.format(seed=seed, rank=one["rank"])
+            ).exists()
             or str(one["rank"]) not in timed.get(str(seed), {})
         ]
         if absent:
@@ -49,7 +51,7 @@ def complete(folder):
     Un ajust falta com diu `missing`. Un registre sense `settings` és d'un altre codi, i
     no ho diu.
     """
-    path = folder / paths.FAMILY_RECORD
+    path = folder / family_files.FAMILY_RECORD
     if not path.exists():
         return False
     found = json.read(path)

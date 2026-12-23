@@ -218,8 +218,10 @@ def _write(rows, read):
     porta l'empremta de cada fitxer de `read`, pel seu camí sota `output/downloads/`, i
     la del dataset.
     """
+    from epf import file_digest, partial_file
+
     paths.DATA.mkdir(parents=True, exist_ok=True)
-    partial = paths.partial(paths.DATASET)
+    partial = partial_file.partial(paths.DATASET)
     rows.to_csv(partial, index=False, lineterminator="\n", encoding="utf-8")
     _check(
         pd.read_csv(
@@ -233,10 +235,10 @@ def _write(rows, read):
     partial.replace(paths.DATASET)
     record = {
         "files": {
-            path.relative_to(paths.DOWNLOADS).as_posix(): paths.digest(path)
+            path.relative_to(paths.DOWNLOADS).as_posix(): file_digest.digest(path)
             for path in sorted(read)
         },
-        "dataset": paths.digest(paths.DATASET),
+        "dataset": file_digest.digest(paths.DATASET),
     }
     json.write(paths.DATASET_RECORD, record)
 

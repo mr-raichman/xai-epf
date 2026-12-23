@@ -55,7 +55,7 @@ def train(family, folder, seed, configuration, explained_days, built):
     `explained_days` són els dies de prova que s'expliquen, tots amb `None`, i `built`
     les matrius de la passada. Torna com s'ha aturat l'ajust, en una línia.
     """
-    from epf import paths
+    from epf import family_files
     from epf.contract import partition
     from epf.contract.record import save_model
     from epf.models.priced import priced
@@ -70,7 +70,7 @@ def train(family, folder, seed, configuration, explained_days, built):
         built,
         parts.test,
     )
-    path = folder / paths.MODEL.format(seed=seed, rank=rank)
+    path = folder / family_files.MODEL.format(seed=seed, rank=rank)
     save_model(path, parts, explained, fitted, rank)
     why, most = _stopped(fitted.arrays["iterations"])
     counted = "1 iteració" if most == 1 else f"{most} iteracions"

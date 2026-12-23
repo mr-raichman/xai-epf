@@ -21,7 +21,7 @@ def report(where, numbers, colours):
     """
     import numpy as np
 
-    from epf import paths
+    from epf import family_files
     from epf.contract import figure, figure_labels, unit_label
     from epf.days_per_week import DAYS_PER_WEEK
     from epf.outside import json
@@ -35,7 +35,7 @@ def report(where, numbers, colours):
     if not checked:
         return
     # El mateix a cada família d'una passada, el del seu information set.
-    record = where / checked[0] / paths.FAMILY_RECORD
+    record = where / checked[0] / family_files.FAMILY_RECORD
     gap = json.read(record)["gap"]
     drawing = figure.panel_grid(
         len(checked), _AUTOCORRELATION_PER_ROW, _AUTOCORRELATION_ASPECT, shared_y=True

@@ -1,4 +1,4 @@
-from epf import paths
+from epf import family_files
 from epf.outside import json
 from epf.run import completion
 
@@ -15,7 +15,7 @@ def test_every_family_has_its_train_and_a_searched_one_its_search():
 
 def test_a_family_planned_for_some_seeds_alone_is_not_complete(tmp_path):
     """Planificada seed a seed, una família amb el pla d'una sola es donava per feta."""
-    path = tmp_path / paths.FAMILY_RECORD
+    path = tmp_path / family_files.FAMILY_RECORD
     for planned in ({"0": [{"rank": 0}]}, {"0": [{"rank": 0}], "1": [{"rank": 0}]}):
         json.write(
             path,
@@ -26,14 +26,14 @@ def test_a_family_planned_for_some_seeds_alone_is_not_complete(tmp_path):
             },
         )
         for seed in planned:
-            (tmp_path / paths.MODEL.format(seed=seed, rank=0)).touch()
+            (tmp_path / family_files.MODEL.format(seed=seed, rank=0)).touch()
         assert completion.complete(tmp_path) == (len(planned) == 2)
 
 
 def test_a_fit_saved_without_its_seconds_is_made_again(tmp_path):
     """Un Ctrl+C entre el fitxer d'un ajust i els seus segons el deixava sense temps."""
     json.write(
-        tmp_path / paths.FAMILY_RECORD,
+        tmp_path / family_files.FAMILY_RECORD,
         {
             "settings": {"SEEDS": [0]},
             "configurations": {"0": [{"rank": 0}, {"rank": 1}]},
@@ -41,14 +41,14 @@ def test_a_fit_saved_without_its_seconds_is_made_again(tmp_path):
         },
     )
     for rank in (0, 1):
-        (tmp_path / paths.MODEL.format(seed=0, rank=rank)).touch()
+        (tmp_path / family_files.MODEL.format(seed=0, rank=rank)).touch()
     assert completion.missing(tmp_path) == {0: [{"rank": 1}]}
     assert not completion.complete(tmp_path)
 
 
 def test_a_record_without_settings_is_not_complete(tmp_path):
     """Un registre d'abans de `settings` aturava `epf run` amb un `KeyError`."""
-    path = tmp_path / paths.FAMILY_RECORD
+    path = tmp_path / family_files.FAMILY_RECORD
     json.write(path, {"seeds": [0], "configurations": {"0": [{"rank": 0}]}})
-    (tmp_path / paths.MODEL.format(seed=0, rank=0)).touch()
+    (tmp_path / family_files.MODEL.format(seed=0, rank=0)).touch()
     assert not completion.complete(tmp_path)

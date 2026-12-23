@@ -5,7 +5,6 @@ Es fan dels fitxers que la passada va desar, i van al costat de les figures.
 
 import numpy as np
 
-from epf import paths
 from epf.contract.fitted_files import fitted_files
 from epf.run import families
 
@@ -109,13 +108,15 @@ def _written(path, rows):
     """Escriu les files d'un fitxer de números, sencer o gens, i en torna la taula."""
     import pandas as pd
 
+    from epf import write_whole
+
     rows = _ordered(rows)
     frame = pd.DataFrame(rows, columns=_COLUMNS)
     for name in _INTEGERS:
         frame[name] = frame[name].astype("Int64")
     # Un recompte, que amb els decimals pandas escriuria com un d'ells, `3.0`.
     frame["value"] = pd.Series([row["value"] for row in rows], dtype=object)
-    paths.write_whole(path, frame.to_csv(index=False, lineterminator="\n"))
+    write_whole.write_whole(path, frame.to_csv(index=False, lineterminator="\n"))
     return frame
 
 
@@ -185,6 +186,7 @@ def write(where, main_only=False):
     Torna la taula de cada fitxer pel seu nom. Amb `main_only`, el d'una passada que
     s'atura abans de les figures, només escriu `part_i_main.csv`.
     """
+    from epf import family_files
     from epf.contract import metrics
     from epf.outside import json
     from epf.run import completion, part_ii_main, part_ii_secondary
@@ -199,7 +201,8 @@ def write(where, main_only=False):
     scores = _scores(where)
     complete = [family for family in scores if completion.complete(where / family)]
     records = {
-        family: json.read(where / family / paths.FAMILY_RECORD) for family in scores
+        family: json.read(where / family / family_files.FAMILY_RECORD)
+        for family in scores
     }
     # Una passada començada abans que els registres ho diguessin no té rMAE.
     denominator = next(
