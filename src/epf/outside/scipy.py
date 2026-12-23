@@ -5,7 +5,11 @@ from scipy import stats
 
 def rank_correlations(table):
     """Return the Spearman correlation of each pair of rows of `table`, as a matrix."""
-    return stats.spearmanr(table, axis=1).statistic
+    import numpy as np
+
+    found = stats.spearmanr(table, axis=1).statistic
+    # Of two rows, SciPy gives their one correlation and not the matrix that holds it.
+    return np.array([[1, found], [found, 1]]) if np.isscalar(found) else found
 
 
 def rank_correlation(one, other):

@@ -13,5 +13,5 @@ def spearman_pairs(table):
 
     if len(table) < 2:
         return np.array([])
-    found = np.atleast_2d(scipy.rank_correlations(table))
+    found = scipy.rank_correlations(table)
     return found[np.triu_indices_from(found, k=1)]
