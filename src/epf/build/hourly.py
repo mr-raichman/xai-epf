@@ -1,11 +1,15 @@
 """The values ESIOS serves of an indicator as days by hours, a clock change repaired."""
 
+from typing import Any
+
+import pandas as pd
+
 # Local hour that is missing on the last Sunday of March and repeated on the last of
 # October.
 _DST_HOUR = 2
 
 
-def _repair_dst(hours):
+def _repair_dst(hours: list[float]) -> list[float]:
     """Return 24 hours always, correcting the days of the clock change with means.
 
     The day of 23 hours gets the mean of the two neighbouring ones at the hour that is
@@ -26,7 +30,7 @@ def _repair_dst(hours):
     raise ValueError(f"a day of {len(hours)} hours")
 
 
-def _counted(found, one, many):
+def _counted(found: pd.DatetimeIndex, one: str, many: str) -> str:
     """Return `3 values off the hour, the first at 2019-05-01 08:15 UTC`.
 
     `found` are the instants of some values, in UTC, and `one` and `many` what they are
@@ -37,10 +41,8 @@ def _counted(found, one, many):
     return with_first(len(found), one, many, f"at {found[0]:%Y-%m-%d %H:%M} UTC")
 
 
-def instants(values):
+def instants(values: list[dict[str, Any]]) -> pd.DatetimeIndex:
     """Return the instant of each value of ESIOS, in UTC."""
-    import pandas as pd
-
     # `datetime` and not `datetime_utc`, which mislabels the first 02:00 of the clock
     # change of October.
     return pd.to_datetime(
@@ -48,7 +50,9 @@ def instants(values):
     )
 
 
-def hourly(values, anchor=None):
+def hourly(
+    values: list[dict[str, Any]], anchor: set[pd.Timestamp] | None = None
+) -> pd.DataFrame:
     """Return values of ESIOS as days by hours.
 
     `anchor` are the instants that the anchor of the indicator published: an absent hour
@@ -59,8 +63,6 @@ def hourly(values, anchor=None):
     same instant, which of a single geography are a repeated hour and summed would
     double it.
     """
-    import pandas as pd
-
     from epf import Refusal
     from epf.outside import zoneinfo
     from epf.shared.calendar.hour_columns import HOUR_COLUMNS
@@ -84,7 +86,7 @@ def hourly(values, anchor=None):
         )
     series = pd.Series([value["value"] for value in values], index=served)
 
-    published = set(zoneinfo.market_dates(series.index))
+    published = set(zoneinfo.market_dates(served))
     first, last = min(published), max(published)
     if anchor:
         anchored = zoneinfo.market_dates(list(anchor))

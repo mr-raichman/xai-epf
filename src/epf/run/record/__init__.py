@@ -11,7 +11,7 @@ def _days(index):
     return index.to_numpy().astype("datetime64[D]")
 
 
-def save_model(door: Door, path: Path, parts, explained, fitted, rank):
+def save_model(door: Door, path: Path, parts, explained, fitted, rank) -> None:
     """Check, score and save a fitted model, `fitted`, with its partition.
 
     The file is always a whole fitted model and, of an explained family, one that
@@ -62,7 +62,7 @@ def save_model(door: Door, path: Path, parts, explained, fitted, rank):
     door.write(path, content)
 
 
-def _check(fitted, rank):
+def _check(fitted, rank) -> None:
     """Refuse a fitted model if its explanation does not return the prediction.
 
     The base plus the contributions cannot stray from it further than the margin of its

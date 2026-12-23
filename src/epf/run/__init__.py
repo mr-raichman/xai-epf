@@ -175,7 +175,7 @@ def _plans(chosen, values):
     return _Plans(plans, kept, reads, families.in_order(set(reads.values())))
 
 
-def _otherwise(records, lean, fingerprints):
+def _otherwise(records, lean, fingerprints) -> str | None:
     """Return how a pass that cannot be continued was begun, or `None`.
 
     It cannot be continued if, by the `records` of its families, other matrices or other
@@ -280,7 +280,7 @@ def _on_disk(door: Door, lean, values, searched, matrices, fingerprints):
     return passes + [study for study in studies if study is not None]
 
 
-def _told_other(door: Door, path: Path):
+def _told_other(door: Door, path: Path) -> str:
     """Return the line of what stands among the passes and is none of them."""
     if not door.is_dir(path):
         return f"{paths.relative(path)}: is not a pass"
@@ -329,7 +329,7 @@ def _outdated(door: Door, lean, family, seed, matrices, fingerprint):
     )
 
 
-def _replaced(door: Door, found, lean, set_name):
+def _replaced(door: Door, found, lean, set_name) -> None:
     """Delete each path of `found`, once seen to be all of the kind and of the set.
 
     The kind is `lean`, and the set, the information set `set_name`. Before deleting
@@ -530,13 +530,13 @@ def _ordered(by_seed):
     return dict(sorted(by_seed.items(), key=lambda item: int(item[0])))
 
 
-def _planned(record, seed, configurations):
+def _planned(record, seed, configurations) -> None:
     """Put in a family's `record` the plan of a seed, which no longer changes."""
     planned = record["configurations"] | {str(seed): configurations}
     record["configurations"] = _ordered(planned)
 
 
-def _timed(record, seed, rank, seconds, code, started, load):
+def _timed(record, seed, rank, seconds, code, started, load) -> None:
     """Put in a family's `record` the time, the code and the load of a fit.
 
     The seconds, the code, `code`, when it began, `started`, and the machine's load when
@@ -563,7 +563,7 @@ class _Run:
 
     def __init__(
         self, door: Door, where: Path, lean, values, planned, fingerprints, matrices
-    ):
+    ) -> None:
         """Open the search, write the pass to `where` and make each plan it already can.
 
         `lean` is the lean variant, `values` the values of `parameters.chosen`,
@@ -635,11 +635,11 @@ class _Run:
 
         return itertools.product(named, self.values["SEEDS"])
 
-    def _begun(self, family, lean, matrices):
+    def _begun(self, family, lean, matrices) -> None:
         """Write the record of a family of the pass, without any plan or fit yet."""
         from epf.shared.information_sets import information
 
-        plan = self.plans[family]
+        plan, information_set = self.plans[family], matrices.information
         self.records[family] = {
             "family": family,
             "lean": lean,
@@ -651,8 +651,10 @@ class _Run:
             "codes": {},
             "started": {},
             "load": {},
-            "information": information.recorded(matrices.information),
-            "gap": matrices.information.gap,
+            "information": information.recorded(
+                information_set.name, information_set.series, information_set.reference
+            ),
+            "gap": information_set.gap,
             "deleted": matrices.deleted,
             # The trials are those of the search, which carries each configuration.
             "settings": {
@@ -661,7 +663,7 @@ class _Run:
         }
         self._save(family)
 
-    def _save(self, family):
+    def _save(self, family) -> None:
         """Write the record of a family of the pass as it stands."""
         from epf.shared.family_folders import family_record
 
@@ -762,7 +764,7 @@ class _Run:
             ),
         )
 
-    def returned(self, label, result):
+    def returned(self, label, result) -> None:
         """Save what a task returns, a fit or a trial.
 
         Of a fit, the seconds, the code that made it, when it began and the machine's
@@ -804,7 +806,7 @@ class _Run:
                 # A list of its own, as the queue empties it and the record keeps its.
                 self.queue[other, seed] = list(configured)
 
-    def failed(self, label):
+    def failed(self, label) -> None:
         """Mark a trial that returned no result as failed in the search."""
         if label[2] == "trial":
             self.searching.failed(label)
@@ -942,7 +944,7 @@ def _word(word, total):
     return word if total == 1 else f"{word}s"
 
 
-def _tally(done, total, word, digits=0):
+def _tally(done, total, word, digits=0) -> str:
     """Return `3/10 seeds`, with the digits of each number at `digits`."""
     return f"{done:>{digits}}/{total:<{digits}} {_word(word, total)}"
 
@@ -999,7 +1001,7 @@ class _Block:
     failed.
     """
 
-    def __init__(self, title, planned):
+    def __init__(self, title, planned) -> None:
         from epf.shared.terminal import live
 
         self.title = title
@@ -1024,12 +1026,12 @@ class _Block:
         sys.write(f"{title}\n\n")
         self._draw()
 
-    def start(self, family):
+    def start(self, family) -> None:
         """Count a process that begins a unit of a family."""
         self.working[family] += 1
         self._draw()
 
-    def advance(self, family, seed, kind):
+    def advance(self, family, seed, kind) -> None:
         """Count a finished unit of a seed, and the seed when it is its last.
 
         `kind` is the unit's kind, from `_KINDS`. Outside a terminal, only the finished
@@ -1042,12 +1044,12 @@ class _Block:
         if last and not self.live:
             sys.write(f"{family}: {self._count(family)}\n")
 
-    def plan(self, family, seed, units):
+    def plan(self, family, seed, units) -> None:
         """Put a seed's fits when its plan is made, `units`."""
         self.units[family][seed]["fit"] = units
         self._draw()
 
-    def fail(self, family, seed, message):
+    def fail(self, family, seed, message) -> None:
         """Count a failed unit and, the first time, the seed and its message.
 
         The units of the seed that were already being done can fail too.
@@ -1055,7 +1057,7 @@ class _Block:
         self.working[family] -= 1
         self.stop(family, seed, message)
 
-    def stop(self, family, seed, message):
+    def stop(self, family, seed, message) -> None:
         """Count a failed seed, the first time, with its message."""
         if not self.stopped(family, seed):
             self.failed.append((family, seed))
@@ -1070,7 +1072,7 @@ class _Block:
         """Say whether a seed has failed, and no other unit of it is to be done."""
         return (family, seed) in self.failed
 
-    def close(self):
+    def close(self) -> None:
         """Leave the final state, with the lines whole in a terminal.
 
         No process does anything in it: either they have finished, or a Ctrl+C has
@@ -1081,7 +1083,7 @@ class _Block:
             # Whole, as they are not written again.
             self._put(self._lines())
 
-    def _last(self, family, seed):
+    def _last(self, family, seed) -> str:
         """Return the kind of the unit a seed ends with.
 
         They are the fits, and the trials of a family that is searched only for another.
@@ -1205,7 +1207,7 @@ class _Search:
         built,
         fingerprints,
         log: Path,
-    ):
+    ) -> None:
         """Open the study of each family of `searched` at each seed of `seeds`.
 
         The trials of each seed are the family's, and at most `trials`, if it is not
@@ -1322,7 +1324,7 @@ class _Search:
         )
         return self._saved(family, seed)
 
-    def failed(self, label):
+    def failed(self, label) -> None:
         """Mark a trial that returned no result as failed in its study."""
         _abandoned(self.pending.pop(label))
 
@@ -1330,7 +1332,7 @@ class _Search:
         """Return the record of a seed that already has all its trials, or `None`."""
         return self.records.get((family, seed))
 
-    def unscored(self, family, seed):
+    def unscored(self, family, seed) -> str | None:
         """Return why a seed with all its trials has none that scores.
 
         It returns `None` if it has some, or if it does not have them all yet.
@@ -1419,12 +1421,12 @@ def _tried(family, drawn, X, y, parts, seed):
     raise KeyError(family)
 
 
-def _abandoned(trial):
+def _abandoned(trial) -> None:
     """Mark a trial that returned no result as failed in its study."""
     trial.abandon()
 
 
-def _save(door: Door, found, lean, set_name):
+def _save(door: Door, found, lean, set_name) -> None:
     """Save the record of a finished search, `found`, whole or not at all."""
     from epf.outside import json
 

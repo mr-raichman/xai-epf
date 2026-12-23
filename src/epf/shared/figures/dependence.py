@@ -12,7 +12,7 @@ _DEPENDENCE_PER_ROW = 2
 _DEPENDENCE_ASPECT = 3.5 / 4.5
 
 
-def dependence(door: Door, folder: Path, seed, model, main, secondary, colour):
+def dependence(door: Door, folder: Path, seed, model, main, secondary, colour) -> None:
     """Draw the contribution of each series with a panel against its value.
 
     The points, of `colour`, the family's colour, and the fitted line are of the fitted
@@ -49,7 +49,7 @@ def dependence(door: Door, folder: Path, seed, model, main, secondary, colour):
     save(door, drawing, folder, "dependence")
 
 
-def _against_value(panel, model, values, name, colour):
+def _against_value(panel, model, values, name, colour) -> None:
     """Draw the contribution of a series against its value in GW, and its line.
 
     `values` are the contributions of `model`, and `colour`, that of the points.
@@ -73,7 +73,7 @@ def _against_value(panel, model, values, name, colour):
     panel.xlabel(unit_label(group(name).label, "GW"))
 
 
-def _slopes(main, secondary, family, name, **drawn):
+def _slopes(main, secondary, family, name, **drawn) -> str:
     """Return the title of a series: the slope drawn, and those of the seeds.
 
     `drawn` are the seed and the rank of the model drawn. Of the seeds, the mean and the

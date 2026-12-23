@@ -80,7 +80,7 @@ def series(door: Door):
     return found, digest
 
 
-def write(door: Door, found, folder: Path):
+def write(door: Door, found, folder: Path) -> None:
     """Save in `folder` the two matrices, `found`, with the price predicted from them.
 
     In the daily one, that of the day, from `price_h00` to `price_h23`, and in the

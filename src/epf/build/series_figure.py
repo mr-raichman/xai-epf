@@ -1,12 +1,14 @@
 """The figure of a series of the dataset: each of its hourly values, in a line."""
 
+import pandas as pd
+
 from epf.door import Door
 
 # The height of the figure, in mm.
 _HEIGHT = 46
 
 
-def draw(door: Door, name, frame):
+def draw(door: Door, name: str, frame: pd.DataFrame) -> None:
     """Draw each hourly value of a series, `frame` in days by hours.
 
     The figure goes to the folder of the series, `<series>.svg`, and an absent hour,

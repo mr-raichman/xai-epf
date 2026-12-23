@@ -113,16 +113,15 @@ extend-ignore-names = ["X", "X_*"]  # the sector writes the matrix a model reads
     "PLR2004", # an expected answer is another kind of thing than a value of the code
     "SLF001", # a test reaching a private name is one of the two ways the praxis contemplates as correct
 ]
-"src/epf/build/**" = ["ANN001", "ANN201", "ANN202", "PYI024"]  # Only the structure checks, the other ones for after them
-"src/epf/run/**" = ["ANN001", "ANN201", "ANN202", "ANN204", "PYI024"]  # Only the structure checks, the other ones for after them
-"src/epf/shared/**" = ["ANN001", "ANN002", "ANN003", "ANN201", "ANN202", "FBT003", "PYI024"]  # Only the structure checks, the other ones for after them
+"src/epf/run/**" = ["ANN001", "ANN201", "ANN202", "PYI024"]  # Only the structure checks, the other ones for after them
+"src/epf/shared/**" = ["ANN001", "ANN002", "ANN003", "ANN201", "ANN202"]  # Only the structure checks, the other ones for after them
 "tests/*" = ["ANN001", "ANN002", "ANN003", "ANN201", "ANN202", "ANN204", "ARG001", "ARG005", "B905", "C420", "D100", "D403", "DTZ001", "FBT002", "FBT003", "I001", "ICN001", "INP001", "N802", "PT006", "PT011", "PT018", "RUF005", "RUF043", "RUF059"]  # Only the structure checks, the other ones for after them
 
 [tool.ty.environment]
 python-platform = "all"  # the project runs on Windows as on Linux, because a teacher runs it
 
 [[tool.ty.overrides]]
-include = ["src/epf/build/**", "src/epf/run/**", "src/epf/shared/**"]
+include = ["src/epf/run/**", "src/epf/shared/**"]
 rules = {invalid-argument-type = "ignore"}  # Only the structure checks, the other ones for after them
 
 [[tool.ty.overrides]]
@@ -211,11 +210,13 @@ sh = "decision"  # the shell's syntax, which the notifying program's words are s
 [tool.python-praxis.guide.classes]
 Drawing = "decision"  # a figure's panels as matplotlib draws them: the module that builds it hides it, the modules that draw a figure use it
 ElasticNetFit = "vocabulary"  # a record of what an elastic net fitted on a matrix is, crossing the module that fits it and the one that reads the models of the hours
-LinearAttribution = "vocabulary"  # a record of what the elastic net attributes to each column, crossing the module that computes it and the one that saves it
+Kind = "vocabulary"  # a record of what a series' kind decides, crossing the module that declares the series and the one that asks for them
+LinearAttribution ="vocabulary"  # a record of what the elastic net attributes to each column, crossing the module that computes it and the one that saves it
 NetworkFit = "vocabulary" # a record of what a network fitted tells, crossing the module that fits it and the ones that search and train it
 Panel = "decision"  # a panel as matplotlib draws it: the module that builds it hides it, the modules that draw on one use it
 Pool = "decision"  # how processes run tasks, several at once: the module that builds it hides it, the one that feeds it uses it
-Searcher = "vocabulary"  # a record of what a model's search says, crossing the modules of the models and the one that runs the search
+Resolved = "vocabulary"  # a record of an information set resolved, crossing the modules that make the dataset, the matrices and a pass of it
+Searcher = "vocabulary" # a record of what a model's search says, crossing the modules of the models and the one that runs the search
 Study = "decision"  # the trials of a family on a seed as Optuna keeps them: the module that builds it hides it, the modules that run a search use it
 TreeFit = "vocabulary"  # a record of what a tree fitted tells, crossing the module that fits it and the ones that search and train it
 Trial = "decision"  # a trial as Optuna asks and ends it: the module that builds it hides it, the modules that run a search use it
@@ -253,7 +254,7 @@ paths = ["PACKAGE", "DATA", "DATASET", "DATASET_RECORD", "DATA_FIGURES"]
 family_files = ["MODEL", "FAMILY_RECORD"]
 family_record = ["write", "of_pass"]
 fitted_files = ["fitted_file", "fitted_files"]
-information = ["KINDS", "SERIES", "REFERENCE_LAG", "kind_of"]
+information = ["Kind", "Resolved", "KINDS", "SERIES", "REFERENCE_LAG", "kind_of"]
 terminal = ["UP", "ERASE_BELOW", "live"]
 calendar_columns = ["HOUR", "DAY_OF_WEEK", "DAY_OF_WEEK_COLUMNS"]
 

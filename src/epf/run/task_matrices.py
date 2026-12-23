@@ -6,7 +6,7 @@ A task whose code, matrices or libraries are no longer those of the pass is refu
 from epf.door import Door
 
 
-def _refuse_changed(started, now):
+def _refuse_changed(started, now) -> None:
     """Refuse a task if the code, the matrices or the libraries are not those of before.
 
     `started` are the fingerprints the pass or its continuation began with, and `now`

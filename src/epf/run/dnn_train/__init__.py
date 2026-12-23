@@ -61,7 +61,7 @@ def fitted(X, y, parts, explained, seed, numbers, information_set):
     )
 
 
-def _said(epochs, batch):
+def _said(epochs, batch) -> str:
     """Return how a fit at a batch that keeps the epoch `epochs` stopped, in a line."""
     from epf.run.shared.stop_reasons import STOPPED
 

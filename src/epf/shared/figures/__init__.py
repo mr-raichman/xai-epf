@@ -69,7 +69,7 @@ def _labels(named):
     return [figure_labels.FAMILY_LABELS[family] for family in named]
 
 
-def _titled(panel, family, unit):
+def _titled(panel, family, unit) -> None:
     """Write over a panel what its family is called, and the unit it is in.
 
     `None` where every family is in the same one, or in none.
@@ -105,7 +105,7 @@ def _performance(main, complete, colours):
     return drawing
 
 
-def _scores(panel, main, metric, placed, colours):
+def _scores(panel, main, metric, placed, colours) -> None:
     """Draw a metric of each family of `placed`, `(position, family)`, from `main`.
 
     The best configuration of each seed with a marker of the family's colour, and the
@@ -178,7 +178,7 @@ def _breakdown(name, secondary, complete, colours):
     return drawing
 
 
-def _seeds(panel, total, found, colour):
+def _seeds(panel, total, found, colour) -> None:
     """Draw the rMAE of a family at each `place` of `found`, of its `colour`.
 
     That of each seed, light, in `panel`, and their mean, solid, there and in `total`.
@@ -258,7 +258,7 @@ def _groups(main, secondary, interpreted, colours):
     return drawing
 
 
-def _models(panel, secondary, family, names):
+def _models(panel, secondary, family, names) -> None:
     """Draw the importance of each group of `names` in each fitted model of a family."""
     models = measure_rows.rows(secondary, "model_share", family)
     for _, one in models.groupby(["seed", "rank"]):
@@ -423,7 +423,7 @@ def _evening(panel, secondary, family):
     return found["unit"].iloc[0]
 
 
-def _model_figures(door: Door, folder: Path, first, main, secondary, colour):
+def _model_figures(door: Door, folder: Path, first, main, secondary, colour) -> None:
     """Draw the dependence of an interpreted family in `folder`, and its interactions.
 
     Of `colour`, its colour, from the first of its fitted models with some contribution,
@@ -471,7 +471,7 @@ def _explained(main, secondary, first, colours):
     yield "late_against_own", _late_against_own(secondary, interpreted)
 
 
-def _drawn(door: Door, where: Path, numbers, best, first, records, colours):
+def _drawn(door: Door, where: Path, numbers, best, first, records, colours) -> None:
     """Draw the figures of a pass from what `tables.write` returns of it.
 
     Its `numbers`, and of its complete families, `best` and `first`; with the `records`
@@ -496,7 +496,7 @@ def _drawn(door: Door, where: Path, numbers, best, first, records, colours):
             figure.save(door, drawing, where, name)
 
 
-def draw(door: Door, where: Path, records, files, complete):
+def draw(door: Door, where: Path, records, files, complete) -> None:
     """Draw the figures of the complete families of a pass, `where`.
 
     A family is complete when each seed of its plan has its files; before, it writes the

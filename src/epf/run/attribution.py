@@ -44,7 +44,7 @@ def _stopped(trees):
     return "patience", trees + PATIENCE_TREES
 
 
-def _said(trees):
+def _said(trees) -> str:
     """Return how a fit that keeps `trees` trees stopped, in a line."""
     from epf.run.shared.stop_reasons import STOPPED
 

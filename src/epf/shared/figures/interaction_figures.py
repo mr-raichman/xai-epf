@@ -10,7 +10,7 @@ _INTERACTIONS_PER_ROW = 2
 _INTERACTIONS_ASPECT = 3 / 4
 
 
-def interaction_figures(door: Door, folder: Path, seed, model, main, colour):
+def interaction_figures(door: Door, folder: Path, seed, model, main, colour) -> None:
     """Draw the interactions of each series with a panel of a fitted model, `model`.
 
     It is that of the seed `seed` of the family in `folder`, at its rows of
@@ -86,13 +86,13 @@ def _of_series(name, whole, by_group, partners, coloured, colour, unit):
     return drawing
 
 
-def _effect(panel, x, y, title, colour):
+def _effect(panel, x, y, title, colour) -> None:
     """Draw the effect `y` of a series against its value, `x`, of one `colour`."""
     figure.draw_points(panel, x, y, colour)
     panel.title(title)
 
 
-def _interaction(drawing, panel, x, y, partner, values):
+def _interaction(drawing, panel, x, y, partner, values) -> None:
     """Draw the interaction `y` of a series with a group, `partner`, against its value.
 
     Each point is painted by the group's value, `values`, which a colour bar explains.

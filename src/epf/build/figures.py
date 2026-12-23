@@ -1,5 +1,7 @@
 """The histograms of a series of the dataset: its values of every hour, and of one."""
 
+import pandas as pd
+
 from epf.door import Door
 
 # The bins of each histogram; the hour, counted from 0, that has one of its own, the one
@@ -9,7 +11,7 @@ _HISTOGRAM_HOUR = 12
 _HISTOGRAM_ASPECT = 0.3
 
 
-def histograms(door: Door, name, frame):
+def histograms(door: Door, name: str, frame: pd.DataFrame) -> None:
     """Draw the histogram of the values of a series, of all the hours and of 12:00.
 
     `frame` is the series in days by hours, all its stretch. Two panels that share the

@@ -4,7 +4,7 @@
 _SMALLEST_P = 0.001
 
 
-def p_value(value):
+def p_value(value) -> str:
     """Return `p = 0,03`, or `p < 0,001` below `_SMALLEST_P`."""
     from epf.shared.look.figure import catalan
 

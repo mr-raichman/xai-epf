@@ -1,7 +1,9 @@
 """An information set resolved, by the name `--set` takes, an unknown name refused."""
 
+from epf.shared.information_sets.information import Resolved
 
-def resolved(name):
+
+def resolved(name: str) -> Resolved:
     """Return the information set `name` resolved, and refuse it as `every` does.
 
     It also refuses a name that is of no information set.

@@ -3,12 +3,18 @@
 The report refuses nothing and carries no threshold.
 """
 
+from typing import TYPE_CHECKING
+
 import numpy as np
+import pandas as pd
 
 from epf.build import hourly_rows
 from epf.door import Door
 from epf.shared import paths
 from epf.shared.look import figure
+
+if TYPE_CHECKING:
+    from epf.outside.matplotlib import Panel
 
 # Neighbours of a value, on each side: the adjacent hours of the chronological series, a
 # day centred on the hour, and the same hour of the surrounding days, each day of the
@@ -36,7 +42,9 @@ _AXIS_TOP = 1.5
 _OUTLIERS = "outliers_{series}"
 
 
-def _window_median_mad(values, half_width):
+def _window_median_mad(
+    values: np.ndarray, half_width: int
+) -> tuple[np.ndarray, np.ndarray]:
     """Return the median and the MAD of the window centred on each value.
 
     The window has `half_width` values on each side, and the ends, without a complete
@@ -52,7 +60,7 @@ def _window_median_mad(values, half_width):
     return np.concatenate([edge, median, edge]), np.concatenate([edge, mad, edge])
 
 
-def _hampel_score(values, half_width):
+def _hampel_score(values: np.ndarray, half_width: int) -> np.ndarray:
     """Return the distance of each value to the median of its window, in MADs.
 
     A window of zero MAD scores 0, and the ends without a complete window, NaN.
@@ -65,7 +73,7 @@ def _hampel_score(values, half_width):
     return score
 
 
-def _highest(scores):
+def _highest(scores: np.ndarray) -> np.ndarray:
     """Return the positions of the `_HIGHEST` highest scores, without the NaN.
 
     They are positions of `scores` flattened, from the lowest score to the highest.
@@ -74,7 +82,7 @@ def _highest(scores):
     return np.argsort(flat)[-_HIGHEST:]
 
 
-def report(door: Door, name, frame):
+def report(door: Door, name: str, frame: pd.DataFrame) -> tuple[np.ndarray, np.ndarray]:
     """Score each value of a series against its neighbours and save the highest.
 
     Of each neighbourhood, the adjacent hours of the chronological series, `hours`, and
@@ -83,8 +91,6 @@ def report(door: Door, name, frame):
     and the median and the MAD of its window. It returns all the scores of each
     neighbourhood, in days by hours, to draw them.
     """
-    import pandas as pd
-
     values = frame.to_numpy().ravel()
     by_hours = _hampel_score(values, _HOUR_HALF_WIDTH).reshape(frame.shape)
     by_days = np.column_stack(
@@ -132,13 +138,20 @@ def report(door: Door, name, frame):
     return by_hours, by_days
 
 
-def _style(panel, title):
+def _style(panel: "Panel", title: str) -> None:
     """Give a panel the title and the vertical scale."""
     panel.title(title)
     panel.logarithmic(_LINEAR_UP_TO)
 
 
-def draw(door: Door, name, title, frame, by_hours, by_days):
+def draw(
+    door: Door,
+    name: str,
+    title: str,
+    frame: pd.DataFrame,
+    by_hours: np.ndarray,
+    by_days: np.ndarray,
+) -> None:
     """Draw the outlier scores of a series in `outliers_<series>.svg`.
 
     `title` is the name of the series in the figures. In the folder of the series: those

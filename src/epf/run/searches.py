@@ -46,14 +46,17 @@ def _made_on(columns, built, seed):
     from epf.parameters import DEVELOPMENT, SHARES
     from epf.shared.information_sets.information import recorded
 
+    information_set = built.information
     return writable.plain(
         {
-            "information": recorded(built.information),
+            "information": recorded(
+                information_set.name, information_set.series, information_set.reference
+            ),
             "columns": list(columns),
             "period": DEVELOPMENT,
             "deleted": list(built.deleted),
             "shares": SHARES,
-            "gap": built.information.gap,
+            "gap": information_set.gap,
             # The days themselves: another derivation, or another version of NumPy,
             # would split others with the same seed.
             "split": _dealt(seed, built),
@@ -61,7 +64,7 @@ def _made_on(columns, built, seed):
     )
 
 
-def made_otherwise(study, columns, built, seed, searcher, matrices):
+def made_otherwise(study, columns, built, seed, searcher, matrices) -> str | None:
     """Return in what the study of a seed was made differently, or `None` if it was not.
 
     `columns` are the columns of the matrix searched on, `built` the current matrices,

@@ -1,6 +1,7 @@
 """An ESIOS indicator's downloaded files, one a year: those a span misses or reads."""
 
 import datetime as dt
+from collections.abc import Iterator
 from pathlib import Path
 
 from epf.door import Door
@@ -10,12 +11,14 @@ from epf.door import Door
 _PUBLICATION_MARGIN = dt.timedelta(days=2)
 
 
-def _years(span):
+def _years(span: tuple[dt.date, dt.date]) -> range:
     """Return the years `span` touches, the first and the last day that are read."""
     return range(span[0].year, span[1].year + 1)
 
 
-def _periods(span):
+def _periods(
+    span: tuple[dt.date, dt.date],
+) -> Iterator[tuple[str, dt.date, dt.date, dt.date]]:
     """Yield, of each year of `span`, the name of the file, the first day and the last.
 
     It also yields the last day that is read of it, the year's or `span`'s. Each year is
@@ -26,7 +29,7 @@ def _periods(span):
         yield str(year), dt.date(year, 1, 1), last, min(last, span[1])
 
 
-def _is_complete(door: Door, path: Path, last):
+def _is_complete(door: Door, path: Path, last: dt.date) -> bool:
     """Say whether `path` was downloaded long enough after `last`, its last day read."""
     from epf.outside import zoneinfo
 
@@ -36,7 +39,9 @@ def _is_complete(door: Door, path: Path, last):
     return zoneinfo.market_time(door.modified(path)) >= closed
 
 
-def missing(door: Door, folder: Path, span):
+def missing(
+    door: Door, folder: Path, span: tuple[dt.date, dt.date]
+) -> list[tuple[str, dt.date, dt.date]]:
     """Return each year of `span` that `folder` does not hold complete.
 
     Of each one, the name of the file, the first day and the last. `span` is the first
@@ -49,7 +54,7 @@ def missing(door: Door, folder: Path, span):
     ]
 
 
-def files(door: Door, folder: Path, span) -> list[Path]:
+def files(door: Door, folder: Path, span: tuple[dt.date, dt.date]) -> list[Path]:
     """Return the downloaded files of an indicator, one per year of `span`, in order.
 
     Only the `<year>.json`, and not the `.part` that an interrupted download may have

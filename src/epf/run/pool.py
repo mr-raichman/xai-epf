@@ -114,7 +114,7 @@ def _logged(
         door.append(log, [failed, trace.removesuffix("\n")])
 
 
-def _fed(door: Door, pool, tasks, workers, block, log: Path, on_failure):
+def _fed(door: Door, pool, tasks, workers, block, log: Path, on_failure) -> bool:
     """Give the pool tasks from `tasks` until `workers` of them are running.
 
     It stops before if `tasks` runs out or gives `None`. It counts each task in `block`

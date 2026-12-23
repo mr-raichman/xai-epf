@@ -69,7 +69,7 @@ def _of_family(door: Door, files, record):
     return found
 
 
-def _take_seed(door: Door, seed, fits, record, found):
+def _take_seed(door: Door, seed, fits, record, found) -> None:
     """Put in `found` what is read of the fitted models of a seed, by their `fits`.
 
     The rows of each model serve the seed's stability alone, and leave the summary.
@@ -83,7 +83,7 @@ def _take_seed(door: Door, seed, fits, record, found):
         del summary["rows"]
 
 
-def _take_model(door: Door, path: pathlib.Path, seed, rank, record, found):
+def _take_model(door: Door, path: pathlib.Path, seed, rank, record, found) -> None:
     """Put in `found` what is read of the fitted model of a seed and a rank, `path`."""
     from epf.shared.tables import measures
 

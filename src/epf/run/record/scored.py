@@ -24,7 +24,7 @@ def scored(predicted, actual):
     return {"r2": accuracy.r2(error, actual), "mae": accuracy.mae(error)}
 
 
-def _fail_on_absent(actual):
+def _fail_on_absent(actual) -> None:
     """Fail if the actual price has any absent value, and say how many.
 
     A NaN would turn the whole measure NaN, or would make it skip the hour and report it

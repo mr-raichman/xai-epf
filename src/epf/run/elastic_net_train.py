@@ -59,7 +59,7 @@ def _saved(
     }
 
 
-def _said(iterations):
+def _said(iterations) -> str:
     """Return how the models of the hours stopped, in a line."""
     from epf.run.shared.stop_reasons import STOPPED
     from epf.shared.counted import counted
