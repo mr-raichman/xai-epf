@@ -12,7 +12,9 @@ from epf.shared.shared.saved_explanations.contributions import contributions
 _LATE_HOURS = [21, 22, 23]
 
 
-def _importances(values, groups):
+def _importances(
+    values: np.ndarray, groups: np.ndarray
+) -> tuple[np.ndarray, dict[str, float]]:
     """Return each column's importance and each group's, its share of the total.
 
     It is the mean of the absolute value of the contributions, as a share of the total
@@ -32,14 +34,14 @@ def _importances(values, groups):
     )
 
 
-def _slope(model, values, name):
+def _slope(model: Mapping[str, np.ndarray], values: np.ndarray, name: str) -> float:
     """Return the slope per GW of the contribution of group `name` against its value."""
     from epf.shared.shared.saved_explanations.contribution_line import line
 
     return line(model, values, name)[0]
 
 
-def _strengths(model):
+def _strengths(model: Mapping[str, np.ndarray]) -> dict[str, dict[str, float]]:
     """Return each group's strength with each series that has an interactions panel.
 
     Of each series, the mean of the absolute value of its interactions with each other
@@ -57,7 +59,9 @@ def _strengths(model):
     }
 
 
-def _evening(model, values, name):
+def _evening(
+    model: Mapping[str, np.ndarray], values: np.ndarray, name: str
+) -> dict[str, np.ndarray]:
     """Return the mean absolute contribution of the day before's price, at each hour.
 
     `values` are the contributions of a model that reads its 24 hours, in the group
@@ -77,7 +81,7 @@ def _evening(model, values, name):
     }
 
 
-def _by_predicted_hour(values):
+def _by_predicted_hour(values: np.ndarray) -> list[np.ndarray]:
     """Return the rows of `values` of each predicted hour, from the first."""
     from epf.shared.calendar.hours_per_day import HOURS_PER_DAY
     from epf.shared.calendar.row_hours import row_hours
@@ -133,7 +137,7 @@ def summarised(
     return found
 
 
-def counter_share(model, counter):
+def counter_share(model: Mapping[str, np.ndarray], counter: str) -> float:
     """Return the share of column `counter` in the importance of a model's columns."""
     by_column, _ = _importances(contributions(model), model["groups"])
     return float(by_column[list(model["columns"]).index(counter)])

@@ -1,7 +1,12 @@
 """The families that divide an rMAE, as their records say."""
 
+from collections.abc import Iterable
+from typing import Any
 
-def dividing(named, records, which):
+
+def dividing(
+    named: Iterable[str], records: dict[str, dict[str, Any]], which: str
+) -> list[str]:
     """Return the families of `named` whose record says they divide an rMAE.
 
     `which` is the rMAE, `"main"` or `"secondary"`, and `records` gives each one's

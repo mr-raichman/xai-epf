@@ -4,15 +4,22 @@ They are drawn from what the pass saved, without fitting anything again, and the
 numbers that appear in them are those of its files.
 """
 
+from collections.abc import Iterable, Iterator
 from pathlib import Path
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
+import pandas as pd
 
 from epf.door import Door
 from epf.shared import families
+from epf.shared.colour import Colour
 from epf.shared.figures import measure_rows
 from epf.shared.look import figure, figure_labels
 from epf.shared.units import PRICE_UNITS, UNITLESS
+
+if TYPE_CHECKING:
+    from epf.outside.matplotlib import Drawing, Panel
 
 # The panels per row of the rMAE by breakdown, and the height of each one over its
 # width.
@@ -64,12 +71,17 @@ _SPEARMAN_HEIGHT = 70
 _EVENING_SHADES = {"own_hour": 0, "late_evening": 2}
 
 
-def _labels(named):
+def _labels(named: Iterable[str]) -> list[str]:
     """Return what each family of `named` is called."""
     return [figure_labels.FAMILY_LABELS[family] for family in named]
 
 
-def _titled(panel, family, unit) -> None:
+def _group_labels(names: Iterable[str]) -> list[str]:
+    """Return what each group of `names` is called, without its unit."""
+    return [label for label, _ in map(figure_labels.group, names)]
+
+
+def _titled(panel: "Panel", family: str, unit: str | None) -> None:
     """Write over a panel what its family is called, and the unit it is in.
 
     `None` where every family is in the same one, or in none.
@@ -78,7 +90,9 @@ def _titled(panel, family, unit) -> None:
     panel.title(label if unit is None else f"{label}, en {unit}")
 
 
-def _performance(main, complete, colours):
+def _performance(
+    main: pd.DataFrame, complete: list[str], colours: dict[str, Colour]
+) -> "Drawing":
     """Return the R², the MAE and the rMAE of each family on the test, one per row.
 
     Of the complete families, `complete`, from the numbers of `part_i_main.csv`, `main`.
@@ -94,7 +108,7 @@ def _performance(main, complete, colours):
     drawing = figure.canvas(
         1, len(metrics), figure.rows_height(len(complete)), shared_y=True
     )
-    positions = np.arange(len(complete))[::-1]
+    positions = range(len(complete))[::-1]
     placed = list(zip(positions, complete, strict=True))
     for panel, (metric, label) in zip(drawing.panels, metrics, strict=True):
         _scores(panel, main, metric, placed, colours)
@@ -105,7 +119,13 @@ def _performance(main, complete, colours):
     return drawing
 
 
-def _scores(panel, main, metric, placed, colours) -> None:
+def _scores(
+    panel: "Panel",
+    main: pd.DataFrame,
+    metric: str,
+    placed: list[tuple[int, str]],
+    colours: dict[str, Colour],
+) -> None:
     """Draw a metric of each family of `placed`, `(position, family)`, from `main`.
 
     The best configuration of each seed with a marker of the family's colour, and the
@@ -131,7 +151,12 @@ def _scores(panel, main, metric, placed, colours) -> None:
         )
 
 
-def _breakdown(name, secondary, complete, colours):
+def _breakdown(
+    name: str,
+    secondary: pd.DataFrame,
+    complete: list[str],
+    colours: dict[str, Colour],
+) -> "Drawing | None":
     """Return the rMAE of each family by hour, by year or by price decile.
 
     It is that of `name` in `_BREAKDOWNS`, from the numbers of `part_i_secondary.csv`,
@@ -178,7 +203,7 @@ def _breakdown(name, secondary, complete, colours):
     return drawing
 
 
-def _seeds(panel, total, found, colour) -> None:
+def _seeds(panel: "Panel", total: "Panel", found: pd.DataFrame, colour: Colour) -> None:
     """Draw the rMAE of a family at each `place` of `found`, of its `colour`.
 
     That of each seed, light, in `panel`, and their mean, solid, there and in `total`.
@@ -197,13 +222,13 @@ def _seeds(panel, total, found, colour) -> None:
         each.line(mean["place"], mean["value"], colour=colour, dots=figure.MARKER_SIZE)
 
 
-def _decile_top(secondary, decile):
+def _decile_top(secondary: pd.DataFrame, decile: str) -> str:
     """Return the upper limit of a price decile, as the axis writes it."""
     top = measure_rows.number(secondary, "price_decile_top", None, subject=decile)
     return figure.catalan(f"{top:.0f}")
 
 
-def _density(best):
+def _density(best: dict[str, dict[int, dict[str, Any]]]) -> "Drawing":
     """Return the actual price against the forecast of each family, as a density.
 
     All the test rows of the best configuration of each seed of the complete families,
@@ -233,7 +258,12 @@ def _density(best):
     return drawing
 
 
-def _groups(main, secondary, interpreted, colours):
+def _groups(
+    main: pd.DataFrame,
+    secondary: pd.DataFrame,
+    interpreted: list[str],
+    colours: dict[str, Colour],
+) -> "Drawing":
     """Return the importance of each group, one interpreted family per panel.
 
     From the numbers of Part II, `main` and `secondary`: the mean of the seeds in a bar,
@@ -251,14 +281,14 @@ def _groups(main, secondary, interpreted, colours):
         )
         _models(panel, secondary, family, names)
         _titled(panel, family, None)
-    panel.xticks(
-        positions, [figure_labels.group(name).label for name in names], turned=90
-    )
+    panel.xticks(positions, _group_labels(names), turned=90)
     figure.label_once(drawing, xlabel=None, ylabel=("part de la importància", UNITLESS))
     return drawing
 
 
-def _models(panel, secondary, family, names) -> None:
+def _models(
+    panel: "Panel", secondary: pd.DataFrame, family: str, names: list[str]
+) -> None:
     """Draw the importance of each group of `names` in each fitted model of a family."""
     models = measure_rows.rows(secondary, "model_share", family)
     for _, one in models.groupby(["seed", "rank"]):
@@ -271,7 +301,7 @@ def _models(panel, secondary, family, names) -> None:
         )
 
 
-def _beeswarm(first):
+def _beeswarm(first: dict[str, dict[int, dict[str, np.ndarray]]]) -> "Drawing":
     """Return the contribution of each group to each row, one family per panel.
 
     From the first fitted model of each interpreted family with some contribution, the
@@ -292,7 +322,9 @@ def _beeswarm(first):
     return drawing
 
 
-def _swarm(panel, model, rng):
+def _swarm(
+    panel: "Panel", model: dict[str, np.ndarray], rng: np.random.Generator
+) -> str:
     """Draw the contribution of each group of a fitted model, and return their unit.
 
     A point per row, painted by the group's value at the row's hour between the
@@ -323,13 +355,14 @@ def _swarm(panel, model, rng):
             on_top=False,
             as_image=True,
         )
-    panel.yticks(
-        np.arange(len(order)), [figure_labels.group(names[j]).label for j in order]
-    )
+    labels = _group_labels(names[number] for number in order)
+    panel.yticks(np.arange(len(order)), labels)
     return contribution_unit.unit(model)
 
 
-def _spearman(secondary, interpreted, colours):
+def _spearman(
+    secondary: pd.DataFrame, interpreted: list[str], colours: dict[str, Colour]
+) -> "Drawing":
     """Return the Spearman correlation of each pair of models, in violins.
 
     From the numbers of Part II, `secondary`: a violin per interpreted family, of the
@@ -348,7 +381,6 @@ def _spearman(secondary, interpreted, colours):
         pairs[family] = spearman_pairs.spearman_pairs(table.to_numpy(dtype=float))
     drawing = figure.canvas(1, 1, _SPEARMAN_HEIGHT, shared_y=False)
     (panel,) = drawing.panels
-    positions = np.arange(len(interpreted))
     spread = [
         number
         for number, family in enumerate(interpreted)
@@ -357,20 +389,22 @@ def _spearman(secondary, interpreted, colours):
     if spread:
         panel.violins(
             [pairs[interpreted[number]] for number in spread],
-            positions[spread],
+            spread,
             figure.BAR_WIDTH,
             [colours[interpreted[number]] for number in spread],
         )
     half = figure.BAR_WIDTH / 2
-    for position, family in zip(positions, interpreted, strict=True):
+    for position, family in enumerate(interpreted):
         mean = measure_rows.number(secondary, "spearman_mean", family)
         panel.segment(mean, position - half, position + half, figure.TEXT_COLOUR)
-    panel.xticks(positions, _labels(interpreted))
+    panel.xticks(range(len(interpreted)), _labels(interpreted))
     panel.ylabel("correlació de Spearman d'un parell de models")
     return drawing
 
 
-def _late_against_own(secondary, interpreted):
+def _late_against_own(
+    secondary: pd.DataFrame, interpreted: list[str]
+) -> "Drawing | None":
     """Return, per predicted hour, the evening of the day before against its same hour.
 
     From the numbers of Part II, `secondary`, of each interpreted family that reads the
@@ -402,7 +436,7 @@ def _late_against_own(secondary, interpreted):
     return drawing
 
 
-def _evening(panel, secondary, family):
+def _evening(panel: "Panel", secondary: pd.DataFrame, family: str) -> str:
     """Draw how much the day before's price contributes to each hour of a family.
 
     The mean absolute contribution of the price at the same hour and that of the hours
@@ -423,7 +457,14 @@ def _evening(panel, secondary, family):
     return found["unit"].iloc[0]
 
 
-def _model_figures(door: Door, folder: Path, first, main, secondary, colour) -> None:
+def _model_figures(
+    door: Door,
+    folder: Path,
+    first: dict[int, dict[str, np.ndarray]],
+    main: pd.DataFrame,
+    secondary: pd.DataFrame,
+    colour: Colour,
+) -> None:
     """Draw the dependence of an interpreted family in `folder`, and its interactions.
 
     Of `colour`, its colour, from the first of its fitted models with some contribution,
@@ -441,7 +482,13 @@ def _model_figures(door: Door, folder: Path, first, main, secondary, colour) -> 
             )
 
 
-def _scored(main, secondary, records, best, colours):
+def _scored(
+    main: pd.DataFrame,
+    secondary: pd.DataFrame,
+    records: dict[str, dict[str, Any]],
+    best: dict[str, dict[int, dict[str, Any]]],
+    colours: dict[str, Colour],
+) -> "Iterator[tuple[str, Drawing | None]]":
     """Yield the name and the drawing of each figure of Part I, or `None` without data.
 
     From its numbers, `main` and `secondary`, the families' `records` and what `_best`
@@ -459,7 +506,12 @@ def _scored(main, secondary, records, best, colours):
     yield "autocorrelation", correlograms
 
 
-def _explained(main, secondary, first, colours):
+def _explained(
+    main: pd.DataFrame,
+    secondary: pd.DataFrame,
+    first: dict[str, dict[int, dict[str, np.ndarray]]],
+    colours: dict[str, Colour],
+) -> "Iterator[tuple[str, Drawing | None]]":
     """Yield each figure of Part II that crosses its families, as `_scored` does.
 
     The families are those of `first`, as `tables.write` returns it.
@@ -471,7 +523,15 @@ def _explained(main, secondary, first, colours):
     yield "late_against_own", _late_against_own(secondary, interpreted)
 
 
-def _drawn(door: Door, where: Path, numbers, best, first, records, colours) -> None:
+def _drawn(
+    door: Door,
+    where: Path,
+    numbers: dict[str, pd.DataFrame],
+    best: dict[str, dict[int, dict[str, Any]]],
+    first: dict[str, dict[int, dict[str, np.ndarray]]],
+    records: dict[str, dict[str, Any]],
+    colours: dict[str, Colour],
+) -> None:
     """Draw the figures of a pass from what `tables.write` returns of it.
 
     Its `numbers`, and of its complete families, `best` and `first`; with the `records`
@@ -496,7 +556,13 @@ def _drawn(door: Door, where: Path, numbers, best, first, records, colours) -> N
             figure.save(door, drawing, where, name)
 
 
-def draw(door: Door, where: Path, records, files, complete) -> None:
+def draw(
+    door: Door,
+    where: Path,
+    records: dict[str, dict[str, Any]],
+    files: dict[str, dict[tuple[int, int], Path]],
+    complete: list[str],
+) -> None:
     """Draw the figures of the complete families of a pass, `where`.
 
     A family is complete when each seed of its plan has its files; before, it writes the

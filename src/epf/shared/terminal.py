@@ -5,7 +5,7 @@ UP = "\x1b[{}A"
 ERASE_BELOW = "\x1b[J"
 
 
-def live():
+def live() -> bool:
     """Say whether stderr is a terminal that acts on the cursor codes."""
     from epf.outside import ctypes, os, sys
 

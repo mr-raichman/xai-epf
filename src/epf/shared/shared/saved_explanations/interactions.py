@@ -1,7 +1,13 @@
 """The interactions a fitted model saved, of each series with each group."""
 
+from collections.abc import Mapping
 
-def interactions(model):
+import numpy as np
+
+
+def interactions(
+    model: Mapping[str, np.ndarray],
+) -> dict[str, dict[str, np.ndarray]]:
     """Return the interactions of each series with a panel, by its name and by group.
 
     Each one is that of each row of the model's interactions, in `float64`: under the
@@ -9,8 +15,6 @@ def interactions(model):
     group, in the order of `ordered`, the sum of those of the group's columns, doubled,
     because SHAP splits that of a pair in equal parts between its two columns.
     """
-    import numpy as np
-
     from epf.shared.shared.dependence_groups import present
     from epf.shared.shared.saved_explanations.group_members import members
     from epf.shared.shared.saved_explanations.group_order import ordered

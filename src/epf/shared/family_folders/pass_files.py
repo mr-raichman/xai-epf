@@ -1,13 +1,16 @@
 """How a pass stands on disk: each family's record, its fitted models, if complete."""
 
 from pathlib import Path
+from typing import Any
 
 from epf.door import Door
 
 
 def read(
     door: Door, where: Path
-) -> tuple[dict[str, dict], dict[str, dict[tuple[int, int], Path]], list[str]]:
+) -> tuple[
+    dict[str, dict[str, Any]], dict[str, dict[tuple[int, int], Path]], list[str]
+]:
     """Return what the folder of a pass, `where`, holds of its families.
 
     The record of each folder that has one, by its name; the file of each fitted model

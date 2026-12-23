@@ -1,6 +1,8 @@
 """The metrics of Part I, from the scores and the forecasts of the fitted models."""
 
 import math
+from collections.abc import Iterable, Sequence
+from typing import Any
 
 import numpy as np
 
@@ -11,6 +13,7 @@ from epf.shared.calendar.hours_per_day import HOURS_PER_DAY
 from epf.shared.tables import rows
 from epf.shared.tables.common_seeds import common_seeds
 from epf.shared.tables.dividing import dividing
+from epf.shared.tables.rows import Row
 from epf.shared.units import PRICE_UNITS, UNITLESS
 
 # The units of each metric, and of each number made of it.
@@ -63,12 +66,18 @@ _DECILES = np.linspace(0, 1, 11)
 _ROPE = 0.01
 
 
-def _row(measure, family, value, **keys):
+def _row(
+    measure: str, family: str | None, value: float, **keys: str | float | None
+) -> Row:
     """Return the row of a metric of a family, in the metric's units."""
     return rows.row(measure, family, value, _UNITS[measure], **keys)
 
 
-def part_i_main(scores, denominator, complete):
+def part_i_main(
+    scores: dict[str, dict[tuple[int, int], dict[str, float]]],
+    denominator: str | None,
+    complete: list[str],
+) -> list[Row]:
     """Return the rows of the main metrics of Part I, in the file's order.
 
     `scores` gives the R² and the MAE of each fitted model, `{"r2": ..., "mae": ...}`,
@@ -80,7 +89,7 @@ def part_i_main(scores, denominator, complete):
     over the best configuration of each seed, and a metric some seed lacks is not
     summarised. Each row is a dictionary with the keys that apply to it.
     """
-    base = scores.get(denominator, {})
+    base = {} if denominator is None else scores.get(denominator, {})
     found = {
         name: {
             family: {key: scored[name] for key, scored in fits.items()}
@@ -112,7 +121,13 @@ def part_i_main(scores, denominator, complete):
     ]
 
 
-def _summary(name, family, values, scored, **keys):
+def _summary(
+    name: str,
+    family: str,
+    values: dict[tuple[int, int], float],
+    scored: dict[tuple[int, int], dict[str, float]],
+    **keys: str | None,
+) -> list[Row]:
     """Return the rows of a metric of a family over its seeds, none if one lacks it.
 
     `values` gives the metric of each fitted model, and `scored`, by the same keys, all
@@ -125,7 +140,7 @@ def _summary(name, family, values, scored, **keys):
     return rows.over_seeds(name, family, best, _UNITS[name], rank=0, **keys)
 
 
-def _daily_errors(seeds):
+def _daily_errors(seeds: Iterable[tuple[np.ndarray, np.ndarray]]) -> np.ndarray:
     """Return the mean error of each day, from the first to the last test day.
 
     `seeds` gives, in order of seed, the test days and the errors `(days, 24)` of the
@@ -139,7 +154,9 @@ def _daily_errors(seeds):
     return np.array([found.get(day, np.nan) for day in span])
 
 
-def _ljung_box(series, lags=_LAGS):
+def _ljung_box(
+    series: np.ndarray, lags: int = _LAGS
+) -> tuple[float, float, np.ndarray]:
     """Return the Ljung-Box Q, its p-value and the autocorrelations of a series.
 
     As R's `Box.test`, with the empty days passed to `acf`; with no empty day it is the
@@ -164,7 +181,7 @@ def _ljung_box(series, lags=_LAGS):
     return statistic, scipy.chi_square_tail(statistic, lags), correlations
 
 
-def _spearman_by_day(actual, predicted):
+def _spearman_by_day(actual: np.ndarray, predicted: np.ndarray) -> np.ndarray:
     """Return the Spearman correlation of each day between the price and the prediction.
 
     With the mean ranks of ties, as `scipy.stats.spearmanr`.
@@ -176,7 +193,9 @@ def _spearman_by_day(actual, predicted):
     )
 
 
-def _extremes(actual, predicted):
+def _extremes(
+    actual: np.ndarray, predicted: np.ndarray
+) -> tuple[np.ndarray, np.ndarray]:
     """Return how far off each day's predicted extremes are, in hours and in price.
 
     For the minimum and the maximum, summed: the hours, from that of the predicted one
@@ -186,7 +205,7 @@ def _extremes(actual, predicted):
     """
     hours = np.arange(actual.shape[1])
     days = np.arange(len(actual))
-    distance = price = 0
+    distance = price = np.zeros(len(actual))
     for real, forecast in (
         (actual.min(axis=1), predicted.argmin(axis=1)),
         (actual.max(axis=1), predicted.argmax(axis=1)),
@@ -199,7 +218,7 @@ def _extremes(actual, predicted):
     return distance, price
 
 
-def _weeks(days):
+def _weeks(days: np.ndarray) -> np.ndarray:
     """Return the week of each day, from Tuesday to Monday since `DEVELOPMENT[0]`.
 
     They are those the partition deals out.
@@ -209,7 +228,9 @@ def _weeks(days):
     return (days - np.datetime64(DEVELOPMENT[0], "D")).astype(int) // DAYS_PER_WEEK
 
 
-def _one_seed(days, actual, predicted):
+def _one_seed(
+    days: np.ndarray, actual: np.ndarray, predicted: np.ndarray
+) -> dict[str, float]:
     """Return the secondary metrics of a family at a seed, made of it alone.
 
     `days` are the test days, and `actual` and `predicted` the price and the prediction
@@ -248,22 +269,24 @@ def _one_seed(days, actual, predicted):
     }
 
 
-def _error(fit):
+def _error(fit: dict[str, Any]) -> np.ndarray:
     """Return the errors of the best configuration of a seed, `(days, 24)`."""
     return fit["actual"] - fit["predicted"]
 
 
-def _mae(fit):
+def _mae(fit: dict[str, Any]) -> float:
     """Return the MAE of the best configuration of a seed, from `part_i_secondary`."""
     return accuracy.mae(_error(fit))
 
 
-def _years(days):
+def _years(days: np.ndarray) -> np.ndarray:
     """Return the year of each day."""
     return days.astype("datetime64[Y]").astype(int) + 1970
 
 
-def _binned(error, base, bins, keys):
+def _binned(
+    error: np.ndarray, base: np.ndarray, bins: np.ndarray, keys: Iterable[int]
+) -> dict[int, float]:
     """Return the rMAE of each key of `keys`: the MAE of the rows of equal `bins`.
 
     `error` and `base` are the errors of the family and of the copy on the same rows. A
@@ -277,7 +300,7 @@ def _binned(error, base, bins, keys):
     }
 
 
-def _deciles(best):
+def _deciles(best: dict[str, dict[int, dict[str, Any]]]) -> np.ndarray:
     """Return the limits of the ten parts of the price of all the seeds' test days.
 
     `best` is as in `part_i_secondary`; each day and hour counts there once.
@@ -291,7 +314,7 @@ def _deciles(best):
     )
 
 
-def _cuts(fits):
+def _cuts(fits: dict[int, dict[str, Any]]) -> dict[str, tuple[str, Sequence[int]]]:
     """Return each cut of the rMAE of a family: the key its bins go in, and the bins."""
     years = {int(year) for fit in fits.values() for year in _years(fit["days"])}
     return {
@@ -301,7 +324,7 @@ def _cuts(fits):
     }
 
 
-def _bins(fit, edges):
+def _bins(fit: dict[str, Any], edges: np.ndarray) -> dict[str, np.ndarray]:
     """Return the bin of each row of a seed in each cut of `_cuts`, `(days, 24)`.
 
     `edges` are the limits of the deciles.
@@ -316,13 +339,27 @@ def _bins(fit, edges):
     }
 
 
-def _cut_row(measure, family, value, key, one, **keys):
+def _cut_row(
+    measure: str,
+    family: str,
+    value: float,
+    key: str,
+    one: int,
+    **keys: str | float | None,
+) -> Row:
     """Return the row of the rMAE of a bin, `one`, which goes in the key `key`."""
     shown = {key: one if key == "hour" else str(one)}
     return _row(measure, family, value, rank=0, **keys, **shown)
 
 
-def _against_copy(family, main, seed, fit, copy, cut):
+def _against_copy(
+    family: str,
+    main: str | None,
+    seed: int,
+    fit: dict[str, Any],
+    copy: dict[str, Any],
+    cut: dict[str, tuple[str, dict[int, float]]],
+) -> list[Row]:
     """Return the rows of a seed against the main copy, of `main` at the same seed.
 
     `cut` gives, by cut, the key and the rMAE of each of its bins, from `_binned`.
@@ -341,13 +378,15 @@ def _against_copy(family, main, seed, fit, copy, cut):
     ]
 
 
-def _mean_ratio(values):
+def _mean_ratio(values: Iterable[float]) -> float:
     """Return the mean of the rMAE of a bin over the seeds that have rows in it."""
     present = [value for value in values if not math.isnan(value)]
     return float(np.mean(present)) if present else math.nan
 
 
-def _whole(family, seed, fit, copies):
+def _whole(
+    family: str, seed: int, fit: dict[str, Any], copies: dict[str, dict[str, Any]]
+) -> list[Row]:
     """Return the rows of `_one_seed` of a seed, and its rMAE over each secondary copy.
 
     `copies` gives, by family, the same seed of each one.
@@ -360,7 +399,7 @@ def _whole(family, seed, fit, copies):
     ]
 
 
-def _by_hour(family, seed, fit):
+def _by_hour(family: str, seed: int, fit: dict[str, Any]) -> list[Row]:
     """Return the rows of the MAE and the R² of a seed at each hour."""
     error, actual = _error(fit), fit["actual"]
     return [
@@ -373,7 +412,7 @@ def _by_hour(family, seed, fit):
     ]
 
 
-def _tested(family, seed, series):
+def _tested(family: str, seed: int | None, series: np.ndarray) -> list[Row]:
     """Return the rows of the Ljung-Box test of the daily errors of a family, `series`.
 
     They are those of a seed, or, with `None`, those stitched from all of them, of which
@@ -393,7 +432,7 @@ def _tested(family, seed, series):
     ]
 
 
-def _ljung_box_rows(family, fits):
+def _ljung_box_rows(family: str, fits: dict[int, dict[str, Any]]) -> list[Row]:
     """Return the rows of `_tested` of the errors of all the seeds and of each one."""
     errors = {seed: (fit["days"], _error(fit)) for seed, fit in fits.items()}
     series = {None: _daily_errors(errors.values())} | {
@@ -402,7 +441,9 @@ def _ljung_box_rows(family, fits):
     return [one for seed in series for one in _tested(family, seed, series[seed])]
 
 
-def part_i_secondary(best, roles):
+def part_i_secondary(
+    best: dict[str, dict[int, dict[str, Any]]], roles: dict[str, dict[str, Any]]
+) -> list[Row]:
     """Return the rows of the secondary metrics of Part I.
 
     `best` gives, by family, in the families' order, and by seed, the best
@@ -432,7 +473,13 @@ def part_i_secondary(best, roles):
     ]
 
 
-def _of_family(family, best, roles, main, edges):
+def _of_family(
+    family: str,
+    best: dict[str, dict[int, dict[str, Any]]],
+    roles: dict[str, dict[str, Any]],
+    main: str | None,
+    edges: np.ndarray,
+) -> list[Row]:
     """Return the secondary metrics of a family but the Ljung-Box test's.
 
     `best` and `roles` are as in `part_i_secondary`, `main` is the family that divides
@@ -441,11 +488,8 @@ def _of_family(family, best, roles, main, edges):
     fits = best[family]
     secondary = dividing(best, roles, "secondary")
     deviations = _deviations(fits, best, roles)
-    copies = {
-        seed: best[main][seed]
-        for seed in fits
-        if main is not None and seed in best[main]
-    }
+    main_fits = {} if main is None else best[main]
+    copies = {seed: main_fits[seed] for seed in fits if seed in main_fits}
     cuts = _cuts(fits)
     cut = {
         seed: _cut(family, main, seed, fits[seed], copy, cuts, edges)
@@ -479,12 +523,18 @@ def _of_family(family, best, roles, main, edges):
     ]
 
 
-def _at(best, named, seed):
+def _at(
+    best: dict[str, dict[int, dict[str, Any]]], named: list[str], seed: int
+) -> dict[str, dict[str, Any]]:
     """Return the best configuration of a seed of each family of `named` that has it."""
     return {name: best[name][seed] for name in named if seed in best[name]}
 
 
-def _deviations(fits, best, roles):
+def _deviations(
+    fits: dict[int, dict[str, Any]],
+    best: dict[str, dict[int, dict[str, Any]]],
+    roles: dict[str, dict[str, Any]],
+) -> dict[int, float]:
     """Return how much above the best MAE of its seed that of each seed is, as a share.
 
     The best is that of the interpreted families and of the comparison benchmarks, as
@@ -503,7 +553,15 @@ def _deviations(fits, best, roles):
     }
 
 
-def _cut(family, main, seed, fit, copy, cuts, edges):
+def _cut(
+    family: str,
+    main: str | None,
+    seed: int,
+    fit: dict[str, Any],
+    copy: dict[str, Any],
+    cuts: dict[str, tuple[str, Sequence[int]]],
+    edges: np.ndarray,
+) -> dict[str, tuple[str, dict[int, float]]]:
     """Return, by cut of `cuts`, its key and the rMAE of each bin at a seed.
 
     It is over the `copy` of the family `main` at the same seed, and fails if the two do
@@ -520,7 +578,7 @@ def _cut(family, main, seed, fit, copy, cuts, edges):
     }
 
 
-def _diebold_mariano(first, second):
+def _diebold_mariano(first: np.ndarray, second: np.ndarray) -> tuple[float, np.ndarray]:
     """Return the Diebold-Mariano p-value that `second` is more accurate than `first`.
 
     `first` and `second` are the errors of the two predictions, `(days, 24)`. As the
@@ -529,16 +587,18 @@ def _diebold_mariano(first, second):
     the mean of each day, and those of the univariate one at each hour.
     """
     differences = np.abs(first) - np.abs(second)
-    return float(_one_tail(differences.mean(axis=1))), _one_tail(differences)
+    return _one_tail(differences.mean(axis=1)).item(), _one_tail(differences)
 
 
-def _one_tail(differences):
+def _one_tail(differences: np.ndarray) -> np.ndarray:
     """Return the p-value that some differences of loss, one a day, are positive."""
     variance = differences.var(axis=0) / len(differences)
     return 1 - scipy.normal_cdf(differences.mean(axis=0) / np.sqrt(variance))
 
 
-def _corrected_t_test(differences, ratio, rope):
+def _corrected_t_test(
+    differences: np.ndarray, ratio: float, rope: float
+) -> dict[str, float]:
     """Return the corrected t of some MAE differences, and its Bayesian form.
 
     `differences` are those of each seed, `ratio` the test weeks over those of training
@@ -569,7 +629,7 @@ def _corrected_t_test(differences, ratio, rope):
     }
 
 
-def _ratio(fit):
+def _ratio(fit: dict[str, Any]) -> float:
     """Return the test weeks of a seed over those of training and of validation."""
     test, *others = (
         len(np.unique(_weeks(fit[part])))
@@ -578,7 +638,7 @@ def _ratio(fit):
     return test / sum(others)
 
 
-def part_i_tests(best):
+def part_i_tests(best: dict[str, dict[int, dict[str, Any]]]) -> list[Row]:
     """Return the rows of the tests between families, secondary metrics of Part I.
 
     `best` is as in `part_i_secondary`, each seed also with the training and validation
@@ -616,7 +676,9 @@ def part_i_tests(best):
     )
 
 
-def _compared(errors, pairs):
+def _compared(
+    errors: dict[str, dict[int, np.ndarray]], pairs: Iterable[tuple[str, str]]
+) -> list[tuple[str, str, int, np.ndarray, np.ndarray]]:
     """Return each of `pairs` of families at each seed both have, with their errors.
 
     `errors` gives those of each family and seed. Each one is the two families, the seed
@@ -629,7 +691,9 @@ def _compared(errors, pairs):
     ]
 
 
-def _diebold_mariano_rows(family, other, seed, first, second):
+def _diebold_mariano_rows(
+    family: str, other: str, seed: int, first: np.ndarray, second: np.ndarray
+) -> list[Row]:
     """Return the rows of the Diebold-Mariano tests of an ordered pair at a seed.
 
     `first` and `second` are the errors of `family` and of `other`.
@@ -642,7 +706,9 @@ def _diebold_mariano_rows(family, other, seed, first, second):
     ]
 
 
-def _correlation_row(family, other, seed, first, second):
+def _correlation_row(
+    family: str, other: str, seed: int, first: np.ndarray, second: np.ndarray
+) -> Row:
     """Return the Pearson correlation of the mean errors of each day of a pair.
 
     `first` and `second` are the errors of `family` and of `other` at the seed.
@@ -653,7 +719,9 @@ def _correlation_row(family, other, seed, first, second):
     )
 
 
-def _t_test_rows(family, other, errors, ratio):
+def _t_test_rows(
+    family: str, other: str, errors: dict[str, dict[int, np.ndarray]], ratio: float
+) -> list[Row]:
     """Return the rows of the corrected t of a pair, none with a single seed.
 
     `errors` gives those of each family and seed, and `ratio` is that of `_ratio`.

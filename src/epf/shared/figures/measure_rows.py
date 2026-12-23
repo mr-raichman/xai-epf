@@ -1,7 +1,13 @@
 """How a measure is found among a pass's numbers, by family and keys."""
 
+from collections.abc import Iterable
 
-def rows(frame, measure, family, **keys):
+import pandas as pd
+
+
+def rows(
+    frame: pd.DataFrame, measure: str, family: str | None, **keys: str | int | None
+) -> pd.DataFrame:
     """Return the rows of a measure and a family from the numbers of a pass, `frame`.
 
     A key of `keys` with a value must have that value there, and one with `None`, be
@@ -14,12 +20,16 @@ def rows(frame, measure, family, **keys):
     return found.astype({"value": float})
 
 
-def number(frame, measure, family, **keys):
+def number(
+    frame: pd.DataFrame, measure: str, family: str | None, **keys: str | int | None
+) -> float:
     """Return the value of the only row `rows` finds, and fail if it is not one."""
     return rows(frame, measure, family, **keys)["value"].item()
 
 
-def having(frame, measure, named, **keys):
+def having(
+    frame: pd.DataFrame, measure: str, named: Iterable[str], **keys: str | int | None
+) -> list[str]:
     """Return the families of `named` with some row of a measure, as `rows` finds it."""
     return [
         family for family in named if not rows(frame, measure, family, **keys).empty

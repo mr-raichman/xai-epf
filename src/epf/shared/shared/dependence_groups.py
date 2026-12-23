@@ -1,7 +1,11 @@
 """Which groups of a fitted model have dependence panels: those read at a row's hour."""
 
+from collections.abc import Mapping
 
-def present(model):
+import numpy as np
+
+
+def present(model: Mapping[str, np.ndarray]) -> list[str]:
     """Return the groups with a dependence panel a fitted model carries, in their order.
 
     They are those of the series the tree reads at the row's hour, one value per row,

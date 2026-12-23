@@ -2,6 +2,8 @@
 
 import pathlib
 
+from epf.parameters import Lean
+
 # The package's folder, which holds this module's, and the repository's root, from which
 # every path starts: the folder that holds `src/`, where the package is, because uv
 # installs it editable; installed another way, it would be `site-packages`.
@@ -28,12 +30,12 @@ DATASET_RECORD = DATA / "dataset.json"
 DATA_FIGURES = DATA / "figures"
 
 
-def runs(lean, set_name) -> pathlib.Path:
+def runs(lean: Lean, set_name: str) -> pathlib.Path:
     """Return the folder of the lean or measurement passes of an information set."""
     return _of_set(lean, "runs", set_name)
 
 
-def searches(lean, set_name) -> pathlib.Path:
+def searches(lean: Lean, set_name: str) -> pathlib.Path:
     """Return the folder of the lean or measurement searches of an information set.
 
     There is a folder per family.
@@ -41,7 +43,7 @@ def searches(lean, set_name) -> pathlib.Path:
     return _of_set(lean, "searches", set_name)
 
 
-def _of_set(lean, kept, set_name) -> pathlib.Path:
+def _of_set(lean: Lean, kept: str, set_name: str) -> pathlib.Path:
     """Return the folder of what is `kept`, passes or searches, of an information set.
 
     A lean one is apart from the measurements.

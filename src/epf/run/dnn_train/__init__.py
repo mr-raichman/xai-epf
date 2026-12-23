@@ -47,7 +47,7 @@ def fitted(X, y, parts, explained, seed, numbers, information_set):
         y[test].to_numpy().ravel(),
         {
             "columns": np.array(explanation.columns),
-            "groups": groups(explanation.columns, information_set),
+            "groups": groups(explanation.columns, information_set.series),
             "inputs": explanation.inputs,
             "unit": PRICE_UNITS,
             "values": explanation.values,

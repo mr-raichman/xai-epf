@@ -3,25 +3,13 @@
 A group of columns, with its unit, a column of the calendar and a family.
 """
 
-from typing import NamedTuple
-
 from epf.shared.calendar.calendar_columns import DAY_OF_WEEK, DAY_OF_WEEK_COLUMNS, HOUR
 from epf.shared.groups.seriesless_groups import CALENDAR, DATE
 from epf.shared.units import UNITLESS
 
-
-class _Group(NamedTuple):
-    """What a group of columns is called in the figures, and the unit of its values."""
-
-    label: str
-    unit: str
-
-
-# The groups that come from no series.
-_SERIESLESS = {
-    CALENDAR: _Group("calendari", UNITLESS),
-    DATE: _Group("comptador de dies", "dies"),
-}
+# What each group that comes from no series is called in the figures, and the unit of
+# its values.
+_SERIESLESS = {CALENDAR: ("calendari", UNITLESS), DATE: ("comptador de dies", "dies")}
 
 # What each column of the calendar is called in the figures; day 0 of the week is
 # Monday.
@@ -53,8 +41,8 @@ FAMILY_LABELS = {
 }
 
 
-def group(name):
-    """Return the label and the unit of a group of columns, as a `_Group`.
+def group(name: str) -> tuple[str, str]:
+    """Return the label and the unit of a group of columns.
 
     The label is the name of its series, and at a lag followed by the day, `, D-1`; the
     unit, that of its series in the dataset.
@@ -66,4 +54,4 @@ def group(name):
         return _SERIESLESS[name]
     series, lag = series_groups.groups()[name]
     label = SERIES[series].label + (f", D-{lag}" if lag else "")
-    return _Group(label, kind_of(series).unit)
+    return label, kind_of(series).unit

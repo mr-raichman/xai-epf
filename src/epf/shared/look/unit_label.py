@@ -1,7 +1,7 @@
 """How the title of an axis carries its unit."""
 
 
-def unit_label(label, unit):
+def unit_label(label: str, unit: str) -> str:
     """Return an axis's title with its unit, `preu (EUR/MWh)`, or alone without one."""
     from epf.shared.units import UNITLESS
 

@@ -1,6 +1,14 @@
 """The correlogram of the errors of each family of a pass, from the Ljung-Box test."""
 
+from typing import TYPE_CHECKING, Any
+
+import pandas as pd
+
+from epf.shared.colour import Colour
 from epf.shared.look import figure
+
+if TYPE_CHECKING:
+    from epf.outside.matplotlib import Drawing, Panel
 
 # Where 95 % of the autocorrelations of a white noise fall: within ±1.96/√T, with T the
 # length of the series, here the days with an error (Hyndman and Athanasopoulos, 2021).
@@ -12,7 +20,12 @@ _AUTOCORRELATION_PER_ROW = 3
 _AUTOCORRELATION_ASPECT = 3 / 4
 
 
-def correlograms(records, secondary, complete, colours):
+def correlograms(
+    records: dict[str, dict[str, Any]],
+    secondary: pd.DataFrame,
+    complete: list[str],
+    colours: dict[str, Colour],
+) -> "Drawing | None":
     """Return the correlogram of the errors of each family of a pass with the test.
 
     From the numbers of `part_i_secondary.csv`, `secondary`, of the complete families,
@@ -45,7 +58,9 @@ def correlograms(records, secondary, complete, colours):
     return drawing
 
 
-def _correlogram(panel, secondary, family, gap, colour):
+def _correlogram(
+    panel: "Panel", secondary: pd.DataFrame, family: str, gap: int, colour: Colour
+) -> str:
     """Draw the autocorrelations of a family, of `colour`, and return its p-value.
 
     `gap` is the days between the parts of the partition. The p-value is written as a

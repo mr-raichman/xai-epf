@@ -1,7 +1,7 @@
 """The seed of each random choice, drawn from the project's seed and what is chosen."""
 
 
-def seeded(label, *parts):
+def seeded(label: str, *parts: str | int) -> int:
     """Return the seed of a random choice, made of `PROJECT_SEED`, `label` and `parts`.
 
     `label` says what is chosen, and `parts` are its numbers, like the seed of the

@@ -1,5 +1,7 @@
 """The families, in order, by the names `--family` takes, and the model of each."""
 
+from collections.abc import Collection
+
 # Each family, in the order they are run, shown and written everywhere, with the model
 # that holds it.
 MODEL_OF = {
@@ -22,6 +24,6 @@ MODELS = {
 }
 
 
-def in_order(named):
+def in_order(named: Collection[str]) -> list[str]:
     """Return the families of `named`, each once, in the order of all of them."""
     return [family for family in EVERY if family in named]

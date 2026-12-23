@@ -1,14 +1,16 @@
 """Where the columns of a group stand in a fitted model, in the order of their hours."""
 
+from collections.abc import Mapping
 
-def members(model, name):
+import numpy as np
+
+
+def members(model: Mapping[str, np.ndarray], name: str) -> np.ndarray:
     """Return the positions of the columns of the group `name` in a fitted model.
 
     It finds them by the group the pass saved in it: one in the hourly matrix, that of
     the row's hour, and the 24 of the daily one in order of hour.
     """
-    import numpy as np
-
     from epf.shared.calendar.hour_columns import HOUR_COLUMNS
 
     members = np.flatnonzero(model["groups"] == name)

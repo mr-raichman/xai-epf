@@ -3,13 +3,18 @@
 Each seed counts once, by the mean of its configurations, all alike.
 """
 
+from typing import Any
+
 import numpy as np
 
-from epf.shared.tables.rows import row
+from epf.shared.tables.rows import Row, row
 from epf.shared.units import UNITLESS
 
 
-def part_ii_main(models, roles):
+def part_ii_main(
+    models: dict[str, dict[tuple[int, int], dict[str, Any] | None]],
+    roles: dict[str, dict[str, Any]],
+) -> list[Row]:
     """Return the rows of the main measures of Part II.
 
     `models` gives, by interpreted family, in the families' order, and by
@@ -26,7 +31,9 @@ def part_ii_main(models, roles):
     ]
 
 
-def _silent(family, fits):
+def _silent(
+    family: str, fits: dict[tuple[int, int], dict[str, Any] | None]
+) -> list[Row]:
     """Return, of each seed of a family, how many models have no contribution."""
     return [
         row(
@@ -40,7 +47,11 @@ def _silent(family, fits):
     ]
 
 
-def _explained(family, fits, record):
+def _explained(
+    family: str,
+    fits: dict[tuple[int, int], dict[str, Any] | None],
+    record: dict[str, Any],
+) -> list[Row]:
     """Return the rows of a family's models with some contribution, `record` its record.
 
     None if no model has any.
@@ -56,10 +67,11 @@ def _explained(family, fits, record):
     first = next(iter(kept.values()))[0]
     shares = seed_models.seed_means(kept, "shares")
     slopes = seed_models.seed_means(kept, "slopes")
+    best = {seed: fits.get((seed, 0)) for seed in kept}
     partners = {
-        seed: fits[seed, 0]["partners"]
-        for seed in kept
-        if "partners" in (fits.get((seed, 0)) or {})
+        seed: found["partners"]
+        for seed, found in best.items()
+        if found and "partners" in found
     }
     return (
         _named("share", family, shares, UNITLESS)
@@ -78,7 +90,9 @@ def _explained(family, fits, record):
     )
 
 
-def _named(measure, family, found, unit):
+def _named(
+    measure: str, family: str, found: dict[str, dict[int, float]], unit: str
+) -> list[Row]:
     """Return the rows of a measure of each name, each seed's and those over them.
 
     `found` gives, by name, the value of each seed.
@@ -96,7 +110,7 @@ def _named(measure, family, found, unit):
     ]
 
 
-def _sign(family, name, values, count):
+def _sign(family: str, name: str, values: list[float], count: int) -> list[Row]:
     """Return the sign of the mean slope of a series, and the seeds that go against it.
 
     `values` are the slopes of the seeds that have one, of the `count` there are.
@@ -109,7 +123,9 @@ def _sign(family, name, values, count):
     ]
 
 
-def _order_against(family, one, other, shares, count):
+def _order_against(
+    family: str, one: str, other: str, shares: dict[str, dict[int, float]], count: int
+) -> Row:
     """Return how many of the `count` seeds go against the order of two groups.
 
     The order is that of the means of their `shares`, the first above when tied, which
@@ -135,7 +151,9 @@ def _order_against(family, one, other, shares, count):
     )
 
 
-def _partners(family, partners, unit):
+def _partners(
+    family: str, partners: dict[int, dict[str, dict[str, float]]], unit: str
+) -> list[Row]:
     """Return the rows of the strength of each group with each series of a family.
 
     `partners` gives it by seed, that of its best configuration, by series and by group,
@@ -168,7 +186,9 @@ def _partners(family, partners, unit):
     ]
 
 
-def _over_partners(family, name, found, unit):
+def _over_partners(
+    family: str, name: str, found: list[dict[str, float]], unit: str
+) -> list[Row]:
     """Return, of each group, its mean strength with a series and the seeds it is top.
 
     `found` gives, of each seed, the strength of each group, and the top are the
@@ -189,14 +209,14 @@ def _over_partners(family, name, found, unit):
     ]
 
 
-def _strongest(by_group):
+def _strongest(by_group: dict[str, float]) -> list[str]:
     """Return the `PARTNERS` groups of the most strength, from the strongest."""
     from epf.shared.shared.interaction_partners import PARTNERS
 
     return sorted(by_group, key=lambda group: -by_group[group])[:PARTNERS]
 
 
-def _selection(family, kept):
+def _selection(family: str, kept: dict[int, list[dict[str, Any]]]) -> list[Row]:
     """Return the share of the models that select each column, at each hour and at all.
 
     As Uniejewski et al. (2016) count a zero coefficient: that the contribution of the

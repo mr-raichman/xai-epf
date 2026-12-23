@@ -29,9 +29,10 @@ def chi_square_tail(statistic: float, degrees: int) -> float:
     return stats.chi2.sf(statistic, degrees)
 
 
-def normal_cdf(value: np.ndarray | float) -> np.ndarray | float:
-    """Return the probability that a standard normal falls below `value`."""
-    return stats.norm.cdf(value)
+def normal_cdf(values: np.ndarray) -> np.ndarray:
+    """Return the probability that a standard normal falls below each of `values`."""
+    # Of an array of no dimension, SciPy gives a number and not an array.
+    return np.asarray(stats.norm.cdf(values))
 
 
 def t_cdf(value: float, degrees: int, centre: float = 0.0, scale: float = 1.0) -> float:

@@ -1,10 +1,14 @@
 """The line of a group's contribution against its value, with its slope per GW."""
 
+from collections.abc import Mapping
 
-def line(model, values, name):
+import numpy as np
+
+
+def line(
+    model: Mapping[str, np.ndarray], values: np.ndarray, name: str
+) -> tuple[float, float]:
     """Return the slope per GW and the intercept of `name`'s contribution line."""
-    import numpy as np
-
     from epf.shared.shared.per_gw import PER_GW
     from epf.shared.shared.saved_explanations.contribution_pairs import pairs
 

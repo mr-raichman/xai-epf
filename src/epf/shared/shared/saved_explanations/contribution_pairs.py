@@ -1,10 +1,14 @@
 """The value of a group against its contribution, at the hour of each row."""
 
+from collections.abc import Mapping
 
-def pairs(model, values, name):
+import numpy as np
+
+
+def pairs(
+    model: Mapping[str, np.ndarray], values: np.ndarray, name: str
+) -> tuple[np.ndarray, np.ndarray]:
     """Return the value of the group `name` and its contribution at each row's hour."""
-    import numpy as np
-
     from epf.shared.calendar.hour_columns import HOUR_COLUMNS
     from epf.shared.shared.saved_explanations.group_members import members
 

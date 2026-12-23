@@ -50,7 +50,7 @@ def _saved(
     columns = attributed.values.columns
     return {
         "columns": np.array(columns, dtype=str),
-        "groups": groups(columns, information_set),
+        "groups": groups(columns, information_set.series),
         "inputs": X[columns].to_numpy(),
         "unit": TRANSFORMED_UNITS,
         "values": attributed.values.to_numpy(),

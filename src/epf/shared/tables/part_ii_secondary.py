@@ -5,18 +5,23 @@ Among the models of a family, between its seeds and between families.
 
 import itertools
 import math
+from typing import Any
 
 import numpy as np
 
 from epf.shared.tables import seed_models
-from epf.shared.tables.rows import row
+from epf.shared.tables.rows import Row, row
 from epf.shared.units import UNITLESS
 
 # The top groups that two agreements of Krishna et al. (2024) compare.
 _TOP = 3
 
 
-def part_ii_secondary(models, stabilities, counters):
+def part_ii_secondary(
+    models: dict[str, dict[tuple[int, int], dict[str, Any] | None]],
+    stabilities: dict[str, dict[int, dict[str, tuple[float, float]]]],
+    counters: dict[str, dict[tuple[int, int], float]],
+) -> list[Row]:
     """Return the rows of the secondary measures of Part II.
 
     `models` is as in `part_ii_main`, without the rows of each model; `stabilities`
@@ -50,7 +55,12 @@ def part_ii_secondary(models, stabilities, counters):
     )
 
 
-def _of_family(family, kept, seeds, stabilities):
+def _of_family(
+    family: str,
+    kept: dict[tuple[int, int], dict[str, Any]],
+    seeds: dict[int, list[dict[str, Any]]],
+    stabilities: dict[int, dict[str, tuple[float, float]]],
+) -> list[Row]:
     """Return the rows of a family's models with some contribution, `kept`.
 
     `seeds` gives them seed by seed, and `stabilities`, by seed, the deviation and the
@@ -81,7 +91,13 @@ def _of_family(family, kept, seeds, stabilities):
     )
 
 
-def _of_models(measure, family, kind, kept, unit):
+def _of_models(
+    measure: str,
+    family: str,
+    kind: str,
+    kept: dict[tuple[int, int], dict[str, Any]],
+    unit: str,
+) -> list[Row]:
     """Return the rows of what each fitted model says of each name, its `kind`."""
     return [
         row(measure, family, value, unit, seed=seed, rank=rank, subject=name)
@@ -90,7 +106,7 @@ def _of_models(measure, family, kind, kept, unit):
     ]
 
 
-def _orders(family, shares):
+def _orders(family: str, shares: list[dict[str, float]]) -> list[Row]:
     """Return how alike the models of a family rank the groups, by the `shares` of each.
 
     The mean correlation of each pair of models, of Caraker et al. (2026b), which a
@@ -109,7 +125,9 @@ def _orders(family, shares):
     ]
 
 
-def _stability_index(family, name, found, unit):
+def _stability_index(
+    family: str, name: str, found: list[tuple[float, float]], unit: str
+) -> list[Row]:
     """Return the stability index and the consensus importance of a group.
 
     `found` gives, of each seed, the deviation and the magnitude of the group, which is
@@ -126,12 +144,12 @@ def _stability_index(family, name, found, unit):
     ]
 
 
-def _pairs(count):
+def _pairs(count: int) -> list[tuple[int, int]]:
     """Return each pair of positions among `count`, the first before the second."""
     return list(itertools.combinations(range(count), 2))
 
 
-def _flips(family, magnitudes):
+def _flips(family: str, magnitudes: list[dict[str, float]]) -> list[Row]:
     """Return the share of the models that change the order of each pair of groups.
 
     As Caraker et al. (2026a): the sign of the difference of magnitude of each model,
@@ -154,15 +172,19 @@ def _flips(family, magnitudes):
     ]
 
 
-def _between(measure, family, kind, kept):
+def _between(
+    measure: str, family: str, kind: str, kept: dict[tuple[int, int], dict[str, Any]]
+) -> list[Row]:
     """Return the rows of `_between_seeds` of what the models say of each name."""
     first = next(iter(kept.values()))
-    seeds = [seed for seed, _ in kept]
+    seeds = np.array([seed for seed, _ in kept])
     return [
         row(
             measure,
             family,
-            _between_seeds([found[kind][name] for found in kept.values()], seeds),
+            _between_seeds(
+                np.array([found[kind][name] for found in kept.values()]), seeds
+            ),
             UNITLESS,
             subject=name,
         )
@@ -170,7 +192,9 @@ def _between(measure, family, kind, kept):
     ]
 
 
-def _by_hour(kind, family, seeds, unit):
+def _by_hour(
+    kind: str, family: str, seeds: dict[int, list[dict[str, Any]]], unit: str
+) -> list[Row]:
     """Return the rows of what the models say of each hour, by seed and over the seeds.
 
     `seeds` gives the models of each seed, and each seed counts by their mean.
@@ -189,7 +213,9 @@ def _by_hour(kind, family, seeds, unit):
     ]
 
 
-def _between_families(seeds):
+def _between_families(
+    seeds: dict[str, dict[int, list[dict[str, Any]]]],
+) -> list[Row]:
     """Return the rows of `_agreements` of each pair of families at each common seed.
 
     `seeds` gives, by family, the models of each seed.
@@ -211,18 +237,23 @@ def _between_families(seeds):
     ]
 
 
-def _at(means, named, seed):
+def _at(
+    means: list[dict[str, dict[int, float]]],
+    named: list[dict[str, dict[int, float]]],
+    seed: int,
+) -> tuple[np.ndarray, np.ndarray]:
     """Return the means of a family at a seed, those of each name of `named`, in order.
 
     By name, because each family puts the groups in the order of its matrix.
     """
-    return tuple(
+    shares, slopes = (
         np.array([found[name][seed] for name in names])
         for found, names in zip(means, named, strict=True)
     )
+    return shares, slopes
 
 
-def _order(shares):
+def _order(shares: dict[str, float]) -> str:
     """Return the order of the groups by their share, `a > b`, and `a = b` if equal."""
     names = sorted(shares, key=lambda name: -shares[name])
     written = names[0]
@@ -231,14 +262,13 @@ def _order(shares):
     return written
 
 
-def _between_seeds(values, seeds):
+def _between_seeds(values: np.ndarray, seeds: np.ndarray) -> float:
     """Return the share of the sum of squares of some values that is between seeds.
 
     The rest is within each seed, among its configurations. Values all equal return NaN.
     """
     from epf.shared.accuracy import squares
 
-    values, seeds = np.asarray(values, dtype=np.float64), np.asarray(seeds)
     centre = values.mean()
     between = sum(
         (seeds == seed).sum() * (values[seeds == seed].mean() - centre) ** 2
@@ -250,7 +280,9 @@ def _between_seeds(values, seeds):
     return float(between / total) if total else math.nan
 
 
-def _agreements(first, second):
+def _agreements(
+    first: tuple[np.ndarray, np.ndarray], second: tuple[np.ndarray, np.ndarray]
+) -> dict[str, float]:
     """Return the five agreements of Krishna et al. (2024) of two families at a seed.
 
     Each one is `(shares, slopes)`, the means of the seed in the same order of groups

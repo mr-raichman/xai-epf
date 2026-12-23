@@ -114,14 +114,13 @@ extend-ignore-names = ["X", "X_*"]  # the sector writes the matrix a model reads
     "SLF001", # a test reaching a private name is one of the two ways the praxis contemplates as correct
 ]
 "src/epf/run/**" = ["ANN001", "ANN201", "ANN202", "PYI024"]  # Only the structure checks, the other ones for after them
-"src/epf/shared/**" = ["ANN001", "ANN002", "ANN003", "ANN201", "ANN202"]  # Only the structure checks, the other ones for after them
 "tests/*" = ["ANN001", "ANN002", "ANN003", "ANN201", "ANN202", "ANN204", "ARG001", "ARG005", "B905", "C420", "D100", "D403", "DTZ001", "FBT002", "FBT003", "I001", "ICN001", "INP001", "N802", "PT006", "PT011", "PT018", "RUF005", "RUF043", "RUF059"]  # Only the structure checks, the other ones for after them
 
 [tool.ty.environment]
 python-platform = "all"  # the project runs on Windows as on Linux, because a teacher runs it
 
 [[tool.ty.overrides]]
-include = ["src/epf/run/**", "src/epf/shared/**"]
+include = ["src/epf/run/**"]
 rules = {invalid-argument-type = "ignore"}  # Only the structure checks, the other ones for after them
 
 [[tool.ty.overrides]]
@@ -227,7 +226,7 @@ Ticker = "decision"  # how a function is called each second beside the main thre
 
 [tool.python-praxis.guide.modules]
 accuracy = ["mae", "mse", "squares", "r2"]
-rows = ["row", "over_seeds"]
+rows = ["Row", "row", "over_seeds"]
 seed_models = ["by_seed", "seed_means"]
 counted = ["counted", "with_first"]
 dnn_search = ["SEARCH", "tried"]
@@ -240,7 +239,7 @@ completion = ["recorded", "missing", "complete"]
 number_files = ["PART_I_MAIN", "PART_I_SECONDARY", "PART_II_MAIN", "PART_II_SECONDARY"]
 regression = ["fit_rows", "iterations", "predict_rows", "attribute_rows"]
 figure = ["canvas", "save", "label_once", "catalan", "rows_height", "shade", "TEXT_COLOUR", "OTHER_COLOUR", "MARK_COLOUR", "REFERENCE_COLOUR", "REFERENCE_LINE", "VALUE_SCALE", "MARKER_SIZE", "POINT_OPACITY", "BAND_OPACITY", "BAR_WIDTH"]
-figure_labels = ["group", "CALENDAR_LABELS", "FAMILY_LABELS"]
+figure_labels = ["group","CALENDAR_LABELS", "FAMILY_LABELS"]
 units = ["PRICE_UNITS", "TRANSFORMED_UNITS", "UNITLESS"]
 seriesless_groups = ["CALENDAR", "DATE"]
 additivity_tolerance = ["TOLERANCE", "TRANSFORMED_TOLERANCE"]

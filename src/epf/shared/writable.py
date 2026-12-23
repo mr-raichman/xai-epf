@@ -1,7 +1,7 @@
 """What a record is written as: plain values, which JSON holds."""
 
 
-def plain(value):
+def plain(value: object) -> object:
     """Return a value as it can be written to JSON, without losing what it was.
 
     It converts the dates, the tuples and the keys, and lets anything else make the

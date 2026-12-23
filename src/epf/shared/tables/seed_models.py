@@ -3,8 +3,12 @@
 Each seed counts once, by the mean of its configurations, all alike.
 """
 
+from typing import Any
 
-def by_seed(fits):
+
+def by_seed(
+    fits: dict[tuple[int, int], dict[str, Any] | None],
+) -> dict[int, list[dict[str, Any]]]:
     """Return the models of each seed that has any with some contribution.
 
     `fits` gives, by `(seed, configuration)`, what `summarised` returns of each fitted
@@ -17,7 +21,9 @@ def by_seed(fits):
     }
 
 
-def seed_means(models, kind):
+def seed_means(
+    models: dict[int, list[dict[str, Any]]], kind: str
+) -> dict[str, dict[int, float]]:
     """Return what a family's seeds say of each group, or of each series, by its name.
 
     `models` is what `by_seed` returns, and `kind` what is read of each one, `shares` or

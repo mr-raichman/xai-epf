@@ -6,7 +6,7 @@ from epf.door import Door
 from epf.shared.family_folders.family_files import MODEL
 
 
-def fitted_file(folder: Path, seed, rank) -> Path:
+def fitted_file(folder: Path, seed: int, rank: int) -> Path:
     """Return the file of the fitted model of a seed and a configuration, by its rank.
 
     `folder` is the family's, and the file may not be there yet.

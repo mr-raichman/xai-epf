@@ -3,16 +3,33 @@
 Drawn from a fitted model the pass saved.
 """
 
+from collections.abc import Mapping
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+import numpy as np
+import pandas as pd
 
 from epf.door import Door
+from epf.shared.colour import Colour
+
+if TYPE_CHECKING:
+    from epf.outside.matplotlib import Panel
 
 # Panels per row of the dependence, and the height of each one over its width.
 _DEPENDENCE_PER_ROW = 2
 _DEPENDENCE_ASPECT = 3.5 / 4.5
 
 
-def dependence(door: Door, folder: Path, seed, model, main, secondary, colour) -> None:
+def dependence(
+    door: Door,
+    folder: Path,
+    seed: int,
+    model: Mapping[str, np.ndarray],
+    main: pd.DataFrame,
+    secondary: pd.DataFrame,
+    colour: Colour,
+) -> None:
     """Draw the contribution of each series with a panel against its value.
 
     The points, of `colour`, the family's colour, and the fitted line are of the fitted
@@ -49,13 +66,17 @@ def dependence(door: Door, folder: Path, seed, model, main, secondary, colour) -
     save(door, drawing, folder, "dependence")
 
 
-def _against_value(panel, model, values, name, colour) -> None:
+def _against_value(
+    panel: "Panel",
+    model: Mapping[str, np.ndarray],
+    values: np.ndarray,
+    name: str,
+    colour: Colour,
+) -> None:
     """Draw the contribution of a series against its value in GW, and its line.
 
     `values` are the contributions of `model`, and `colour`, that of the points.
     """
-    import numpy as np
-
     from epf.shared.look.figure import REFERENCE_LINE, draw_points
     from epf.shared.look.figure_labels import group
     from epf.shared.look.unit_label import unit_label
@@ -70,10 +91,13 @@ def _against_value(panel, model, values, name, colour) -> None:
     draw_points(panel, x / PER_GW, y, colour)
     span = np.array([x.min(), x.max()]) / PER_GW
     panel.line(span, slope * span + intercept, **REFERENCE_LINE)
-    panel.xlabel(unit_label(group(name).label, "GW"))
+    label, _ = group(name)
+    panel.xlabel(unit_label(label, "GW"))
 
 
-def _slopes(main, secondary, family, name, **drawn) -> str:
+def _slopes(
+    main: pd.DataFrame, secondary: pd.DataFrame, family: str, name: str, **drawn: int
+) -> str:
     """Return the title of a series: the slope drawn, and those of the seeds.
 
     `drawn` are the seed and the rank of the model drawn. Of the seeds, the mean and the

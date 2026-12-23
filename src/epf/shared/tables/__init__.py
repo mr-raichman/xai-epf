@@ -4,12 +4,13 @@ They are made from the files the pass saved, and go beside the figures.
 """
 
 import pathlib
-from typing import NamedTuple
+from typing import Any, NamedTuple
 
 import numpy as np
 import pandas as pd
 
 from epf.door import Door
+from epf.shared.tables.rows import Row
 
 # The columns of every file, and those that are integers, which with an empty cell
 # pandas would write as decimals, `3.0`.
@@ -43,19 +44,21 @@ class _Family(NamedTuple):
     """
 
     scores: dict[tuple[int, int], dict[str, float]]
-    summaries: dict[tuple[int, int], dict | None]
+    summaries: dict[tuple[int, int], dict[str, Any] | None]
     counters: dict[tuple[int, int], float]
-    best: dict[int, dict]
-    stabilities: dict[int, dict]
+    best: dict[int, dict[str, Any]]
+    stabilities: dict[int, dict[str, tuple[float, float]]]
     first: dict[int, dict[str, np.ndarray]]
 
 
-def _scored(model):
+def _scored(model: dict[str, np.ndarray]) -> dict[str, float]:
     """Return the R² and the MAE of a fitted model, by its arrays."""
     return {name: model[name].item() for name in _SCORES}
 
 
-def _of_family(door: Door, files, record):
+def _of_family(
+    door: Door, files: dict[tuple[int, int], pathlib.Path], record: dict[str, Any]
+) -> _Family:
     """Return what is read of a complete family, each of its `files` read once.
 
     It reads one file and then the other, and the rows of a seed are not there while the
@@ -69,40 +72,71 @@ def _of_family(door: Door, files, record):
     return found
 
 
-def _take_seed(door: Door, seed, fits, record, found) -> None:
+def _take_seed(
+    door: Door,
+    seed: int,
+    fits: list[tuple[tuple[int, int], pathlib.Path]],
+    record: dict[str, Any],
+    found: _Family,
+) -> None:
     """Put in `found` what is read of the fitted models of a seed, by their `fits`.
 
     The rows of each model serve the seed's stability alone, and leave the summary.
     """
     for (_, rank), path in fits:
-        _take_model(door, path, seed, rank, record, found)
-    kept = [found.summaries[key] for key, _ in fits if found.summaries.get(key)]
+        _take_model(
+            door,
+            path,
+            seed,
+            rank,
+            record,
+            found.scores,
+            found.summaries,
+            found.counters,
+            found.best,
+            found.first,
+        )
+    summaries = [found.summaries.get(key) for key, _ in fits]
+    kept = [summary for summary in summaries if summary]
     if kept:
         found.stabilities[seed] = _stability(kept)
     for summary in kept:
         del summary["rows"]
 
 
-def _take_model(door: Door, path: pathlib.Path, seed, rank, record, found) -> None:
-    """Put in `found` what is read of the fitted model of a seed and a rank, `path`."""
+def _take_model(
+    door: Door,
+    path: pathlib.Path,
+    seed: int,
+    rank: int,
+    record: dict[str, Any],
+    scores: dict[tuple[int, int], dict[str, float]],
+    summaries: dict[tuple[int, int], dict[str, Any] | None],
+    counters: dict[tuple[int, int], float],
+    best: dict[int, dict[str, Any]],
+    first: dict[int, dict[str, np.ndarray]],
+) -> None:
+    """Read the fitted model of a seed and a rank, `path`, into a family's `_Family`.
+
+    Into each of its fields that one model gives, as `_Family` says.
+    """
     from epf.shared.tables import measures
 
     model = door.read_arrays(path)
-    found.scores[seed, rank] = _scored(model)
+    scores[seed, rank] = _scored(model)
     if not rank:
-        found.best[seed] = _best(path, model)
+        best[seed] = _best(path, model)
     if record.get("counter") is not None:
-        share = measures.counter_share(model, record["counter"])
-        found.counters[seed, rank] = share
+        counters[seed, rank] = measures.counter_share(model, record["counter"])
     if record.get("interpreted"):
         selection = record.get("selection", False)
         summary = measures.summarised(model, selection=selection)
-        found.summaries[seed, rank] = summary
-        if summary and not found.first:
-            found.first[seed] = model
+        summaries[seed, rank] = summary
+        if summary and not first:
+            first[seed] = model
 
 
-def _best(path: pathlib.Path, model):
+def _best(path: pathlib.Path, model: dict[str, np.ndarray]) -> dict[str, Any]:
     """Return what is read of the best configuration of a seed, by its arrays, `model`.
 
     Its test days, `days`, and the prediction and the price of each one, `predicted` and
@@ -132,7 +166,7 @@ def _best(path: pathlib.Path, model):
     }
 
 
-def _ordered(rows):
+def _ordered(rows: list[Row]) -> list[Row]:
     """Return the rows in the order of measure, family, seed, rank and hour.
 
     The measures, and what is measured in each, keep the order of the input, and an
@@ -142,18 +176,19 @@ def _ordered(rows):
     return sorted(rows, key=lambda row: (measures.index(row["measure"]), *_keys(row)))
 
 
-def _keys(row):
+def _keys(row: Row) -> list[str | float]:
     """Return the place of a row's family and its integer keys, -1 an empty one."""
     from epf.shared import families
 
     family = row.get("family")
+    keys = [row.get(name) for name in _INTEGERS]
     return [
         -1 if family is None else families.EVERY.index(family),
-        *(-1 if row.get(name) is None else row[name] for name in _INTEGERS),
+        *(-1 if key is None else key for key in keys),
     ]
 
 
-def _written(door: Door, path: pathlib.Path, rows):
+def _written(door: Door, path: pathlib.Path, rows: list[Row]) -> pd.DataFrame:
     """Write the rows of a numbers file, whole or not at all, and return its table."""
     rows = _ordered(rows)
     frame = pd.DataFrame(rows, columns=_COLUMNS)
@@ -165,7 +200,9 @@ def _written(door: Door, path: pathlib.Path, rows):
     return frame
 
 
-def _scores(door: Door, files):
+def _scores(
+    door: Door, files: dict[tuple[int, int], pathlib.Path]
+) -> dict[tuple[int, int], dict[str, float]]:
     """Return the R² and the MAE of each fitted model of a family, by its `files`."""
     return {
         key: _scored(door.read_arrays(path, _SCORES)) for key, path in files.items()
@@ -175,9 +212,9 @@ def _scores(door: Door, files):
 def _main_written(
     door: Door,
     where: pathlib.Path,
-    scores: dict[str, dict],
+    scores: dict[str, dict[tuple[int, int], dict[str, float]]],
     complete: list[str],
-    records: dict[str, dict],
+    records: dict[str, dict[str, Any]],
 ) -> pd.DataFrame:
     """Write the main metrics of Part I of the pass `where`, and return their table."""
     from epf.shared.shared.number_files import PART_I_MAIN
@@ -193,7 +230,7 @@ def _main_written(
 def write_main(
     door: Door,
     where: pathlib.Path,
-    records: dict[str, dict],
+    records: dict[str, dict[str, Any]],
     files: dict[str, dict[tuple[int, int], pathlib.Path]],
     complete: list[str],
 ) -> None:
@@ -208,10 +245,14 @@ def write_main(
 def write(
     door: Door,
     where: pathlib.Path,
-    records: dict[str, dict],
+    records: dict[str, dict[str, Any]],
     files: dict[str, dict[tuple[int, int], pathlib.Path]],
     complete: list[str],
-) -> tuple[dict[str, pd.DataFrame], dict[str, dict], dict[str, dict]]:
+) -> tuple[
+    dict[str, pd.DataFrame],
+    dict[str, dict[int, dict[str, Any]]],
+    dict[str, dict[int, dict[str, np.ndarray]]],
+]:
     """Write the numbers of the pass `where` to its files, and return them.
 
     `records`, `files` and `complete` are what `pass_files.read` returns of it.
@@ -324,7 +365,7 @@ def write(
     return numbers, best, {family: found.first for family, found in interpreted.items()}
 
 
-def _stability(models):
+def _stability(models: list[dict[str, Any]]) -> dict[str, tuple[float, float]]:
     """Return, of each group, the deviation among a seed's models and its magnitude.
 
     `models` are those of a seed with some contribution, as `summarised` returns them,

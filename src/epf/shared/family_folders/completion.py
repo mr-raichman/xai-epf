@@ -4,20 +4,18 @@ Its plan, the fits it misses and whether it is complete.
 """
 
 from pathlib import Path
+from typing import Any
 
 
-def recorded(record):
-    """Return the plan of a family's `record`, or `None` if it has none yet.
-
-    The plan is the configurations of each seed.
-    """
-    if record is None:
-        return None
+def recorded(record: dict[str, Any]) -> dict[int, list[dict[str, Any]]]:
+    """Return the plan of a family's `record`, the configurations of each seed."""
     # JSON writes the keys as text.
     return {int(seed): planned for seed, planned in record["configurations"].items()}
 
 
-def missing(record, files: dict[tuple[int, int], Path]):
+def missing(
+    record: dict[str, Any], files: dict[tuple[int, int], Path]
+) -> dict[int, list[dict[str, Any]]]:
     """Return the seeds that lack some fit.
 
     Each one, with the configurations of the family's `record` that do not have their
@@ -39,7 +37,7 @@ def missing(record, files: dict[tuple[int, int], Path]):
     return {seed: lacking for seed, lacking in absent.items() if lacking}
 
 
-def complete(record, files: dict[tuple[int, int], Path]):
+def complete(record: dict[str, Any] | None, files: dict[tuple[int, int], Path]) -> bool:
     """Say whether a family has a plan for each seed and no fit it lacks.
 
     A fit is lacking as `missing` says. A `record` without `settings` is of different

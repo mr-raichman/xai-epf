@@ -1,9 +1,11 @@
 """The value each group of columns takes at each row of a fitted model."""
 
+from collections.abc import Mapping
+
 import numpy as np
 
 
-def group_values(model, count):
+def group_values(model: Mapping[str, np.ndarray], count: int) -> dict[str, np.ndarray]:
     """Return the value of each group of a fitted model at each of `count` rows.
 
     A group of one column, the column; one of 24, that of the row's hour; the calendar,
@@ -20,7 +22,7 @@ def group_values(model, count):
     }
 
 
-def _value(name, inputs, columns):
+def _value(name: str, inputs: np.ndarray, columns: np.ndarray) -> np.ndarray:
     """Return the value of the group `name` at each row, from its `columns` alone.
 
     `inputs` are the values of its columns.

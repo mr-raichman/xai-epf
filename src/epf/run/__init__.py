@@ -109,7 +109,7 @@ def _explained(family, built, parts, explained, seed, configuration):
         from epf.run import attribution
         from epf.shared.groups.column_group import groups
 
-        named = groups(X.columns, information_set)
+        named = groups(X.columns, information_set.series)
         with_interactions = configuration["rank"] == 0
         if family == "date_probe":
             from epf.run.date_probe import with_counter
@@ -236,7 +236,7 @@ def _advanced(record, files, most, seeds):
     By its `record` and the `files` of its fitted models. A seed without a plan has
     `most` fits to do.
     """
-    recorded = completion.recorded(record) or {}
+    recorded = {} if record is None else completion.recorded(record)
     absent = completion.missing(record, files) if recorded else {}
     planned = [len(recorded[seed]) if seed in recorded else most for seed in seeds]
     lacking = [

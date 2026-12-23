@@ -1,16 +1,32 @@
 """The figures of the interactions a fitted model saved, one per series."""
 
+from collections.abc import Mapping
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+import numpy as np
+import pandas as pd
 
 from epf.door import Door
+from epf.shared.colour import Colour
 from epf.shared.look import figure, figure_labels
+
+if TYPE_CHECKING:
+    from epf.outside.matplotlib import Drawing, Panel
 
 # Panels of the interactions per row, and the height of each one over its width.
 _INTERACTIONS_PER_ROW = 2
 _INTERACTIONS_ASPECT = 3 / 4
 
 
-def interaction_figures(door: Door, folder: Path, seed, model, main, colour) -> None:
+def interaction_figures(
+    door: Door,
+    folder: Path,
+    seed: int,
+    model: Mapping[str, np.ndarray],
+    main: pd.DataFrame,
+    colour: Colour,
+) -> None:
     """Draw the interactions of each series with a panel of a fitted model, `model`.
 
     It is that of the seed `seed` of the family in `folder`, at its rows of
@@ -42,7 +58,7 @@ def interaction_figures(door: Door, folder: Path, seed, model, main, colour) -> 
         figure.save(door, drawing, folder, f"interactions_{name}")
 
 
-def _partners(main, family, seed, name):
+def _partners(main: pd.DataFrame, family: str, seed: int, name: str) -> list[str]:
     """Return the `PARTNERS` strongest groups with a series, from the strongest.
 
     They are those of the best configuration of a family at a seed, from `main`, the
@@ -58,7 +74,15 @@ def _partners(main, family, seed, name):
     return list(strongest["other_subject"])[:PARTNERS]
 
 
-def _of_series(name, whole, by_group, partners, coloured, colour, unit):
+def _of_series(
+    name: str,
+    whole: np.ndarray,
+    by_group: dict[str, np.ndarray],
+    partners: list[str],
+    coloured: dict[str, np.ndarray],
+    colour: Colour,
+    unit: str,
+) -> "Drawing":
     """Return the figure of the interactions of a series, whose contribution is `whole`.
 
     `by_group` gives its effect without interactions, under its own name, and its
@@ -80,19 +104,27 @@ def _of_series(name, whole, by_group, partners, coloured, colour, unit):
     _effect(second, x, by_group[name], "sense interaccions", colour)
     for panel, partner in zip(others, partners, strict=False):
         _interaction(drawing, panel, x, by_group[partner], partner, coloured[partner])
-    figure.label_once(
-        drawing, (figure_labels.group(name).label, "GW"), ("contribució", unit)
-    )
+    label, _ = figure_labels.group(name)
+    figure.label_once(drawing, (label, "GW"), ("contribució", unit))
     return drawing
 
 
-def _effect(panel, x, y, title, colour) -> None:
+def _effect(
+    panel: "Panel", x: np.ndarray, y: np.ndarray, title: str, colour: Colour
+) -> None:
     """Draw the effect `y` of a series against its value, `x`, of one `colour`."""
     figure.draw_points(panel, x, y, colour)
     panel.title(title)
 
 
-def _interaction(drawing, panel, x, y, partner, values) -> None:
+def _interaction(
+    drawing: "Drawing",
+    panel: "Panel",
+    x: np.ndarray,
+    y: np.ndarray,
+    partner: str,
+    values: np.ndarray,
+) -> None:
     """Draw the interaction `y` of a series with a group, `partner`, against its value.
 
     Each point is painted by the group's value, `values`, which a colour bar explains.
