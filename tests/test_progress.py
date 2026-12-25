@@ -1,4 +1,4 @@
-from epf import run
+from xai_epf import run
 
 
 def test_the_failed_seeds_are_counted_and_the_first_named_in_the_families_order():

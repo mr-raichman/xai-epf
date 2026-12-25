@@ -3,8 +3,8 @@ import types
 
 import pytest
 
-from epf import Refusal, cli
-from epf.shared import figures, tables
+from xai_epf import Refusal, cli
+from xai_epf.shared import figures, tables
 
 MINUTE = datetime.datetime(2026, 10, 22, 14, 30)
 
@@ -12,7 +12,7 @@ MINUTE = datetime.datetime(2026, 10, 22, 14, 30)
 @pytest.fixture
 def kinds(tmp_path, monkeypatch):
     """Put the passes in `tmp_path`, and return those that are drawn."""
-    from epf.shared import paths
+    from xai_epf.shared import paths
 
     monkeypatch.setattr(paths, "_OUTPUT", tmp_path / "output")
     monkeypatch.setattr(paths, "_SMOKE_OUTPUT", tmp_path / "smoke_output")
@@ -23,7 +23,7 @@ def kinds(tmp_path, monkeypatch):
 
 def test_each_kind_draws_its_own_run(kinds):
     """A pass of the other kind would look like the one that was asked for."""
-    from epf.shared import pass_names
+    from xai_epf.shared import pass_names
 
     for smoke in (False, True):
         pass_names.next_run(smoke, "WITH_PRICE", MINUTE).mkdir(parents=True)
@@ -44,8 +44,8 @@ def _family(where, name, saved):
     """Save in `where` a family of two seeds, with the files of those of `saved`."""
     import numpy as np
 
-    from epf.shared.family_folders import family_files
-    from epf.outside import json
+    from xai_epf.shared.family_folders import family_files
+    from xai_epf.outside import json
 
     folder = where / name
     json.write(

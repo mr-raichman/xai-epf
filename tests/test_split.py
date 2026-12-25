@@ -1,8 +1,8 @@
 import pandas as pd
 
-from epf.run.shared.partition.split import _deal, split
-from epf.parameters import DEVELOPMENT, SEEDS, SHARES
-from epf.shared.information_sets.resolved_set import resolved
+from xai_epf.run.shared.partition.split import _deal, split
+from xai_epf.parameters import DEVELOPMENT, SEEDS, SHARES
+from xai_epf.shared.information_sets.resolved_set import resolved
 
 ONE_DAY = pd.Timedelta(days=1)
 
@@ -84,7 +84,7 @@ def test_a_seeds_deal_changes_with_PROJECT_SEED(monkeypatch):
     """The partition was shuffled with the seed alone, alike with any `PROJECT_SEED`."""
     import numpy as np
 
-    from epf import parameters
+    from xai_epf import parameters
 
     first, again = (_deal(0, DEVELOPMENT, DELETED, SHARES)[1] for _ in range(2))
     monkeypatch.setattr(parameters, "PROJECT_SEED", 1)
@@ -97,8 +97,8 @@ def test_the_last_days_that_make_no_whole_week_are_deleted_and_in_no_part():
     """The calendar weeks left a first one of six days and a last one of one."""
     import datetime
 
-    from epf.run.deletion_reasons import NO_WHOLE_WEEK
-    from epf.run.matrix import _deleted
+    from xai_epf.run.deletion_reasons import NO_WHOLE_WEEK
+    from xai_epf.run.matrix import _deleted
 
     # From Tuesday 2019-01-01 to Sunday 2024-09-29: the six days of the last one are
     # left over.

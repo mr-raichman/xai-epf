@@ -1,11 +1,11 @@
-from epf.shared.family_folders import completion, family_files
-from epf.outside import json
+from xai_epf.shared.family_folders import completion, family_files
+from xai_epf.outside import json
 
 
 def test_every_family_has_its_train_and_a_searched_one_its_search():
     """A moved module leaves its old name in a branch that no linter reads."""
-    from epf.shared import families
-    from epf import run
+    from xai_epf.shared import families
+    from xai_epf import run
 
     for family in families.EVERY:
         run._trainer(family)
@@ -47,7 +47,7 @@ def test_a_fit_saved_without_its_seconds_is_made_again(tmp_path):
 
 
 def test_a_record_without_settings_is_not_complete(tmp_path):
-    """A record from before `settings` stopped `epf run` with a `KeyError`."""
+    """A record from before `settings` stopped `xai-epf run` with a `KeyError`."""
     path = tmp_path / family_files.FAMILY_RECORD
     json.write(path, {"seeds": [0], "configurations": {"0": [{"rank": 0}]}})
     (tmp_path / family_files.MODEL.format(seed=0, rank=0)).touch()

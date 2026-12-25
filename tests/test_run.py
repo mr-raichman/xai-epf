@@ -5,11 +5,11 @@ import types
 import pandas as pd
 import pytest
 
-from epf import Declined, Refusal, run
-from epf.shared.family_folders import family_files
-from epf.shared import figures, pass_names, paths
-from epf.outside import sys as outside_sys
-from epf.shared.shared import number_files
+from xai_epf import Declined, Refusal, run
+from xai_epf.shared.family_folders import family_files
+from xai_epf.shared import figures, pass_names, paths
+from xai_epf.outside import sys as outside_sys
+from xai_epf.shared.shared import number_files
 
 # The grid of the fake search, with more points than trials: no continued trial makes
 # any of them again.
@@ -39,11 +39,11 @@ def fake(tmp_path, monkeypatch):
 
     import numpy as np
 
-    from epf import parameters
-    from epf.shared import families
-    from epf.shared.information_sets import resolved_set
-    from epf.run import day_files, matrix, pass_fingerprints, pool, searches
-    from epf.parameters import DEVELOPMENT
+    from xai_epf import parameters
+    from xai_epf.shared import families
+    from xai_epf.shared.information_sets import resolved_set
+    from xai_epf.run import day_files, matrix, pass_fingerprints, pool, searches
+    from xai_epf.parameters import DEVELOPMENT
 
     state = types.SimpleNamespace(
         calls=[],
@@ -525,7 +525,7 @@ def test_continue_answers_the_question_on_other_code_without_a_terminal(
 
 def test_a_run_recorded_without_each_fits_code_is_continued(fake):
     """No pass from before the code of each fit was saved has any."""
-    from epf.outside import json as outside_json
+    from xai_epf.outside import json as outside_json
 
     _failed_once(fake)
     for family in ("first", "second", "third"):
@@ -571,7 +571,7 @@ def test_each_fits_seconds_are_kept_as_soon_as_it_returns(fake):
 
 
 def test_each_fit_records_its_start_and_load_beside_its_seconds(fake, monkeypatch):
-    from epf.outside import os as outside_os
+    from xai_epf.outside import os as outside_os
 
     monkeypatch.setattr(outside_os, "machine_load", lambda: (1.0, 2.0, 3.0))
     fake.main()

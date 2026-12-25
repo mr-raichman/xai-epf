@@ -2,7 +2,7 @@ import re
 
 import pytest
 
-from epf.shared import paths
+from xai_epf.shared import paths
 
 REFERENCES = paths._ROOT / "references.bib"
 
@@ -77,7 +77,7 @@ def test_a_citation_gives_its_first_author_and_year(text, key):
 
 def test_every_citation_in_the_code_has_its_entry():
     cited = set()
-    for path in sorted((paths._ROOT / "src" / "epf").rglob("*.py")):
+    for path in sorted((paths._ROOT / "src" / "xai_epf").rglob("*.py")):
         cited |= keys(path.read_text(encoding="utf-8"))
     listed = set(
         re.findall(r"@\w+\{([^,\s]+),", REFERENCES.read_text(encoding="utf-8"))

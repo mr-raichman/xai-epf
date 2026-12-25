@@ -1,15 +1,15 @@
 import pandas as pd
 import pytest
 
-from epf import Refusal, build
-from epf.build import esios
+from xai_epf import Refusal, build
+from xai_epf.build import esios
 
 DAYS = pd.date_range("2024-03-04", periods=3, freq="D", name="day")
 
 
 def test_each_series_is_the_sum_of_its_indicators():
     """A series that lost an indicator would still have the shape of a series."""
-    from epf.shared.calendar.hour_columns import HOUR_COLUMNS
+    from xai_epf.shared.calendar.hour_columns import HOUR_COLUMNS
 
     # Each indicator is worth its ESIOS number at every hour.
     frames = {

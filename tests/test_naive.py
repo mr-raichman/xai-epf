@@ -5,7 +5,7 @@ from test_matrix import frame_of
 
 
 def test_the_similar_day_takes_yesterday_only_from_tuesday_to_friday():
-    from epf.run.naive_train import _similar_day
+    from xai_epf.run.naive_train import _similar_day
 
     price = frame_of(range(30))
     days = price.index[10:24]
@@ -15,7 +15,7 @@ def test_the_similar_day_takes_yesterday_only_from_tuesday_to_friday():
 
 
 def test_each_copy_reads_its_own_day_the_weekly_one_seven_back():
-    from epf.run.naive_train import _previous_day, _previous_week
+    from xai_epf.run.naive_train import _previous_day, _previous_week
 
     price = frame_of(range(30))
     days = price.index[10:20]
@@ -27,7 +27,7 @@ def test_each_copy_reads_its_own_day_the_weekly_one_seven_back():
 def test_the_main_copy_alone_keeps_its_errors_on_the_training_days():
     import types
 
-    from epf.run.naive_train import _fitted
+    from xai_epf.run.naive_train import _fitted
 
     # Each price is day * 100 + hour, and the copy of the previous week is wrong by 700
     # at each hour, except on day 12, 70 dearer, which gives 770, and on 13, 1400

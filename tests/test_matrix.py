@@ -4,14 +4,14 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from epf import Refusal
-from epf.shared import paths
-from epf.run import day_files, deletion_reasons, matrix
-from epf.shared.calendar.calendar_columns import HOUR
-from epf.run.matrix import _build, _lacking, matrices
-from epf.shared.calendar.hour_columns import HOUR_COLUMNS
-from epf.shared.information_sets.information import _WITH_PRICE, PRICE
-from epf.shared.information_sets.resolved_set import resolved
+from xai_epf import Refusal
+from xai_epf.shared import paths
+from xai_epf.run import day_files, deletion_reasons, matrix
+from xai_epf.shared.calendar.calendar_columns import HOUR
+from xai_epf.run.matrix import _build, _lacking, matrices
+from xai_epf.shared.calendar.hour_columns import HOUR_COLUMNS
+from xai_epf.shared.information_sets.information import _WITH_PRICE, PRICE
+from xai_epf.shared.information_sets.resolved_set import resolved
 
 # Only the price, at its lags.
 PREVIOUS_DAY = _WITH_PRICE.series[PRICE]
@@ -74,7 +74,7 @@ def test_a_gap_removes_the_rows_that_need_it_instead_of_shifting_them():
 
 
 def test_the_day_of_week_is_seven_indicators_on_the_delivery_day():
-    from epf.shared.calendar.calendar_columns import DAY_OF_WEEK_COLUMNS
+    from xai_epf.shared.calendar.calendar_columns import DAY_OF_WEEK_COLUMNS
 
     X, _ = _build({PRICE: frame_of(range(30))}, PRICE_ONLY)
     day = X.index[5]
@@ -94,7 +94,7 @@ def test_wrong_columns_fail_loudly():
 
 
 def test_the_per_hour_row_carries_its_day_and_its_own_hour():
-    from epf.run.matrix import _per_hour
+    from xai_epf.run.matrix import _per_hour
 
     X, y = _build({PRICE: frame_of(range(30))}, PRICE_ONLY)
     rows, target = _per_hour(X, y)
@@ -151,11 +151,11 @@ def test_d_minus_one_schedule_sits_on_day_d_in_both_matrices():
 
 @pytest.fixture
 def downloaded(tmp_path, monkeypatch):
-    """Write a dataset as `epf dataset` does, and return the downloaded file.
+    """Write a dataset as `xai-epf dataset` does, and return the downloaded file.
 
     The dataset is a price of three days that is worth `0.1 + 0.2` at the first hour.
     """
-    from epf import build as dataset
+    from xai_epf import build as dataset
 
     monkeypatch.setattr(paths, "DOWNLOADS", tmp_path / "downloads")
     monkeypatch.setattr(paths, "DATA", tmp_path / "data")
@@ -191,7 +191,7 @@ def test_a_dataset_that_is_not_the_one_written_is_refused(downloaded):
 
 def test_the_stored_matrices_read_back_as_the_ones_the_models_read(tmp_path):
     """A saved matrix that returned other decimals would not say so."""
-    from epf.run.day_files import _DAY
+    from xai_epf.run.day_files import _DAY
 
     # Values with all the decimals of a float, like those of the dataset.
     found = matrices(
@@ -223,7 +223,7 @@ def test_the_blackout_deletes_its_week_by_the_two_days_that_read_its_schedule():
     The day before, the 29th and the 30th read it, of the week from the 29th to the 5th
     of May.
     """
-    from epf.shared.information_sets.information import SERIES
+    from xai_epf.shared.information_sets.information import SERIES
 
     period = (datetime.date(2025, 4, 22), datetime.date(2025, 5, 12))
     needed = [(PRICE, 0)] + [

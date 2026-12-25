@@ -2,12 +2,12 @@ import numpy as np
 import pytest
 from scipy import stats
 
-from epf.shared.tables.metrics import _ljung_box, _one_seed, part_i_main
+from xai_epf.shared.tables.metrics import _ljung_box, _one_seed, part_i_main
 
 
 def test_a_score_refuses_a_prediction_that_is_not_a_number_and_fails_a_missing_price():
-    from epf import Refusal
-    from epf.run.shared.record.scored import scored
+    from xai_epf import Refusal
+    from xai_epf.run.shared.record.scored import scored
 
     with pytest.raises(Refusal, match="the prediction has 2 non-finite values"):
         scored([1.0, np.nan, np.inf], [1.0, 2.0, 3.0])
@@ -86,7 +86,7 @@ def test_without_gaps_the_statistic_is_the_usual_ljung_box():
     """A badly computed statistic would give a plausible p-value."""
     from statsmodels.stats.diagnostic import acorr_ljungbox
 
-    from epf.shared.tables.metrics import _LAGS
+    from xai_epf.shared.tables.metrics import _LAGS
 
     # An AR(1) of coefficient 0.3: an implementation that is not the project's must give
     # the same statistic and the same p-value.
@@ -113,7 +113,7 @@ def test_a_missing_day_is_left_out_of_its_pairs_as_r_does():
 
 def test_each_day_comes_from_the_first_seed_that_tests_it():
     """A day of another seed would give a plausible p-value over another series."""
-    from epf.shared.tables.metrics import _daily_errors
+    from xai_epf.shared.tables.metrics import _daily_errors
 
     first = (np.array(["2020-01-01", "2020-01-02"], dtype="datetime64[D]"), 1.0)
     second = (np.array(["2020-01-02", "2020-01-04"], dtype="datetime64[D]"), 2.0)
@@ -163,7 +163,7 @@ def test_the_correlations_and_cov_e_match_other_implementations():
 
 
 def test_a_forecast_on_any_of_the_tied_true_hours_hits_the_extreme():
-    from epf.shared.tables.metrics import _extremes
+    from xai_epf.shared.tables.metrics import _extremes
 
     # Two days at 50, at zero from 10 to 15 and at 100 at 20. The first predicted one
     # has the minimum at 14, one of the zero ones, and the maximum at 19: 0 + 1 hours, 0
@@ -199,7 +199,7 @@ def _secondary(rows, measure, family=None, **keys):
 
 def test_the_secondary_metrics_against_the_copies_by_hand():
     """The date probe does not enter among the best, and can end up below them."""
-    from epf.shared.tables.metrics import part_i_secondary
+    from xai_epf.shared.tables.metrics import part_i_secondary
 
     # Seed 0 in 2019 and seed 1 in 2020, two days each. Constant errors: the tree 1 and
     # 3, the probe 0.5, the copy of the week -2, that of the day 4. rMAE over that of
@@ -253,7 +253,7 @@ def test_the_secondary_metrics_against_the_copies_by_hand():
 
 
 def test_the_dm_tests_by_hand():
-    from epf.shared.tables.metrics import _diebold_mariano
+    from xai_epf.shared.tables.metrics import _diebold_mariano
 
     # Errors of the first 2, 4 and 6 at every hour, and of the second 1: differences 1,
     # 3 and 5, mean 3, uncorrected variance 8 / 3, and the statistic 3 / √(8 / 3 / 3) =
@@ -267,7 +267,7 @@ def test_the_dm_tests_by_hand():
 
 
 def test_the_corrected_t_test_by_hand():
-    from epf.shared.tables.metrics import _corrected_t_test
+    from xai_epf.shared.tables.metrics import _corrected_t_test
 
     # Four seeds, differences 1, 2, 3 and 6: mean 3, sample variance 14 / 3, and the
     # ratio of weeks of the partition, 80 of test over 193 + 129.
@@ -296,7 +296,7 @@ def _parted(days, errors, weeks):
 
 
 def test_each_pair_is_tested_both_ways_by_dm_once_by_the_t_test():
-    from epf.shared.tables.metrics import part_i_tests
+    from xai_epf.shared.tables.metrics import part_i_tests
 
     first, second = ["2019-01-01", "2019-01-02"], ["2020-01-07", "2020-01-08"]
     best = {

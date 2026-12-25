@@ -222,65 +222,6 @@ wheels = [
 ]
 
 [[package]]
-name = "epf"
-version = "0.1.0"
-source = { editable = "." }
-dependencies = [
-    { name = "keras" },
-    { name = "lightgbm" },
-    { name = "matplotlib" },
-    { name = "numpy" },
-    { name = "optuna" },
-    { name = "pandas" },
-    { name = "requests" },
-    { name = "scikit-learn" },
-    { name = "scipy" },
-    { name = "shap" },
-    { name = "tensorflow", marker = "platform_machine == 'aarch64' or sys_platform == 'darwin'" },
-    { name = "tensorflow-cpu", marker = "platform_machine != 'aarch64' and sys_platform != 'darwin'" },
-]
-
-[package.dev-dependencies]
-dev = [
-    { name = "coverage" },
-    { name = "deptry" },
-    { name = "hypothesis" },
-    { name = "pandas-stubs" },
-    { name = "pytest" },
-    { name = "ruff" },
-    { name = "statsmodels" },
-    { name = "ty" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "keras", specifier = "==3.15.1" },
-    { name = "lightgbm", specifier = "==4.7.0" },
-    { name = "matplotlib", specifier = "==3.11.2" },
-    { name = "numpy", specifier = "==2.5.3" },
-    { name = "optuna", specifier = "==5.0.0" },
-    { name = "pandas", specifier = "==3.0.5" },
-    { name = "requests", specifier = "==2.34.2" },
-    { name = "scikit-learn", specifier = "==1.9.1" },
-    { name = "scipy", specifier = "==1.18.1" },
-    { name = "shap", specifier = "==0.52.0" },
-    { name = "tensorflow", marker = "platform_machine == 'aarch64' or sys_platform == 'darwin'", specifier = "==2.21.0" },
-    { name = "tensorflow-cpu", marker = "platform_machine != 'aarch64' and sys_platform != 'darwin'", specifier = "==2.21.0" },
-]
-
-[package.metadata.requires-dev]
-dev = [
-    { name = "coverage", specifier = "==7.18.0" },
-    { name = "deptry", specifier = "==0.25.1" },
-    { name = "hypothesis", specifier = "==6.177.1" },
-    { name = "pandas-stubs", specifier = "==3.0.5.260914" },
-    { name = "pytest", specifier = "==9.2.0" },
-    { name = "ruff", specifier = "==0.17.8" },
-    { name = "statsmodels", specifier = "==0.15.0" },
-    { name = "ty", specifier = "==1.5.0" },
-]
-
-[[package]]
 name = "flatbuffers"
 version = "25.12.19"
 source = { registry = "https://pypi.org/simple" }
@@ -1392,4 +1333,63 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/ce/9a/51d95640e01d0ebdd04a7223755f076e4936b0c124ce99bb01a12b53e66c/wrapt-2.5.0-cp313-cp313-win_amd64.whl", hash = "sha256:77f0a74ff6f6cf89f5b673a732d5afe1911a6e6b1c017260836fdfdf85518dc1", size = 105610, upload-time = "2026-09-27T01:40:28.465Z" },
     { url = "https://files.pythonhosted.org/packages/67/52/183d5ce7c2a9391774e6a623be6ae564351545713ec9a3693528f89c8e85/wrapt-2.5.0-cp313-cp313-win_arm64.whl", hash = "sha256:b620d7559b6b2197c5730332fab0867ecf1c8cb74d45533ebbcbcad1eacf4616", size = 102641, upload-time = "2026-09-27T01:40:30Z" },
     { url = "https://files.pythonhosted.org/packages/87/7d/5ed859fad4b5eddd598a846150aaab2703730ed4886c5c5e03b0df0cfdd5/wrapt-2.5.0-py3-none-any.whl", hash = "sha256:107eea1a511e98a3a5033b0c2cb403fbb37f05dee6ac1fb85c0460d311ec278c", size = 81586, upload-time = "2026-09-27T01:41:55.479Z" },
+]
+
+[[package]]
+name = "xai-epf"
+version = "0.1.0"
+source = { editable = "." }
+dependencies = [
+    { name = "keras" },
+    { name = "lightgbm" },
+    { name = "matplotlib" },
+    { name = "numpy" },
+    { name = "optuna" },
+    { name = "pandas" },
+    { name = "requests" },
+    { name = "scikit-learn" },
+    { name = "scipy" },
+    { name = "shap" },
+    { name = "tensorflow", marker = "platform_machine == 'aarch64' or sys_platform == 'darwin'" },
+    { name = "tensorflow-cpu", marker = "platform_machine != 'aarch64' and sys_platform != 'darwin'" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "coverage" },
+    { name = "deptry" },
+    { name = "hypothesis" },
+    { name = "pandas-stubs" },
+    { name = "pytest" },
+    { name = "ruff" },
+    { name = "statsmodels" },
+    { name = "ty" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "keras", specifier = "==3.15.1" },
+    { name = "lightgbm", specifier = "==4.7.0" },
+    { name = "matplotlib", specifier = "==3.11.2" },
+    { name = "numpy", specifier = "==2.5.3" },
+    { name = "optuna", specifier = "==5.0.0" },
+    { name = "pandas", specifier = "==3.0.5" },
+    { name = "requests", specifier = "==2.34.2" },
+    { name = "scikit-learn", specifier = "==1.9.1" },
+    { name = "scipy", specifier = "==1.18.1" },
+    { name = "shap", specifier = "==0.52.0" },
+    { name = "tensorflow", marker = "platform_machine == 'aarch64' or sys_platform == 'darwin'", specifier = "==2.21.0" },
+    { name = "tensorflow-cpu", marker = "platform_machine != 'aarch64' and sys_platform != 'darwin'", specifier = "==2.21.0" },
+]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "coverage", specifier = "==7.18.0" },
+    { name = "deptry", specifier = "==0.25.1" },
+    { name = "hypothesis", specifier = "==6.177.1" },
+    { name = "pandas-stubs", specifier = "==3.0.5.260914" },
+    { name = "pytest", specifier = "==9.2.0" },
+    { name = "ruff", specifier = "==0.17.8" },
+    { name = "statsmodels", specifier = "==0.15.0" },
+    { name = "ty", specifier = "==1.5.0" },
 ]

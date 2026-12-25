@@ -6,12 +6,12 @@ import optuna
 import pandas as pd
 import pytest
 
-from epf import Refusal
-from epf.run.searches import opened, told
-from epf.run.shared.partition.split import split
-from epf.run.searcher import Searcher
-from epf.shared.information_sets.resolved_set import resolved
-from epf.run import _abandoned, _asked, _configurations, _folder, _tried
+from xai_epf import Refusal
+from xai_epf.run.searches import opened, told
+from xai_epf.run.shared.partition.split import split
+from xai_epf.run.searcher import Searcher
+from xai_epf.shared.information_sets.resolved_set import resolved
+from xai_epf.run import _abandoned, _asked, _configurations, _folder, _tried
 
 # A short period of whole weeks, from Tuesday to Monday, with one deleted week.
 PERIOD = (datetime.date(2019, 1, 1), datetime.date(2019, 7, 29))
@@ -168,7 +168,7 @@ def test_a_requeued_point_left_running_is_queued_again(tmp_path):
 
 def _studied(tmp_path, monkeypatch, X, y):
     """Return the study of a search of two trials of `fake` at seed 0, in the smoke."""
-    from epf.shared import paths
+    from xai_epf.shared import paths
 
     monkeypatch.setattr(paths, "_SMOKE_OUTPUT", tmp_path)
     where = _folder(True, "WITH_PRICE", "fake")
@@ -209,14 +209,14 @@ def test_a_search_made_with_another_PROJECT_SEED_is_not_continued(
 ):
     X, y = _table()
     _studied(tmp_path, monkeypatch, X, y)
-    monkeypatch.setattr("epf.run.searches.PROJECT_SEED", 1)
+    monkeypatch.setattr("xai_epf.run.searches.PROJECT_SEED", 1)
     with pytest.raises(Refusal, match="with another PROJECT_SEED"):
         _continued(_searcher({"value": (3, 1, 2)}, []), X.columns)
 
 
 def test_a_search_made_on_another_deal_is_not_continued(tmp_path, monkeypatch):
     """The weeks of a seed change with another derivation or another NumPy."""
-    from epf.run.shared.partition import split as split_module
+    from xai_epf.run.shared.partition import split as split_module
 
     X, y = _table()
     _studied(tmp_path, monkeypatch, X, y)
@@ -279,7 +279,7 @@ def test_a_seed_fits_the_best_of_its_search_and_the_date_probe_the_best_alone(
     tmp_path,
 ):
     """The date probe keeps its best: with more, it would not be the probe it says."""
-    from epf.run.searches import record
+    from xai_epf.run.searches import record
 
     X, y = _table()
     study = _study(
@@ -305,7 +305,7 @@ def test_a_family_never_searched_fits_once_with_no_numbers():
 
 def test_each_family_searches_its_own_trials_unless_a_number_caps_them():
     """Fifty trials of each family left the grids half done."""
-    from epf.run import (
+    from xai_epf.run import (
         _trials,
         dnn_search as dnn,
         elastic_net_search as elastic_net,
@@ -365,8 +365,8 @@ def test_a_wave_told_in_any_order_gives_the_same_next_wave(tmp_path):
 
 def test_a_copy_holds_every_trial_and_is_not_taken_again(tmp_path):
     """The plan of the date probe comes after that of the tree, at the same seed."""
-    from epf.shared.whole_files import partial_file
-    from epf.run.study_copy import copied
+    from xai_epf.shared.whole_files import partial_file
+    from xai_epf.run.study_copy import copied
 
     X, y = _table()
     parts = split(0, PERIOD, DELETED, 1)

@@ -1,8 +1,8 @@
 import pandas as pd
 import pytest
 
-from epf import Refusal
-from epf.build import _check
+from xai_epf import Refusal
+from xai_epf.build import _check
 
 DAYS = 10
 NONE = pd.DatetimeIndex([])

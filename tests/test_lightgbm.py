@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from epf.run.tree import fit_rows
+from xai_epf.run.tree import fit_rows
 
 # The rows and the columns of the matrix where two fits gave different trees, 1085
 # days of 24 hours and 98 columns: a small matrix never uncovers it.
@@ -31,7 +31,7 @@ def test_two_fits_on_the_same_rows_make_the_same_trees():
 
 def test_a_fit_seed_of_2_31_or_more_reaches_lightgbm_as_itself_less_2_32():
     """Cut to 2^31 - 1, the seed of the fit would be the same at two partitions."""
-    from epf.shared.seeded import seeded
+    from xai_epf.shared.seeded import seeded
 
     seed = next(one for one in range(100) if seeded("fit", one) >= 2**31)
     rng = np.random.default_rng(0)
@@ -39,9 +39,9 @@ def test_a_fit_seed_of_2_31_or_more_reaches_lightgbm_as_itself_less_2_32():
     y = X.sum(axis=1) + rng.normal(size=2000)
 
     def predicted(shift):
-        from epf.run.hyperparameters import MIN_CHILD_WEIGHT, SUBSAMPLE_FREQ
-        from epf.outside import lightgbm
-        from epf.parameters import THREADS
+        from xai_epf.run.hyperparameters import MIN_CHILD_WEIGHT, SUBSAMPLE_FREQ
+        from xai_epf.outside import lightgbm
+        from xai_epf.parameters import THREADS
 
         return lightgbm.fitted(
             X,
@@ -63,9 +63,9 @@ def test_a_trial_and_the_run_hand_the_fit_the_same_seed(monkeypatch):
     """With another seed, the pass would not fit what the search scored."""
     import pandas as pd
 
-    from epf.run.shared.partition.split import split
-    from epf.run import attribution, lightgbm_search, tree
-    from epf.parameters import DEVELOPMENT
+    from xai_epf.run.shared.partition.split import split
+    from xai_epf.run import attribution, lightgbm_search, tree
+    from xai_epf.parameters import DEVELOPMENT
 
     class Stopped(Exception):
         """The fake fit stops here, once the seed is saved."""
@@ -91,7 +91,7 @@ def test_a_trial_and_the_run_hand_the_fit_the_same_seed(monkeypatch):
 @pytest.mark.parametrize("ceiling, why", [(5, "ceiling"), (None, "patience")])
 def test_a_fits_stop_follows_from_the_trees_it_keeps(monkeypatch, ceiling, why):
     """The best tree is saved: those that are made, and why, are deduced from it."""
-    from epf.run import hyperparameters, stop
+    from xai_epf.run import hyperparameters, stop
 
     if ceiling is not None:
         monkeypatch.setattr(hyperparameters, "MOST_TREES", ceiling)

@@ -1,14 +1,14 @@
 import numpy as np
 import pytest
 
-from epf.shared.tables.measures import summarised
-from epf.shared.calendar.hour_columns import HOUR_COLUMNS
-from epf.shared.tables.part_ii_main import part_ii_main
-from epf.shared.tables.part_ii_secondary import part_ii_secondary
+from xai_epf.shared.tables.measures import summarised
+from xai_epf.shared.calendar.hour_columns import HOUR_COLUMNS
+from xai_epf.shared.tables.part_ii_main import part_ii_main
+from xai_epf.shared.tables.part_ii_secondary import part_ii_secondary
 
 
 def test_a_group_sums_its_columns_before_the_absolute_value():
-    from epf.shared.tables.measures import _importances
+    from xai_epf.shared.tables.measures import _importances
 
     # Two columns of the same group that cancel out: by column they weigh, as a group
     # not.
@@ -19,8 +19,8 @@ def test_a_group_sums_its_columns_before_the_absolute_value():
 
 
 def test_the_networks_forecast_is_paired_with_its_own_hour():
-    from epf.shared.shared.saved_explanations.contribution_pairs import pairs
-    from epf.shared.shared.saved_explanations.contributions import contributions
+    from xai_epf.shared.shared.saved_explanations.contribution_pairs import pairs
+    from xai_epf.shared.shared.saved_explanations.contributions import contributions
 
     # The contribution of the column of hour k to the output of hour h is worth 100 k +
     # h: the pair at the hour must take only those of k equal to h. Another column in
@@ -177,7 +177,7 @@ def test_a_partner_counts_where_it_is_among_a_seed_s_three_strongest():
 
 
 def test_a_seed_s_stability_by_hand():
-    from epf.shared.tables import _stability
+    from xai_epf.shared.tables import _stability
 
     # Two models, two rows, one group: 1 and 3, and 3 and 3. Sample deviation of each
     # row, √2 and 0, of mean √2 / 2; mean absolute contribution (1 + 3 + 3 + 3) / 4.
@@ -192,7 +192,7 @@ def test_a_seed_s_stability_by_hand():
 
 def test_a_group_order_writes_a_tie_as_one():
     """The elastic net leaves two groups at zero, and neither goes above the other."""
-    from epf.shared.tables.part_ii_secondary import _order
+    from xai_epf.shared.tables.part_ii_secondary import _order
 
     assert _order({"a": 0.25, "b": 0.5, "c": 0.25}) == "b > a = c"
 
@@ -300,7 +300,7 @@ def test_the_late_evening_and_the_own_hour_by_hand():
 
 
 def test_the_date_probe_s_counter_share_by_hand():
-    from epf.shared.tables.measures import counter_share
+    from xai_epf.shared.tables.measures import counter_share
 
     # Means of the absolute value 1, 2 and 2: the share of the counter is 2 of 5.
     model = {

@@ -5,11 +5,11 @@ def _shown(capsys):
 
 
 def test_without_a_terminal_the_time_comes_once_after_a_blank_line(capsys):
-    # Like `epf dataset`, which writes nothing; `epf figures`, which ends with a blank
-    # line; and a block, which ends with the line of a family.
+    # Like `xai-epf dataset`, which writes nothing; `xai-epf figures`, which ends
+    # with a blank line; and a block, which ends with the line of a family.
     import sys
 
-    from epf import cli
+    from xai_epf import cli
 
     with cli._Clock():
         pass

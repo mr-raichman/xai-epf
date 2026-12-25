@@ -3,8 +3,8 @@ import datetime
 import pandas as pd
 import pytest
 
-from epf import Refusal
-from epf.build.hourly import _repair_dst, hourly
+from xai_epf import Refusal
+from xai_epf.build.hourly import _repair_dst, hourly
 
 MARKET_TIMEZONE = "Europe/Madrid"
 
@@ -183,7 +183,7 @@ def test_an_unknown_length_fails_loudly():
 
 def test_a_year_missing_from_a_download_is_refused(tmp_path):
     """A year missing from an indicator of the schedule was read as a year of zeros."""
-    from epf.build.esios import files
+    from xai_epf.build.esios import files
 
     for year in (2018, 2020):
         (tmp_path / f"{year}.json").write_text("{}", encoding="utf-8")

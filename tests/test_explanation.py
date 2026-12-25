@@ -2,13 +2,13 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from epf import Refusal
-from epf.run.shared.record import save_model
-from epf.run.shared.partition.split import _Split
-from epf.shared.calendar.hours_per_day import HOURS_PER_DAY
-from epf.run.shared.additivity.additivity_tolerance import TOLERANCE
-from epf.run.shared.fitted_model import Fitted
-from epf.run import attribution as tree
+from xai_epf import Refusal
+from xai_epf.run.shared.record import save_model
+from xai_epf.run.shared.partition.split import _Split
+from xai_epf.shared.calendar.hours_per_day import HOURS_PER_DAY
+from xai_epf.run.shared.additivity.additivity_tolerance import TOLERANCE
+from xai_epf.run.shared.fitted_model import Fitted
+from xai_epf.run import attribution as tree
 
 # Three test days, of which the first two are explained.
 TEST_DAYS = pd.date_range("2019-01-01", periods=3, freq="D")
@@ -119,7 +119,7 @@ def test_explained_days_other_than_the_first_test_days_fail(tmp_path):
 
 
 def test_each_explained_familys_sums_read_its_own_arrays(tmp_path):
-    from epf.run import dnn_train as network, elastic_net_train as net
+    from xai_epf.run import dnn_train as network, elastic_net_train as net
 
     rng = np.random.default_rng(0)
     # The tree at its best configuration: each row of interactions sums the contribution
@@ -167,7 +167,7 @@ def test_a_file_with_a_reference_adds_up_once_the_reference_is_taken_away(tmp_pa
     """
     import types
 
-    from epf.run.shared.priced import priced
+    from xai_epf.run.shared.priced import priced
 
     values = np.random.default_rng(0).normal(0, 10, (2 * HOURS_PER_DAY, 20))
     built = types.SimpleNamespace(
@@ -201,9 +201,9 @@ def test_a_file_with_a_reference_adds_up_once_the_reference_is_taken_away(tmp_pa
 
 def test_a_column_s_group_is_its_series_at_its_lag_and_no_other():
     """The day-before demand began with the name of the day's, and entered its group."""
-    from epf.shared.information_sets import information, resolved_set
-    from epf.shared.groups.seriesless_groups import CALENDAR
-    from epf.shared.groups.column_group import group
+    from xai_epf.shared.information_sets import information, resolved_set
+    from xai_epf.shared.groups.seriesless_groups import CALENDAR
+    from xai_epf.shared.groups.column_group import group
 
     with_price = resolved_set.resolved("WITH_PRICE")
     assert group("demand_fcst_lag1_h05", with_price) == "demand_fcst_lag1"

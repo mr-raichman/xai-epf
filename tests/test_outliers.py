@@ -1,6 +1,6 @@
 import numpy as np
 
-from epf.build.outliers import _hampel_score
+from xai_epf.build.outliers import _hampel_score
 
 
 def test_a_window_without_spread_scores_zero():

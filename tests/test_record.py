@@ -1,8 +1,8 @@
-from epf.run import pass_fingerprints
+from xai_epf.run import pass_fingerprints
 
 
 def test_the_code_fingerprint_ignores_line_endings_and_sees_any_other_edit(tmp_path):
-    package = tmp_path / "epf"
+    package = tmp_path / "xai_epf"
     (package / "contract").mkdir(parents=True)
     (package / "cli.py").write_bytes(b"import os\n\nprint(os.sep)\n")
     (package / "contract" / "record.py").write_bytes(b"# a comment\nx = 1\n")

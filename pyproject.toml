@@ -1,5 +1,5 @@
 [project]
-name = "epf"
+name = "xai-epf"
 version = "0.1.0"
 # The memoria's title, in English.
 description = "Contribution to the learned heuristic in the prediction of the price of the Spanish day-ahead electricity market by machine learning."
@@ -25,9 +25,9 @@ dependencies = [
     "scipy==1.18.1",
 ]
 
-# Everything that is typed by hand, in a single command: `epf --help` is the list.
+# Everything that is typed by hand, in a single command: `xai-epf --help` is the list.
 [project.scripts]
-epf = "epf.cli:main"
+xai-epf = "xai_epf.cli:main"
 
 [dependency-groups]
 dev = [
@@ -49,7 +49,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/epf"]
+packages = ["src/xai_epf"]
 
 [tool.ruff.lint]
 select = ["ALL"]
@@ -199,7 +199,7 @@ warnings = "decision"  # how a library's own warnings are silenced: one module a
 zoneinfo = "decision"  # how a time zone is named: one module alone asks it
 
 [tool.python-praxis.guide.programs]
-EPF_NOTIFY = "decision"  # the program whoever launches `epf start` names to be called back as each of its commands ends: another could replace it
+XAI_EPF_NOTIFY = "decision"  # the program whoever launches `xai-epf start` names to be called back as each of its commands ends: another could replace it
 sh = "decision"  # the shell's syntax, which the notifying program's words are split by: another quoting could replace it
 
 [tool.python-praxis.guide.classes]
@@ -273,7 +273,7 @@ look = ["figure", "figure_labels", "unit_label"]
 saved_explanations = ["contributions", "contribution_unit", "group_contributions", "group_members", "contribution_pairs", "contribution_line", "interactions"]
 
 [tool.python-praxis.set-aside]
-"src/epf/build/hourly.py" = ["body"]  # runs that share a shape and, obviously, nothing of what they mean
-"src/epf/shared/tables/__init__.py" = ["body"]  # runs that share a shape and, obviously, nothing of what they mean
+"src/xai_epf/build/hourly.py" = ["body"]  # runs that share a shape and, obviously, nothing of what they mean
+"src/xai_epf/shared/tables/__init__.py" = ["body"]  # runs that share a shape and, obviously, nothing of what they mean
 "tests/**" = ["body", "expected", "inner", "loop", "undocumented"]  # Only the structure checks, the other ones for after them
 "tests/smoke" = ["absent"]  # Only the structure checks, the other ones for after them

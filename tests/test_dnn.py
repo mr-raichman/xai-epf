@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from epf.run.shared.dnn import network
+from xai_epf.run.shared.dnn import network
 
 # A small network and a short training: what is checked is the sum, which does not
 # depend on how well fitted it is.
@@ -20,8 +20,8 @@ def rows(count, seed=0):
     """
     import pandas as pd
 
-    from epf.shared.calendar.calendar_columns import DAY_OF_WEEK_COLUMNS
-    from epf.shared.calendar.hour_columns import HOUR_COLUMNS
+    from xai_epf.shared.calendar.calendar_columns import DAY_OF_WEEK_COLUMNS
+    from xai_epf.shared.calendar.hour_columns import HOUR_COLUMNS
 
     rng = np.random.default_rng(seed)
     X = pd.DataFrame(
@@ -39,7 +39,7 @@ def rows(count, seed=0):
 
 
 def test_the_base_and_contributions_add_up_to_the_prediction():
-    from epf.run.dnn_train import attribution
+    from xai_epf.run.dnn_train import attribution
 
     # The base and the contributions of DeepExplainer against the prediction of the
     # network, through the batch normalization of the input.
@@ -62,9 +62,9 @@ def test_the_base_and_contributions_add_up_to_the_prediction():
 
 def test_a_trial_and_the_run_hand_the_networks_fit_the_same_seed(monkeypatch):
     """With another seed, the pass would not fit what the search scored."""
-    from epf.run.shared.partition.split import split
-    from epf.run import dnn_plan, dnn_search, dnn_train as dnn
-    from epf.parameters import DEVELOPMENT
+    from xai_epf.run.shared.partition.split import split
+    from xai_epf.run import dnn_plan, dnn_search, dnn_train as dnn
+    from xai_epf.parameters import DEVELOPMENT
 
     class Stopped(Exception):
         """The fake fit stops here, once the seed is saved."""
@@ -119,7 +119,7 @@ def test_a_fits_stop_follows_from_the_epoch_it_keeps(monkeypatch, changed, why):
     """The best epoch is saved: those that are made, and why, are deduced from it."""
     # A ceiling of 3 epochs stops before the patience at batch 32; a patience of 2,
     # before the ceiling.
-    from epf.run import hyperparameters
+    from xai_epf.run import hyperparameters
 
     holder = network if changed == "EPOCHS" else hyperparameters
     monkeypatch.setattr(holder, changed, {"EPOCHS": 3, "PATIENCE_EPOCHS": 2}[changed])

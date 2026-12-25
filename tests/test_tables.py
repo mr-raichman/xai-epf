@@ -6,8 +6,8 @@ def _family(where, family, fits, **fields):
     """
     import numpy as np
 
-    from epf.shared.family_folders import family_files
-    from epf.outside import json
+    from xai_epf.shared.family_folders import family_files
+    from xai_epf.outside import json
 
     seeds = sorted({seed for seed, _ in fits})
     json.write(
@@ -35,8 +35,8 @@ def _family(where, family, fits, **fields):
 
 def test_the_numbers_go_by_measure_and_family_their_keys_integers(tmp_path):
     """pandas writes a column of integers with some empty cell as decimals."""
-    from epf.shared.shared import number_files
-    from epf.shared import tables
+    from xai_epf.shared.shared import number_files
+    from xai_epf.shared import tables
 
     # Saved in another order than that of the file.
     _family(

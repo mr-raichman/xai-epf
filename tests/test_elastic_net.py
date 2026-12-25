@@ -1,9 +1,15 @@
 import numpy as np
 import pytest
 
-from epf import Refusal
-from epf.shared.calendar.calendar_columns import HOUR
-from epf.run.regression import _by_hour, _prepared, _Scaler, attribute_rows, fit_rows
+from xai_epf import Refusal
+from xai_epf.shared.calendar.calendar_columns import HOUR
+from xai_epf.run.regression import (
+    _by_hour,
+    _prepared,
+    _Scaler,
+    attribute_rows,
+    fit_rows,
+)
 
 PENALTY, MIXING = 0.01, 0.5
 
@@ -16,15 +22,15 @@ def per_hour_table(days=120, seed=0):
     """Return the hourly matrix of some synthetic series."""
     import pandas as pd
 
-    from epf.run.matrix import matrices
-    from epf.shared.information_sets.information import PRICE
-    from epf.shared.information_sets.resolved_set import resolved
+    from xai_epf.run.matrix import matrices
+    from xai_epf.shared.information_sets.information import PRICE
+    from xai_epf.shared.information_sets.resolved_set import resolved
 
     rng = np.random.default_rng(seed)
     index = pd.date_range("2021-01-01", periods=days, freq="D", name="day")
 
     def frame(values):
-        from epf.shared.calendar.hour_columns import HOUR_COLUMNS
+        from xai_epf.shared.calendar.hour_columns import HOUR_COLUMNS
 
         return pd.DataFrame(values, index=index, columns=HOUR_COLUMNS)
 
@@ -107,7 +113,7 @@ def test_moving_one_column_of_a_row_moves_only_its_own_contribution():
 
 
 def test_the_base_and_the_contributions_return_the_rows_own_prediction():
-    from epf.run.regression import predict_rows
+    from xai_epf.run.regression import predict_rows
 
     # Two independent paths: the contributions come from `coef_` and `intercept_`, the
     # prediction from `predict`, and `sinh` returns the latter to the price the model
@@ -131,7 +137,7 @@ def test_each_sequence_starts_at_the_smallest_penalty_that_empties_every_hour():
     """
     from sklearn.linear_model import ElasticNetCV
 
-    from epf.run.elastic_net_search import _penalties
+    from xai_epf.run.elastic_net_search import _penalties
 
     # That a little below it the model is no longer empty cannot be checked by fitting:
     # the solver returns the empty model while the difference fits within its tolerance.
@@ -201,7 +207,7 @@ def test_the_fallback_still_refuses_a_column_that_never_moves():
 
 @pytest.mark.parametrize("ceiling, why", [(1, "ceiling"), (None, "tolerance")])
 def test_a_fits_stop_follows_from_its_hours_iterations(monkeypatch, ceiling, why):
-    from epf.run import elastic_net_train, hyperparameters, regression
+    from xai_epf.run import elastic_net_train, hyperparameters, regression
 
     if ceiling is not None:
         monkeypatch.setattr(hyperparameters, "MAX_ITER", ceiling)

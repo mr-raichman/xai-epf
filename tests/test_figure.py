@@ -2,7 +2,7 @@ def test_a_number_is_written_with_the_memorias_separators():
     # Digits that the figures write: the demand in MW, a difference with a sign, the
     # minus that matplotlib already puts there, an R², a tiny slope and a month name,
     # which is no number.
-    from epf.shared.look import figure
+    from xai_epf.shared.look import figure
 
     assert figure.catalan("30000") == "30.000"
     assert figure.catalan("1234567.5") == "1.234.567,5"
