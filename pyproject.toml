@@ -136,7 +136,7 @@ filterwarnings = [
     "ignore:unclosed database:ResourceWarning",  # The SQLite connections of Optuna's studies, which the collector closes.
 ]
 strict_xfail = true
-markers = ["audit: a test of the audit's, which no cycle runs", "operation(of): the function a property is at, run at a cycle that made or changed it"]
+markers = ["audit: a test of the audit's, which no cycle runs", "operation(of): the function a property is at, run at a cycle that made or changed it", "formula(of): the function a worked case is of, its answer worked apart from it"]
 
 [tool.python-praxis.guide]
 declarations = [
