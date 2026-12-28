@@ -78,7 +78,9 @@ def _worst(
     total, magnitude = _summed(base, values, axis)
     target = np.asarray(expected, dtype=np.float64).ravel()
     distance = np.abs(total.ravel() - target)
-    margins = allowed + _ROUNDING * (magnitude.ravel() + np.abs(target))
+    bound = magnitude.ravel() + np.abs(target)
+    # Rounding moves no infinite term, whose margin would be infinite too.
+    margins = allowed + _ROUNDING * np.where(np.isfinite(bound), bound, 0.0)
     # `argmax` and not `nanargmax`: a sum that is not a number must win.
     index = int(np.argmax(distance - margins))
     return float(distance[index]), float(margins[index])
