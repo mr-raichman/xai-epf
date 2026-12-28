@@ -126,7 +126,7 @@ def _progress(
     seeds: Sequence[int],
     most: Mapping[str, int],
 ) -> list[str]:
-    """Return the line of each family of `most`, as a pass that runs shows it."""
+    """Return the line of each family of `most`, as a pass being made shows it."""
     from xai_epf.passes.protocol.progress import aligned
 
     counts = {

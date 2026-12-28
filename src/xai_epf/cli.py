@@ -11,6 +11,23 @@ from xai_epf.grammar import Action, Command, Option, Subject, Typed
 from xai_epf.lean import Lean
 
 
+class _Asked(NamedTuple):
+    """What the options typed ask of an action.
+
+    `family` is the families or models chosen, none for every one; `answer`, `replace`,
+    `continue` or none.
+    """
+
+    set_name: str
+    lean: Lean
+    family: list[str] | None
+    answer: str | None
+
+
+# An action typed of a pass, and what does it, handed all that is asked of any.
+type _Chosen = tuple[FunctionType, Callable[..., bool | None]]
+
+
 def _timed(step: Callable[..., bool | None], *handed: object) -> bool:
     """Do a step under the clock, tell how it ended, and return whether it stopped.
 
@@ -30,13 +47,13 @@ def _do_download(door: Door) -> None:
     download(door)
 
 
-def _do_dataset(door: Door) -> None:
+def _do_build(door: Door) -> None:
     from xai_epf.dataset.build import build
 
     build(door)
 
 
-def _do_run(
+def _do_make(
     door: Door, set_name: str, lean: Lean, family: list[str] | None, answer: str | None
 ) -> bool:
     from xai_epf.passes.protocol.make import make
@@ -44,22 +61,26 @@ def _do_run(
     return make(door, set_name, lean, family, answer)
 
 
-def _do_figures(door: Door, set_name: str, lean: Lean) -> None:
+def _do_draw(
+    door: Door,
+    set_name: str,
+    lean: Lean,
+    _family: list[str] | None,
+    _answer: str | None,
+) -> None:
     from xai_epf.passes.results import redraw
 
     redraw(door, set_name, lean)
 
 
-def _do_start(
+def _do_prepare(
     door: Door, set_name: str, lean: Lean, family: list[str] | None, answer: str | None
 ) -> bool:
-    for name, step in (
-        (commands.DOWNLOAD, _do_download),
-        (commands.DATASET, _do_dataset),
-    ):
-        step(door)
-        _notify(door, name)
-    return _do_run(door, set_name, lean, family, answer)
+    _do_download(door)
+    _notify(door, f"{commands.DATASET} {commands.DOWNLOAD}")
+    _do_build(door)
+    _notify(door, commands.DATASET)
+    return _do_make(door, set_name, lean, family, answer)
 
 
 def _notify(door: Door, name: str) -> None:
@@ -71,64 +92,46 @@ def _notify(door: Door, name: str) -> None:
         terminal.tell_error(f"could not notify the end of {name}: {error}")
 
 
-def _download(door: Door, typed: Typed) -> bool:
-    return typed.run(_fetch, door)
-
-
-def _fetch(door: Door) -> bool:
-    return _timed(_do_download, door)
-
-
 def _dataset(door: Door, typed: Typed) -> bool:
-    return typed.run(_build, door)
+    return typed.run(_build, door) or typed.run(_download, door)
 
 
 def _build(door: Door) -> bool:
-    return _timed(_do_dataset, door)
+    return _timed(_do_build, door)
 
 
-def _run(door: Door, typed: Typed) -> bool:
-    return typed.run(_train, door, typed)
+def _download(door: Door) -> bool:
+    return _timed(_do_download, door)
 
 
-def _train(door: Door, typed: Typed) -> bool:
-    return _timed(_do_run, door, *_read(typed, _train))
+def _pass(door: Door, typed: Typed) -> bool:
+    """Do the action typed, or none where two are: each would take its own options."""
+    chosen: list[_Chosen] = []
+    typed.run(_make, chosen)
+    typed.run(_draw, chosen)
+    typed.run(_prepare, chosen)
+    if len(chosen) > 1:
+        raise Refusal("--draw and --prepare are typed together")
+    action, do = chosen[0]
+    return _timed(do, door, *_read(typed, action))
 
 
-def _figures(door: Door, typed: Typed) -> bool:
-    return typed.run(_draw, door, typed)
+def _make(chosen: list[_Chosen]) -> None:
+    chosen.append((_make, _do_make))
 
 
-def _draw(door: Door, typed: Typed) -> bool:
-    asked = _read(typed, _draw)
-    return _timed(_do_figures, door, asked.set_name, asked.lean)
+def _draw(chosen: list[_Chosen]) -> None:
+    chosen.append((_draw, _do_draw))
 
 
-def _start(door: Door, typed: Typed) -> bool:
-    return typed.run(_chain, door, typed)
+def _prepare(chosen: list[_Chosen]) -> None:
+    chosen.append((_prepare, _do_prepare))
 
 
-def _chain(door: Door, typed: Typed) -> bool:
-    return _timed(_do_start, door, *_read(typed, _chain))
+def _read(typed: Typed, action: FunctionType) -> _Asked:
+    """Return what the options typed ask of an action.
 
-
-class _Arguments(NamedTuple):
-    """What the options typed ask of a subject.
-
-    `family` is the families or models chosen, none for every one; `answer`, `replace`,
-    `continue` or none.
-    """
-
-    set_name: str
-    lean: Lean
-    family: list[str] | None
-    answer: str | None
-
-
-def _read(typed: Typed, action: FunctionType) -> _Arguments:
-    """Return what the options typed after the subject ask of it.
-
-    An option the subject does not declare is never typed, and is read as one left out.
+    An option the action does not declare is never typed, and is read as one left out.
     """
     from xai_epf.lean import variant
 
@@ -139,7 +142,7 @@ def _read(typed: Typed, action: FunctionType) -> _Arguments:
     set_name = typed.option(action, "--set")
     if not set_name:
         raise Refusal("--set takes the name of an information set, and none was typed")
-    return _Arguments(
+    return _Asked(
         set_name=set_name[0],
         lean=lean if typed.given(action, "--lean") else False,
         family=list(typed.option(action, "--family")) or None,
@@ -151,107 +154,65 @@ def _read(typed: Typed, action: FunctionType) -> _Arguments:
     )
 
 
+_SET = Option(
+    "--set", "the information set of this name in information.py", value="name"
+)
+
+# What a pass is made by, alone or once the dataset is there.
+_MAKING = (
+    _SET,
+    Option(
+        "--lean",
+        "the values of LEAN in parameters.py, or of LEAN_N with a number, in place of "
+        "the measurement's",
+        value="variant",
+        optional=True,
+    ),
+    Option("--family", "only these families or models", value="name", many=True),
+    Option("--replace", "replaces what is on disk"),
+    Option("--continue", "continues the pass on disk if it can and, if not, stops"),
+)
+
 _COMMAND = Command(
     "xai-epf",
     (
-        Subject(
-            commands.DOWNLOAD,
-            _download,
-            "downloads the data from ESIOS",
-            (Action("fetch"),),
-        ),
         Subject(
             commands.DATASET,
             _dataset,
             "creates the dataset from the downloaded files, checks it and makes the "
             "outlier study",
-            (Action("build"),),
-        ),
-        Subject(
-            commands.RUN,
-            _run,
-            "searches the hyperparameters, trains the models and describes the price "
-            "by the protocol of Trebbien et al. (2023)",
             (
-                Action(
-                    "train",
-                    options=(
-                        Option(
-                            "--set",
-                            "the information set of this name in information.py",
-                            value="name",
-                        ),
-                        Option(
-                            "--lean",
-                            "the values of LEAN in parameters.py, or of LEAN_N with a "
-                            "number, in place of the measurement's",
-                            value="variant",
-                            optional=True,
-                        ),
-                        Option(
-                            "--family",
-                            "only these families or models",
-                            value="name",
-                            many=True,
-                        ),
-                        Option("--replace", "replaces what is on disk"),
-                        Option(
-                            "--continue",
-                            "continues the pass on disk if it can and, if not, stops",
-                        ),
-                    ),
-                ),
+                Action("build"),
+                Action(commands.DOWNLOAD, "downloads the data from ESIOS", bare=False),
             ),
         ),
         Subject(
-            commands.FIGURES,
-            _figures,
-            "draws the figures again and writes the numbers of the pass on disk again",
+            "pass",
+            _pass,
+            "carries out the protocol of Trebbien et al. (2023) with one information "
+            "set: searches the hyperparameters, trains the models and describes the "
+            "price",
             (
+                Action("make", options=_MAKING),
                 Action(
-                    "draw",
+                    "--draw",
+                    "draws the figures and writes the tables of the pass on disk "
+                    "again, making no pass",
+                    bare=False,
                     options=(
-                        Option(
-                            "--set",
-                            "the information set of this name in information.py",
-                            value="name",
-                        ),
+                        _SET,
                         Option(
                             "--lean",
                             "the lean pass, in lean_output/, in place of the "
-                            "measurement's",
+                            "measurement",
                         ),
                     ),
                 ),
-            ),
-        ),
-        Subject(
-            commands.START,
-            _start,
-            f'runs "{commands.DOWNLOAD}", "{commands.DATASET}" and "{commands.RUN}", '
-            "in order",
-            (
                 Action(
-                    "chain",
-                    options=(
-                        Option(
-                            "--set",
-                            "the information set of this name in information.py",
-                            value="name",
-                        ),
-                        Option(
-                            "--lean",
-                            "the values of LEAN in parameters.py, or of LEAN_N with a "
-                            "number, in place of the measurement's",
-                            value="variant",
-                            optional=True,
-                        ),
-                        Option("--replace", "replaces what is on disk"),
-                        Option(
-                            "--continue",
-                            "continues the pass on disk if it can and, if not, stops",
-                        ),
-                    ),
+                    "--prepare",
+                    "downloads the data and creates the dataset, then makes the pass",
+                    bare=False,
+                    options=_MAKING,
                 ),
             ),
         ),

@@ -1,4 +1,4 @@
-"""Every family, in the order all is run, written and drawn in.
+"""Every family, in the order all is carried out, written and drawn in.
 
 Each by the name `--family` takes.
 """

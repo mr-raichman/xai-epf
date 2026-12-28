@@ -36,7 +36,7 @@ def files(door: Door, folder: Path, span: tuple[dt.date, dt.date]) -> list[Path]
     read as zeros of the anchor.
     """
     from xai_epf import Refusal
-    from xai_epf.commands import DOWNLOAD, typed
+    from xai_epf.commands import DATASET, DOWNLOAD, typed
     from xai_epf.paths import relative
     from xai_epf.wording import with_first
 
@@ -50,7 +50,7 @@ def files(door: Door, folder: Path, span: tuple[dt.date, dt.date]) -> list[Path]
             f"years missing in {where}",
             absent[0],
         )
-        raise Refusal(f'{said}; download with "{typed(DOWNLOAD)}"')
+        raise Refusal(f'{said}; download with "{typed(DATASET, DOWNLOAD)}"')
     return list(found.values())
 
 
