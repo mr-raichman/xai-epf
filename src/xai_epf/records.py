@@ -1,14 +1,27 @@
 """How a record is written: JSON, of plain values."""
 
 import json
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
 from xai_epf.door import Door
 
 
-def read(door: Door, path: Path) -> dict[str, Any]:
-    return json.loads(door.read_text(path))
+def read(door: Door, path: Path, kept: Mapping[str, type], mend: str) -> dict[str, Any]:
+    """Return a record, refused where it cannot be read, `mend` what to do about it.
+
+    `kept` is the type of each value it is of no use without, by its name.
+    """
+    from xai_epf import unreadable
+
+    with unreadable.refused(path, mend):
+        record = json.loads(door.read_text(path))
+        if not isinstance(record, dict) or not all(
+            isinstance(record.get(name), kind) for name, kind in kept.items()
+        ):
+            raise ValueError("another record")
+    return record
 
 
 def write(door: Door, path: Path, record: dict[str, Any]) -> None:

@@ -20,15 +20,14 @@ _KEY = "ESIOS_KEY"
 
 
 def key(door: Door) -> str:
-    from xai_epf import paths
+    from xai_epf import paths, unreadable
 
     file = paths.relative(paths.KEYS)
-    try:
+    if not door.exists(paths.KEYS):
+        raise Refusal(f"{file} does not exist; create it with the line {_KEY}=<key>")
+    mend = f"write it again as UTF-8 text, with the line {_KEY}=<key>"
+    with unreadable.refused(paths.KEYS, mend):
         lines = door.read_text(paths.KEYS).splitlines()
-    except FileNotFoundError:
-        raise Refusal(
-            f"{file} does not exist; create it with the line {_KEY}=<key>"
-        ) from None
     for line in lines:
         name, _, value = line.partition("=")
         if name.strip() == _KEY and value.strip():

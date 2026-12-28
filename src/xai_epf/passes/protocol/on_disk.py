@@ -176,7 +176,7 @@ def _outdated(
     record = files.record(lean, set_name, family, seed)
     if not door.exists(store):
         return None
-    study = optuna.loaded(store, family, seed)
+    study = optuna.loaded(door, store, family, seed)
     why = made_otherwise(study, making)
     if why is None:
         return None

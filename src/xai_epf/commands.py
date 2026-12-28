@@ -2,6 +2,7 @@
 
 DATASET = "dataset"
 DOWNLOAD = "--download"
+CONTINUE = "--continue"
 
 
 def typed(*names: str) -> str:

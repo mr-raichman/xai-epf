@@ -4,7 +4,8 @@ A file of NumPy arrays, `.npz`, each by its name. The forecast is written flat, 
 hour, and a table of decimals in `float32`.
 """
 
-from collections.abc import Mapping
+from collections.abc import Generator, Mapping
+from contextlib import contextmanager
 from io import BytesIO
 from pathlib import Path
 from typing import NamedTuple
@@ -154,28 +155,55 @@ def packed(model: FittedModel) -> bytes:
 
 def unpacked(content: bytes) -> FittedModel:
     """Return the fitted model that what a file of one holds gives."""
-    return _read(BytesIO(content))
+    with _arrays(content) as found:
+        return _read(found)
 
 
-def read(door: Door, path: Path) -> FittedModel:
-    from xai_epf import paths
+def read(door: Door, path: Path, *, explained: bool) -> FittedModel:
+    """Return the fitted model of a file, refused where it cannot be read.
 
-    held = _held(door, path)
-    try:
-        return _read(held)
-    except ValueError as error:
-        raise ValueError(f"{paths.relative(path)}: {error}") from error
+    One with no explanation is refused too where it is of a family that is `explained`.
+    """
+    with _stored(door, path) as found:
+        model = _read(found)
+        if explained and model.explanation is None:
+            raise ValueError("it holds no explanation")
+        return model
 
 
 def scores(door: Door, path: Path) -> dict[str, float]:
     """Return the scores alone of a fitted model, none of its other arrays made."""
-    with np.load(_held(door, path)) as found:
+    with _stored(door, path) as found:
         return _scores(found)
 
 
-def _held(door: Door, path: Path) -> BytesIO:
-    with door.open(path, "rb") as file:
-        return BytesIO(file.read())
+@contextmanager
+def _stored(door: Door, path: Path) -> Generator[Mapping[str, np.ndarray]]:
+    """Open the arrays of a file for the block, refused where they cannot be read."""
+    from xai_epf import unreadable
+    from xai_epf.commands import CONTINUE
+
+    mend = f"delete it and continue the pass with {CONTINUE}, which fits it again"
+    with unreadable.refused(path, mend):
+        with door.open(path, "rb") as file:
+            content = file.read()
+        with _arrays(content) as found:
+            yield found
+
+
+@contextmanager
+def _arrays(content: bytes) -> Generator[Mapping[str, np.ndarray]]:
+    """Open the arrays of what a file holds; a `ValueError` where it holds others."""
+    from zipfile import BadZipFile, is_zipfile
+
+    if not is_zipfile(BytesIO(content)):
+        raise ValueError("no file of arrays")
+    try:
+        with np.load(BytesIO(content)) as found:
+            yield found
+    # What the zip an `.npz` is raises of one that is damaged, by where the damage is.
+    except (BadZipFile, EOFError, KeyError, RuntimeError) as error:
+        raise ValueError("no fitted model") from error
 
 
 def _days(days: np.ndarray) -> np.ndarray:
@@ -190,17 +218,16 @@ def _narrowed(computed: ArrayLike) -> np.ndarray:
     return value
 
 
-def _read(file: BytesIO) -> FittedModel:
-    with np.load(file) as found:
-        return FittedModel(
-            rank=found["rank"].item(),
-            forecast=_forecast(found),
-            scores=_scores(found),
-            strayed=found["gap"].item(),
-            explanation=_explanation(found) if "days_explained" in found else None,
-            reference=found.get("reference"),
-            kept={},
-        )
+def _read(found: Mapping[str, np.ndarray]) -> FittedModel:
+    return FittedModel(
+        rank=found["rank"].item(),
+        forecast=_forecast(found),
+        scores=_scores(found),
+        strayed=found["gap"].item(),
+        explanation=_explanation(found) if "days_explained" in found else None,
+        reference=found.get("reference"),
+        kept={},
+    )
 
 
 def _scores(found: Mapping[str, np.ndarray]) -> dict[str, float]:

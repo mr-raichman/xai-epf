@@ -1,13 +1,20 @@
 """An indicator's downloaded files, one a year: those a span misses, those it reads."""
 
 import datetime as dt
+from contextlib import AbstractContextManager
 from pathlib import Path
 
+from xai_epf.commands import DATASET, DOWNLOAD, typed
+from xai_epf.dataset.esios.answer import Published
 from xai_epf.door import Door
 
 # Time after the last day that is read of a year, from which on its file is taken as
 # complete.
 _PUBLICATION_MARGIN = dt.timedelta(days=2)
+
+# What a person does about a file that is not there, or that cannot be read once
+# deleted: one that is there is not downloaded again.
+_MEND = f'download with "{typed(DATASET, DOWNLOAD)}"'
 
 
 def missing(
@@ -36,7 +43,6 @@ def files(door: Door, folder: Path, span: tuple[dt.date, dt.date]) -> list[Path]
     read as zeros of the anchor.
     """
     from xai_epf import Refusal
-    from xai_epf.commands import DATASET, DOWNLOAD, typed
     from xai_epf.paths import relative
     from xai_epf.wording import with_first
 
@@ -50,8 +56,28 @@ def files(door: Door, folder: Path, span: tuple[dt.date, dt.date]) -> list[Path]
             f"years missing in {where}",
             absent[0],
         )
-        raise Refusal(f'{said}; download with "{typed(DATASET, DOWNLOAD)}"')
+        raise Refusal(f"{said}; {_MEND}")
     return list(found.values())
+
+
+def content(door: Door, path: Path) -> bytes:
+    """Return what a downloaded file holds, refused where it cannot be read."""
+    with _refused(path), door.open(path, "rb") as file:
+        return file.read()
+
+
+def values(path: Path, content: bytes) -> list[Published]:
+    """Return the values in the content of a downloaded file, refused with none."""
+    from xai_epf.dataset.esios.answer import published
+
+    with _refused(path):
+        return published(content)
+
+
+def _refused(path: Path) -> AbstractContextManager[None]:
+    from xai_epf import unreadable
+
+    return unreadable.refused(path, f"delete it and {_MEND}")
 
 
 def _files(folder: Path, span: tuple[dt.date, dt.date]) -> dict[int, Path]:

@@ -199,7 +199,13 @@ def begun(
 
 
 def read(door: Door, path: Path) -> FamilyRecord:
-    return FamilyRecord(records.read(door, path))
+    from xai_epf.commands import CONTINUE
+
+    kept = {"configurations": dict, "seconds": dict}
+    mend = (
+        f"delete it and continue the pass with {CONTINUE}, which fits the family again"
+    )
+    return FamilyRecord(records.read(door, path, kept, mend))
 
 
 def _configuration(written: dict[str, Any]) -> Configuration:

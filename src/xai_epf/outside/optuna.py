@@ -59,11 +59,25 @@ def created(
     return Study(study)
 
 
-def loaded(store: Path, family: str, seed: int) -> "Study":
-    """Return the study of `family` on `seed` the file `store` must already hold."""
-    return Study(
-        optuna.load_study(study_name=_name(family, seed), storage=_storage(store))
-    )
+def loaded(door: Door, store: Path, family: str, seed: int) -> "Study":
+    """Return the study of `family` on `seed` the file `store` must already hold.
+
+    A file that cannot be read, or that holds no such study, is refused.
+    """
+    from xai_epf import unreadable
+
+    with unreadable.refused(store, "delete it, and the next pass searches again"):
+        # Optuna reads a page as it needs it, and a damaged one would fail a pass
+        # halfway.
+        if not door.is_whole_database(store):
+            raise ValueError("a damaged file")
+        try:
+            study = optuna.load_study(
+                study_name=_name(family, seed), storage=_storage(store)
+            )
+        except KeyError as error:
+            raise ValueError("no such study") from error
+    return Study(study)
 
 
 class _Grid(optuna.samplers.GridSampler):

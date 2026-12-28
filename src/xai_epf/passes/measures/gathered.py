@@ -112,12 +112,12 @@ def _of_model(
     record: FamilyRecord,
     at_the_hour: Collection[str],
 ) -> Gathered:
-    from xai_epf import paths
     from xai_epf.passes import fitted_model
     from xai_epf.passes.explanation import contributions
     from xai_epf.passes.measures.part_ii.model import counter_share, summary
 
-    model = fitted_model.read(door, path)
+    explained = record.interpreted or record.counter is not None
+    model = fitted_model.read(door, path, explained=explained)
     found = Gathered(
         scores={(seed, rank): model.scores},
         summaries={},
@@ -126,11 +126,9 @@ def _of_model(
         stabilities={},
         first=None,
     )
-    if not record.interpreted and record.counter is None:
-        return found
     explanation = model.explanation
-    if explanation is None:
-        raise ValueError(f"{paths.relative(path)}: it holds no explanation")
+    if not explained or explanation is None:
+        return found
     values = contributions(explanation.values)
     if record.counter is not None:
         share = counter_share(explanation.columns, values, record.counter)

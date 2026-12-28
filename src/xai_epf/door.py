@@ -10,9 +10,10 @@ changes.
 """
 
 import os
+import sqlite3
 import subprocess
 from collections.abc import Callable, Generator, Mapping, Sequence
-from contextlib import contextmanager, suppress
+from contextlib import closing, contextmanager, suppress
 from pathlib import Path
 from stat import S_ISDIR, S_ISLNK
 from typing import TYPE_CHECKING, BinaryIO, Literal, NoReturn
@@ -193,6 +194,13 @@ class Door:
         self.unlink(part)
         self._change(part, lambda at: _copied_database(at, _at(source)))
         self.replace(part, target)
+
+    def is_whole_database(self, path: Path) -> bool:
+        """Tell whether a file is a SQLite database with none of its pages damaged.
+
+        One that cannot be opened is an OSError.
+        """
+        return self._about("database", path, _whole_database)
 
     def replace(self, source: Path, target: Path) -> None:
         try:
@@ -525,14 +533,26 @@ def _sockets(folder: str, names: list[str]) -> list[str]:
 
 
 def _copied_database(at: Path, source: Path) -> None:
-    import sqlite3
-    from contextlib import closing
-
     with (
         closing(sqlite3.connect(source)) as origin,
         closing(sqlite3.connect(at)) as copy,
     ):
         origin.backup(copy)
+
+
+def _whole_database(at: Path) -> bool:
+    # SQLite's own error does not say why one cannot be opened
+    with at.open("rb"):
+        pass
+    with closing(sqlite3.connect(at)) as database:
+        try:
+            told = database.execute("PRAGMA integrity_check").fetchone()
+        except sqlite3.OperationalError:
+            # it says nothing of the file: another program has it locked
+            raise
+        except sqlite3.DatabaseError:
+            return False
+    return told == ("ok",)
 
 
 def _whole(at: Path, content: str | bytes) -> None:

@@ -1,6 +1,5 @@
 """What an answer of ESIOS holds: an indicator's values, as JSON."""
 
-import json
 from typing import TYPE_CHECKING, NamedTuple
 
 if TYPE_CHECKING:
@@ -18,18 +17,25 @@ class Published(NamedTuple):
 def is_answer(content: bytes) -> bool:
     """Say whether what ESIOS sent holds an indicator."""
     try:
-        return "indicator" in json.loads(content)
+        published(content)
     except ValueError:
         return False
+    return True
 
 
 def published(content: bytes) -> list[Published]:
+    """Return the values of an answer; a `ValueError` where it holds no indicator."""
+    import json
+
     # `datetime` and not `datetime_utc`, which mislabels the first 02:00 of the clock
     # change of October.
-    return [
-        Published(value["geo_name"], value["datetime"], value["value"])
-        for value in json.loads(content)["indicator"]["values"]
-    ]
+    try:
+        return [
+            Published(value["geo_name"], value["datetime"], value["value"])
+            for value in json.loads(content)["indicator"]["values"]
+        ]
+    except (KeyError, TypeError) as error:
+        raise ValueError("no indicator") from error
 
 
 def instants(values: list[Published]) -> "pd.DatetimeIndex":

@@ -8,7 +8,7 @@ import pandas as pd
 
 from xai_epf import Refusal
 from xai_epf.dataset.contents import Indicator
-from xai_epf.dataset.esios import answer
+from xai_epf.dataset.esios import files
 from xai_epf.dataset.esios.answer import Published
 from xai_epf.door import Door
 
@@ -22,18 +22,20 @@ def read(
     digest of each file read.
     """
     from xai_epf import paths
-    from xai_epf.dataset.esios.files import files
+    from xai_epf.dataset.esios.answer import instants
     from xai_epf.dataset.esios.hourly import hourly
 
     anchors = {indicator.anchor for indicator in asked.values()} - {None}
     anchored, frames, digests = {}, {}, {}
     for name, indicator in asked.items():
-        found, of_files = _published(door, files(door, paths.DOWNLOADS / name, span))
+        found, of_files = _published(
+            door, files.files(door, paths.DOWNLOADS / name, span)
+        )
         digests |= of_files
         try:
             values = _admissible(found, indicator.geography, only=indicator.only)
             if name in anchors:
-                anchored[name] = set(answer.instants(values))
+                anchored[name] = set(instants(values))
             frames[name] = hourly(
                 values, anchored[indicator.anchor] if indicator.anchor else None
             )
@@ -43,16 +45,15 @@ def read(
 
 
 def _published(
-    door: Door, files: Iterable[Path]
+    door: Door, downloaded: Iterable[Path]
 ) -> tuple[list[Published], dict[Path, str]]:
     """Return all that the downloaded files of an indicator hold, and their digests."""
     from xai_epf.fingerprint import fingerprint
 
     found, digests = [], {}
-    for path in files:
-        with door.open(path, "rb") as file:
-            content = file.read()
-        found += answer.published(content)
+    for path in downloaded:
+        content = files.content(door, path)
+        found += files.values(path, content)
         digests[path] = fingerprint([content])
     return found, digests
 

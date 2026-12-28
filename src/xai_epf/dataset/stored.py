@@ -106,8 +106,9 @@ def _current(door: Door) -> tuple[bytes, str]:
     each year that is not complete yet, so that one with no dataset made after it is
     refused too.
     """
-    from xai_epf import Refusal
+    from xai_epf import Refusal, unreadable
     from xai_epf.commands import DATASET, typed
+    from xai_epf.dataset.esios import files
     from xai_epf.wording import with_first
 
     again = f'recreate with "{typed(DATASET)}"'
@@ -116,30 +117,26 @@ def _current(door: Door) -> tuple[bytes, str]:
             f"no dataset in {paths.relative(paths.DATA)}/; create with "
             f'"{typed(DATASET)}"'
         )
-    record = records.read(door, _RECORD)
+    record = records.read(door, _RECORD, {"files": dict, "dataset": str}, again)
     changed = [
         name
         for name, digest in record["files"].items()
         if not door.is_file(paths.DOWNLOADS / name)
-        or fingerprint([_held(door, paths.DOWNLOADS / name)]) != digest
+        or fingerprint([files.content(door, paths.DOWNLOADS / name)]) != digest
     ]
     if changed:
-        files = with_first(
+        found = with_first(
             len(changed),
             "of the downloaded files it read has changed or is not there",
             "of the downloaded files it read have changed or are not there",
             paths.relative(paths.DOWNLOADS / changed[0]),
         )
-        raise Refusal(f"the dataset is stale: {files}; {again}")
-    content = _held(door, _DATASET)
+        raise Refusal(f"the dataset is stale: {found}; {again}")
+    with unreadable.refused(_DATASET, again), door.open(_DATASET, "rb") as file:
+        content = file.read()
     digest = fingerprint([content])
     if digest != record["dataset"]:
         raise Refusal(
             f"{paths.relative(_DATASET)} has changed since it was made; {again}"
         )
     return content, digest
-
-
-def _held(door: Door, path: Path) -> bytes:
-    with door.open(path, "rb") as file:
-        return file.read()
