@@ -16,7 +16,7 @@ from xai_epf.door import Door
 def read(
     door: Door, asked: dict[str, Indicator], span: tuple[dt.date, dt.date]
 ) -> tuple[dict[str, pd.DataFrame], dict[Path, str]]:
-    """Read each indicator `asked`, by the name of its folder, of the years of `span`.
+    """Read each indicator `asked`, by the name of its folder, on the days of `span`.
 
     An anchor must precede in `asked` the indicators anchored to it. It also returns the
     digest of each file read.
@@ -36,9 +36,10 @@ def read(
             values = _admissible(found, indicator.geography, only=indicator.only)
             if name in anchors:
                 anchored[name] = set(instants(values))
-            frames[name] = hourly(
+            frame = hourly(
                 values, anchored[indicator.anchor] if indicator.anchor else None
             )
+            frames[name] = _within(frame, span)
         except Refusal as refusal:
             raise Refusal(f"the indicator {name} has {refusal}") from None
     return frames, digests
@@ -78,3 +79,15 @@ def _admissible(
     if not values:
         raise Refusal("no value")
     return values
+
+
+def _within(frame: pd.DataFrame, span: tuple[dt.date, dt.date]) -> pd.DataFrame:
+    """Return the days of an indicator within `span`, and refuse it with none.
+
+    Its files, of whole years, can hold values of the days beside it alone.
+    """
+    first, last = span
+    found = frame.loc[pd.Timestamp(first) : pd.Timestamp(last)]
+    if found.empty:
+        raise Refusal(f"no value from {first} to {last}")
+    return found

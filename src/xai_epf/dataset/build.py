@@ -1,7 +1,5 @@
 """The dataset made from the downloaded files, checked, written and drawn."""
 
-import datetime as dt
-
 import pandas as pd
 
 from xai_epf.dataset import contents
@@ -13,7 +11,7 @@ def build(door: Door) -> None:
 
     span, summed, asked = contents.contents()
     frames, read = indicators.read(door, asked, span)
-    found = _series(frames, summed, span)
+    found = _series(frames, summed)
     content = stored.content(found)
     # Checked as the models will read it, and before it is written, so that a refused
     # dataset leaves the previous one as it was.
@@ -39,29 +37,26 @@ def _describe(door: Door, name: str, frame: pd.DataFrame) -> None:
 
 
 def _series(
-    frames: dict[str, pd.DataFrame],
-    summed: dict[str, list[int]],
-    span: tuple[dt.date, dt.date],
+    frames: dict[str, pd.DataFrame], summed: dict[str, list[int]]
 ) -> dict[str, pd.DataFrame]:
-    """Return each series in days by hours, within `span`.
+    """Return each series in days by hours.
 
     `frames` are the indicators, by the name of their folder, and `summed` the numbers
     of those each series sums.
     """
     return {
-        name: _summed([frames[contents.folder(name, number)] for number in ids], span)
+        name: _summed([frames[contents.folder(name, number)] for number in ids])
         for name, ids in summed.items()
     }
 
 
-def _summed(parts: list[pd.DataFrame], span: tuple[dt.date, dt.date]) -> pd.DataFrame:
+def _summed(parts: list[pd.DataFrame]) -> pd.DataFrame:
     """Return the sum of the indicators of a series, `parts`, in days by hours.
 
-    It goes from its first day within `span` to the last without any day missing: a day
-    that none of its indicators published, like that of the blackout, is left empty.
+    It goes from its first day to the last without any day missing: a day that none of
+    its indicators published, like that of the blackout, is left empty.
     """
     total = sum(parts[1:], parts[0])
-    total = total.loc[pd.Timestamp(span[0]) : pd.Timestamp(span[1])]
     return total.reindex(
         pd.date_range(total.index[0], total.index[-1], freq="D", name="day")
     )
