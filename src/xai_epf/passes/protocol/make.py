@@ -102,6 +102,12 @@ def make(
     if place is None:
         return False
     where = place.where
+    if set(planned.chosen) <= set(place.holds.complete):
+        terminal.tell(
+            "Nothing is left to do: every chosen family of the pass "
+            f"{where.name} is complete"
+        )
+        return True
     told = deleted_days.told(deleted) + [
         f"{family}: not fitted, without {', '.join(absent)}"
         for family, absent in lacking.items()
@@ -118,7 +124,6 @@ def make(
         now,
         set_name,
     )
-    continued = door.exists(where)
     matrix_files.write(door, daily, hourly, built.actual, built.reference, where)
     work = Work(
         door,
@@ -133,7 +138,7 @@ def make(
         search,
         place.holds.records,
         place.holds.files,
-        continued=continued,
+        continued=place.continued,
     )
     bugs = pool.done(
         door,

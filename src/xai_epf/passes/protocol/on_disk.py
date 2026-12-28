@@ -227,15 +227,12 @@ def refuse_studies(door: Door, found: list[Standing], *, waited: bool) -> None:
 
 
 def continuable(
-    passes: Mapping[Path, Held],
-    lean: Lean,
-    chosen: Collection[str],
-    fingerprints: Mapping[str, str],
+    passes: Mapping[Path, Held], lean: Lean, fingerprints: Mapping[str, str]
 ) -> tuple[Path | None, bool]:
     if not passes:
         return None, False
     last, holds = list(passes.items())[-1]
     records = holds.records.values()
-    if set(chosen) <= set(holds.complete) or _otherwise(records, lean, fingerprints):
+    if _otherwise(records, lean, fingerprints):
         return None, False
     return last, _of_other_code(records, fingerprints)

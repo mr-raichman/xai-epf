@@ -14,6 +14,7 @@ from xai_epf.passes.protocol import on_disk
 class Place(NamedTuple):
     where: Path
     holds: Held
+    continued: bool
 
 
 def where(
@@ -29,6 +30,7 @@ def where(
     """Return `None` where the person says no.
 
     `answer` is the option typed, `replace` or `continue`, and `None` to ask the person.
+    With `continue`, a pass whose `chosen` families are complete is returned too.
     """
     from xai_epf.passes import held
 
@@ -46,15 +48,18 @@ def where(
         return _new(lean, set_name)
     if waited:
         passes = on_disk.read(door, lean, set_name)
-    last, of_other_code = on_disk.continuable(passes, lean, chosen, fingerprints)
+    last, of_other_code = on_disk.continuable(passes, lean, fingerprints)
     if last is None:
         return None
+    if set(chosen) <= set(passes[last].complete):
+        return None if waited else Place(last, passes[last], continued=True)
     on_disk.refuse_studies(door, found, waited=waited)
     code = " with different code" if of_other_code else ""
     question = f"Continue the pass {last.name}{code}?"
     if not _agreed(door, question, answer, "continue"):
         return None
-    return Place(last, held.read(door, last) if waited else passes[last])
+    holds = held.read(door, last) if waited else passes[last]
+    return Place(last, holds, continued=True)
 
 
 def _new(lean: Lean, set_name: str) -> Place:
@@ -63,7 +68,7 @@ def _new(lean: Lean, set_name: str) -> Place:
     from xai_epf.passes import folder
 
     where = folder.new(lean, set_name, dt.datetime.now().astimezone())
-    return Place(where, Held({}, {}, []))
+    return Place(where, Held({}, {}, []), continued=False)
 
 
 def _agreed(door: Door, question: str, answer: str | None, agreeing: str) -> bool:
