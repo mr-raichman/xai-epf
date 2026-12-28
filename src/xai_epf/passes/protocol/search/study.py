@@ -115,7 +115,6 @@ def opened(
     making: Making,
 ) -> "Study":
     """Ask again, of a `grid`, the point of each trial that failed without diverging."""
-    from xai_epf import Refusal, paths
     from xai_epf.outside import optuna
 
     study = optuna.created(door, store, family, seed, grid)
@@ -125,10 +124,23 @@ def opened(
             study.keep(name, value)
     why = made_otherwise(study, making)
     if why is not None:
-        raise Refusal(f"the study was made {why}; delete {paths.relative(store)}")
+        refuse({store: why})
     if grid is not None:
         study.requeue()
     return study
+
+
+def refuse(made: Mapping[Path, str]) -> None:
+    """`made` is how each study made otherwise was, by its file."""
+    from xai_epf import Refusal, paths
+
+    if not made:
+        return
+    if len(made) == 1:
+        [(store, why)] = made.items()
+        raise Refusal(f"the study was made {why}; delete {paths.relative(store)}")
+    each = ", ".join(f"{paths.relative(store)} ({why})" for store, why in made.items())
+    raise Refusal(f"{len(made)} studies were made otherwise; delete {each}")
 
 
 def told(trial: "Trial", result: Tried, fingerprints: dict[str, str]) -> bool:

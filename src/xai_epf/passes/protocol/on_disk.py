@@ -21,12 +21,14 @@ from xai_epf.passes.protocol.search.study import Making
 class Standing(NamedTuple):
     """`paths` are a folder with all it holds, where `whole`, or files.
 
-    `line` may be of several: a pass that can go on has one a family.
+    `line` may be of several: a pass that can go on has one a family. `made` says how a
+    study was made otherwise, and is `None` of all that is no study.
     """
 
     paths: list[Path]
     whole: bool
     line: str
+    made: str | None = None
 
 
 def read(door: Door, lean: Lean, set_name: str) -> dict[Path, Held]:
@@ -184,6 +186,7 @@ def _outdated(
         [store, *([record] if door.exists(record) else [])],
         whole=False,
         line=f"{paths.relative(store)}: {trials}, made {why}",
+        made=why,
     )
 
 
@@ -205,6 +208,22 @@ def delete(door: Door, found: list[Standing], lean: Lean, set_name: str) -> None
             door.unlink(path)
         elif door.exists(path):
             door.rmtree(path)
+
+
+def refuse_studies(door: Door, found: list[Standing], *, waited: bool) -> None:
+    """Refuse to go on over studies made otherwise.
+
+    `waited` is whether a person was waited for, who may have deleted some meanwhile.
+    """
+    from xai_epf.passes.protocol.search.study import refuse
+
+    refuse(
+        {
+            one.paths[0]: one.made
+            for one in found
+            if one.made is not None and (not waited or door.exists(one.paths[0]))
+        }
+    )
 
 
 def continuable(

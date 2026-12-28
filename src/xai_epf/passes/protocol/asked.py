@@ -49,6 +49,7 @@ def where(
     last, of_other_code = on_disk.continuable(passes, lean, chosen, fingerprints)
     if last is None:
         return None
+    on_disk.refuse_studies(door, found, waited=waited)
     code = " with different code" if of_other_code else ""
     question = f"Continue the pass {last.name}{code}?"
     if not _agreed(door, question, answer, "continue"):
