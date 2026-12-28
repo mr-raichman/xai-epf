@@ -9,12 +9,7 @@ from xai_epf.door import Door
 
 
 def download(door: Door) -> None:
-    """Download what each indicator still lacks.
-
-    Where nothing is missing, neither the key is read nor ESIOS asked. A file that ESIOS
-    refuses does not stop the others: it is told, and the refusal at the end counts
-    them all.
-    """
+    """With nothing missing, no key is asked for; a file refused stops no other."""
     from xai_epf import Refusal
     from xai_epf.dataset.contents import contents
     from xai_epf.dataset.esios.files import missing
@@ -49,10 +44,7 @@ def _refused(
     aggregation: str,
     queries: list[tuple[dt.date, dt.date, Path]],
 ) -> list[Path]:
-    """Return the files ESIOS refused of what an indicator, `name`, still lacks.
-
-    The others are downloaded, and each one refused is told, and how many were not.
-    """
+    """Download what `queries` ask, and tell and return the files that ESIOS refused."""
     refused = service.fetched(door, key, number, aggregation, queries)
     for path, status in refused:
         terminal.tell_error(f"could not download {paths.relative(path)}: HTTP {status}")

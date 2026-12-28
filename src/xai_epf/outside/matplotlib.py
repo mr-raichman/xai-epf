@@ -25,12 +25,12 @@ if TYPE_CHECKING:
     from matplotlib.figure import Figure
 
 _PATTERNS = {"solid": "-", "dashed": "--"}
-# The place of what is drawn `on_top`: over lines and points, which take the ones below.
+# Over Matplotlib's own place of points, 1, and of lines, 2.
 _ON_TOP = 3
 
 
 def _given(**words: object) -> dict[str, Any]:
-    """Return `words` without those that are `None`, which a mark leaves to the look."""
+    """Leave to the look each word that is `None`."""
     return {name: value for name, value in words.items() if value is not None}
 
 
@@ -39,7 +39,6 @@ def _pattern(name: str | None) -> str | None:
 
 
 def set_look() -> None:
-    """Set the look of every figure drawn from now on, the values of `style`."""
     from xai_epf.look import style
 
     _make_scale(style.COUNT_SCALE, _sampled(*style.COUNT_SAMPLED))
@@ -104,18 +103,11 @@ def set_look() -> None:
 
 
 def _sampled(name: str, start: float, stop: float, steps: int) -> np.ndarray:
-    """Return `steps` colours of the scale `name`, from `start` to `stop`.
-
-    The two are positions in the scale, from 0 to 1.
-    """
+    """`start` and `stop` are positions in the scale, from 0 to 1."""
     return mpl.colormaps[name](np.linspace(start, stop, steps))
 
 
 def _make_scale(name: str, colours: np.ndarray | Sequence[Colour]) -> None:
-    """Make the scale of `colours`, from the first to the last, which a mark names.
-
-    One already made with the same name stays as it is.
-    """
     from matplotlib.colors import LinearSegmentedColormap
 
     if name not in mpl.colormaps:
@@ -131,11 +123,9 @@ def drawing(
     shared_x: bool,
     shared_y: bool,
 ) -> "Drawing":
-    """Return a drawing whose `size` is its width and its height, in inches.
+    """`size` is the width and the height, in inches.
 
-    The panels after the first `count` are hidden. Each panel has the same range on the
-    horizontal axis if `shared_x`, and on the vertical if `shared_y`, and the numbers
-    of a shared axis are left only to the bottom row, or the first column.
+    The numbers of a shared axis are left only to the bottom row, or the first column.
     """
     # Not `pyplot`, which keeps each figure until it is closed and may open a window.
     from matplotlib.figure import Figure
@@ -181,11 +171,6 @@ class Drawing:
         self._figure.supylabel(text, fontsize=size)
 
     def label_once(self, xlabel: str | None, ylabel: str | None, size: float) -> None:
-        """Write the title of each axis that panels share once, `size` points high.
-
-        The one of each panel is erased. A panel with no visible one under it keeps its
-        numbers, which a shared axis leaves only to the bottom row.
-        """
         import itertools
 
         grid = self._grid
@@ -198,6 +183,7 @@ class Drawing:
             self.xlabel(xlabel, size)
         if ylabel is not None:
             self.ylabel(ylabel, size)
+        # A shared axis leaves its numbers only to the bottom row, hidden panels or not.
         lowest = [
             [axes for axes in column if axes.get_visible()][-1:] for column in grid.T
         ]
@@ -214,12 +200,9 @@ class Drawing:
         outline: float,
         colour: Colour,
     ) -> None:
-        """Add the colour bar of the marks drawn in the panel `source`, beside `over`.
+        """Explain the last points or cells drawn in `source`.
 
-        `over` is a panel or a list of them. The bar has `label`, `size` points high,
-        as are its numbers, is `aspect` times longer than wide, and has an `outline` of
-        that width, in `colour`. The marks are those of the last `points` or `density`
-        of `source`.
+        `aspect` is the bar's length over its thickness; `outline`, its border's width.
         """
         axes = [
             self._grid.flat[self.panels.index(one)]
@@ -234,7 +217,6 @@ class Drawing:
         bar.outline.set_edgecolor(colour)
 
     def legend(self, entries: list[tuple[Colour, str]], columns: int) -> None:
-        """Add over the panels a legend of `entries`, `(colour, text)`."""
         from matplotlib.patches import Patch
 
         self._figure.legend(
@@ -244,15 +226,11 @@ class Drawing:
         )
 
     def svg(self, written: Callable[[str], str]) -> bytes:
-        """Return the drawing as an SVG file holds it.
-
-        The numbers of the axes of numbers are written as `written` does, as are those
-        of a colour bar; an axis of dates or of names has its own format.
-        """
         import io
 
         every = self._figure.axes
         for axis in [axes.xaxis for axes in every] + [axes.yaxis for axes in every]:
+            # An axis of dates, of names or of logarithms has a formatter of its own.
             if type(axis.get_major_formatter()) is ScalarFormatter:
                 axis.set_major_formatter(_Numbers(written))
         file = io.BytesIO()
@@ -278,11 +256,7 @@ class Panel:
         *,
         as_image: bool | None = None,
     ) -> None:
-        """Draw the line through the points `x`, `y`.
-
-        What is not given is the look's. With `dots`, a size, each point has a dot of
-        it. With `as_image`, it is saved as an image and no more strokes.
-        """
+        """With `dots`, a size, each point has one; what is not given is the look's."""
         look = _given(
             color=colour,
             linewidth=width,
@@ -304,7 +278,7 @@ class Panel:
         size: float,
         opacity: float,
     ) -> None:
-        """Draw the dots a line through the points `x`, `y` would have, and no line."""
+        """Draw the dots that a line through the points would have, and no line."""
         self._axes.plot(x, y, "o", color=colour, markersize=size, alpha=opacity)
 
     def points(
@@ -321,13 +295,9 @@ class Panel:
         on_top: bool,
         as_image: bool | None = None,
     ) -> None:
-        """Draw the points `x`, `y`, which `colorbar` of the drawing may explain.
+        """`size` is a diameter, and a `bordered` point has a border as wide as a line.
 
-        They are of one `colour`, or painted by their `by_value`, a number each, on the
-        scale of the look named `scale`. The `size` is the diameter
-        of each, in points; a `bordered` one has a border as wide as a line. With
-        `on_top`, they are over the lines drawn in the panel. What is not given is the
-        look's.
+        `scale` names one of the look's, and what is not given is the look's.
         """
         look = _given(
             color=colour,
@@ -361,11 +331,7 @@ class Panel:
         least: float,
         most: float,
     ) -> None:
-        """Draw how many points `x`, `y` fall in each cell, which `colorbar` explains.
-
-        The cells are between `edges` on each axis. One with fewer than `least` is left
-        empty, and the scale of colour goes from `least` to `most`, as an image.
-        """
+        """Leave empty a cell of fewer than `least` points; `edges` are of both axes."""
         self._images[self._place] = self._axes.hist2d(
             x,
             y,
@@ -377,13 +343,11 @@ class Panel:
         )[3]
 
     def vertical(self, x: float, colour: Colour, width: float, pattern: str) -> None:
-        """Draw a line across the panel at `x`."""
         self._axes.axvline(
             x, color=colour, linewidth=width, linestyle=_pattern(pattern)
         )
 
     def horizontal(self, y: float, colour: Colour, width: float, pattern: str) -> None:
-        """Draw a line across the panel at `y`."""
         self._axes.axhline(
             y, color=colour, linewidth=width, linestyle=_pattern(pattern)
         )
@@ -397,7 +361,6 @@ class Panel:
         *,
         bordered: bool,
     ) -> None:
-        """Draw a band across the panel, from `low` to `high`."""
         look = _given(color=colour, alpha=opacity, linewidth=None if bordered else 0)
         self._axes.axhspan(low, high, **look)
 
@@ -413,7 +376,7 @@ class Panel:
         *,
         as_image: bool | None = None,
     ) -> None:
-        """Draw each of `lines`, each its points, all as one mark."""
+        """Each line is its points, `(points, 2)`."""
         from matplotlib.collections import LineCollection
 
         look = _given(linewidth=width, alpha=opacity, rasterized=as_image)
@@ -445,14 +408,10 @@ class Panel:
         labels: list[str] | None = None,
         turned: float | None = None,
     ) -> None:
-        """Put numbers on the horizontal axis at `positions`, as `labels` if given.
-
-        With `turned`, in degrees, they are written at that angle.
-        """
+        """Turn the labels by `turned`, in degrees."""
         self._axes.set_xticks(positions, labels, **_given(rotation=turned))
 
     def yticks(self, positions: ArrayLike, labels: list[str] | None = None) -> None:
-        """Put numbers on the vertical axis at `positions`, as `labels` if given."""
         self._axes.set_yticks(positions, labels)
 
     def xlimits(self, low: "float | dt.datetime", high: "float | dt.datetime") -> None:
@@ -462,8 +421,5 @@ class Panel:
         self._axes.set_ylim(low, high)
 
     def logarithmic(self, linear_up_to: float) -> None:
-        """Scale the vertical axis as the logarithm of a number above `linear_up_to`.
-
-        Up to it, and its opposite, the scale is linear.
-        """
+        """Up to `linear_up_to`, and its opposite, the scale is linear."""
         self._axes.set_yscale("symlog", linthresh=linear_up_to)

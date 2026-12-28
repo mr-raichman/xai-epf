@@ -15,16 +15,12 @@ if TYPE_CHECKING:
     from xai_epf.passes.protocol.matrices import Matrices
     from xai_epf.passes.protocol.search.study import Making
 
-# The values a pass reads from its lean variant, the only ones one can change; the rest
-# are imported where they are used.
+# The only values a lean variant can change; the rest are imported where they are used.
 _READ = ("SEEDS", "TRIALS", "BEST", "EXPLAINED_DAYS")
 
 
 class Wanted(NamedTuple):
-    """What a pass is asked to be: its `values` are its lean variant's among the rest.
-
-    `families` are those it is of, in the order of all of them.
-    """
+    """`values` are all the declared ones, with those the lean variant changes."""
 
     information_set: Resolved
     lean: Lean
@@ -33,10 +29,7 @@ class Wanted(NamedTuple):
 
 
 def wanted(set_name: str, lean: Lean, named: list[str] | None) -> Wanted:
-    """Return what is asked of a pass by its names, one that is none refused.
-
-    `named` are the families and the models it is of, `None` of every one.
-    """
+    """`named` are families and models, `None` for every family."""
     import xai_epf.lean
     from xai_epf.information_sets import resolved
     from xai_epf.passes.models import families
@@ -53,14 +46,10 @@ def make(
     families: list[str],
     answer: str | None,
 ) -> bool:
-    """Make a pass, and say whether it was made: not where the person said no.
+    """Return false where the person says no to what is asked.
 
-    It is handed what is `wanted` of it, and the option typed that answers what is asked
-    of what stands on disk, `None` where the person is asked.
-
-    What cannot be done is refused before anything of the pass is written. A seed that
-    fails stops no other, and the pass then ends with the first bug that failed one, or
-    with a refusal: gone on with, it does what is missing alone.
+    A seed that fails stops no other: the pass then ends with the first bug that failed
+    one, or with a refusal, and gone on with it does what is missing alone.
     """
     from xai_epf import terminal
     from xai_epf.dataset import stored
@@ -166,10 +155,7 @@ def make(
 def _makings(
     searched: Collection[str], seeds: Sequence[int], built: "Matrices", matrices: str
 ) -> dict[tuple[str, int], "Making"]:
-    """Return what the study of each family searched is made on at each seed.
-
-    `matrices` is the fingerprint of those `built`.
-    """
+    """`matrices` is the fingerprint of those `built`."""
     from xai_epf.passes.models.families import FAMILIES
     from xai_epf.passes.protocol.search.study import making
 
@@ -193,11 +179,6 @@ def _unfinished(
     bugs: list[BaseException],
     undone: list[str],
 ) -> BaseException:
-    """Return what a pass that is not finished ends with.
-
-    `failed` are its seeds that failed, by the `bugs` or by refusals, and `undone` its
-    families that are not complete.
-    """
     from xai_epf import paths, wording
 
     if not failed:

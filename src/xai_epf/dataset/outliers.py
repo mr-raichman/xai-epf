@@ -10,14 +10,7 @@ from xai_epf.door import Door
 
 
 def report(door: Door, name: str, frame: pd.DataFrame) -> tuple[np.ndarray, np.ndarray]:
-    """Score each value of a series against its neighbours and save the highest.
-
-    Of each neighbourhood, the adjacent hours of the chronological series, `hours`, and
-    the same hour of the surrounding days, `days`, it saves the highest scores in
-    `outliers_<series>.csv`, in the folder of the series, each with the value and the
-    median and the MAD of its window. It returns all the scores of each neighbourhood,
-    in days by hours.
-    """
+    """Save the highest scores, and return all: those among hours, then among days."""
     from xai_epf import paths
     from xai_epf.dataset.parameters import DAY_HALF_WIDTH, HOUR_HALF_WIDTH
     from xai_epf.dataset.stored import written_hours
@@ -64,10 +57,7 @@ def report(door: Door, name: str, frame: pd.DataFrame) -> tuple[np.ndarray, np.n
 
 
 def highest(scores: np.ndarray) -> np.ndarray:
-    """Return the positions of the highest scores that are kept, without the NaN.
-
-    They are positions of `scores` flattened, from the lowest score to the highest.
-    """
+    """Return positions in `scores` flattened, from the lowest score up, with no NaN."""
     from xai_epf.dataset.parameters import HIGHEST
 
     flat = scores.ravel()
@@ -78,11 +68,7 @@ def highest(scores: np.ndarray) -> np.ndarray:
 def _window_median_mad(
     values: np.ndarray, half_width: int
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Return the median and the MAD of the window centred on each value.
-
-    The window has `half_width` values on each side, and the ends, without a complete
-    window, are NaN.
-    """
+    """Leave as NaN the ends, which have no complete window."""
     from numpy.lib.stride_tricks import sliding_window_view
 
     values = np.asarray(values, dtype=float)
@@ -96,10 +82,7 @@ def _window_median_mad(
 def _hampel_score(
     values: np.ndarray, median: np.ndarray, mad: np.ndarray
 ) -> np.ndarray:
-    """Return the distance of each value to the median of its window, in MADs.
-
-    A window of zero MAD scores 0, and the ends without a complete window, NaN.
-    """
+    """In MADs; a window of zero MAD scores 0, and an end with no complete one, NaN."""
     distance = np.abs(np.asarray(values, dtype=float) - median)
     score = np.divide(distance, mad, out=np.zeros_like(distance), where=mad > 0)
     score[np.isnan(median)] = np.nan

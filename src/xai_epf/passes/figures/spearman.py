@@ -10,23 +10,20 @@ from xai_epf.look.style import Colour
 if TYPE_CHECKING:
     from xai_epf.outside.matplotlib import Drawing
 
-# The height of the figure, in mm.
+# In mm.
 _HEIGHT = 70
 
 
 def drawing(
     secondary: pd.DataFrame, pairs: dict[str, np.ndarray], colours: dict[str, Colour]
 ) -> "Drawing":
-    """Return a violin per family of `pairs`, the correlation of each two of its models.
-
-    Their mean is in a line. Correlations all equal make no violin, only the line.
-    """
     from xai_epf.look import figure, style
     from xai_epf.passes.figures.labels import of_families
     from xai_epf.passes.measures import table
 
     drawing = figure.canvas(1, 1, _HEIGHT, shared_y=False)
     (panel,) = drawing.panels
+    # Correlations all equal make no violin.
     spread = {
         position: family
         for position, (family, found) in enumerate(pairs.items())

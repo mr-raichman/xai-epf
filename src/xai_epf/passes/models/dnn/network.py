@@ -18,10 +18,10 @@ if TYPE_CHECKING:
 
 
 class NetworkFit(NamedTuple):
-    """The epoch it keeps, counted from 1, and what was asked of it.
+    """`epoch` is the one it keeps, counted from 1.
 
-    Of each rows asked, the loss, the prediction and the attribution, the contributions
-    and the base, each in the order asked.
+    The rest is what was asked of it, in the order asked, an attribution the
+    contributions and the base.
     """
 
     epoch: int
@@ -31,7 +31,6 @@ class NetworkFit(NamedTuple):
 
 
 def inputs(X: pd.DataFrame) -> pd.DataFrame:
-    """Return the network's inputs, `X` with `DAY_OF_WEEK` for the seven dummies."""
     from xai_epf.columns import DAY_OF_WEEK, DAY_OF_WEEK_COLUMNS
 
     found = X.drop(columns=DAY_OF_WEEK_COLUMNS).astype(float)
@@ -45,10 +44,6 @@ def inputs(X: pd.DataFrame) -> pd.DataFrame:
 
 
 def stopped(epoch: int, batch: int) -> Stop:
-    """Return why a fit at a batch of `batch` days that keeps `epoch` stops.
-
-    By the ceiling where, with the patience of its batch, it would pass it.
-    """
     made = epoch + _patience_at(batch)
     if made > EPOCHS:
         return Stop("ceiling", EPOCHS, "epoch", epoch)
@@ -56,11 +51,7 @@ def stopped(epoch: int, batch: int) -> Stop:
 
 
 def _patience_at(batch: int) -> int:
-    """Return the patience of the early stopping in epochs at a batch of `batch` days.
-
-    They are the epochs that make as many updates of the weights as `PATIENCE_EPOCHS`
-    epochs at `PATIENCE_BATCH`.
-    """
+    """Epochs with as many updates of the weights as the patience at its own batch."""
     from xai_epf.passes.models.dnn.hyperparameters import (
         PATIENCE_BATCH,
         PATIENCE_EPOCHS,
@@ -78,14 +69,10 @@ def fit_rows(
     predicting: Sequence[pd.DataFrame],
     explaining: Sequence[tuple[pd.DataFrame, pd.DataFrame]],
 ) -> NetworkFit:
-    """Fit a network of `numbers`, stopping early on `validation`, and have it say.
+    """Each pair of `explaining` is `(background, X)`.
 
-    It keeps the best epoch's weights. Every random number of the fit comes from the
-    partition's `seed`. It says the loss of each rows of `scoring`, the mean absolute
-    error; the prediction of each `X` of `predicting`, `(rows, 24)`; and of each pair
-    `(background, X)` of `explaining`, the attribution of the prediction of `X`, its
-    base the mean of that of `background`. `MemoryError` is raised where the machine has
-    no memory left for it.
+    The base of the attribution of `X` is the mean prediction of `background`. A
+    prediction is `(rows, 24)`.
     """
     import os
 
@@ -99,6 +86,7 @@ def fit_rows(
     from xai_epf.seeds import seeded
 
     values, targets = _arrays(training)
+    # Another label would fit another network.
     keras.utils.set_random_seed(seeded("fit", seed))
     try:
         model = _network(
@@ -138,7 +126,6 @@ def fit_rows(
 
 
 def _arrays(rows: Rows) -> tuple[np.ndarray, np.ndarray]:
-    """Return the network's inputs of some rows, and what is predicted, as arrays."""
     return inputs(rows.X).to_numpy(), rows.y.to_numpy(dtype=float)
 
 
@@ -149,10 +136,6 @@ def _network(
     activations: Sequence[str],
     learning_rate: float,
 ) -> "keras.Model":
-    """Return the network compiled, of `columns` inputs and `outputs` outputs.
-
-    It has a layer of `hidden[i]` neurons with `activations[i]` for each hidden one.
-    """
     import keras
 
     entry = keras.Input(shape=(columns,))
@@ -170,7 +153,6 @@ def _network(
 
 
 def _out_of_memory(error: Exception) -> bool:
-    """Say whether `error` is that of memory TensorFlow asked for and could not have."""
     import tensorflow as tf
 
     return isinstance(error, tf.errors.ResourceExhaustedError)

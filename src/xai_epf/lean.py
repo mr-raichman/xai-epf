@@ -5,7 +5,6 @@ from typing import Any, Literal
 
 from xai_epf import Refusal, parameters
 
-# What the name of every variant opens with; a number may follow.
 _PREFIX = "LEAN"
 
 # Which kind a pass or a search is: the name of its lean variant, or false of a
@@ -14,7 +13,6 @@ type Lean = str | Literal[False]
 
 
 def flag(variant: str) -> str:
-    """Return what is typed to choose a lean variant: `--lean 1` for `LEAN_1`."""
     return f"--lean {_number(variant)}".strip()
 
 
@@ -23,7 +21,6 @@ def _number(variant: str) -> str:
 
 
 def variant(number: str = "") -> str:
-    """Return the name of the lean variant a number chooses, `LEAN` with none."""
     if not number:
         return _PREFIX
     if not number.isdigit():
@@ -32,7 +29,6 @@ def variant(number: str = "") -> str:
 
 
 def meanings() -> dict[str, str]:
-    """Return the values each variant gives, by its number, empty for that with none."""
     return {
         _number(name): ", ".join(f"{value} {given}" for value, given in values.items())
         for name, values in _variants().items()
@@ -40,10 +36,10 @@ def meanings() -> dict[str, str]:
 
 
 def chosen(lean: Lean, read: Sequence[str]) -> dict[str, Any]:
-    """Return each value declared, by its name, those of the lean variant `lean`.
+    """`read` are the names whoever asks reads.
 
-    `read` are the names whoever asks reads of them. A variant that changes another is
-    refused: it would change nothing, and the record of the pass would say it changed.
+    A variant that changes another is refused: it would change nothing, and the record
+    of the pass would say it changed.
     """
     declared = {
         name: value

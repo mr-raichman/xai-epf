@@ -1,7 +1,4 @@
-"""How the elastic net is searched: what a trial draws, and its score.
-
-On the grid of Uniejewski et al. (2016).
-"""
+"""How the elastic net is searched: what a trial draws, and its score."""
 
 import math
 from typing import TYPE_CHECKING, Any
@@ -13,6 +10,7 @@ from xai_epf.passes.models.family import Rows, Searcher, Tried
 if TYPE_CHECKING:
     from xai_epf.outside.optuna import Trial
 
+# The study keeps each by its name.
 _GRID = {"mixing": MIXINGS, "step": tuple(range(STEPS))}
 
 
@@ -21,11 +19,6 @@ def _drawn(trial: "Trial") -> dict[str, Any]:
 
 
 def _penalty(hours: regression.Prepared, mixing: float, step: int) -> float:
-    """Return the penalty of a step of a mixing, on the fitting rows of `hours`.
-
-    The steps go down from the penalty that leaves all the coefficients of the 24 hours
-    at zero, in a geometric series.
-    """
     import numpy as np
 
     largest = regression.largest_penalty(hours, mixing)
@@ -42,6 +35,7 @@ def _tried(
     model = regression.fit_rows(hours, penalty, mixing)
     return Tried(
         {"penalty": penalty, "mixing": mixing},
+        # An array less a Series: pandas takes the mean, and NumPy's last digit differs.
         mae(validation.y.to_numpy() - regression.predict_rows(model, validation.X)),
         {"iterations": regression.iterations(model)},
     )

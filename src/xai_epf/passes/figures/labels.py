@@ -30,22 +30,15 @@ def of_families(families: Iterable[str]) -> list[str]:
 
 
 def title(panels: "Iterable[Panel]", families: Iterable[str]) -> None:
-    """Give each panel the title of the family it shows, one a family from the first."""
     for panel, label in zip(panels, of_families(families), strict=False):
         panel.title(label)
 
 
 def with_unit(family: str, unit: str) -> str:
-    """Return the title of a family's panel where each panel is in a unit of its own."""
     return f"{FAMILY_LABELS[family]}, en {unit}"
 
 
 def of_groups(groups: Mapping[str, Group]) -> dict[str, tuple[str, str]]:
-    """Return the label and the unit of every group of columns, by the group's name.
-
-    `groups` are those that come from a series. The label of one at a lag is followed
-    by the day, `, D-1`.
-    """
     from xai_epf.information import SERIES
     from xai_epf.information_sets import kind_of
 

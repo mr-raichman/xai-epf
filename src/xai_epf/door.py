@@ -73,7 +73,7 @@ class Door:
         return self._about("changed", path, lambda at: at.lstat().st_ctime_ns)
 
     def modified(self, path: Path) -> float:
-        """Return when what a file holds was written, in seconds since the epoch."""
+        """When what a file holds was written, in seconds since the epoch."""
         return self._about("modified", path, lambda at: at.stat().st_mtime)
 
     def which(self, program: str) -> str | None:
@@ -119,8 +119,7 @@ class Door:
     def append_output(self, path: Path) -> None:
         """Append to a file all this process writes from now on, output and errors.
 
-        The file is made with its folders where it is not there yet. It is done at the
-        descriptors, so that what a C library writes goes too.
+        It is done at the descriptors, so that what a C library writes goes too.
         """
         self._change(path, _taking_output)
 

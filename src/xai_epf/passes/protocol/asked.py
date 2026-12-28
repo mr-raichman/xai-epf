@@ -12,8 +12,6 @@ from xai_epf.passes.protocol import on_disk
 
 
 class Place(NamedTuple):
-    """The folder a pass is made in, and what it holds: nothing, of a new one."""
-
     where: Path
     holds: Held
 
@@ -28,12 +26,9 @@ def where(
     fingerprints: Mapping[str, str],
     answer: str | None,
 ) -> Place | None:
-    """Return where the pass is made, or `None` where the person said no.
+    """Return `None` where the person says no.
 
-    A new one, once all of `found` is deleted if there is any and the person said yes;
-    or, said no, the last of the `passes`, if it can go on and the person says yes to
-    that too. `answer` is the option typed that answers both, `replace` or `continue`,
-    `None` where they are to be asked.
+    `answer` is the option typed, `replace` or `continue`, and `None` to ask the person.
     """
     from xai_epf.passes import held
 
@@ -71,10 +66,6 @@ def _new(lean: Lean, set_name: str) -> Place:
 
 
 def _agreed(door: Door, question: str, answer: str | None, agreeing: str) -> bool:
-    """Say whether the answer is yes: the person's, or that of the option typed.
-
-    Of the options that answer, only `agreeing` says yes to this question.
-    """
     asked = f"{question} [y/n] "
     if answer is None:
         said = terminal.yes_or_no(asked)

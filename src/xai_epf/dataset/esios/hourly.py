@@ -10,14 +10,9 @@ _DST_HOUR = 2
 
 
 def hourly(values: list[Published], anchor: set[pd.Timestamp] | None) -> pd.DataFrame:
-    """Return the values of an indicator as days by hours.
+    """Take an absent hour as zero where `anchor`, its anchor's instants, has it.
 
-    `anchor` are the instants that the anchor of the indicator published: an absent hour
-    that the anchor published is zero in it, also before the first published day of the
-    indicator and past its last. It refuses a value off the hour, which the grid of
-    hours would leave out without saying so, like three of each four of an indicator
-    served by quarters of an hour; and two values at the same instant, which of a single
-    geography are a repeated hour and summed would double it.
+    Also before the first published day of the indicator and past its last.
     """
     from xai_epf import Refusal
     from xai_epf.dataset.esios import clock
@@ -26,9 +21,12 @@ def hourly(values: list[Published], anchor: set[pd.Timestamp] | None) -> pd.Data
 
     served = instants(values)
     off = served[served != served.floor("h")]
+    # The grid of hours would leave them out without saying so, like three of each four
+    # of an indicator served by quarters of an hour.
     if len(off):
         raise Refusal(_counted(off, "value off the hour", "values off the hour"))
     repeated = served[served.duplicated()]
+    # Of a single geography, they are a repeated hour, and summed would double it.
     if len(repeated):
         raise Refusal(
             _counted(
@@ -66,23 +64,13 @@ def hourly(values: list[Published], anchor: set[pd.Timestamp] | None) -> pd.Data
 
 
 def _counted(found: pd.DatetimeIndex, one: str, many: str) -> str:
-    """Return `3 values off the hour, the first at 2019-05-01 08:15 UTC`.
-
-    `found` are the instants of some values, in UTC, and `one` and `many` what they are
-    in the singular and in the plural.
-    """
     from xai_epf.wording import with_first
 
     return with_first(len(found), one, many, f"at {found[0]:%Y-%m-%d %H:%M} UTC")
 
 
 def _repair_dst(hours: list[float]) -> list[float]:
-    """Return 24 hours always, correcting the days of the clock change with means.
-
-    The day of 23 hours gets the mean of the two neighbouring ones at the hour that is
-    missing, and that of 25 merges the two repeated hours into their mean. It fails with
-    a day of any other number of hours.
-    """
+    """Give a missing hour its two neighbours' mean, and a repeated one that of both."""
     import statistics
 
     from xai_epf.days import HOURS_PER_DAY

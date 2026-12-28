@@ -11,8 +11,6 @@ if TYPE_CHECKING:
 
 
 class _Hours(NamedTuple):
-    """Some hours of the day before, by the measure of what they contribute."""
-
     measure: str
     label: str
     # Of the model's colour, or of a legend's grey.
@@ -32,10 +30,6 @@ _HOURS = (
 
 
 def drawing(secondary: pd.DataFrame, reading: list[str]) -> "Drawing":
-    """Return a panel per family of `reading`, those that read the day before's price.
-
-    The legend is in greys, because it crosses families.
-    """
     from xai_epf.look import figure
     from xai_epf.passes.figures.colours import grey
     from xai_epf.passes.figures.parameters import FAMILY_ASPECT
@@ -54,7 +48,6 @@ def drawing(secondary: pd.DataFrame, reading: list[str]) -> "Drawing":
 
 
 def _of_family(panel: "Panel", secondary: pd.DataFrame, family: str) -> None:
-    """Draw the mean of the seeds at each predicted hour."""
     from xai_epf.days import HOURS_PER_DAY
     from xai_epf.passes.figures import labels
     from xai_epf.passes.figures.colours import shade

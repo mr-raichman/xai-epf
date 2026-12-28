@@ -11,12 +11,6 @@ from xai_epf.units import PRICE_UNITS, UNITLESS
 def whole(
     family: str, seed: int, forecast: Forecast, copies: dict[str, Forecast]
 ) -> list[Row]:
-    """Return the metrics over all the rows, and the rMAE over each of `copies`.
-
-    `copies` gives, by family, the forecast at the same seed. The WMAE averages the
-    weeks the partition deals. The Cov-e is NaN if the matrix of the errors has no
-    positive determinant.
-    """
     import math
 
     from xai_epf.passes.split import week_of
@@ -42,7 +36,8 @@ def whole(
         # Uniejewski et al. (2016).
         ("wmae", _weekly(absolute, actual, weeks), UNITLESS),
         # The four of Maciejowska, Lipiecki and Uniejewski (2026). The first is the
-        # logarithm of the determinant of a 24 by 24 matrix in (EUR/MWh)².
+        # logarithm of the determinant of a 24 by 24 matrix in (EUR/MWh)², of the errors
+        # about 0 and not about their mean.
         ("cov_e", float(logdet) if sign > 0 else math.nan, "log (EUR/MWh)⁴⁸"),
         ("corr_f", float(np.mean(_spearman_by_day(actual, predicted))), UNITLESS),
         ("mhd", float(np.mean(distance)), "hores"),
@@ -74,7 +69,6 @@ def scaled(
     training_mae: float | None,
     training_mse: float | None,
 ) -> list[Row]:
-    """Return the metrics over the error in training of a copy, that of `main`."""
     if training_mae is None or training_mse is None:
         raise ValueError(f"{main} has no error in training at seed {seed}")
     keys = {"other_family": main, "seed": seed, "rank": 0}
@@ -102,7 +96,6 @@ def by_hour(family: str, seed: int, forecast: Forecast) -> list[Row]:
 
 
 def _weekly(absolute: np.ndarray, actual: np.ndarray, weeks: np.ndarray) -> float:
-    """Return the mean over the weeks of the MAE of each over its mean price."""
     return float(
         np.mean(
             [
@@ -114,10 +107,7 @@ def _weekly(absolute: np.ndarray, actual: np.ndarray, weeks: np.ndarray) -> floa
 
 
 def _spearman_by_day(actual: np.ndarray, predicted: np.ndarray) -> np.ndarray:
-    """Return the Spearman correlation of each day between the price and the forecast.
-
-    With the mean ranks of ties, as `scipy.stats.spearmanr`.
-    """
+    """With the mean ranks of ties, as `scipy.stats.spearmanr`."""
     from xai_epf.outside import scipy
 
     ranks = [scipy.ranks(values) for values in (actual, predicted)]
@@ -130,12 +120,11 @@ def _spearman_by_day(actual: np.ndarray, predicted: np.ndarray) -> np.ndarray:
 def _extremes(
     actual: np.ndarray, predicted: np.ndarray
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Return how far off each day's predicted extremes are, in hours and in price.
+    """How far off each day's predicted minimum and maximum are, summed.
 
-    For the minimum and the maximum, summed: the hours, from that of the predicted one
-    to the nearest of those of the actual one, which can be at more than one hour; and
-    the price, the actual at the hour of the predicted one minus the actual at its own,
-    in absolute value. A tied predicted one takes the first hour.
+    In hours, to the nearest of those of the actual one, which can be at more than one;
+    and in price, the actual at the hour of the predicted one against the actual at its
+    own. A tied predicted one takes the first hour.
     """
     hours = np.arange(actual.shape[1])
     days = np.arange(len(actual))

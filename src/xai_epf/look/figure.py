@@ -15,11 +15,7 @@ if TYPE_CHECKING:
 
 
 def canvas(rows: int, columns: int, height: float, *, shared_y: bool) -> "Drawing":
-    """Return a figure of `rows` rows and `columns` columns of panels, `height` mm high.
-
-    The panels share the numbers of the vertical axis if `shared_y`, and never those of
-    the horizontal.
-    """
+    """`height` is in mm."""
     return _drawing(
         rows, columns, height, rows * columns, shared_x=False, shared_y=shared_y
     )
@@ -28,12 +24,7 @@ def canvas(rows: int, columns: int, height: float, *, shared_y: bool) -> "Drawin
 def panel_grid(
     count: int, per_row: int, aspect: float, *, shared_x: bool, shared_y: bool
 ) -> "Drawing":
-    """Return a figure of `count` panels, `per_row` per row.
-
-    The height of each panel is `aspect` times its width, and those of the grid of
-    panels past `count` are hidden. The panels share the numbers of the horizontal axis,
-    `shared_x`, or of the vertical, `shared_y`.
-    """
+    """`aspect` is the height of each panel over its width."""
     import math
 
     rows = math.ceil(count / per_row)
@@ -64,22 +55,18 @@ def _drawing(
 
 
 def rows_height(count: int) -> float:
-    """Return in mm the height of a panel of `count` rows."""
+    """In mm."""
     return count * style.ROW_PITCH + style.ROW_PANEL_FRAME
 
 
 def draw_line(panel: "Panel", x: ArrayLike, y: np.ndarray, colour: Colour) -> None:
-    """Draw a line through the points `x`, `y`, thin and as an image if it is dense."""
     dense = y.size > style.DENSE_POINTS
     width = style.DENSE_LINE_WIDTH if dense else style.LINE_WIDTH
     panel.line(x, y, colour=colour, width=width, as_image=dense)
 
 
 def draw_strokes(panel: "Panel", lines: list[np.ndarray], colour: Colour) -> None:
-    """Draw lines that overlap, each its points, `(points, 2)`.
-
-    Transparent, and thin and as an image if they are dense.
-    """
+    """Each line is its points, `(points, 2)`."""
     dense = sum(map(len, lines)) > style.DENSE_POINTS
     panel.strokes(
         lines,
@@ -91,7 +78,6 @@ def draw_strokes(panel: "Panel", lines: list[np.ndarray], colour: Colour) -> Non
 
 
 def draw_points(panel: "Panel", x: ArrayLike, y: np.ndarray, colour: Colour) -> None:
-    """Draw the points `x`, `y`, transparent, and small and as an image if dense."""
     dense = y.size > style.DENSE_POINTS
     panel.points(
         x,
@@ -108,10 +94,6 @@ def draw_points(panel: "Panel", x: ArrayLike, y: np.ndarray, colour: Colour) -> 
 def draw_painted_points(
     panel: "Panel", x: ArrayLike, y: np.ndarray, values: np.ndarray
 ) -> None:
-    """Draw the points `x`, `y`, painted by `values`, small and as an image if dense.
-
-    They are opaque: transparent, their colour would no longer say the value.
-    """
     dense = y.size > style.DENSE_POINTS
     panel.points(
         x,
@@ -119,6 +101,7 @@ def draw_painted_points(
         by_value=values,
         scale=style.VALUE_SCALE,
         size=style.DENSE_MARKER_SIZE if dense else style.MARKER_SIZE,
+        # Transparent, a colour would no longer say its value.
         opacity=1,
         bordered=False,
         on_top=False,
@@ -129,10 +112,6 @@ def draw_painted_points(
 def colorbar(
     drawing: "Drawing", source: "Panel", over: "Panel | list[Panel]", label: str
 ) -> None:
-    """Add the colour bar of the markers of the panel `source` beside `over`.
-
-    `over` is a panel, or a list.
-    """
     drawing.colorbar(
         source,
         over,
@@ -149,16 +128,12 @@ def label_once(
     xlabel: tuple[str, str] | None,
     ylabel: tuple[str, str] | None,
 ) -> None:
-    """Put only once the title of each axis that a grid of panels shares.
-
-    Each one is `(title, unit)`, or `None`, that of an axis whose panels keep their own.
-    """
+    """Each label is `(title, unit)`, or `None` where the panels keep their own."""
     titles = [None if one is None else unit_label(*one) for one in (xlabel, ylabel)]
     drawing.label_once(*titles, style.AXIS_TEXT_SIZE)
 
 
 def unit_label(label: str, unit: str) -> str:
-    """Return an axis's title with its unit, `preu (EUR/MWh)`, or alone without one."""
     from xai_epf.units import UNITLESS
 
     return label if unit == UNITLESS else f"{label} ({unit})"

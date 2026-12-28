@@ -19,10 +19,9 @@ from xai_epf.passes.protocol.search.study import Making
 
 
 class Standing(NamedTuple):
-    """One thing a new pass would replace: its paths, and what a person is told of it.
+    """`paths` are a folder with all it holds, where `whole`, or files.
 
-    They are a folder with all it holds, `whole`, or files. `line` may be of several:
-    that of a pass that can go on has one a family.
+    `line` may be of several: a pass that can go on has one a family.
     """
 
     paths: list[Path]
@@ -31,7 +30,6 @@ class Standing(NamedTuple):
 
 
 def read(door: Door, lean: Lean, set_name: str) -> dict[Path, Held]:
-    """Return what each pass of a kind and an information set holds, in their order."""
     from xai_epf.passes import folder, held
 
     return {path: held.read(door, path) for path in folder.passes(door, lean, set_name)}
@@ -47,13 +45,6 @@ def standing(
     fingerprints: Mapping[str, str],
     makings: Mapping[tuple[str, int], Making],
 ) -> list[Standing]:
-    """Return what a new pass of a kind and an information set would replace.
-
-    That is all that stands among the `passes`, one or not, and each study of a family
-    and a seed of `makings` made otherwise than as it says. `most` is how many fits of
-    a seed each family the matrices let be fitted can have, and `seeds` those of the
-    pass.
-    """
     where = paths.passes(lean, set_name)
     found = []
     for path in door.iterdir(where) if door.exists(where) else ():
@@ -80,7 +71,6 @@ def standing(
 
 
 def _told_other(door: Door, path: Path, *, whole: bool) -> str:
-    """Return the line of what stands among the passes and is none."""
     if not whole:
         return f"{paths.relative(path)}: is not a pass"
     files = sum(door.is_file(one) for one in door.glob(path, "**/*"))
@@ -97,7 +87,6 @@ def _told_pass(
     most: Mapping[str, int],
     fingerprints: Mapping[str, str],
 ) -> str:
-    """Return why a pass cannot go on, or how far each family of one that can is."""
     otherwise = _otherwise(records.values(), lean, fingerprints)
     if otherwise is not None:
         return f"The pass {path.name} {otherwise}"
@@ -114,7 +103,7 @@ def _told_pass(
 def _otherwise(
     records: Collection[FamilyRecord], lean: Lean, fingerprints: Mapping[str, str]
 ) -> str | None:
-    """Return how a pass that cannot go on was begun, or `None` of one that can."""
+    """Return `None` of a pass that can go on."""
     import xai_epf.lean
     from xai_epf.passes.protocol.fingerprints import told_apart
 
@@ -143,7 +132,6 @@ def _progress(
     seeds: Sequence[int],
     most: Mapping[str, int],
 ) -> list[str]:
-    """Return the line of each family of `most`, as a pass being made shows it."""
     from xai_epf.passes.protocol.progress import aligned
 
     counts = {
@@ -159,11 +147,6 @@ def _counts(
     seeds: Sequence[int],
     at_most: int,
 ) -> list[Count | None]:
-    """Return the seeds a family has whole, and its fits, each of how many.
-
-    A seed with no plan yet, all of them where the family has no record, has `at_most`
-    fits to do.
-    """
     planned = {} if record is None else record.planned()
     missing = {} if record is None else record.missing(files)
     fits = {seed: len(planned[seed]) if seed in planned else at_most for seed in seeds}
@@ -184,7 +167,6 @@ def _counts(
 def _outdated(
     door: Door, lean: Lean, set_name: str, family: str, seed: int, making: Making
 ) -> Standing | None:
-    """Return a study made otherwise than as `making`, with its record, or `None`."""
     from xai_epf.outside import optuna
     from xai_epf.passes.protocol.search import files
     from xai_epf.passes.protocol.search.study import made_otherwise
@@ -208,11 +190,9 @@ def _outdated(
 def delete(
     door: Door, found: list[Standing], lean: Lean, set_name: str, *, waited: bool
 ) -> None:
-    """Delete all of `found`, or nothing where any of it is not there to be replaced.
+    """Delete nothing where any of it is not there to be replaced.
 
-    That is one outside the folders of the passes and of the searches of the kind and
-    the information set, or gone since it was found, where a person's answer was
-    `waited` for.
+    `waited` is whether a person was waited for: something may have gone meanwhile.
     """
     roots = (paths.passes(lean, set_name), paths.searches(lean, set_name))
     every = {path: one.whole for one in found for path in one.paths}
@@ -240,11 +220,6 @@ def continuable(
     chosen: Collection[str],
     fingerprints: Mapping[str, str],
 ) -> tuple[Path | None, bool]:
-    """Return the last of the `passes` if it can go on, and whether other code began it.
-
-    `None` and false where there is none, where it has whole all the families `chosen`,
-    or where it was begun otherwise than a pass can go on over.
-    """
     if not passes:
         return None, False
     last, holds = list(passes.items())[-1]

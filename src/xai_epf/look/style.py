@@ -8,14 +8,12 @@ from typing import TypedDict
 # A colour's red, green and blue, from 0 to 1, and with a fourth number, its opacity.
 type Colour = tuple[float, float, float] | tuple[float, float, float, float]
 
-# The font of all the text of the figures, the thesis's, and the one that replaces it
-# where it is not there, which is meant to have its sizes: the text measured with it
-# fits the same when the thesis sets it in the first.
+# The thesis's, and the one that replaces it where it is not there, meant to have its
+# sizes: the text measured with it fits the same when the thesis sets it in the first.
 FONT = "Times New Roman"
 FALLBACK_FONT = "Liberation Serif"
 
-# Text sizes, in points, from that of the thesis's figure caption: the title of a figure
-# or of a panel, one point below, and all the text of the axes, three.
+# In points, from the size of the thesis's figure caption.
 _CAPTION_SIZE = 12
 PANEL_TITLE_SIZE = _CAPTION_SIZE - 1
 AXIS_TEXT_SIZE = _CAPTION_SIZE - 3
@@ -23,17 +21,15 @@ AXIS_TEXT_SIZE = _CAPTION_SIZE - 3
 # "left", "center" or "right".
 PANEL_TITLE_PLACE = "center"
 
-# The width of every figure, that of the thesis's text box, and the space around each
-# panel, in mm.
+# In mm: the width of every figure, that of the thesis's text box, and the space around
+# each panel.
 WIDTH = 152
 PANEL_GAP = 1
 MM_PER_INCH = 25.4
 
-# The resolution, in dots per inch, of all that is saved as an image: a map, a colour
-# bar or a layer of more than `DENSE_POINTS` points.
+# Of all that is saved as an image: a map, a colour bar or a dense layer.
 DPI = 300
 
-# Each colour is written out of 255.
 TEXT_COLOUR = (0.0, 0.0, 0.0)
 BACKGROUND = (1.0, 1.0, 1.0)
 
@@ -80,7 +76,7 @@ class _GuideLine(TypedDict):
     pattern: str
 
 
-# The three together, as the line of a panel takes them.
+# Its keys are the arguments of a panel's line.
 GUIDE_LINE: _GuideLine = {
     "colour": GUIDE_COLOUR,
     "width": _GUIDE_WIDTH,
@@ -102,7 +98,6 @@ GRID_COLOUR = (221 / 255, 221 / 255, 221 / 255)
 GRID_WIDTH = 0.3
 GRID_PATTERN = "solid"
 
-# The sides of the frame that are drawn.
 FRAME_SIDES = ("left", "bottom")
 FRAME_COLOUR = (0.0, 0.0, 0.0)
 FRAME_WIDTH = 0.5
@@ -117,19 +112,17 @@ LEGEND_FRAME = False
 # The length of the colour bar over its thickness.
 COLORBAR_ASPECT = 30
 
-# Layers of more points than these, dense, are saved as an image, at `DPI`: as a
-# vector, the SVG would keep an object per point.
+# Layers of more points than these, dense, are saved as an image: as a vector, the SVG
+# would keep an object per point.
 DENSE_POINTS = 5000
 
-# A dense layer, like thousands of overlaid days or the tens of thousands of hours of a
-# series, goes thinner and, if its lines or its points overlap, more transparent: with
-# the usual thickness and size they cover one another, and a blot comes out instead of
-# where more of them pile up.
+# A dense layer, like the tens of thousands of hours of a series, goes thinner and, if
+# its lines or its points overlap, more transparent: else they cover one another, and a
+# blot comes out instead of where more of them pile up.
 DENSE_LINE_WIDTH = 0.2
 DENSE_MARKER_SIZE = 0.6
 DENSE_LINE_OPACITY = 0.15
 DENSE_POINT_OPACITY = 0.3
 
-# The SVG's text as strokes, or, if not, as text, which the PDF lets be selected and
-# searched.
+# As text, the PDF lets it be selected and searched.
 SVG_TEXT_AS_PATHS = False

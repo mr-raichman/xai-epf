@@ -15,13 +15,7 @@ def rows(
     tested: Collection[str],
     compared: Collection[str],
 ) -> list[Row]:
-    """Return the secondary metrics of Part I, the tests between two families aside.
-
-    `forecasts` gives, by family and by seed, that of the best configuration. Of the
-    families, `main` is the copy that divides the main rMAE, None where there is none;
-    `secondary`, the copies that divide a secondary one; `tested`, those with the
-    Ljung-Box test; and `compared`, those the best MAE of a seed is sought among.
-    """
+    """Of the copies, `main` divides the main rMAE, and `secondary`, the others."""
     import numpy as np
 
     from xai_epf.passes.measures.part_i import breakdowns, ljung_box
@@ -49,7 +43,6 @@ def rows(
 
 
 def _best_maes(families: list[dict[int, Forecast]]) -> dict[int, float]:
-    """Return the lowest MAE of each seed that any of some families has."""
     import itertools
 
     best: dict[int, float] = {}
@@ -62,10 +55,7 @@ def _best_maes(families: list[dict[int, Forecast]]) -> dict[int, float]:
 def _deviations(
     forecasts: dict[int, Forecast], best: dict[int, float]
 ) -> dict[int, float]:
-    """Return how much above the best MAE of its seed that of each seed is, as a share.
-
-    As in Ziel and Weron (2018); a seed that has no best is left out.
-    """
+    """How far above the best of its seed, as a share, as in Ziel and Weron (2018)."""
     return {
         seed: accuracy.mae(forecast.error) / best[seed] - 1
         for seed, forecast in forecasts.items()
@@ -93,10 +83,6 @@ def _of_seed(
     copies: dict[str, dict[int, Forecast]],
     deviation: float | None,
 ) -> list[Row]:
-    """Return the metrics of a seed, `deviation` None where it has no best to be from.
-
-    `copies` are the forecasts of each copy that divides a secondary rMAE.
-    """
     from xai_epf.passes.measures.part_i.seed import by_hour, whole
 
     beside = {name: fits[seed] for name, fits in copies.items() if seed in fits}

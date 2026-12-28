@@ -11,18 +11,13 @@ from xai_epf.units import UNITLESS
 
 
 class _Tested(NamedTuple):
-    """The test of a series: its Q, its p-value and how many days it has."""
-
     statistic: float
+    # The p-value.
     value: float
     days: int
 
 
 def rows(family: str, forecasts: dict[int, Forecast]) -> list[Row]:
-    """Return the test of the errors stitched from all the seeds, and of each seed's.
-
-    Of the stitched ones, the autocorrelation at each lag too.
-    """
     stitched, correlations = _tested(_daily_errors(forecasts.values()))
     return (
         _of_test(family, stitched)
@@ -59,10 +54,9 @@ def _of_test(family: str, tested: _Tested, **keys: int) -> list[Row]:
 
 
 def _daily_errors(forecasts: Iterable[Forecast]) -> np.ndarray:
-    """Return the mean error of each day, from the first to the last test day.
+    """Each day takes the error of the first of `forecasts` that tests it.
 
-    Each day takes the error of the first of `forecasts` that tests it, and a day that
-    none tests is NaN.
+    One that none tests, between the first test day and the last, is NaN.
     """
     found = {}
     for forecast in forecasts:
@@ -73,12 +67,10 @@ def _daily_errors(forecasts: Iterable[Forecast]) -> np.ndarray:
 
 
 def _tested(series: np.ndarray) -> tuple[_Tested, np.ndarray]:
-    """Return the Ljung-Box test of a series over the days it has.
+    """As R's `Box.test`, with the empty days passed to `acf`.
 
-    And its autocorrelation at each lag. As R's `Box.test`, with the empty days passed
-    to `acf`; with no empty day it is the usual estimator. The p-value is that of a
-    chi-square of as many degrees as lags, subtracting none, because the errors are out
-    of sample.
+    With no empty day it is the usual estimator. The p-value is that of a chi-square of
+    as many degrees as lags, subtracting none, because the errors are out of sample.
     """
     from xai_epf.outside import scipy
     from xai_epf.passes.measures.parameters import LAGS

@@ -12,10 +12,9 @@ from xai_epf.door import Door
 _URL = "https://api.esios.ree.es/indicators/"
 _ACCEPT = "application/json; application/vnd.esios-api-v1+json"
 
-# Seconds that a request waits for the answer of the service.
+# In seconds.
 _TIMEOUT = 600
 
-# What the line of the key opens with, in the file of the keys.
 _KEY = "ESIOS_KEY"
 
 
@@ -42,12 +41,9 @@ def fetched(
     aggregation: str,
     queries: Sequence[tuple[dt.date, dt.date, Path]],
 ) -> list[tuple[Path, int]]:
-    """Keep the answer to each query, as it arrives, and return those it did not answer.
+    """Return the path and the HTTP status of each query with no indicator for answer.
 
-    `aggregation` is how each hour is given, `average` or `sum`. A query is `(first,
-    last, path)`: the dates, both included, and the file where the answer is kept. The
-    result lists, of each that is no answer of an indicator, its `path` and the HTTP
-    status, in order. ESIOS out of reach is a refusal, what was kept before it there.
+    `aggregation` is `average` or `sum`, and the two dates of a query are included.
     """
     from xai_epf.dataset.esios.answer import is_answer
 

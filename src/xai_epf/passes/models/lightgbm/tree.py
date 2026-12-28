@@ -14,7 +14,7 @@ _NO_MEMORY = ("std::bad_alloc", "bad allocation")
 
 
 class TreeFit(NamedTuple):
-    """The trees it keeps, and what was asked of it, each in the order asked.
+    """`trees` is how many it keeps, and the rest what was asked, in the order asked.
 
     An attribution is the contributions and the base, the same for every row.
     """
@@ -35,11 +35,6 @@ def fit_rows(
     explaining: Sequence[pd.DataFrame],
     interacting: Sequence[pd.DataFrame],
 ) -> TreeFit:
-    """Fit a point of the grid, `numbers`, and have it say what is asked of it.
-
-    It keeps the best of its trees by the loss on `validation`. `seed` is that of the
-    partition.
-    """
     from lightgbm import LGBMRegressor, early_stopping
     from lightgbm.basic import LightGBMError
 
@@ -63,7 +58,7 @@ def fit_rows(
         min_child_samples=numbers["min_child_samples"],
         min_child_weight=MIN_CHILD_WEIGHT,
         # LightGBM reads the seed in a C++ `int`, and one of 2^31 or more enters it as
-        # itself less 2^32.
+        # itself less 2^32. Another label would fit other trees.
         random_state=seeded("fit", seed),
         n_jobs=THREADS,
         verbose=-1,

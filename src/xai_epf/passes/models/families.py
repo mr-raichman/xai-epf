@@ -1,7 +1,4 @@
-"""Every family, in the order all is carried out, written and drawn in.
-
-Each by the name `--family` takes.
-"""
+"""Every family, in the order all is carried out, written and drawn in."""
 
 from collections.abc import Collection
 
@@ -25,7 +22,6 @@ FAMILIES: dict[str, Family] = {
 
 EVERY = tuple(FAMILIES)
 
-# How each family that is searched itself is.
 SEARCHERS: dict[str, Searcher] = {
     name: family.searcher
     for name, family in FAMILIES.items()
@@ -34,7 +30,7 @@ SEARCHERS: dict[str, Searcher] = {
 
 MODEL_OF = {name: family.model for name, family in FAMILIES.items()}
 
-# The families of each model, in order.
+# A model may have the name of one of its families, which then says all of them.
 _MODELS = {
     model: tuple(family for family in EVERY if MODEL_OF[family] == model)
     for model in dict.fromkeys(MODEL_OF.values())
@@ -42,7 +38,6 @@ _MODELS = {
 
 
 def meanings() -> dict[str, str]:
-    """Return what each name `--family` takes is, each model's before its families'."""
     found = {}
     for model, families in _MODELS.items():
         found |= _meanings(model, families)
@@ -50,7 +45,6 @@ def meanings() -> dict[str, str]:
 
 
 def _meanings(model: str, families: tuple[str, ...]) -> dict[str, str]:
-    """Return what a model says, all its families, and what each of another name is."""
     others = {one: FAMILIES[one].meaning for one in families if one != model}
     listed = ", ".join(others)
     if model not in FAMILIES:
@@ -60,16 +54,10 @@ def _meanings(model: str, families: tuple[str, ...]) -> dict[str, str]:
 
 
 def in_order(named: Collection[str]) -> list[str]:
-    """Return the families of `named`, each once, in the order of all of them."""
     return [family for family in EVERY if family in named]
 
 
 def named(names: list[str] | None) -> list[str]:
-    """Return the families that names of families and of models say, or all with `None`.
-
-    A model says all its families, and where one of them is named as it is, the name is
-    the model's: `lightgbm` says the tree and its date probe.
-    """
     from xai_epf import Refusal
 
     if names is None:

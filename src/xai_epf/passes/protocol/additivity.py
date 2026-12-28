@@ -1,7 +1,6 @@
 """Whether an explanation gives back the prediction it explains, within a margin.
 
-What it gives back is its base plus its contributions, and the margin is that of the
-unit they are told in.
+What it gives back is its base plus its contributions.
 """
 
 import numpy as np
@@ -36,13 +35,10 @@ def strayed(
     expected_base: np.ndarray | None,
     interactions: Interactions | None,
 ) -> float:
-    """Return how far what a fit explains is, where it is most, from what it must give.
-
-    Its base plus its contributions, `values`, from the prediction; its base, from the
-    expected one; and each row of interactions, from the contribution of its column.
-    """
+    """Hold each row of interactions to the contribution of its column, their sum."""
     found = [_distance(base, values, 1, prediction)]
     if expected_base is not None:
+        # Uncast, as they come: another precision may move the last digit told.
         found.append(np.abs(base - expected_base).max())
     if interactions is not None:
         rows, by_pair = interactions
@@ -58,10 +54,9 @@ def read_back(
     interactions: Interactions | None,
     unit: str,
 ) -> tuple[float, float]:
-    """Return the distance and the margin of the sum of a file that most exceeds it.
+    """Return the distance and the margin of the sum that most exceeds its margin.
 
-    The margin is the unit's plus what the rounding to `float32` can have moved the
-    terms of the sum. The expected base is not among them, as no file holds it.
+    The expected base is not checked, as no file holds it.
     """
     allowed = margin(unit)
     found = [_worst(base, values, 1, prediction, allowed)]
@@ -74,7 +69,6 @@ def read_back(
 def _worst(
     base: ArrayLike, values: ArrayLike, axis: int, expected: ArrayLike, allowed: float
 ) -> tuple[float, float]:
-    """Return the distance and the margin of the sum that most exceeds it of some."""
     total, magnitude = _summed(base, values, axis)
     target = np.asarray(expected, dtype=np.float64).ravel()
     distance = np.abs(total.ravel() - target)
@@ -96,11 +90,7 @@ def _distance(
 def _summed(
     base: ArrayLike, values: ArrayLike, axis: int
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Return the base plus the contributions summed over `axis`, in `float64`.
-
-    And the sum of their absolute values, which bounds what the rounding to `float32`
-    can have moved there.
-    """
+    """Return beside the sum what bounds how far `float32` can have rounded it."""
     base = np.asarray(base, dtype=np.float64)
     values = np.asarray(values, dtype=np.float64)
     return base + values.sum(axis=axis), np.abs(base) + np.abs(values).sum(axis=axis)

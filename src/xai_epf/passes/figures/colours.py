@@ -11,8 +11,8 @@ from xai_epf.look.style import Colour
 _BENCHMARK_COLOUR = (64 / 255, 64 / 255, 64 / 255)
 
 # The colour of each model. Its families take shades of it, in the order the model makes
-# them, each `_SHADE` closer to white than the previous one; those of a model of
-# another's colour follow the shades of the other's.
+# them, each closer to white than the previous one; those of a model of another's colour
+# follow the shades of the other's.
 _MODEL_COLOURS = {
     "dnn": (106 / 255, 66 / 255, 140 / 255),
     "elastic_net": (66 / 255, 131 / 255, 95 / 255),
@@ -20,6 +20,7 @@ _MODEL_COLOURS = {
     "floor": _BENCHMARK_COLOUR,
     "naive": _BENCHMARK_COLOUR,
 }
+# What each shade goes of the way to white that the previous one leaves.
 _SHADE = 0.32
 
 _LEGEND_GREY = (91 / 255, 91 / 255, 91 / 255)
@@ -39,17 +40,14 @@ def family_colours() -> dict[str, Colour]:
 
 
 def shade(model: str, number: int) -> Colour:
-    """Return the shade `number` of a model's colour, 0 the colour itself."""
     return _lighter(_MODEL_COLOURS[model], number)
 
 
 def grey(number: int) -> Colour:
-    """Return the grey `number` of a legend, lighter as a family's shade is."""
     return _lighter(_LEGEND_GREY, number)
 
 
 def _lighter(colour: Colour, number: int) -> Colour:
-    """Return a colour `number` times `_SHADE` closer to white, opaque."""
     import numpy as np
 
     red, green, blue = 1 - (1 - np.array(colour)) * (1 - _SHADE) ** number

@@ -18,11 +18,7 @@ from xai_epf.passes.protocol import additivity
 
 
 class Fit(NamedTuple):
-    """How a fit went.
-
-    How many seconds it took; why it stopped, None of a family that does not stop; and
-    when it began, in local time with its difference from UTC.
-    """
+    """`stopped` is `None` of a family that does not stop."""
 
     seconds: float
     stopped: Stop | None
@@ -39,12 +35,7 @@ def fit(
     fingerprints: dict[str, str],
     set_name: str,
 ) -> Fit:
-    """Fit a configuration, and save it in the pass whose folder is `where`.
-
-    The configuration is that of a `rank`, with no `numbers` of a family that is not
-    searched. `explained_days` is how many test days are explained, the first ones, and
-    `None` all of them. The `fingerprints` are those the pass began, or went on, with.
-    """
+    """`numbers` is `None` of a family that is not searched."""
     import datetime as dt
     import time
 
@@ -60,6 +51,7 @@ def fit(
     # With the difference from UTC, because local time alone repeats when the clock goes
     # back in October.
     started = dt.datetime.now().astimezone().isoformat(timespec="seconds")
+    # After the matrices are made and before the fit loads its libraries, to count that.
     clock = time.time()
     declared = FAMILIES[family]
     parts = split.split(seed, matrices.deleted, matrices.information.gap)
@@ -109,15 +101,11 @@ def fit(
 
 
 def _by_row(reference: pd.Series, days: pd.DatetimeIndex) -> np.ndarray:
-    """Return the reference of each hour of some days, which is that of its day."""
     return np.repeat(reference.loc[days].to_numpy(), HOURS_PER_DAY)
 
 
 def _priced(predicted: np.ndarray, reference: np.ndarray | None) -> np.ndarray:
-    """Return a prediction in price, from its distance to the reference if there is one.
-
-    In `float64`, a single type in all the families: the network predicts in `float32`.
-    """
+    """`float64` before the reference is added: the network predicts in `float32`."""
     predicted = np.asarray(predicted, dtype=np.float64)
     return predicted if reference is None else reference + predicted
 
@@ -128,10 +116,6 @@ def _checked(
     days: pd.DatetimeIndex,
     series: dict[str, list[int]],
 ) -> tuple[float, Explanation]:
-    """Return how far an explanation strays from its prediction, refused if too far.
-
-    And that explanation, of the rows of `days`, by a set that reads `series`.
-    """
     from xai_epf.columns import groups
     from xai_epf.units import PRICE_UNITS
 
@@ -159,10 +143,7 @@ def _checked(
 
 
 def _scored(predicted: np.ndarray, actual: np.ndarray) -> dict[str, float]:
-    """Return the R² and the MAE of all the rows together.
-
-    A single NaN would turn both NaN without saying so, and so it is not scored.
-    """
+    """Refuse any NaN: a single one would turn both scores NaN without saying so."""
     from xai_epf.passes import accuracy
     from xai_epf.wording import counted
 
@@ -181,7 +162,7 @@ def _scored(predicted: np.ndarray, actual: np.ndarray) -> dict[str, float]:
 
 
 def _content(model: FittedModel) -> bytes:
-    """Return what the file of a model will hold, once its explanation is read back."""
+    """Check the explanation again as the file gives it back, in `float32`."""
     from xai_epf.passes import fitted_model
     from xai_epf.passes.models.family import Interactions
 
@@ -205,7 +186,6 @@ def _content(model: FittedModel) -> bytes:
 
 
 def _refuse_past(said: str, rank: int, distance: float, margin: float) -> None:
-    """Refuse the explanation of a configuration, `said`, past its margin."""
     # `not ... <=` and not `>`, so that a NaN is refused too.
     if not distance <= margin:
         raise Refusal(

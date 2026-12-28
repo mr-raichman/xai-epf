@@ -7,12 +7,10 @@ from xai_epf.passes.models.families import FAMILIES
 
 
 class Plans(NamedTuple):
-    """What a pass is to fit of the families `chosen`, in the order of all of them.
+    """`kept` is how many configurations of each seed's search a family takes.
 
-    `kept` is how many configurations each takes of each seed's search, 0 of one that is
-    not searched, which is fitted once a seed with no numbers. `searched` are the
-    families whose searches those are, some perhaps not chosen: the date probe has the
-    tree searched.
+    It is 0 of a family that is not searched. `searched` are the families whose searches
+    those are, some perhaps not `chosen`.
     """
 
     chosen: list[str]
@@ -21,7 +19,6 @@ class Plans(NamedTuple):
 
 
 def plans(chosen: Iterable[str], best: int) -> Plans:
-    """Return the plans of a pass that takes the `best` configurations of each seed."""
     from xai_epf.passes.models.families import in_order
 
     ordered = in_order(set(chosen))
@@ -41,7 +38,6 @@ def _kept(family: str, best: int) -> int:
 
 
 def trials(family: str, cap: int | None) -> int:
-    """Return how many trials a family's search makes at a seed, at most `cap`."""
     from xai_epf.passes.models.families import SEARCHERS
 
     own = SEARCHERS[family].trials
@@ -49,10 +45,7 @@ def trials(family: str, cap: int | None) -> int:
 
 
 def most(families: Iterable[str], best: int, cap: int | None) -> dict[str, int]:
-    """Return how many fits of a seed each family can have, before its search says.
-
-    It says fewer where some of its trials diverge or are the same model.
-    """
+    """Give the most there can be: trials that diverge or are one model leave fewer."""
     return {
         family: 1
         if (searched := FAMILIES[family].searched_as) is None
@@ -62,10 +55,6 @@ def most(families: Iterable[str], best: int, cap: int | None) -> dict[str, int]:
 
 
 def lacking(families: Iterable[str], columns: Iterable[str]) -> dict[str, list[str]]:
-    """Return the columns each family reads and `columns` lack, of those that miss any.
-
-    Such a family cannot be fitted.
-    """
     there = set(columns)
     absent = {
         family: [one for one in FAMILIES[family].reads if one not in there]

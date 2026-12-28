@@ -26,12 +26,6 @@ def drawing(
     colour: Colour,
     group_labels: dict[str, str],
 ) -> "Drawing":
-    """Return a panel per group of `names`, those read at the hour of the row.
-
-    The points and the line are of the first model with some contribution, and the title
-    gives its slope beside those of the seeds, which are what Trebbien et al. (2023)
-    read.
-    """
     from xai_epf.look.style import AXIS_TEXT_SIZE
     from xai_epf.passes.explanation import pairs
 
@@ -49,6 +43,7 @@ def drawing(
         )
         _against_value(panel, x, y, colour)
         panel.xlabel(figure.unit_label(group_labels[name], "GW"))
+        # With those of the seeds, which are what Trebbien et al. (2023) read.
         panel.title(_slopes(main, secondary, family, name, first.seed, first.rank))
     drawing.ylabel(figure.unit_label("contribució", explanation.unit), AXIS_TEXT_SIZE)
     return drawing
@@ -57,7 +52,6 @@ def drawing(
 def _against_value(
     panel: "Panel", x: np.ndarray, y: np.ndarray, colour: Colour
 ) -> None:
-    """Draw the contribution of a group against its value in GW, and its line."""
     from xai_epf.look.style import GUIDE_LINE
     from xai_epf.passes.explanation import PER_GW, line
 
@@ -75,10 +69,6 @@ def _slopes(
     seed: int,
     rank: int,
 ) -> str:
-    """Return a title: the slope of the model of a seed and a rank, and the seeds'.
-
-    Of the seeds, the mean and the sample deviation.
-    """
     from xai_epf.look.digits import catalan
     from xai_epf.passes.measures.table import number
 

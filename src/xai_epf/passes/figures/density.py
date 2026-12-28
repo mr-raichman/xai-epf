@@ -8,16 +8,10 @@ if TYPE_CHECKING:
     from xai_epf.outside.matplotlib import Drawing
 
 _PER_ROW = 4
-# On each axis.
 _BINS = 80
 
 
 def drawing(forecasts: dict[str, dict[int, Forecast]]) -> "Drawing":
-    """Return a panel per family, of all the test hours of its forecasts, by seed.
-
-    The panels have the same bins and the same colour scale, so that a single bar serves
-    for all; the diagonal is where the forecast is right.
-    """
     import numpy as np
 
     from xai_epf.look import figure, style
@@ -31,6 +25,7 @@ def drawing(forecasts: dict[str, dict[int, Forecast]]) -> "Drawing":
         )
         for family, seeds in forecasts.items()
     }
+    # The same bins and the same colour scale in each panel: one bar serves for all.
     every = np.concatenate([np.concatenate(found) for found in points.values()])
     edges = np.linspace(every.min(), every.max(), _BINS + 1)
     top = max(np.histogram2d(*found, bins=edges)[0].max() for found in points.values())

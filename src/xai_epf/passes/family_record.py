@@ -14,15 +14,15 @@ from xai_epf.door import Door
 from xai_epf.information_sets import Resolved
 from xai_epf.lean import Lean
 
-# What a pass is told apart by, each by its fingerprint.
+# What a pass is told apart by, each by its name in the record.
 _FINGERPRINTS = ("code", "dataset", "matrices", "environment")
 
 
 class Configuration(NamedTuple):
-    """One fitted at a seed, by its rank among those, 0 the best.
+    """`rank` is among those of its seed, 0 the best.
 
-    One of a search has its numbers and its score, with the number of the trial that
-    drew it and how many trials the search made.
+    The rest is of one that was searched: `trial` is the number of the one that drew it,
+    and `trials` how many the search made.
     """
 
     rank: int
@@ -39,7 +39,6 @@ class FamilyRecord:
 
     @property
     def lean(self) -> Lean | None:
-        """Return the variant of the pass, None of a record that does not say it."""
         return self._record.get("lean")
 
     @property
@@ -72,18 +71,17 @@ class FamilyRecord:
 
     @property
     def gap(self) -> int:
-        """Return the days left out of the training beside each held-out week."""
+        """The days left out of the training beside each held-out week."""
         return self._record["gap"]
 
     def planned(self) -> dict[int, list[Configuration]]:
-        """Return the configurations of each seed that has its plan."""
         return {
             int(seed): [_configuration(one) for one in planned]
             for seed, planned in self._record["configurations"].items()
         }
 
     def plan(self, seed: int, configurations: list[Configuration]) -> None:
-        """Keep the plan of a seed, which no longer changes."""
+        """Once kept, the plan of a seed no longer changes."""
         self._record["configurations"] = _ordered(
             self._record["configurations"]
             | {str(seed): [_written(one) for one in configurations]}
@@ -98,10 +96,10 @@ class FamilyRecord:
         started: str,
         load: tuple[float, float, float] | None,
     ) -> None:
-        """Keep the time a fit took, with what tells whether to believe it.
+        """`code`, `started` and `load` tell whether to believe the seconds.
 
-        The fingerprint of the code that made it, when it began, and the machine's load
-        when it returned.
+        `code` is the fingerprint of the code that made the fit, and `load` the
+        machine's when it returned.
         """
         for name, value in (
             ("seconds", round(seconds, 1)),
@@ -116,10 +114,7 @@ class FamilyRecord:
     def missing(
         self, files: Collection[tuple[int, int]]
     ) -> dict[int, list[Configuration]]:
-        """Return the configurations planned and not fitted, of each seed with any.
-
-        `files` are the fitted models there are, by seed and rank.
-        """
+        """`files` are the fits that have a file, by seed and rank."""
         timed = self._record["seconds"]
         absent = {
             seed: [
@@ -135,10 +130,6 @@ class FamilyRecord:
         return {seed: lacking for seed, lacking in absent.items() if lacking}
 
     def complete(self, files: Collection[tuple[int, int]]) -> bool:
-        """Say whether every seed of the pass has its plan, and no fit is missing.
-
-        A record that does not say the seeds of its pass is not complete.
-        """
         if "settings" not in self._record:
             return False
         planned = {int(seed) for seed in self._record["configurations"]}
@@ -157,10 +148,6 @@ def begun(
     information_set: Resolved,
     deleted: dict[dt.date, str | list[str]],
 ) -> FamilyRecord:
-    """Return the record of a family with no plan and no fit yet.
-
-    `values` are those the pass is made with, by their names.
-    """
     from xai_epf.information_sets import described
     from xai_epf.passes.models.families import FAMILIES
 
@@ -171,6 +158,7 @@ def begun(
         "counter": declared.counter,
     }
     return FamilyRecord(
+        # The names and their order are those of the records stored.
         {
             "family": family,
             "lean": lean,
@@ -230,5 +218,4 @@ def _written(configuration: Configuration) -> dict[str, Any]:
 
 
 def _ordered[Value](by_number: dict[str, Value]) -> dict[str, Value]:
-    """Return what is kept by seed or by rank, written as text, in their order."""
     return dict(sorted(by_number.items(), key=lambda item: int(item[0])))

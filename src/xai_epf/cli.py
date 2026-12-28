@@ -15,11 +15,7 @@ from xai_epf.passes.protocol.make import make, wanted
 
 
 class _Asked(NamedTuple):
-    """What the options typed ask of an action.
-
-    `family` is the families or models chosen, none for every one; `answer`, `replace`,
-    `continue` or none.
-    """
+    """`family` is none for every one; `answer`, `replace`, `continue` or none."""
 
     set_name: str
     lean: Lean
@@ -27,7 +23,7 @@ class _Asked(NamedTuple):
     answer: str | None
 
 
-# The exit status of a command the person stopped.
+# The exit status of a command the person stopped, the one a shell gives a Ctrl+C.
 _STOPPED = 130
 
 # An action typed of a pass, and what does it, handed all that is asked of any.
@@ -35,10 +31,7 @@ type _Chosen = tuple[FunctionType, Callable[..., bool | None]]
 
 
 def _timed(step: Callable[..., bool | None], *handed: object) -> bool:
-    """Do a step under the clock, tell how it ended, and return whether it stopped.
-
-    It did where it gives false: the person said no.
-    """
+    """Say whether the person stopped the step, which gives false where told no."""
     from xai_epf.elapsed import Elapsed
 
     with Elapsed():
@@ -80,7 +73,7 @@ def _do_draw(
 def _do_prepare(
     door: Door, set_name: str, lean: Lean, family: list[str] | None, answer: str | None
 ) -> bool:
-    """Do the whole chain, a name typed that is none refused before any of it."""
+    # First, so that a name that is none is refused before anything is downloaded.
     asked = wanted(set_name, lean, family)
     _do_download(door)
     _notify(door, f"{commands.DATASET} {commands.DOWNLOAD}")
@@ -98,6 +91,8 @@ def _notify(door: Door, name: str) -> None:
         terminal.tell_error(f"could not notify the end of {name}: {error}")
 
 
+# The grammar runs an action by its function's name: one named otherwise never runs, and
+# nothing says so.
 def _dataset(door: Door, typed: Typed) -> bool:
     return typed.run(_build, door) or typed.run(_download, door)
 
@@ -111,11 +106,11 @@ def _download(door: Door) -> bool:
 
 
 def _pass(door: Door, typed: Typed) -> bool:
-    """Do the action typed, or none where two are: each would take its own options."""
     chosen: list[_Chosen] = []
     typed.run(_make, chosen)
     typed.run(_draw, chosen)
     typed.run(_prepare, chosen)
+    # Each would take its own options.
     if len(chosen) > 1:
         raise Refusal("--draw and --prepare are typed together")
     action, do = chosen[0]
@@ -135,10 +130,7 @@ def _prepare(chosen: list[_Chosen]) -> None:
 
 
 def _read(typed: Typed, action: FunctionType) -> _Asked:
-    """Return what the options typed ask of an action.
-
-    An option the action does not declare is never typed, and is read as one left out.
-    """
+    """Read an option the action does not declare as one left out."""
     numbers = _whole(typed.option(action, "--lean"), tuple(lean.meanings()))
     variant = lean.variant(*numbers)
     replace = typed.given(action, "--replace")
@@ -161,17 +153,13 @@ def _read(typed: Typed, action: FunctionType) -> _Asked:
 
 
 def _whole(words: Sequence[str], names: Sequence[str]) -> list[str]:
-    """Return each word typed as the name it begins, or as it is where it begins none.
-
-    What looks up a word that is no name refuses it, in words of its own.
-    """
+    """Leave a word that begins no name as it is: whoever looks it up refuses it."""
     from xai_epf.grammar import expand
 
     return [expand(word, names) or word for word in words]
 
 
 def _listing(does: str, values: Mapping[str, str]) -> str:
-    """Return what the help says of an option that takes one of some `values`."""
     return "\n".join(
         [f"{does}:", *(f"    {name}: {meaning}" for name, meaning in values.items())]
     )
@@ -186,7 +174,6 @@ _SET = Option(
     value="name",
 )
 
-# What a pass is made by, alone or once the dataset is there.
 _MAKING = (
     _SET,
     Option(
@@ -261,7 +248,6 @@ _COMMAND = Command(
 
 
 def main() -> int:
-    """Run the words typed, with one door built here, and return the exit status."""
     import sys
 
     from xai_epf import machine
@@ -285,6 +271,5 @@ def main() -> int:
 
 
 def _interrupted(*_: object) -> Never:
-    """Stop at the first Ctrl+C, and take no notice of the next ones."""
     signal.signal(signal.SIGINT, signal.SIG_IGN)
     raise KeyboardInterrupt

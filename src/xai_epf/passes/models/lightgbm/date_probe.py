@@ -38,7 +38,6 @@ def fitted(
 
 
 def _with_counter(X: pd.DataFrame) -> pd.DataFrame:
-    """Return a matrix with the day counter, its last column."""
     from xai_epf.columns import DAY_COUNTER
     from xai_epf.parameters import DEVELOPMENT
 

@@ -11,9 +11,8 @@ from xai_epf.door import Door
 from xai_epf.fingerprint import fingerprint
 from xai_epf.records import encoded
 
-# How each fingerprint that is not the present one is told. The dataset's is kept and
-# not compared: a new dataset with a series of another information set does not change
-# the matrices of this one.
+# The dataset's is kept and not compared: a new dataset with a series of another
+# information set does not change the matrices of this one.
 _DIFFERENT = {
     "code": "different code",
     "matrices": "other matrices",
@@ -27,10 +26,6 @@ def fingerprints(
     deleted: dict[dt.date, str | list[str]],
     dataset: str,
 ) -> dict[str, str]:
-    """Return each fingerprint by its name, the `dataset`'s as it comes.
-
-    That of the matrices is of their `tables` and of their `deleted` days.
-    """
     return {
         "code": _code(door),
         "dataset": dataset,
@@ -44,11 +39,6 @@ def told_apart(
     now: Mapping[str, str],
     but: Collection[str],
 ) -> str | None:
-    """Return how a pass was begun, where that is not as it would be `now`.
-
-    `started` are the fingerprints it was begun with, or each of its families was, and
-    `but` the names of those that do not count.
-    """
     then = [
         other
         for name, other in _DIFFERENT.items()
@@ -58,11 +48,9 @@ def told_apart(
 
 
 def _code(door: Door) -> str:
-    """Return the fingerprint of the package, of all its `.py` files.
+    """Give the same copy the same one on Windows and on Linux.
 
-    Each file enters it in the order of its path inside the package, written with `/`,
-    and with this path before it, so that the same copy gives the same one on Windows
-    and on Linux; any change, in a comment too, changes it.
+    Any change gives another, one in a comment too.
     """
     found = {
         path.relative_to(paths.PACKAGE).as_posix(): path
@@ -76,7 +64,6 @@ def _code(door: Door) -> str:
 
 
 def _content(door: Door, path: Path) -> bytes:
-    """Return what a text file holds, its Windows line endings as Linux ones."""
     with door.open(path, "rb") as file:
         return file.read().replace(b"\r\n", b"\n")
 
@@ -93,7 +80,6 @@ def _matrices_bytes(
 
 
 def _table_bytes(table: pd.DataFrame | pd.Series | None) -> list[bytes]:
-    """Return the bytes of a table: its columns, its days and its values."""
     import numpy as np
 
     if table is None:

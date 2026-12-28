@@ -32,10 +32,9 @@ def draw(
     groups: Mapping[str, Group],
     at_the_hour: Collection[str],
 ) -> None:
-    """Draw the figures of the complete families of a pass, from its measures.
+    """`at_the_hour` are the groups of columns read at the hour of the row.
 
-    `groups` are those of columns that come from a series, and `at_the_hour` the ones
-    read at the hour of the row.
+    `groups` are those that come from a series.
     """
     from xai_epf.passes import folder
     from xai_epf.passes.figures import labels

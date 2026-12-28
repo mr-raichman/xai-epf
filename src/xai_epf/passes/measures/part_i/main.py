@@ -13,7 +13,6 @@ class _Metric(NamedTuple):
     name: str
     unit: str
     by_family: dict[str, _Values]
-    # What else its rows say.
     keys: dict[str, str]
 
 
@@ -22,14 +21,7 @@ def rows(
     denominator: str | None,
     complete: Collection[str],
 ) -> list[Row]:
-    """Return the main metrics of Part I, of each model and over the seeds.
-
-    `scores` gives the `"r2"` and the `"mae"` of each fitted model, by family and by
-    seed and rank; `denominator`, the family that divides the rMAE, None where there is
-    none. The rMAE of a model is its MAE over that of the best configuration of
-    `denominator` at the same seed, and where that is missing, it has none. Each family
-    of `complete` is told by the best configuration of each seed.
-    """
+    """Each rMAE is over the MAE of `denominator`'s best model at the same seed."""
     from xai_epf.units import PRICE_UNITS, UNITLESS
 
     maes = _of_score(scores, "mae")
@@ -82,7 +74,6 @@ def _of_models(metric: _Metric) -> list[Row]:
 
 
 def _of_families(metric: _Metric, seeds: dict[str, list[int]]) -> list[Row]:
-    """Return a metric over the `seeds` of each family, none where one lacks it."""
     from xai_epf.passes.measures.seeds import over_seeds
 
     return [

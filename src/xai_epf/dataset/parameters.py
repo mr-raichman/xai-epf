@@ -6,5 +6,5 @@
 HOUR_HALF_WIDTH = 12
 DAY_HALF_WIDTH = 7
 
-# The highest scores that are saved of each neighbourhood; it is no threshold.
+# Of each neighbourhood; it is no threshold.
 HIGHEST = 100

@@ -17,8 +17,6 @@ from xai_epf.passes.models.family import Rows
 
 
 class _Standard(NamedTuple):
-    """The mean and the deviation of each column of an hour's matrix."""
-
     mean: np.ndarray
     deviation: np.ndarray
 
@@ -27,11 +25,9 @@ class _Standard(NamedTuple):
 
 
 class _Design(NamedTuple):
-    """How the rows of an hour become the matrix of its model.
+    """The first `columns` are those `inputs` transforms, and the rest the dummies.
 
-    `columns` are those of the matrix in their order, the ones `inputs` transforms and
-    then the dummies of the day of the week. `target` transforms what is predicted, and
-    returns it to EUR/MWh.
+    `target` transforms what is predicted, and returns it to EUR/MWh.
     """
 
     columns: list[str]
@@ -44,7 +40,7 @@ class _Design(NamedTuple):
 
 
 class _PreparedHour(NamedTuple):
-    """The rows of an hour as its model is fitted on them, all transformed."""
+    """`matrix` and `target` are already transformed."""
 
     design: _Design
     matrix: np.ndarray
@@ -52,8 +48,6 @@ class _PreparedHour(NamedTuple):
 
 
 class _Line(NamedTuple):
-    """What an elastic net fits on a matrix, a coefficient a column."""
-
     coefficients: np.ndarray
     intercept: float
     iterations: int
@@ -63,10 +57,9 @@ class _Line(NamedTuple):
 
 
 class _Hour(NamedTuple):
-    """The model of an hour, and what it takes to read it.
+    """`background` is the mean of each column of its matrix.
 
-    `background` is the mean of each column of its matrix, from which the contributions
-    are counted.
+    The contributions are counted from it.
     """
 
     line: _Line
@@ -74,8 +67,7 @@ class _Hour(NamedTuple):
     design: _Design
 
 
-# The fitting rows and the models of the 24 hours, in order, which this module alone
-# reads.
+# Of the 24 hours, in order; this module alone reads what they hold.
 type Prepared = tuple[_PreparedHour, ...]
 type Hours = tuple[_Hour, ...]
 
@@ -83,8 +75,7 @@ type Hours = tuple[_Hour, ...]
 class LinearAttribution(NamedTuple):
     """The exact SHAP value of a linear model, in the transformed space.
 
-    The contributions of each row, a column each, the base of its hour, and the row's
-    prediction in that space, `transformed`, which base plus contributions return.
+    `transformed` is the prediction in that space.
     """
 
     values: pd.DataFrame
@@ -93,7 +84,6 @@ class LinearAttribution(NamedTuple):
 
 
 def _by_hour(X: pd.DataFrame) -> list[np.ndarray]:
-    """Return the positions of the rows of each hour."""
     from xai_epf.days import HOURS_PER_DAY
 
     hours = X[HOUR].to_numpy()
@@ -101,7 +91,6 @@ def _by_hour(X: pd.DataFrame) -> list[np.ndarray]:
 
 
 def _transformed(rows: pd.DataFrame, columns: list[str], inputs: Scaler) -> np.ndarray:
-    """Return the rows as the matrix of an hour, before standardizing."""
     scaled = len(inputs.median)
     values = rows[columns].to_numpy(dtype=float)
     return np.hstack([inputs.forward(values[:, :scaled]), values[:, scaled:]])
@@ -144,11 +133,11 @@ def _prepared_hour(rows: pd.DataFrame, target: np.ndarray) -> _PreparedHour:
 
 
 def largest_penalty(hours: Prepared, mixing: float) -> float:
-    """Return the smallest penalty leaving all the coefficients of the 24 hours at zero.
+    """Find the smallest that leaves all the coefficients of the 24 hours at zero.
 
     That of each hour is scikit-learn's, the maximum over the columns of `|X'y|` divided
     by the rows and by the mixing, on a matrix and a target centred, because the model
-    fits an intercept. To leave the 24 at zero it must be the largest of theirs.
+    fits an intercept.
     """
     found = []
     for _, matrix, target in hours:
@@ -169,7 +158,6 @@ def fit_rows(hours: Prepared, penalty: float, mixing: float) -> Hours:
 def _elastic_net(
     matrix: np.ndarray, target: np.ndarray, penalty: float, mixing: float
 ) -> _Line:
-    """Return the elastic net of `target` on `matrix`, `mixing` its share of L1."""
     from sklearn.linear_model import ElasticNet
 
     from xai_epf.passes.models.elastic_net.hyperparameters import MAX_ITER
@@ -190,7 +178,6 @@ def iterations(model: Hours) -> list[int]:
 
 
 def predict_rows(model: Hours, X: pd.DataFrame) -> pd.Series:
-    """Return the prediction of each row in EUR/MWh, by the model of its hour."""
     predicted = np.empty(len(X))
     for (line, _, design), rows in zip(model, _by_hour(X), strict=True):
         if len(rows):
@@ -200,11 +187,11 @@ def predict_rows(model: Hours, X: pd.DataFrame) -> pd.Series:
 
 
 def attribute_rows(model: Hours, X: pd.DataFrame) -> LinearAttribution:
-    """Return the attribution of each row's prediction, by the model of its hour.
+    """None is in EUR/MWh: `sinh` is not linear, and no exact version comes out of it.
 
     The contribution of a column is its coefficient times the distance to the mean of
     the fitting rows of its hour, and zero where the model of the hour does not carry
-    it. None is in EUR/MWh: `sinh` is not linear, and no exact version comes out of it.
+    it.
     """
     columns = X.columns.drop(HOUR)
     values = np.zeros((len(X), len(columns)))

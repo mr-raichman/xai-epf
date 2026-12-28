@@ -15,7 +15,6 @@ from xai_epf.passes.models.naive.copies import (
     similar_day,
 )
 
-# The `fixed` of each is the days it copies.
 FAMILIES = (
     Family(
         name="naive_similar_day",

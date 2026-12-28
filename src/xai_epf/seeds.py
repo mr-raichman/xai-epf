@@ -2,11 +2,10 @@
 
 
 def seeded(label: str, *parts: str | int) -> int:
-    """Return the seed of the choice `label` says, `parts` its numbers.
+    """Another label or number gives an independent seed, the same ones the same seed.
 
-    Two different lists give independent seeds, and the same list the same seed in each
-    process and on every machine, as the `hash` of a text would not. It has 32 bits,
-    those `numpy.random.seed` admits.
+    It is the same in each process and on every machine, as the `hash` of a text would
+    not be, and has 32 bits, those `numpy.random.seed` admits.
     """
     import hashlib
     import json

@@ -18,7 +18,6 @@ from xai_epf.records import plain
 if TYPE_CHECKING:
     from xai_epf.outside.optuna import Study, Trial
 
-# How each thing a study keeps of its search is told, where it is not the present one.
 _OTHERWISE = {
     "made_on": "on other rows",
     "space": "on another space",
@@ -28,11 +27,9 @@ _OTHERWISE = {
 
 
 class Making(NamedTuple):
-    """What the study of a family at a seed is made on, as JSON gives it back.
+    """What a study is made on, as JSON gives it back, so as to be compared.
 
-    `made_on` is its rows: the information set, the columns of its matrix, and how the
-    days are dealt. `matrices` is the fingerprint of the matrices, which each trial
-    keeps and not the study.
+    `matrices` is their fingerprint, which each trial keeps and not the study.
     """
 
     made_on: object
@@ -49,11 +46,6 @@ def making(
     information_set: Resolved,
     matrices: str,
 ) -> Making:
-    """Return what the study of a family at a seed is to be made on.
-
-    `columns` are those of the matrix it is searched on, `deleted` the days not dealt,
-    and `matrices` the fingerprint of the matrices.
-    """
     from xai_epf.information_sets import described
     from xai_epf.parameters import DEVELOPMENT, SHARES
     from xai_epf.passes.models.families import FAMILIES, SEARCHERS
@@ -80,7 +72,6 @@ def making(
 
 
 def _dealt(seed: int, deleted: Collection[dt.date], gap: int) -> str:
-    """Return the fingerprint of the days a seed deals to each part, in ISO."""
     from xai_epf.fingerprint import fingerprint
     from xai_epf.passes import split
     from xai_epf.records import encoded
@@ -92,10 +83,7 @@ def _dealt(seed: int, deleted: Collection[dt.date], gap: int) -> str:
 
 
 def made_otherwise(study: "Study", making: Making) -> str | None:
-    """Return in what a study was made otherwise than as `making`, or `None`.
-
-    What a study does not say, it was made with another.
-    """
+    """Count what a study does not say as made otherwise."""
     made = study.attributes()
     for name, value in _kept(making.made_on, making.space, making.fixed).items():
         if made.get(name) != value:
@@ -107,7 +95,7 @@ def made_otherwise(study: "Study", making: Making) -> str | None:
 
 
 def _kept(made_on: object, space: object, fixed: object) -> dict[str, object]:
-    """Return what a study keeps of its search, by its names there."""
+    """Return it by the names in the studies on disk: another would refuse them all."""
     from xai_epf.parameters import PROJECT_SEED
 
     return {
@@ -126,11 +114,7 @@ def opened(
     grid: Mapping[str, Sequence[float]] | None,
     making: Making,
 ) -> "Study":
-    """Return the study of a family at a seed kept in `store`, made if it is not there.
-
-    One made otherwise is refused. Of a `grid`, the point of each trial that failed
-    without diverging is to be asked again.
-    """
+    """Ask again, of a `grid`, the point of each trial that failed without diverging."""
     from xai_epf import Refusal, paths
     from xai_epf.outside import optuna
 
@@ -148,15 +132,11 @@ def opened(
 
 
 def told(trial: "Trial", result: Tried, fingerprints: dict[str, str]) -> bool:
-    """End a trial with what it gave, kept in its study, and say whether it diverged.
-
-    It has if its score is not finite. Beside its numbers and where its fit stopped, it
-    keeps the machine's load as it returns and the `fingerprints` of what made it.
-    """
     import math
 
     from xai_epf import machine
 
+    # These names too are those in the studies on disk.
     attributes = {
         "numbers": plain(result.numbers),
         **{name: plain(value) for name, value in result.stop.items()},

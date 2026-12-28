@@ -8,18 +8,14 @@ import numpy as np
 from xai_epf.passes.fitted_model import Forecast
 from xai_epf.passes.measures.table import Row, row
 
-# The limits of the ten parts of the price, as shares of its rows.
 _DECILES = np.linspace(0, 1, 11)
 
-# The rMAE of each bin of a breakdown, by the breakdown's measure.
+# The rMAE, by measure and by bin.
 type _Ratios = dict[str, dict[int, float]]
 
 
 def price_limits(forecasts: list[Forecast]) -> np.ndarray:
-    """Return the limits of the ten parts of the price of all the test days.
-
-    Each day and hour counts there once, however many of `forecasts` test it.
-    """
+    """Each day counts once, however many of `forecasts` test it."""
     _, first = np.unique(
         np.concatenate([forecast.days for forecast in forecasts]), return_index=True
     )
@@ -44,12 +40,7 @@ def rows(
     copies: dict[int, Forecast],
     limits: np.ndarray,
 ) -> list[Row]:
-    """Return the rMAE of each bin at each seed, and its mean over the seeds.
-
-    `copies` are the forecasts of `main`, the copy, by seed, and `limits` those of the
-    ten parts of the price. A bin with no row is NaN, and the mean is that of the seeds
-    that have rows in it.
-    """
+    """Each rMAE is over `copies`, the forecasts of the family `main`."""
     from xai_epf.passes.measures.seeds import common_seeds
 
     seeds = common_seeds(forecasts, copies)
@@ -82,6 +73,7 @@ def _ratios(
     shape = forecast.actual.shape
     hour = np.broadcast_to(np.arange(HOURS_PER_DAY), shape)
     year = np.broadcast_to(_years(forecast.days)[:, None], shape)
+    # A price at a limit is of the decile above, and the highest, of the last.
     decile = np.clip(
         np.searchsorted(limits, forecast.actual, side="right"), 1, len(_DECILES) - 1
     )
@@ -100,10 +92,6 @@ def _years(days: np.ndarray) -> np.ndarray:
 def _binned(
     error: np.ndarray, copied: np.ndarray, bins: np.ndarray, named: Collection[int]
 ) -> dict[int, float]:
-    """Return the MAE of `error` over that of `copied` in each bin of `named`.
-
-    `bins` is the bin of each row, and a bin with no row is NaN.
-    """
     from xai_epf.passes import accuracy
 
     return {

@@ -73,13 +73,10 @@ def fitted_and_explained(
 
 
 def _sample(count: int, seed: int) -> np.ndarray:
-    """Return which of `count` explained rows the interactions are explained of.
-
-    All, if they are fewer than the sample, and always in order.
-    """
     from xai_epf.parameters import INTERACTION_ROWS
     from xai_epf.seeds import seeded
 
+    # Another label would take other rows.
     return np.sort(
         np.random.default_rng(seeded("interactions", seed)).choice(
             count, min(INTERACTION_ROWS, count), replace=False
@@ -88,9 +85,9 @@ def _sample(count: int, seed: int) -> np.ndarray:
 
 
 def _stopped(trees: int) -> Stop:
-    """Return why a fit that keeps `trees` trees stopped, which LightGBM does not say.
+    """LightGBM does not say why a fit stopped.
 
-    The patience's trees come after the one it keeps, unless they pass the ceiling.
+    The patience's trees come after the one the fit keeps, unless they pass the ceiling.
     """
     from xai_epf.passes.models.lightgbm.hyperparameters import MOST_TREES, PATIENCE
 

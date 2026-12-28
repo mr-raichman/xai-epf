@@ -23,11 +23,7 @@ type _End = Connection | PipeConnection
 
 
 class Label(NamedTuple):
-    """What tells a task from every other.
-
-    The kind is `trial` or `fit`, and the number the trial's or the rank of the fit's
-    configuration.
-    """
+    """`number` is the trial's, or the rank of the fit's configuration."""
 
     family: str
     seed: int
@@ -38,8 +34,8 @@ class Label(NamedTuple):
         return f"{self.family} seed {self.seed} {self.kind} {self.number}"
 
 
-# A task and what it is called with. A new process imports the function by its name, so
-# it stands at the top of a module.
+# A new process imports by its name the function, and the parent the class of what it
+# returns: each stands at the top of a module.
 type Task[Result] = tuple[Label, Callable[..., Result], tuple[object, ...]]
 
 
@@ -51,13 +47,10 @@ def done[Result](
     on_return: Callable[[Label, Result], None],
     on_failure: Callable[[Label], None],
 ) -> list[BaseException]:
-    """Do the tasks, `WORKERS` at once, and return the bugs among those that failed.
+    """Read a task only as a process is free: what is ready depends on what returned.
 
-    A task is read from `tasks` only as a process is free for it, so that what is ready
-    depends on what returned. `None` means that none is ready yet, and another is read
-    when one of those running ends; with none running, it is the end. One that fails
-    stops no other. An exception of `on_return` or of `on_failure`, or a Ctrl+C, ends
-    them all at once.
+    `None` means that none is ready yet: another is read when one of those running ends,
+    and with none running it is the end.
     """
     tasks = iter(tasks)
     bugs: list[BaseException] = []
@@ -90,17 +83,13 @@ def done[Result](
 
 
 def _environment() -> dict[str, str]:
-    """Return the variables that limit the threads of each process that starts now.
-
-    A new interpreter reads them as it loads NumPy, LightGBM and TensorFlow. Between
-    TensorFlow's operations, a single thread, the value with which the limit was
-    measured.
-    """
+    """Return what a new process reads as it loads NumPy, LightGBM and TensorFlow."""
     from xai_epf.parameters import THREADS
 
     return {
         "OMP_NUM_THREADS": str(THREADS),
         "TF_NUM_INTRAOP_THREADS": str(THREADS),
+        # The value with which the limit was measured.
         "TF_NUM_INTEROP_THREADS": "1",
     }
 
@@ -110,7 +99,6 @@ def _feed[Result](
     tasks: Iterator[Task[Result] | None],
     progress: Progress,
 ) -> None:
-    """Start tasks until `WORKERS` run or none is ready."""
     from xai_epf.parameters import WORKERS
 
     while processes.running() < WORKERS:
@@ -122,13 +110,14 @@ def _feed[Result](
 
 
 class _Failure(Exception):
-    """The bug that failed a task, as text: the line of its error, and its traceback.
+    """The bug as text, which always reaches the parent.
 
-    As text it always reaches the parent, where an exception whose class takes other
-    arguments than its message cannot be made again.
+    An exception whose class takes other arguments than its message cannot be made again
+    there.
     """
 
     def __init__(self, line: str, trace: str) -> None:
+        # Both, as the parent makes it again by calling the class with them.
         super().__init__(line, trace)
         self.trace = trace
         self._line = line
@@ -138,10 +127,10 @@ class _Failure(Exception):
 
 
 class _Processes[Result]:
-    """The tasks running, each in a new process, by the end of the pipe it answers on.
+    """Each task has a new process, for the memory TensorFlow never gives back.
 
-    New for each: for every training step it traces, TensorFlow registers a gradient
-    that it never deletes and that keeps the network's variables.
+    For every training step it traces, it registers a gradient that it never deletes and
+    that keeps the network's variables.
     """
 
     def __init__(self, door: Door, log: Path) -> None:
@@ -169,15 +158,12 @@ class _Processes[Result]:
             ours.send((function, arguments))
 
     def outcomes(self) -> Iterator[tuple[Label, Result | Refusal | _Failure]]:
-        """Yield what came of each task as it ends, those started since too."""
+        """Wait too for those started while it yields."""
         while self._running:
             yield from self._settled()
 
     def _settled(self) -> Iterator[tuple[Label, Result | Refusal | _Failure]]:
-        """Wait for a task to end, and yield what came of each that did.
-
-        A process that died, as one the system kills, is no bug of its task.
-        """
+        """Tell a process that died, as one the system kills, as no bug of its task."""
         ready = wait(list(self._running))
         # What a task wrote is there from now on.
         self._door.end_moment()
@@ -196,21 +182,18 @@ class _Processes[Result]:
 
 
 def _terminate() -> None:
-    """End every process at once, its task lost."""
     for process in multiprocessing.active_children():
         process.terminate()
         process.join()
 
 
 def _do(log: Path, theirs: _End) -> None:
-    """Do the task `theirs` hands, in this process, and answer what came of it."""
     import signal
     import threading
 
     # A Ctrl+C reaches every process, and the parent is who stops this one: its task
     # would fail, and be told so.
     signal.signal(signal.SIGINT, signal.SIG_IGN)
-    # A daemon, which never keeps the process alive.
     threading.Thread(target=_orphaned, daemon=True).start()
     # A door of its own, the pass's being in the parent.
     Door().append_output(log)
@@ -221,7 +204,7 @@ def _do(log: Path, theirs: _End) -> None:
 
 
 def _orphaned() -> None:
-    """End this process when its parent is gone: none would collect anything from it."""
+    """End with the parent: nothing else would collect what this process gives."""
     parent = multiprocessing.parent_process()
     if parent is None:
         raise RuntimeError("no process started this one to wait for")
@@ -230,10 +213,7 @@ def _orphaned() -> None:
 
 
 def _answer(theirs: _End) -> None:
-    """Answer what the task returns, or raise a refusal or a `_Failure`.
-
-    The machine running out of memory or of disk is a refusal, whoever raises it.
-    """
+    """Refuse where the machine runs out of memory or of disk, whoever raises it."""
     import traceback
 
     from xai_epf import machine

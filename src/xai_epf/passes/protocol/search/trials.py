@@ -17,11 +17,7 @@ from xai_epf.passes.protocol.search.study import Making
 
 @dataclass(eq=False)
 class _SeedSearch:
-    """The search of a family at a seed.
-
-    `ended` is how many trials it has, `running` those a task has and has not returned,
-    by their number, and `asked` those of a wave no task has yet, each with its numbers.
-    """
+    """`running` are the trials a task has, by number; `asked`, those none has yet."""
 
     study: Study
     ended: int
@@ -31,12 +27,7 @@ class _SeedSearch:
 
 
 class Search:
-    """The search of each family a pass searches, at each of its seeds.
-
-    `trials` is how many each family makes at a seed, and `makings` what the study of
-    each family and seed is made on. A study made otherwise is refused before the record
-    of any is written.
-    """
+    """A study made otherwise is refused before the record of any is written."""
 
     def __init__(
         self,
@@ -76,7 +67,6 @@ class Search:
         return _SeedSearch(opened, len(opened.completed()) + len(opened.diverged()))
 
     def _finish(self, family: str, seed: int) -> None:
-        """Keep and write what a search found, if it has all its trials."""
         from xai_epf.passes.protocol.search import record
 
         search = self._searches[family, seed]
@@ -95,11 +85,7 @@ class Search:
         )
 
     def ask(self, family: str, seed: int) -> Task[Tried] | None:
-        """Return the next trial of a family at a seed, or `None` if none is ready.
-
-        A wave is asked whole, once the one before has returned whole, and its trials
-        are given one by one.
-        """
+        """Ask a wave whole, once the one before has returned whole."""
         from xai_epf.passes.protocol.pool import Label
         from xai_epf.passes.protocol.search.trial import trial
 
@@ -120,15 +106,13 @@ class Search:
         )
 
     def in_flight(self) -> bool:
-        """Say whether a trial that was given has not returned yet.
+        """Leave out a trial asked and not given to a task yet.
 
-        One of a wave that was not given does not count: that of a seed that failed is
-        never given, and the pass would not end.
+        That of a seed that failed is never given, and the pass would not end.
         """
         return any(search.running for search in self._searches.values())
 
     def returned(self, family: str, seed: int, number: int, result: Tried) -> bool:
-        """Keep what a trial gave, and say whether it diverged."""
         search = self._searches[family, seed]
         diverged = study.told(search.running.pop(number), result, self._fingerprints)
         search.ended += 1
@@ -136,18 +120,16 @@ class Search:
         return diverged
 
     def failed(self, family: str, seed: int, number: int) -> None:
-        """End a trial that gave nothing, its point still to be asked."""
+        """Abandon it, not diverged, so that its point is still to be asked."""
         self._searches[family, seed].running.pop(number).abandon()
 
     def found(self, family: str, seed: int) -> Found | None:
-        """Return what a search found, or `None` until it has all its trials."""
+        """Return `None` until the search has all its trials."""
         return self._searches[family, seed].found
 
     def counts(self, family: str, seed: int) -> tuple[int, int]:
-        """Return how many trials a search makes, and how many of them it has."""
         trials = self._trials[family]
         return trials, min(self._searches[family, seed].ended, trials)
 
     def store(self, family: str, seed: int) -> Path:
-        """Return the file of a study."""
         return files.study(self._lean, self._set_name, family, seed)

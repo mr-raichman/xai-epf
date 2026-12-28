@@ -8,11 +8,9 @@ from xai_epf.passes.family_record import FamilyRecord
 
 
 class Held(NamedTuple):
-    """What the folder of a pass holds.
+    """`records` has a family the code no longer has too, of a pass begun by other code.
 
-    `records` has a family the code no longer has too, from a pass begun with different
-    code. `files` are the fitted models of each family that has any, by seed and rank,
-    and `complete` the families that miss none, in the order of all of them.
+    `files` are the fitted models of each family that has any, by seed and rank.
     """
 
     records: dict[str, FamilyRecord]

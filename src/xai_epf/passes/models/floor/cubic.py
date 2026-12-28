@@ -7,10 +7,9 @@ import pandas as pd
 
 from xai_epf.passes.models.family import Fitted, Rows
 
-# Degree of the polynomial, the cubic of Trebbien et al. (2023).
+# That of Trebbien et al. (2023).
 DEGREE = 3
 
-# The columns the residual load is made of.
 READS = ("demand_fcst", "wind_fcst", "solar_fcst")
 
 
@@ -24,15 +23,12 @@ def fitted(
     _numbers: dict[str, Any],
     _rank: int,
 ) -> Fitted:
-    """Fit the cubic to the training rows and predict the test ones from it.
-
-    The coefficients and the training rows are kept so that the cubic can be drawn.
-    """
     load, actual = _residual_load(training.X), training.y.to_numpy()
     coefficients = np.polyfit(load, actual, DEGREE)
     return Fitted(
         np.polyval(coefficients, _residual_load(test)),
         {
+            # Kept so that the cubic can be drawn.
             "coefficients": coefficients,
             "load_training": load,
             "actual_training": actual,

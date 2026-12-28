@@ -5,12 +5,7 @@ _THOUSANDS_SEPARATOR = "."
 
 
 def catalan(text: str) -> str:
-    """Return a number written with a decimal point with the thesis's separators.
-
-    It groups the integer digits in threes and writes the minus sign, that of the axes'
-    digits, also in the mantissa and the exponent of a number in scientific notation. It
-    returns as it is what is not a number.
-    """
+    """Write a number, given with a decimal point; return as it is what is none."""
     mantissa, marker, exponent = text.partition("e")
     if marker and exponent.lstrip("+-").isdigit():
         return catalan(mantissa) + marker + catalan(exponent)

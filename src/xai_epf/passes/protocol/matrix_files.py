@@ -15,12 +15,7 @@ def write(
     reference: pd.Series | None,
     where: Path,
 ) -> None:
-    """Write the inputs of each matrix in a pass's folder, with the price they predict.
-
-    `actual` is that of each day of the daily one, and `reference`, where there is one,
-    that of each too. A file already there is not written again: a pass that goes on is
-    of the matrices that began it.
-    """
+    """Leave a file already there: a pass that goes on is of the same matrices."""
     import numpy as np
 
     from xai_epf.columns import hour_columns

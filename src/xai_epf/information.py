@@ -14,13 +14,12 @@ from xai_epf.units import PRICE_UNITS
 class Kind(NamedTuple):
     """What a series' kind decides.
 
-    How ESIOS aggregates it each hour, `average` or `sum`; the geography taken from it
-    and, with `only`, whether it must be the only one of the file or, without, whether
-    it is chosen among those it carries; with `anchored`, whether an hour ESIOS does not
-    publish is zero there where the anchor publishes it, and those of the blackout are
-    the only ones declared absent; with `at_the_hour`, whether the tree and the elastic
-    net read its value at the row's hour, and if not the 24 hours; and the unit of its
-    values.
+    `aggregation` is how ESIOS aggregates it each hour, `average` or `sum`. `geography`
+    must be the only one of the file with `only`, and without it is chosen among those
+    it carries. With `anchored`, an hour ESIOS does not publish is zero where the anchor
+    publishes it, and those of the blackout are the only ones declared absent. With
+    `at_the_hour`, the tree and the elastic net read its value at the row's hour, and
+    without it the 24 hours.
     """
 
     aggregation: str
@@ -54,10 +53,10 @@ KINDS = {
 
 
 class _Target(NamedTuple):
-    """What is predicted: ESIOS's number of the price and the name of its series.
+    """What is predicted.
 
-    And what it is called in the figures, and the series that weighs each hour of the
-    reference.
+    `id` is ESIOS's number; `label`, what the figures call it; and `weights`, the series
+    that weighs each hour of the reference.
     """
 
     id: int
@@ -75,10 +74,10 @@ REFERENCE_LAG = 1
 
 
 class _Series(NamedTuple):
-    """A series: the ESIOS indicators it sums, in the order they are summed in.
+    """`ids` are the ESIOS indicators it sums, in the order they are summed in.
 
-    And its kind, and what it is called in the figures, the dataset's with its first
-    letter in capitals.
+    `label` is what the figures call it, the dataset's with its first letter in
+    capitals.
     """
 
     ids: list[int]
@@ -106,10 +105,9 @@ SERIES = {
 class _InformationSet(NamedTuple):
     """An information set as it is declared.
 
-    The series of `SERIES` it reads, in the order of their columns in the matrices, each
-    with the days before delivery on which it enters; and whether the explained families
-    predict there the distance of each hour to the reference. `meaning` is what it is,
-    in a line for who chooses one.
+    `series` are in the order of their columns in the matrices, each with the days
+    before delivery on which it enters. With `reference`, the explained families predict
+    the distance of each hour to the reference. `meaning` is for who chooses one.
     """
 
     series: dict[str, list[int]]

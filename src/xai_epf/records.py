@@ -9,9 +9,9 @@ from xai_epf.door import Door
 
 
 def read(door: Door, path: Path, kept: Mapping[str, type], mend: str) -> dict[str, Any]:
-    """Return a record, refused where it cannot be read, `mend` what to do about it.
+    """`kept` is the type of each value the record is of no use without.
 
-    `kept` is the type of each value it is of no use without, by its name.
+    `mend` is what the person can do about one that cannot be read.
     """
     from xai_epf import unreadable
 
@@ -29,15 +29,15 @@ def write(door: Door, path: Path, record: dict[str, Any]) -> None:
 
 
 def encoded(value: object) -> bytes:
-    """Return the bytes a fingerprint takes of a plain value."""
+    """Fingerprints kept on disk are of these bytes: spelt otherwise, none matches."""
     return json.dumps(value).encode()
 
 
 def plain(value: object) -> object:
-    """Return a value as JSON gives it back once written.
+    """Return the value as JSON gives it back once written.
 
-    The dates, the tuples and the keys are converted; anything else that JSON lacks is
-    left to fail in the writing, instead of going in as a text that does not say so.
+    What else JSON lacks is left to fail in the writing, instead of going in as a text
+    that does not say so.
     """
     import datetime as dt
 

@@ -26,19 +26,16 @@ class First(NamedTuple):
 
 
 class Gathered(NamedTuple):
-    """What is read of the fitted models of a family, or of some of them.
-
-    By seed and rank: `scores`; of an interpreted family, `summaries`, None of a model
-    with no contribution; and of one with a day counter, the counter's share,
-    `counters`. By seed: the forecast of its best configuration, `forecasts`; and, of
-    one with some contribution, the deviation and the magnitude of each group among its
-    models, `stabilities`.
-    """
+    """Keyed by seed and rank, or by seed alone."""
 
     scores: dict[tuple[int, int], dict[str, float]]
+    # None of a model with no contribution.
     summaries: dict[tuple[int, int], Summary | None]
+    # The share of the day counter.
     counters: dict[tuple[int, int], float]
+    # Of the best configuration.
     forecasts: dict[int, Forecast]
+    # The deviation and the magnitude of each group among the seed's models.
     stabilities: dict[int, dict[str, tuple[float, float]]]
     first: First | None
 
@@ -49,16 +46,13 @@ def gathered(
     record: FamilyRecord,
     at_the_hour: Collection[str],
 ) -> Gathered:
-    """Return what is read of a family, `files` by seed and rank, in their order.
-
-    `at_the_hour` are the groups read at the row's hour.
-    """
     import itertools
 
     return functools.reduce(
         _joined,
         (
             _of_seed(door, seed, dict(fits), record, at_the_hour)
+            # `files` comes in the order of the seeds: only what is together is grouped.
             for seed, fits in itertools.groupby(
                 files.items(), key=lambda fit: fit[0][0]
             )

@@ -15,10 +15,6 @@ def trial(
     fingerprints: dict[str, str],
     set_name: str,
 ) -> Tried:
-    """Try the numbers `drawn` of a family at a seed.
-
-    The `fingerprints` are those the pass began, or went on, with.
-    """
     from xai_epf.door import Door
     from xai_epf.passes import split
     from xai_epf.passes.models.families import FAMILIES, SEARCHERS

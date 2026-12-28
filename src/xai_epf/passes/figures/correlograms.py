@@ -17,17 +17,12 @@ _PER_ROW = 3
 # The height of a panel over its width.
 _ASPECT = 3 / 4
 
-# The smallest p-value written; a smaller one is told as under it.
 _SMALLEST_P = 0.001
 
 
 def drawing(
     secondary: pd.DataFrame, tested: list[str], gap: int, colours: dict[str, Colour]
 ) -> "Drawing":
-    """Return a panel per family with the test, `tested`.
-
-    `gap` is the days left out of the training beside each held-out week.
-    """
     from xai_epf.look import figure
     from xai_epf.units import UNITLESS
 
@@ -43,11 +38,6 @@ def drawing(
 def _correlogram(
     panel: "Panel", secondary: pd.DataFrame, family: str, gap: int, colour: Colour
 ) -> None:
-    """Draw the autocorrelations of the errors of a family, all the seeds stitched.
-
-    With the lags of `gap` and of the week marked, and the band where 95 % of them would
-    fall if the error were white noise.
-    """
     import numpy as np
 
     from xai_epf.days import DAYS_PER_WEEK
@@ -74,6 +64,7 @@ def _correlogram(
         opacity=style.BAND_OPACITY,
         bordered=False,
     )
+    # The days left out of the training beside each held-out week, and the week.
     for lag in (gap, DAYS_PER_WEEK):
         panel.vertical(lag, **style.GUIDE_LINE)
     panel.horizontal(0, **style.GUIDE_LINE)
@@ -81,7 +72,6 @@ def _correlogram(
 
 
 def _p_value(value: float) -> str:
-    """Return `p = 0,03`, or `p < 0,001` of one below the smallest."""
     from xai_epf.look.digits import catalan
 
     if value < _SMALLEST_P:

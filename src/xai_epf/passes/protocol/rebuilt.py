@@ -11,11 +11,7 @@ from xai_epf.passes.protocol.matrices import Matrices
 
 
 def rebuilt(door: Door, set_name: str, started: Mapping[str, str]) -> Matrices:
-    """Return the matrices of an information set, as the dataset has them now.
-
-    `started` are the fingerprints the pass began, or went on, with: code and libraries
-    that are no longer those are refused too.
-    """
+    """Refuse where `started`, what the pass began or went on with, no longer holds."""
     from xai_epf import Refusal
     from xai_epf.dataset import stored
     from xai_epf.information_sets import resolved

@@ -14,24 +14,17 @@ if TYPE_CHECKING:
 # the highest reach the thousands.
 _LINEAR_UP_TO = 1
 
-# The size of the marked scores, that of a point of a layer that is not dense.
 _MARK_SIZE = style.MARKER_SIZE
 
-# The height of the figure, in mm, and how far the axis of the scores of each panel
-# reaches, in times its highest score.
+# In mm.
 _HEIGHT = 91
+# In times the highest score of the panel.
 _AXIS_TOP = 1.5
 
 
 def drawing(
     name: str, days: pd.Index, by_hours: np.ndarray, by_days: np.ndarray
 ) -> "Drawing":
-    """Return the outlier scores of a series, on its `days`.
-
-    Those of the adjacent hours, `by_hours`, a day per line, and those of the same hour
-    of the surrounding days, `by_days`, in time, with the highest of each neighbourhood
-    in red.
-    """
     from xai_epf.dataset.outliers import highest
     from xai_epf.dataset.parameters import DAY_HALF_WIDTH, HIGHEST, HOUR_HALF_WIDTH
     from xai_epf.days import HOURS_PER_DAY, instants
@@ -92,6 +85,5 @@ def _mark(panel: "Panel", x: np.ndarray | pd.DatetimeIndex, scores: np.ndarray) 
 
 
 def _scale(panel: "Panel", scores: np.ndarray) -> None:
-    """Give a panel of `scores` its vertical axis, from 0 to over the highest."""
     panel.ylimits(0, np.nanmax(scores) * _AXIS_TOP)
     panel.logarithmic(_LINEAR_UP_TO)

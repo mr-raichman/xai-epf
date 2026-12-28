@@ -20,9 +20,7 @@ type _Said = tuple[np.ndarray, np.ndarray]
 
 
 def spearman_pairs(models: list[Summary]) -> np.ndarray:
-    """Return the Spearman correlation of the groups' shares of each pair of models."""
     pairs = np.triu_indices(len(models), k=1)
-    # Without any pair, as of a single model, there is nothing to correlate.
     if not len(pairs[0]):
         return np.array([])
     table = np.array([list(one.shares.values()) for one in models])
@@ -35,13 +33,7 @@ def rows(
     counters: dict[str, dict[tuple[int, int], float]],
     pairs: dict[str, np.ndarray],
 ) -> list[Row]:
-    """Return the secondary measures of Part II.
-
-    `summaries` and `counters`, the day counter's share, are by family and by seed and
-    rank; `stabilities`, by family and seed, the deviation and the magnitude of each
-    group; and `pairs`, by family, the Spearman correlation of each pair of its models.
-    A model with no contribution does not enter.
-    """
+    """`stabilities` has the deviation and the magnitude of each group, by seed."""
     kept = {
         family: {key: found for key, found in models.items() if found}
         for family, models in summaries.items()
@@ -101,13 +93,9 @@ def _of_models(measure: str, family: str, told: _Told, unit: str) -> list[Row]:
 def _orders(
     family: str, shares: list[dict[str, float]], pairs: np.ndarray
 ) -> list[Row]:
-    """Return how alike the models of a family rank the groups, by the `shares` of each.
-
-    The mean correlation of `pairs`, those of each two models, of Caraker et al.
-    (2026b), and how many models have each order.
-    """
     import collections
 
+    # That of Caraker et al. (2026b).
     alike = float(np.mean(pairs)) if len(pairs) else math.nan
     orders = collections.Counter(map(_order, shares))
     return [row("spearman_mean", family, alike, UNITLESS)] + [
@@ -117,7 +105,6 @@ def _orders(
 
 
 def _order(shares: dict[str, float]) -> str:
-    """Return the order of the groups by their share, `a > b`, and `a = b` if equal."""
     names = sorted(shares, key=lambda name: -shares[name])
     written = names[0]
     for before, name in itertools.pairwise(names):
@@ -126,15 +113,13 @@ def _order(shares: dict[str, float]) -> str:
 
 
 def _pairs(count: int) -> list[tuple[int, int]]:
-    """Return each pair of positions among `count`, the first before the second."""
     return list(itertools.combinations(range(count), 2))
 
 
 def _flips(family: str, magnitudes: list[dict[str, float]]) -> list[Row]:
-    """Return the share of the models that change the order of each pair of groups.
+    """As Caraker et al. (2026a): the sign of a model's difference against the mean's.
 
-    As Caraker et al. (2026a): the sign of the difference of magnitude of each model,
-    against that of the mean. Two groups tied in a model count there as a change.
+    Two groups tied in a model count there as a change.
     """
     table = np.array([list(one.values()) for one in magnitudes])
     apart = table[:, :, None] - table[:, None, :]
@@ -154,7 +139,6 @@ def _flips(family: str, magnitudes: list[dict[str, float]]) -> list[Row]:
 
 
 def _between(measure: str, family: str, told: _Told) -> list[Row]:
-    """Return how much of what the models say of each name is between the seeds."""
     seeds = np.array([seed for seed, _ in told])
     return [
         row(
@@ -169,11 +153,7 @@ def _between(measure: str, family: str, told: _Told) -> list[Row]:
 
 
 def _between_seeds(values: np.ndarray, seeds: np.ndarray) -> float:
-    """Return the share of the sum of squares of some values that is between seeds.
-
-    The rest is within each seed, among its configurations. Values all equal, like the
-    slope of a series that no model reads, have no dispersion to split, and return NaN.
-    """
+    """How much of the sum of squares is between the seeds, the rest within each."""
     from xai_epf.passes.accuracy import squares
 
     centre = values.mean()
@@ -182,6 +162,7 @@ def _between_seeds(values: np.ndarray, seeds: np.ndarray) -> float:
         for seed in np.unique(seeds)
     )
     total = squares(values)
+    # What no model reads is 0 in every one, with nothing to split.
     return float(between / total) if total else math.nan
 
 
@@ -191,11 +172,6 @@ def _by_hour(
     told: dict[tuple[int, int], np.ndarray | None],
     unit: str,
 ) -> list[Row]:
-    """Return what the models say of each hour, by seed and over the seeds.
-
-    Each seed counts by the mean of its models. None of a family whose models say
-    nothing of it.
-    """
     seeds = dict.fromkeys(
         seed for (seed, _), found in told.items() if found is not None
     )
@@ -223,10 +199,6 @@ def _by_hour(
 
 
 def _between_families(families: dict[str, dict[int, list[Summary]]]) -> list[Row]:
-    """Return how far each pair of families agrees at each seed both have.
-
-    `families` gives, by family, the models of each seed.
-    """
     from xai_epf.passes.measures.seeds import common_seeds
 
     means = {family: seed_means.means(models) for family, models in families.items()}
@@ -242,10 +214,7 @@ def _between_families(families: dict[str, dict[int, list[Summary]]]) -> list[Row
 
 
 def _at(means: tuple[Means, Means], named: tuple[Means, Means], seed: int) -> _Said:
-    """Return the means of a family at a seed, those of each name of `named`, in order.
-
-    By name, because each family puts the groups in the order of its matrix.
-    """
+    """By name, because each family puts the groups in the order of its matrix."""
     shares, slopes = (
         np.array([found[name][seed] for name in names])
         for found, names in zip(means, named, strict=True)
@@ -254,12 +223,7 @@ def _at(means: tuple[Means, Means], named: tuple[Means, Means], seed: int) -> _S
 
 
 def _agreements(first: _Said, second: _Said) -> dict[str, float]:
-    """Return the five agreements of Krishna et al. (2024) of two families at a seed.
-
-    `first` and `second` have the groups and the series in the same order. They are the
-    correlation of the rankings and the agreement of the pairs over the shares, that of
-    the top groups and that of their ranks, and that of the sign of the slopes.
-    """
+    """As Krishna et al. (2024); `first` and `second` have their names in one order."""
     from xai_epf.passes.measures.parameters import TOP
 
     (shares, slopes), (other_shares, other_slopes) = first, second

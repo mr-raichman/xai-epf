@@ -12,7 +12,6 @@ from xai_epf.passes.held import Held
 
 
 def redraw(door: Door, set_name: str, lean: Lean) -> None:
-    """Tell again the last pass of a kind and an information set."""
     from xai_epf import paths, terminal
     from xai_epf.passes import folder, held
 

@@ -17,11 +17,6 @@ def fitted(
     numbers: dict[str, Any],
     _rank: int,
 ) -> Fitted:
-    """Fit a network and explain each hour's prediction against the training days.
-
-    As the network does not scale what it predicts, the attribution comes out already in
-    EUR/MWh.
-    """
     import numpy as np
 
     from xai_epf.passes.models.dnn import network
@@ -47,6 +42,7 @@ def fitted(
         Attribution(
             np.array(list(inputs.columns)),
             inputs.to_numpy(),
+            # The network does not scale what it predicts.
             PRICE_UNITS,
             values,
             base,

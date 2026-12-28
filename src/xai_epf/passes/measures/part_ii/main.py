@@ -10,11 +10,9 @@ from xai_epf.units import UNITLESS
 def rows(
     summaries: dict[str, dict[tuple[int, int], Summary | None]],
 ) -> list[Row]:
-    """Return the main measures of Part II, `summaries` by family and by seed and rank.
+    """Seeds with no contribution stay out of the means and go against each finding.
 
-    The value of a seed is the mean of its models that have some contribution; a seed
-    with none has none, stays out of the means and goes against each finding of the
-    family, like a seed that does not show it: a slope of 0 or two tied groups.
+    So does a seed that does not show the finding: a slope of 0 or two tied groups.
     """
     return [
         one
@@ -37,7 +35,6 @@ def _silent(family: str, models: dict[tuple[int, int], Summary | None]) -> list[
 
 
 def _explained(family: str, models: dict[tuple[int, int], Summary | None]) -> list[Row]:
-    """Return the measures of the models with some contribution, if any has it."""
     import itertools
 
     from xai_epf.passes.measures.part_ii import seed_means
@@ -75,10 +72,6 @@ def _explained(family: str, models: dict[tuple[int, int], Summary | None]) -> li
 def _named(
     measure: str, family: str, found: dict[str, dict[int, float]], unit: str
 ) -> list[Row]:
-    """Return a measure of each name at each seed, and over them.
-
-    `found` gives, by name, the value of each seed.
-    """
     from xai_epf.passes.measures.seeds import over_seeds
 
     return [
@@ -93,10 +86,6 @@ def _named(
 
 
 def _sign(family: str, name: str, values: list[float], count: int) -> list[Row]:
-    """Return the sign of the mean slope of a series, and the seeds that go against it.
-
-    `values` are the slopes of the seeds that have one, of the `count` there are.
-    """
     sign = int(np.sign(np.mean(values)))
     shown = sum(sign != 0 and np.sign(value) == sign for value in values)
     return [
@@ -108,13 +97,9 @@ def _sign(family: str, name: str, values: list[float], count: int) -> list[Row]:
 def _order_against(
     family: str, one: str, other: str, shares: dict[str, dict[int, float]], count: int
 ) -> Row:
-    """Return how many of the `count` seeds go against the order of two groups.
-
-    The order is that of the means of their `shares`, the first above when tied, which
-    every seed goes against.
-    """
     first, second = (np.mean(list(shares[name].values())) for name in (one, other))
     higher, lower = (other, one) if second > first else (one, other)
+    # Means that tie give no order, which every seed goes against.
     shown = 0
     if first != second:
         shown = sum(
@@ -136,11 +121,7 @@ def _order_against(
 def _partners(
     family: str, partners: dict[int, dict[str, dict[str, float]]], unit: str
 ) -> list[Row]:
-    """Return the strength of each group with each series, at each seed and over them.
-
-    `partners` gives it by seed, that of its best configuration, by series and by group,
-    in `unit`.
-    """
+    """`partners` is by seed, by series and by group."""
     names = dict.fromkeys(name for found in partners.values() for name in found)
     return [
         row(
@@ -171,10 +152,6 @@ def _partners(
 def _over_partners(
     family: str, name: str, found: list[dict[str, float]], unit: str
 ) -> list[Row]:
-    """Return, of each group, its mean strength with a series and the seeds it is top.
-
-    `found` gives, of each seed, the strength of each group.
-    """
     top = [_strongest(by_group) for by_group in found]
     return [
         row(measure, family, value, told_in, rank=0, subject=name, other_subject=group)
@@ -197,10 +174,9 @@ def _strongest(by_group: dict[str, float]) -> list[str]:
 
 
 def _selection(family: str, models: list[Summary]) -> list[Row]:
-    """Return the share of the models that select each column, at each hour and at all.
+    """As Uniejewski et al. (2016) count a zero coefficient, read of its contributions.
 
-    As Uniejewski et al. (2016) count a zero coefficient: that the contribution of the
-    column at the hour be zero in all the rows. None of a family that selects none.
+    That of a column not selected at an hour is zero in all the rows of the hour.
     """
     columns = models[0].columns
     if columns is None:

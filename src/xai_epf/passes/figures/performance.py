@@ -14,14 +14,10 @@ if TYPE_CHECKING:
 
 
 class _Metric(NamedTuple):
-    """A metric, by the name of its measure.
-
-    `guided` where 1 is the copy that divides it, which a line marks.
-    """
-
     measure: str
     title: str
     unit: str
+    # Where 1 is the copy that divides it, which a line marks.
     guided: bool
 
 
@@ -36,13 +32,10 @@ _METRICS = (
 def drawing(
     main: pd.DataFrame, complete: list[str], colours: dict[str, Colour]
 ) -> "Drawing":
-    """Return the main metrics of the families, a row each, the first at the top.
-
-    A pass without the copy that divides the rMAE has no panel of it.
-    """
     from xai_epf.look import figure
     from xai_epf.passes.figures.labels import of_families
 
+    # A pass without the copy that divides the rMAE has no panel of it.
     metrics = [one for one in _METRICS if table.having(main, one.measure, complete)]
     drawing = figure.canvas(
         1, len(metrics), figure.rows_height(len(complete)), shared_y=True
@@ -65,15 +58,11 @@ def _scores(
     placed: list[tuple[int, str]],
     colours: dict[str, Colour],
 ) -> None:
-    """Draw a metric of each family of `placed`, with its position.
-
-    The best configuration of each seed with a marker of the family's colour, and the
-    others with a small and transparent one behind.
-    """
     for position, family in placed:
         best = table.rows(main, measure, family, rank=0)
         found = table.rows(main, measure, family)
         others = found[found["rank"] > 0]
+        # First, to stand behind the best.
         panel.dots(
             others["value"],
             [position] * len(others),

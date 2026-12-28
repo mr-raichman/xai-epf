@@ -14,7 +14,6 @@ def common_seeds(
 
 
 def has_spread(values: Sized) -> bool:
-    """Say whether some values have a sample spread, which a single one lacks."""
     return len(values) > 1
 
 
@@ -25,7 +24,6 @@ def over_seeds(
     unit: str,
     **keys: str | float | None,
 ) -> list[Row]:
-    """Return the mean and the sample deviation of a measure, `values` those by seed."""
     from xai_epf.passes.measures.table import row
 
     return [

@@ -7,7 +7,7 @@ if TYPE_CHECKING:
 
 
 class Published(NamedTuple):
-    """A value of an indicator, its instant as ESIOS writes it."""
+    """`instant` is as ESIOS writes it."""
 
     geography: str
     instant: str
@@ -15,7 +15,6 @@ class Published(NamedTuple):
 
 
 def is_answer(content: bytes) -> bool:
-    """Say whether what ESIOS sent holds an indicator."""
     try:
         published(content)
     except ValueError:
@@ -24,7 +23,7 @@ def is_answer(content: bytes) -> bool:
 
 
 def published(content: bytes) -> list[Published]:
-    """Return the values of an answer; a `ValueError` where it holds no indicator."""
+    """Raise a `ValueError` where it holds no indicator, or no JSON."""
     import json
 
     # `datetime` and not `datetime_utc`, which mislabels the first 02:00 of the clock
@@ -39,7 +38,6 @@ def published(content: bytes) -> list[Published]:
 
 
 def instants(values: list[Published]) -> "pd.DatetimeIndex":
-    """Return the instant of each value, in UTC."""
     import pandas as pd
 
     return pd.to_datetime(

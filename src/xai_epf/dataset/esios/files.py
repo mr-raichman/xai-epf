@@ -8,17 +8,15 @@ from xai_epf.commands import DATASET, DOWNLOAD, typed
 from xai_epf.dataset.esios.answer import Published
 from xai_epf.door import Door
 
-# Time after the last day that is read of a year, from which on its file is taken as
-# complete.
+# The time after a year's last day read from which on its file is taken as complete.
 _PUBLICATION_MARGIN = dt.timedelta(days=2)
 
-# What a person does about a file that is not there, or that cannot be read once
-# deleted: one that is there is not downloaded again.
+# What a person does about a file that is not there, or, once deleted, about one that
+# cannot be read: a complete one that is there is not downloaded again.
 _MEND = f'download with "{typed(DATASET, DOWNLOAD)}"'
 
 
 def files(folder: Path, span: tuple[dt.date, dt.date]) -> dict[int, Path]:
-    """Return the file of each year that `span` touches, there or not."""
     return {
         year: folder / f"{year}.json" for year in range(span[0].year, span[1].year + 1)
     }
@@ -27,11 +25,7 @@ def files(folder: Path, span: tuple[dt.date, dt.date]) -> dict[int, Path]:
 def missing(
     door: Door, folder: Path, span: tuple[dt.date, dt.date]
 ) -> list[tuple[dt.date, dt.date, Path]]:
-    """Return each year that `folder` does not hold complete, of the days of `span`.
-
-    Of each one, the first day and the last, which are the year's and not `span`'s, and
-    the file they go to.
-    """
+    """Give each year whole, from its first day to its last, beyond `span` too."""
     whole = [
         (dt.date(year, 1, 1), dt.date(year, 12, 31), path)
         for year, path in files(folder, span).items()
@@ -44,10 +38,7 @@ def missing(
 
 
 def refuse_absent(door: Door, folder: Path, found: dict[int, Path]) -> None:
-    """Refuse the folder of an indicator that lacks the file of some year of `found`.
-
-    That of an anchored indicator would be read as zeros of the anchor.
-    """
+    """Stop an absent year of an anchored indicator from being read as zeros."""
     from xai_epf import Refusal
     from xai_epf.paths import relative
     from xai_epf.wording import with_first
@@ -65,13 +56,11 @@ def refuse_absent(door: Door, folder: Path, found: dict[int, Path]) -> None:
 
 
 def content(door: Door, path: Path) -> bytes:
-    """Return what a downloaded file holds, refused where it cannot be read."""
     with _refused(path), door.open(path, "rb") as file:
         return file.read()
 
 
 def values(path: Path, content: bytes) -> list[Published]:
-    """Return the values in the content of a downloaded file, refused with none."""
     from xai_epf.dataset.esios.answer import published
 
     with _refused(path):
@@ -85,7 +74,6 @@ def _refused(path: Path) -> AbstractContextManager[None]:
 
 
 def _is_complete(door: Door, path: Path, last: dt.date) -> bool:
-    """Say whether `path` was downloaded long enough after `last`, its last day read."""
     from xai_epf.dataset.esios import clock
 
     if not door.exists(path):

@@ -12,12 +12,11 @@ from xai_epf import terminal
 
 
 class Elapsed:
-    """The clock of a command, inside a `with`.
+    """While it lasts, it is the standard error.
 
-    While it lasts, the standard error is the clock, which takes the time out before
-    each write and puts it back below when a line ends. On leaving, well or by an
-    exception, it leaves the final time and a blank line. Outside a terminal it writes
-    only the final one.
+    It takes the time out before each write and puts it back below when a line ends. On
+    leaving, well or by an exception, it leaves the final time and a blank line; outside
+    a terminal it writes only that one.
     """
 
     def __init__(self) -> None:
@@ -58,12 +57,11 @@ class Elapsed:
             self._follow(text)
 
     def _follow(self, text: str) -> None:
-        """Write the time below `text`, the last that is written."""
         self._tail = (self._tail + text)[-2:]
         self._show()
 
     def _line(self) -> str:
-        """Return the time, separated by a blank line from what is above."""
+        """Leave a blank line between the time and what is above."""
         newlines = len(self._tail) - len(self._tail.rstrip("\n"))
         seconds = time.monotonic() - self._started
         return "\n" * (2 - newlines) + f"Elapsed time: {_written(seconds)}"
@@ -86,18 +84,12 @@ class Elapsed:
 
 
 class _Ticker:
-    """A function called every second on a thread of its own, from `start` to `stop`.
-
-    Each call holds `lock`, as the threads that share it do while they act.
-    """
-
     def __init__(self, lock: threading.Lock, beat: Callable[[], None]) -> None:
         self._lock = lock
         self._beat = beat
         self._stopped = threading.Event()
 
     def start(self) -> None:
-        # A daemon, which never keeps the process alive.
         threading.Thread(target=self._run, daemon=True).start()
 
     def stop(self) -> None:
@@ -113,6 +105,5 @@ class _Ticker:
 
 
 def _written(seconds: float) -> str:
-    """Return a duration as `h:mm:ss`."""
     hours, rest = divmod(int(seconds), 3600)
     return f"{hours}:{rest // 60:02d}:{rest % 60:02d}"

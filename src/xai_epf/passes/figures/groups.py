@@ -20,7 +20,6 @@ def drawing(
     colours: dict[str, Colour],
     group_labels: dict[str, str],
 ) -> "Drawing":
-    """Return the mean of the seeds in a bar, and each fitted model in a point."""
     from xai_epf.look import figure
     from xai_epf.passes.figures import labels
     from xai_epf.passes.figures.parameters import FAMILY_ASPECT

@@ -1,7 +1,4 @@
-"""The tests that tell two families apart.
-
-Diebold-Mariano, the correlation of errors and the corrected t.
-"""
+"""What tells two families apart: Diebold-Mariano, error correlation, corrected t."""
 
 from collections.abc import Iterable
 
@@ -18,15 +15,6 @@ type _Errors = dict[int, np.ndarray]
 
 
 def rows(forecasts: dict[str, dict[int, Forecast]]) -> list[Row]:
-    """Return the tests between families, secondary metrics of Part I.
-
-    `forecasts` gives, by family and by seed, that of the best configuration. At each
-    seed and ordered pair, the Diebold-Mariano p-values that the second family is more
-    accurate than the first; at each seed and pair, once in the families' order, the
-    Pearson correlation of their mean errors of each day; and, with more than one seed,
-    the corrected t of each pair. It fails if the seeds do not have the same weeks in
-    each part.
-    """
     import itertools
 
     errors = {
@@ -58,7 +46,6 @@ def rows(forecasts: dict[str, dict[int, Forecast]]) -> list[Row]:
 
 
 def _ratio(test: np.ndarray, training: np.ndarray, validation: np.ndarray) -> float:
-    """Return the weeks of the test days over those of training and of validation."""
     from xai_epf.passes.split import week_of
 
     tested, *others = (
@@ -70,7 +57,6 @@ def _ratio(test: np.ndarray, training: np.ndarray, validation: np.ndarray) -> fl
 def _compared(
     errors: dict[str, _Errors], pairs: Iterable[tuple[str, str]]
 ) -> list[tuple[str, str, int, np.ndarray, np.ndarray]]:
-    """Return each of `pairs` at each seed both have, with the errors of each family."""
     return [
         (family, other, seed, errors[family][seed], errors[other][seed])
         for family, other in pairs
@@ -90,19 +76,18 @@ def _diebold_mariano_rows(
 
 
 def _diebold_mariano(first: np.ndarray, second: np.ndarray) -> tuple[float, np.ndarray]:
-    """Return the Diebold-Mariano p-value that `second` is more accurate than `first`.
+    """Test whether `second` is more accurate than `first`, errors `(days, 24)`.
 
-    Of the errors of two forecasts, `(days, 24)`. As the `DM` of Lago et al. (2021): the
-    absolute loss, the variance of the differences without correcting and a single tail.
-    It returns that of the multivariate test, over the mean of each day, and those of
-    the univariate one at each hour.
+    As the `DM` of Lago et al. (2021): the absolute loss, the variance of the
+    differences without correcting and a single tail. The first p-value is that of the
+    multivariate test, over the mean of each day, and the others, those of the
+    univariate one at each hour.
     """
     differences = np.abs(first) - np.abs(second)
     return _one_tail(differences.mean(axis=1)).item(), _one_tail(differences)
 
 
 def _one_tail(differences: np.ndarray) -> np.ndarray:
-    """Return the p-value that some differences of loss, one a day, are positive."""
     variance = differences.var(axis=0) / len(differences)
     return 1 - scipy.normal_cdf(differences.mean(axis=0) / np.sqrt(variance))
 
@@ -125,10 +110,6 @@ def _correlation_row(
 def _t_test_rows(
     family: str, other: str, first: _Errors, second: _Errors, ratio: float
 ) -> list[Row]:
-    """Return the corrected t of a pair, by their errors, none with a single seed.
-
-    It is over the MAE of `family` less that of `other`.
-    """
     from xai_epf.passes import accuracy
     from xai_epf.passes.measures.parameters import ROPE
     from xai_epf.passes.measures.seeds import has_spread
@@ -149,15 +130,11 @@ def _t_test_rows(
 def _corrected_t_test(
     differences: np.ndarray, ratio: float, rope: float
 ) -> dict[str, float]:
-    """Return the corrected t of some MAE differences, and its Bayesian form.
+    """Each difference is a seed's, and `rope`, half the region of equivalence.
 
-    `differences` are those of each seed, `ratio` the test weeks over those of training
-    and of validation, and `rope` half the region of equivalence. The variance is the
-    sample one times 1/n plus `ratio` (Nadeau and Bengio, 2003), and the posterior, a t
-    of n - 1 degrees centred on the mean with that scale (Benavoli et al., 2017). It
-    returns the statistic, the two-tailed p-value and the probability of the posterior
-    below -`rope`, between -`rope` and `rope` and above `rope`; differences all equal
-    have no dispersion, and return it all NaN.
+    `ratio` is the test weeks over those of training and of validation. The variance is
+    the sample one times 1/n plus `ratio` (Nadeau and Bengio, 2003), and the posterior,
+    a t of n - 1 degrees centred on the mean with that scale (Benavoli et al., 2017).
     """
     import math
 

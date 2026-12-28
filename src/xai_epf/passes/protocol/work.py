@@ -26,12 +26,9 @@ if TYPE_CHECKING:
 
 
 class Work:
-    """What a pass does, over what its folder and its searches hold as it begins.
+    """`most` is how many fits a seed of each family can have.
 
-    `values` are those the pass is made with, by their names, and `most` how many fits
-    of a seed each family can have; `records` and `files`, the fitted models by seed and
-    rank, are what the folder holds of each family. As it begins, each family with no
-    record gets one, and each seed with no plan whose search has ended, its plan.
+    `files` holds the seed and the rank of each fitted model in the pass's folder.
     """
 
     def __init__(
@@ -101,11 +98,6 @@ class Work:
         self._records[family].write(self._door, folder.record(self._where, family))
 
     def _plan(self, family: str, seed: int) -> list[Configuration]:
-        """Plan a seed of a family, and return its configurations.
-
-        None are, and it is left with no plan, while the search it reads has not ended,
-        or where no trial of it has a score.
-        """
         searched_as = FAMILIES[family].searched_as
         if searched_as is None:
             planned = [Configuration(0)]
@@ -124,7 +116,6 @@ class Work:
         return planned
 
     def _keep_study(self, family: str, seed: int) -> None:
-        """Copy the study of a search to the pass, the first time it is read."""
         copy = folder.study(self._where, family, seed)
         if not self._door.exists(copy):
             self._door.copy_database(self._search.store(family, seed), copy)
@@ -132,10 +123,7 @@ class Work:
     def _counts(
         self, family: str, seed: int, most: dict[str, int]
     ) -> dict[str, tuple[int, int]]:
-        """Return how many tasks of each kind a seed of a family has, and how many done.
-
-        Until it has its plan, its fits are all it can have.
-        """
+        """Return the tasks of each kind, then how many of them are done."""
         counts = {}
         if family in self._searched:
             counts["trial"] = self._search.counts(family, seed)
@@ -149,15 +137,10 @@ class Work:
         return counts
 
     def _stop(self, family: str, seed: int, diverged: int) -> None:
-        """Fail a seed whose search ended with no score, all its trials diverged."""
         self.progress.stop(family, seed, f"{_its(diverged)} diverged")
 
     def tasks(self) -> Iterator[Task[Fit | Tried] | None]:
-        """Yield each task as it is asked for, `None` while a trial may give another.
-
-        It is the first ready of the first family that has any: of its seeds in order,
-        the trials of each and then its fits.
-        """
+        """Yield `None` where none is ready and a trial running may still give one."""
         while True:
             task = self._next()
             if task is None and not self._search.in_flight():
@@ -172,7 +155,6 @@ class Work:
         return None
 
     def _ready(self, family: str, seed: int) -> Task[Fit | Tried] | None:
-        """Return the next task of a seed of a family, or `None` if none is ready."""
         from xai_epf.passes.protocol.fit import fit
 
         if self.progress.stopped(family, seed):
@@ -201,7 +183,6 @@ class Work:
         )
 
     def returned(self, label: Label, result: Fit | Tried) -> None:
-        """Keep what a task gave, and plan each seed that waited for it."""
         if isinstance(result, Fit):
             self._fitted(label, result)
         else:
@@ -246,7 +227,7 @@ class Work:
         self._door.append(folder.workers_log(self._where), [line])
 
     def failed(self, label: Label) -> None:
-        """Give back to its search a trial that gave nothing; a fit leaves nothing."""
+        """Undo nothing of a fit, which leaves nothing."""
         if label.kind == "trial":
             self._search.failed(label.family, label.seed, label.number)
 
@@ -256,7 +237,6 @@ def _its(trials: int) -> str:
 
 
 def _told(stop: Stop) -> str:
-    """Return the line of how a fit stopped."""
     from xai_epf.wording import counted
 
     if stop.best is None:

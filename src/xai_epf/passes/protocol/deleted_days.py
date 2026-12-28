@@ -7,10 +7,6 @@ from xai_epf.passes.split import NO_WHOLE_WEEK
 
 
 def told(deleted: Mapping[dt.date, str | list[str]]) -> list[str]:
-    """Return how many the deleted days are, then a line a stretch of them, if any.
-
-    `deleted` has the reason of each, in the order of the days.
-    """
     from xai_epf.days import DAYS_PER_WEEK
     from xai_epf.parameters import DEVELOPMENT
     from xai_epf.wording import counted
@@ -28,7 +24,7 @@ def told(deleted: Mapping[dt.date, str | list[str]]) -> list[str]:
 
 
 def _stretches(deleted: Mapping[dt.date, str | list[str]]) -> list[str]:
-    """Return a line for each stretch of consecutive days with the same reason."""
+    """Join consecutive days with the same reason, `deleted` having them in order."""
     stretches: list[tuple[dt.date, dt.date, str | list[str]]] = []
     for day, why in deleted.items():
         first, last, before = stretches[-1] if stretches else (day, day, None)

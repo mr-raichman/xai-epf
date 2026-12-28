@@ -2,17 +2,13 @@
 
 
 def load() -> tuple[float, float, float] | None:
-    """Return the three load averages, or `None` on Windows, which gives none."""
+    """Windows gives none."""
     import os
 
     return os.getloadavg() if hasattr(os, "getloadavg") else None
 
 
 def exhausted(error: BaseException) -> str | None:
-    """Return what the machine ran out of as it raised `error`, or `None` if nothing.
-
-    It is told as a refusal says it, with what the error says of itself.
-    """
     import errno
 
     if isinstance(error, MemoryError):

@@ -15,26 +15,26 @@ if TYPE_CHECKING:
 
 
 class Rows(NamedTuple):
-    """The rows of a matrix, by their day, and what is predicted of each.
+    """`y` is the price, or its distance to the reference where the set has one.
 
-    That is the price, or its distance to the reference where the information set has
-    one, which a benchmark never predicts.
+    That of a benchmark is always the price.
     """
 
     X: pd.DataFrame
     y: pd.DataFrame | pd.Series
 
     def on(self, days: pd.DatetimeIndex) -> "Rows":
+        # By a mask: the last digit of a mean depends on how the rows lie in memory.
         held = self.X.index.isin(days)
         return Rows(self.X[held], self.y[held])
 
 
 class Stop(NamedTuple):
-    """Why a fit stopped: by its `"patience"`, its `"ceiling"` or its `"tolerance"`.
+    """`reason` is `"patience"`, `"ceiling"` or `"tolerance"`.
 
-    `made` is how many of its `unit`, `"epoch"`, `"tree"` or `"iteration"`, it made, the
-    most of any where the fit is of several models; and `best` the one it keeps, None
-    where it is of several.
+    `made` is how many of its `unit`, `"epoch"`, `"tree"` or `"iteration"`, the fit
+    made, the most of any where it is of several models; and `best` the one it keeps,
+    None where it is of several.
     """
 
     reason: str
@@ -44,9 +44,9 @@ class Stop(NamedTuple):
 
 
 class Interactions(NamedTuple):
-    """The interactions of some of the explained rows, `(rows, columns, columns)`.
+    """`rows` are places among the explained rows, in order.
 
-    `rows` says which, by their place among the explained ones, in order.
+    `values` are `(rows, columns, columns)`.
     """
 
     rows: np.ndarray
@@ -54,12 +54,11 @@ class Interactions(NamedTuple):
 
 
 class Attribution(NamedTuple):
-    """What a fit says of the rows it explains, in the unit of the contributions.
+    """`values`, the contributions, are `(rows, columns)` or `(days, columns, 24)`.
 
-    `columns` are the names of the columns of `inputs`, as text. `values` are the
-    contributions, `(rows, columns)`, or `(days, columns, 24)` of a family that predicts
-    whole days. The base plus the contributions must give `prediction`, and the base be
-    `expected_base`, where the fit knows it.
+    The latter of a family that predicts whole days. They and the base are in `unit`:
+    together they must give `prediction`, and the base be `expected_base`, where the fit
+    knows it.
     """
 
     columns: np.ndarray
@@ -73,7 +72,7 @@ class Attribution(NamedTuple):
 
 
 class Fitted(NamedTuple):
-    """What a fit gives: what it predicts of the test rows, flat and in their order.
+    """`predicted` is of the test rows, flat and in their order.
 
     `kept` is what else its file holds of the fit, by name. A benchmark has no
     attribution. The one that divides the main rMAE gives the MAE and the MSE of its
@@ -89,10 +88,9 @@ class Fitted(NamedTuple):
 
 
 class Tried(NamedTuple):
-    """What a trial gives: its numbers as a fit takes them, and its score.
+    """`numbers` are those a fit takes, which may not be those the trial drew.
 
-    `stop` is where its fit stopped, as the study keeps it, by the same names as a
-    fitted model's file.
+    `stop` is where its fit stopped, by the same names as a fitted model's file.
     """
 
     numbers: dict[str, Any]
@@ -101,12 +99,11 @@ class Tried(NamedTuple):
 
 
 class Searcher(NamedTuple):
-    """How a family is searched.
+    """`grid` is the points to try, or None where TPE samples `space`.
 
-    `grid` is the points to try, or None where TPE samples `space`, which the study
-    keeps and is compared by. `drawn` gives the numbers a trial draws, and `tried` fits
-    them on the training rows and scores them on the validation ones, at a seed.
-    `trials` are those of each seed, asked in waves of `per_wave`.
+    The study keeps `space`, and is compared by it. `tried` fits the numbers drawn on
+    the first rows and scores them on the second, at a seed. `trials` are those of each
+    seed, asked in waves of `per_wave`.
     """
 
     grid: Mapping[str, Sequence[float]] | None
@@ -118,17 +115,13 @@ class Searcher(NamedTuple):
 
 
 class Family(NamedTuple):
-    """A family as its model declares it.
+    """`meaning` is what it is, in a line for who chooses one.
 
-    `meaning` is what it is, in a line for who chooses one.
-
-    `matrix` is the one its rows are of; `fixed`, the numbers every trial and fit of it
-    reads, which its record and its studies keep; and `reads`, the columns without which
-    it is not fitted.
+    `fixed` is the numbers every trial and fit of it reads: its studies are compared by
+    them, their names among them. `reads` is the columns without which it is not fitted.
 
     `fitted` is called `fitted(training, validation, test, explained, price, seed,
-    numbers, rank)`: the first two are rows with what is predicted, and the test and
-    the explained ones, the first of the test, their inputs alone; `price`, every day of
+    numbers, rank)`: the explained rows are the first of the test; `price`, every day of
     the price by its hours; `numbers`, those of the configuration, empty of a family
     that is not searched; and `rank`, the configuration's among the seed's, 0 the best.
 
@@ -137,10 +130,9 @@ class Family(NamedTuple):
     `kept`, how many of the best of each seed it takes, None as many as the pass does.
 
     A `benchmark` predicts the price itself and explains nothing. `interpreted` is
-    whether its explanations are read in Part II, and `ljung_box_tested` whether that
-    test of its errors is made. `denominator` is the rMAE it divides, if any;
+    whether its explanations are read in Part II. `denominator` is the rMAE it divides;
     `selection`, whether the columns it selects are counted, as Uniejewski et al. (2016)
-    do; and `counter`, the column of its day counter, if it has one.
+    do; and `counter`, the column of its day counter.
     """
 
     name: str

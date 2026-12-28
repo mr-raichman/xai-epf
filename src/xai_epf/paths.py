@@ -11,24 +11,18 @@ PACKAGE = pathlib.Path(__file__).parent
 _ROOT = PACKAGE.parent.parent
 KEYS = _ROOT / "api-keys"
 
-# The exact version of each library, which `uv run` installs before each command.
 LOCK = _ROOT / "uv.lock"
 
-# The files as ESIOS serves them, where only the download writes: a folder per
-# indicator, `downloads/fetched/<series>_<number>/<year>.json`.
+# The files as ESIOS serves them, where only the download writes.
 DOWNLOADS = _ROOT / "downloads" / "fetched"
 
-# The dataset, the record of the downloaded files it was made from, and what describes
-# it, a folder per series.
 DATA = _ROOT / "data"
 
-# Every pass and its searches, a lean one's apart.
 _OUTPUT = _ROOT / "output"
 _LEAN_OUTPUT = _OUTPUT / "lean"
 
 
 def series_figures(name: str) -> pathlib.Path:
-    """Return the folder of the figures and the tables that describe a series."""
     return DATA / "figures" / name
 
 
@@ -37,7 +31,6 @@ def passes(lean: Lean, set_name: str) -> pathlib.Path:
 
 
 def searches(lean: Lean, set_name: str) -> pathlib.Path:
-    """Return the folder of the searches of an information set, a folder a family."""
     return _of_set(lean, "searches", set_name)
 
 
@@ -46,5 +39,4 @@ def _of_set(lean: Lean, kept: str, set_name: str) -> pathlib.Path:
 
 
 def relative(path: pathlib.Path) -> str:
-    """Return a path relative to the root and with `/`, as the console shows it."""
     return path.relative_to(_ROOT, walk_up=True).as_posix()

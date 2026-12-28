@@ -13,12 +13,10 @@ _ANCHOR_ID = 12
 
 
 class Indicator(NamedTuple):
-    """How ESIOS serves an indicator: its number, and how it aggregates it each hour.
+    """`aggregation` is ESIOS's `time_agg`, `average` or `sum`; `anchor`, a folder.
 
-    `average` or `sum`, its `time_agg`; the geography taken of it and, with `only`,
-    whether it must be the only one of the file or, without, whether it is chosen among
-    those it carries; and the folder of the indicator that serves as its anchor, or
-    `None`.
+    With `only`, `geography` must be the only one of the file; without, it is chosen
+    among those it carries.
     """
 
     id: int
@@ -29,11 +27,9 @@ class Indicator(NamedTuple):
 
 
 class Contents(NamedTuple):
-    """What the dataset is made of, whatever information set reads it.
+    """`series` has the indicators each one sums; `indicators`, each by its folder.
 
-    The first and the last day it has, `span`; each of its `series`, a column, with the
-    indicators it sums; and each of the `indicators`, by the name of its folder, an
-    anchor before the ones anchored to it.
+    An anchor stands before the ones anchored to it.
     """
 
     span: tuple[dt.date, dt.date]
@@ -50,16 +46,10 @@ def contents() -> Contents:
 
 
 def folder(series: str, number: int) -> str:
-    """Return the name of the folder of an indicator's downloaded files."""
     return f"{series}_{number}"
 
 
 def _span(sets: dict[str, Resolved]) -> tuple[dt.date, dt.date]:
-    """Return the period and, before it, the days that its first one reads.
-
-    They are the longest lag of the information sets, those of the reference included,
-    or, if it is shorter, the week that the naive forecast copies of the week before.
-    """
     from xai_epf.days import DAYS_PER_WEEK
     from xai_epf.information import REFERENCE_LAG
     from xai_epf.parameters import DEVELOPMENT
@@ -68,16 +58,12 @@ def _span(sets: dict[str, Resolved]) -> tuple[dt.date, dt.date]:
         lag for one in sets.values() for read in one.series.values() for lag in read
     ]
     lags += [REFERENCE_LAG for one in sets.values() if one.reference]
+    # The naive forecast copies the week before.
     before = dt.timedelta(days=max([*lags, DAYS_PER_WEEK]))
     return DEVELOPMENT[0] - before, DEVELOPMENT[1]
 
 
 def _in_dataset(sets: dict[str, Resolved]) -> dict[str, list[int]]:
-    """Return the indicators of each series of the dataset, in the order of `SERIES`.
-
-    They are the price, each series that some information set reads and the one that the
-    reference weighs, if some set has one.
-    """
     from xai_epf.information import PRICE
 
     read = {PRICE} | {name for one in sets.values() for name in one.series}

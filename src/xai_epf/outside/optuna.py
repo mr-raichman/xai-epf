@@ -15,7 +15,7 @@ from xai_epf.door import Door
 
 
 def quiet() -> None:
-    """Silence Optuna's own lines, which each study that is created would write."""
+    """Optuna would write a line for each study created."""
     optuna.logging.set_verbosity(optuna.logging.WARNING)
 
 
@@ -26,14 +26,7 @@ def created(
     seed: int,
     grid: Mapping[str, Sequence[float]] | None,
 ) -> "Study":
-    """Return the study of `family` on `seed` kept in the file `store`, made if absent.
-
-    `grid` is the points to try, `{name: values}`, each given once to a trial in an
-    order of its own, or `None` where the trials are drawn by TPE: from the study's
-    trials, so that one that continues does not propose again the first ones. The
-    arguments of TPE are the defaults of Optuna 2.10.0, with which Marcjasz et al.
-    (2023) searched; the rest of it is that of the Optuna of the day.
-    """
+    """Give each point of `grid` once, shuffled; without it, draw them by TPE."""
     from xai_epf.seeds import seeded
 
     door.mkdir(store.parent)
@@ -52,7 +45,11 @@ def created(
         )
     else:
         study.sampler = optuna.samplers.TPESampler(
+            # By its trials, so that a study that continues does not propose the first
+            # ones again.
             seed=seeded("sampler", family, seed, len(study.trials)),
+            # The defaults of Optuna 2.10.0, with which Marcjasz et al. (2023) searched;
+            # the rest is as in the Optuna of the day.
             multivariate=False,
             constant_liar=False,
         )
@@ -60,10 +57,6 @@ def created(
 
 
 def loaded(door: Door, store: Path, family: str, seed: int) -> "Study":
-    """Return the study of `family` on `seed` the file `store` must already hold.
-
-    A file that cannot be read, or that holds no such study, is refused.
-    """
     from xai_epf import unreadable
 
     with unreadable.refused(store, "delete it, and the next pass searches again"):
@@ -81,10 +74,10 @@ def loaded(door: Door, store: Path, family: str, seed: int) -> "Study":
 
 
 class _Grid(optuna.samplers.GridSampler):
-    """The grid of Optuna, which does not stop the study when its last point is given.
+    """Optuna's grid, which does not stop the study when its last point is given.
 
-    It would with `study.stop`, which fails outside `optimize`, and the parent asks and
-    tells each trial outside `optimize`.
+    It would with `study.stop`, which fails outside `optimize`, where each trial is
+    asked and told.
     """
 
     @override
@@ -108,7 +101,7 @@ def _storage(store: Path) -> str:
 
 
 class EndedTrial(NamedTuple):
-    """A trial that ended, its score none where it diverged."""
+    """`score` is `None` where the trial diverged."""
 
     number: int
     score: float | None
@@ -120,7 +113,7 @@ class Study:
     _study: optuna.Study
 
     def count(self) -> int:
-        """Return how many trials the study has, those that failed among them."""
+        """Count the failed ones too."""
         return len(self._study.trials)
 
     def attributes(self) -> dict[str, Any]:
@@ -130,7 +123,7 @@ class Study:
         self._study.set_user_attr(name, value)
 
     def completed(self) -> list[EndedTrial]:
-        """Return the trials that ended with a score, in the order asked."""
+        """In the order they were asked."""
         return [
             EndedTrial(one.number, one.value, dict(one.user_attrs))
             for one in self._study.trials
@@ -148,10 +141,7 @@ class Study:
         return Trial(self._study, self._study.ask())
 
     def requeue(self) -> None:
-        """Ask again the point of each failed trial that did not diverge.
-
-        Only that of a point no other trial has, ended, diverged or queued.
-        """
+        """Ask again each lost point that no other trial holds."""
         # The grid of Optuna takes the point of a failed trial as visited: a search that
         # continues would not do it again, and would do another twice.
         study = self._study
@@ -178,11 +168,6 @@ class Study:
 
 @dataclass(eq=False)
 class Trial:
-    """A trial asked and not ended: it draws its numbers, and ends one of three ways.
-
-    Told its score, diverged, or abandoned.
-    """
-
     _study: optuna.Study
     _trial: optuna.Trial
 
@@ -194,7 +179,6 @@ class Trial:
         return self._trial.suggest_int(name, low, high)
 
     def real(self, name: str, low: float, high: float, *, log: bool) -> float:
-        """Return a number, with `log` drawn on the scale of its logarithm."""
         return self._trial.suggest_float(name, low, high, log=log)
 
     @overload
@@ -213,14 +197,11 @@ class Trial:
         self._study.tell(self._trial, score)
 
     def abandon(self) -> None:
-        """End the trial failed, its point still to be asked again."""
+        """Its point is still to be asked again."""
         self._study.tell(self._trial, state=optuna.trial.TrialState.FAIL)
 
     def diverge(self, attributes: dict[str, Any]) -> None:
-        """Keep `attributes` in the trial, and end it failed and marked as diverged.
-
-        Its point is never asked again.
-        """
+        """Its point is never asked again."""
         self._keep(attributes | {"diverged": True})
         self._study.tell(self._trial, state=optuna.trial.TrialState.FAIL)
 

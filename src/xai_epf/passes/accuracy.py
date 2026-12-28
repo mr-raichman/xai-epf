@@ -15,7 +15,6 @@ def mse(error: np.ndarray) -> float:
 
 
 def squares(values: np.ndarray) -> float:
-    """Return the sum of the squares of some values about their mean."""
     return np.sum((values - np.mean(values)) ** 2)
 
 

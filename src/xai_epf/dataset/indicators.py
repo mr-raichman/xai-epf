@@ -20,11 +20,9 @@ def read(
     *,
     downloaded: bool,
 ) -> tuple[dict[str, pd.DataFrame], dict[Path, str]]:
-    """Read each indicator `asked`, by the name of its folder, on the days of `span`.
+    """Look for no file where `downloaded`: a download has just left every one there.
 
-    An anchor must precede in `asked` the indicators anchored to it, and `downloaded`
-    says that a download has just left every file there, which is else looked for. It
-    also returns the digest of each file read.
+    An anchor stands in `asked` before the indicators anchored to it.
     """
     from xai_epf import paths
     from xai_epf.dataset.esios.answer import instants
@@ -55,7 +53,6 @@ def read(
 def _published(
     door: Door, downloaded: Iterable[Path]
 ) -> tuple[list[Published], dict[Path, str]]:
-    """Return all that the downloaded files of an indicator hold, and their digests."""
     from xai_epf.fingerprint import fingerprint
 
     found, digests = [], {}
@@ -69,12 +66,9 @@ def _published(
 def _admissible(
     found: list[Published], geography: str, *, only: bool
 ) -> list[Published]:
-    """Return the values of the indicator's `geography`, and refuse it with none.
+    """Another geography beside an `only` one: ESIOS serves it no longer as declared.
 
-    With `only`, it refuses values that carry any other geography: it means that ESIOS
-    no longer serves the indicator as declared, and what would be chosen of it could be
-    another thing with the same name. Without `only`, it chooses the geography among
-    those that the values carry, like those of the price, which carry six.
+    What would be chosen of it could be another thing with the same name.
     """
     if only:
         others = {value.geography for value in found} - {geography}
@@ -89,12 +83,9 @@ def _admissible(
 
 
 def _within(frame: pd.DataFrame, span: tuple[dt.date, dt.date]) -> pd.DataFrame:
-    """Return the days of an indicator within `span`, and refuse it with none.
-
-    Its files, of whole years, can hold values of the days beside it alone.
-    """
     first, last = span
     found = frame.loc[pd.Timestamp(first) : pd.Timestamp(last)]
+    # Its files, of whole years, can hold only days beside the span.
     if found.empty:
         raise Refusal(f"no value from {first} to {last}")
     return found

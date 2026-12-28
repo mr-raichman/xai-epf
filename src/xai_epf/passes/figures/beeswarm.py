@@ -16,8 +16,7 @@ _ASPECT = 0.3
 # How far the points stand from a group's row, in rows.
 _JITTER = 0.3
 
-# The diameter of a point, in points, by eye, between those of 0.55 and 2 that were
-# tried for it.
+# The diameter of a point, in points, chosen by eye between 0.55 and 2.
 _DOT = 1.4
 
 # The quantiles of a group's value between which the colour scale goes.
@@ -25,7 +24,6 @@ _RANGE = (0.05, 0.95)
 
 
 def drawing(first: dict[str, First], group_labels: dict[str, str]) -> "Drawing":
-    """Return a panel per family, of its first model with some contribution."""
     from xai_epf.look import figure
     from xai_epf.passes.explanation import by_group, group_values
     from xai_epf.passes.figures import labels
@@ -33,6 +31,7 @@ def drawing(first: dict[str, First], group_labels: dict[str, str]) -> "Drawing":
     from xai_epf.units import UNITLESS
 
     drawing = figure.panel_grid(len(first), 1, _ASPECT, shared_x=False, shared_y=False)
+    # Another label, or another order of the draws, moves every point.
     rng = np.random.default_rng(seeded("beeswarm"))
     for panel, (family, model) in zip(drawing.panels, first.items(), strict=True):
         explanation = model.explanation
@@ -58,12 +57,7 @@ def _swarm(
     rng: np.random.Generator,
     group_labels: dict[str, str],
 ) -> None:
-    """Draw a point per row and group, painted by the group's value at the row's hour.
-
-    `contributions`, `(rows, groups)`, are those of `names`, and `painted` the value of
-    each. The group that weighs most is at the top, as in the summary by groups of
-    Pesenti and O'Sullivan (2026).
-    """
+    # The group that weighs most goes at the top, as in Pesenti and O'Sullivan (2026).
     order = np.argsort(np.abs(contributions).mean(axis=0), kind="stable")
     for place, number in enumerate(order):
         value = painted[names[number]]

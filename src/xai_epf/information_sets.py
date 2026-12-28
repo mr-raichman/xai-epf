@@ -9,12 +9,11 @@ from xai_epf.information import KINDS, PRICE, SERIES, TARGET, Kind
 
 
 class Resolved(NamedTuple):
-    """A resolved information set: its name, and its series with the lags, as declared.
+    """`reference` is the series that weighs it, `None` where there is no reference.
 
-    And the series that weighs the reference, or `None` if it has none; and the days
-    that leave training on each side of a held-out week, the longest lag at which the
-    price enters, as an input or for the reference, because a held-out week and the days
-    that read its price look at each other.
+    `gap` is the days that leave training on each side of a held-out week: the longest
+    lag at which the price enters, as an input or for the reference, because a held-out
+    week and the days that read its price look at each other.
     """
 
     name: str
@@ -29,10 +28,7 @@ class Group(NamedTuple):
 
 
 def every() -> dict[str, Resolved]:
-    """Return each information set, by its name, in the order they are declared.
-
-    One of them unusable is a refusal, whichever is asked for.
-    """
+    """One of them unusable is a refusal, whichever is asked for."""
     from xai_epf.information import SETS
 
     found = {
@@ -62,7 +58,6 @@ def _resolved(name: str, series: dict[str, list[int]], *, weighed: bool) -> Reso
 
 
 def _refuse_unusable(found: dict[str, Resolved]) -> None:
-    """Refuse for the first reason: of the series before any set's, then set by set."""
     for name, row in SERIES.items():
         if row.kind not in KINDS:
             raise Refusal(
@@ -91,7 +86,6 @@ def _refuse_series(set_name: str, series: dict[str, list[int]]) -> None:
 
 
 def _sum_ids(ids: dict[int, str], set_name: str, name: str) -> None:
-    """Put the indicators of a series in `ids`, the series that sums each, once."""
     for number in SERIES[name].ids:
         if number in ids:
             raise Refusal(
@@ -102,7 +96,6 @@ def _sum_ids(ids: dict[int, str], set_name: str, name: str) -> None:
 
 
 def _make_columns(columns: set[str], set_name: str, name: str, lags: list[int]) -> None:
-    """Put in `columns` the one a series makes at each of its lags, once."""
     for lag in lags:
         if lag < 0:
             raise Refusal(f"the series {name} of {set_name} has a negative lag, {lag}")
@@ -121,13 +114,11 @@ def kind_of(series: str) -> Kind:
 
 
 def title(series: str) -> str:
-    """Return what a series is called where it opens a figure's title."""
     label = SERIES[series].label
     return label[0].upper() + label[1:]
 
 
 def groups() -> dict[str, Group]:
-    """Return each group of columns some information set makes, by its name."""
     return {
         column(name, lag): Group(name, lag)
         for one in every().values()
@@ -146,7 +137,7 @@ def at_the_hour(groups: Mapping[str, Group]) -> frozenset[str]:
 def described(
     set_name: str, series: dict[str, list[int]], reference: str | None
 ) -> dict[str, Any]:
-    """Return a resolved information set as the records keep it.
+    """Return what the records keep of a resolved information set.
 
     Its indicators and kinds are in it, so that a declaration changed since is seen; the
     names the figures give are not.

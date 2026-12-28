@@ -19,13 +19,10 @@ from xai_epf.passes.models.family import Rows
 
 
 class Matrices(NamedTuple):
-    """The two matrices of an information set, and what else is read with them.
+    """`actual` is the price of the days of `daily`, and `price` that of every day.
 
-    What `daily` and `hourly` predict is the price or, with a reference, the distance of
-    each hour to that of its day. `actual` is the price of the days of the daily one;
-    `price`, that of every day there is, which the copies copy; `reference`, that of
-    each row of the daily one; and `deleted`, the days that are not dealt, each with its
-    reason.
+    With a `reference`, one for each row of `daily`, both matrices predict the distance
+    of each hour to that of its day. `deleted` has the reason of each day not dealt.
     """
 
     daily: Rows
@@ -37,10 +34,7 @@ class Matrices(NamedTuple):
     information: Resolved
 
     def rows(self, matrix: Literal["daily", "hourly"], *, in_price: bool) -> Rows:
-        """Return a matrix with what is predicted from it, or with the price itself.
-
-        They are the same without a reference.
-        """
+        """Predict the price itself, if `in_price`, not its distance to a reference."""
         held = self.daily if matrix == "daily" else self.hourly
         if not in_price:
             return held
@@ -49,18 +43,15 @@ class Matrices(NamedTuple):
         return _predicting(held.X, self.actual)
 
     def tables(self) -> tuple[pd.DataFrame | pd.Series | None, ...]:
-        """Return all that is read of the matrices, in the order it is fingerprinted."""
+        """Return them in the order they are fingerprinted, which a pass is told by."""
         return (*self.daily, *self.hourly, self.actual, self.price, self.reference)
 
 
 def matrices(series: Mapping[str, pd.DataFrame], information_set: Resolved) -> Matrices:
-    """Return the matrices of an information set, from each series in days by hours.
+    """Take the forecasts and the schedule as each matrix's source takes a forecast.
 
-    Each takes the forecasts and the schedule as its source takes a forecast: the daily
-    one, the network's, the 24 hours of each series; and the hourly one, the tree's and
-    that of the models of one hour, the value at the row's hour. The price, where it is
-    an input, has its 24 hours in both. A row without a reference, in an information set
-    that has one, is not there.
+    The daily one has the 24 hours of each, and the hourly one the value at the row's
+    hour. The price, where it is an input, has its 24 hours in both.
     """
     from xai_epf.information_sets import kind_of
     from xai_epf.parameters import DEVELOPMENT
@@ -80,7 +71,7 @@ def matrices(series: Mapping[str, pd.DataFrame], information_set: Resolved) -> M
         if kind_of(name).at_the_hour
         for lag in read
     ]
-    # The price of the day delivered, the one predicted, too.
+    # The price of the delivery day too, the one predicted.
     needed = [(PRICE, 0)] + [(name, lag) for name, read in lags.items() for lag in read]
     if weights:
         needed += [(PRICE, REFERENCE_LAG), (weights, REFERENCE_LAG)]
@@ -99,10 +90,7 @@ def matrices(series: Mapping[str, pd.DataFrame], information_set: Resolved) -> M
 def _build(
     series: Mapping[str, pd.DataFrame], lags: Mapping[str, list[int]]
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Return the inputs of the daily matrix and the price, without incomplete rows.
-
-    An absent day removes the rows that need it instead of shifting them.
-    """
+    """Remove the rows that need an absent day, instead of shifting them."""
     import numpy as np
 
     from xai_epf.columns import DAY_OF_WEEK_COLUMNS
@@ -136,10 +124,10 @@ def _build(
 
 
 def _references(price: pd.DataFrame, weights: pd.DataFrame) -> pd.Series:
-    """Return the reference of each day: the mean of the price of the day before.
+    """Weigh each hour of the day before by the forecast of `weights` for that hour.
 
-    Each hour weighs in it by the forecast of `weights` of the same hour and the same
-    day. A day that lacks some hour of either of the two has none.
+    The sums are NumPy's, which a NaN turns into NaN: a day that lacks some hour of the
+    price or of the forecast has no reference.
     """
     before = price.shift(REFERENCE_LAG, freq="D")
     weighing = lagged(weights, REFERENCE_LAG, before.index).to_numpy()
@@ -148,11 +136,10 @@ def _references(price: pd.DataFrame, weights: pd.DataFrame) -> pd.Series:
 
 
 def _per_hour(X: pd.DataFrame, y: pd.DataFrame, at_the_hour: Iterable[str]) -> Rows:
-    """Spread each row into one per hour of the day, with the hour as a column.
+    """Keep the delivery day as the index, 24 times: the rows are still cut by day.
 
-    The index is still the delivery day, repeated 24 times, so that the rows are still
-    cut by day. A series at a lag of `at_the_hour` leaves its 24 columns for a single
-    one, the value at the row's hour, as Trebbien et al. (2023) take the forecasts.
+    A series `at_the_hour` gives only its value at the row's hour, as Trebbien et al.
+    (2023) take the forecasts.
     """
     from xai_epf.columns import HOUR
     from xai_epf.days import HOURS_PER_DAY, row_hours
@@ -167,7 +154,7 @@ def _per_hour(X: pd.DataFrame, y: pd.DataFrame, at_the_hour: Iterable[str]) -> R
 
 
 def _predicting(X: pd.DataFrame, y: pd.DataFrame) -> Rows:
-    """Return the rows of an hourly matrix, with what each day predicts, a row a day."""
+    """`X` has a row an hour, and `y` a row a day."""
     return Rows(X, pd.Series(y.to_numpy().reshape(-1), index=X.index, name=PRICE))
 
 
@@ -176,7 +163,6 @@ def _lacking(
     needed: Iterable[tuple[str, int]],
     days: pd.DatetimeIndex,
 ) -> dict[pd.Timestamp, list[str]]:
-    """Return what each day lacks of what it needs, of the days that lack anything."""
     absent = pd.DataFrame(
         {
             column(name, lag): lagged(series[name], lag, days).isna().any(axis=1)

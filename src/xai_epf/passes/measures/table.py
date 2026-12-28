@@ -63,7 +63,7 @@ import pandas as pd
 
 from xai_epf.door import Door
 
-# A value with the keys that apply to it, of the columns of the files.
+# A value with the keys that apply to it alone.
 type Row = dict[str, str | float | None]
 
 PART_I_MAIN = "part_i_main.csv"
@@ -71,8 +71,7 @@ PART_I_SECONDARY = "part_i_secondary.csv"
 PART_II_MAIN = "part_ii_main.csv"
 PART_II_SECONDARY = "part_ii_secondary.csv"
 
-# The columns that are integers, which with an empty cell pandas would write as
-# decimals, `3.0`.
+# With an empty cell among them, pandas would write these as decimals, `3.0`.
 _INTEGERS = ("seed", "rank", "hour")
 
 _COLUMNS = (
@@ -98,17 +97,13 @@ def row(
 
 
 def write(door: Door, path: Path, rows: list[Row]) -> pd.DataFrame:
-    """Write a file of measures and return its table.
-
-    In the order of measure, family, seed, rank and hour, an empty key before the full
-    ones. The measures, and what is measured in each, keep the order of `rows`.
-    """
+    # The measures, and what is measured in each, keep the order they come in.
     measures = list(dict.fromkeys(row["measure"] for row in rows))
     rows = sorted(rows, key=lambda row: (measures.index(row["measure"]), *_place(row)))
     frame = pd.DataFrame(rows, columns=_COLUMNS)
     for name in _INTEGERS:
         frame[name] = frame[name].astype("Int64")
-    # A count, which with the decimals pandas would write as one of them, `3.0`.
+    # As objects: among decimals, pandas would write a count as one of them, `3.0`.
     frame["value"] = pd.Series([row["value"] for row in rows], dtype=object)
     door.write(path, frame.to_csv(index=False, lineterminator="\n"))
     return frame
@@ -128,12 +123,7 @@ def _place(row: Row) -> list[str | float]:
 def rows(
     frame: pd.DataFrame, measure: str, family: str | None, **keys: str | int | None
 ) -> pd.DataFrame:
-    """Return the rows of a measure and a family in the table of a file.
-
-    A key with a value must have that value there, and one with None, be empty; `family`
-    too. A key that is not given can be anything. The values of the rows, some of them
-    counts there, come as decimal numbers.
-    """
+    """None as a key asks for an empty cell, and a key not given, for anything."""
     found = frame[frame["measure"] == measure]
     for key, value in {"family": family, **keys}.items():
         found = found[found[key].isna() if value is None else found[key] == value]
@@ -143,14 +133,13 @@ def rows(
 def number(
     frame: pd.DataFrame, measure: str, family: str | None, **keys: str | int | None
 ) -> float:
-    """Return the value of the only row there is, and fail where it is not one."""
+    # It fails unless there is one row, and only one.
     return rows(frame, measure, family, **keys)["value"].item()
 
 
 def having(
     frame: pd.DataFrame, measure: str, named: Iterable[str], **keys: str | int | None
 ) -> list[str]:
-    """Return the families of `named` with some row of a measure."""
     return [
         family for family in named if not rows(frame, measure, family, **keys).empty
     ]

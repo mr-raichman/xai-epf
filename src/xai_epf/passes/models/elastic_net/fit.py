@@ -44,7 +44,6 @@ def fitted(
 
 
 def _stopped(iterations: list[int]) -> Stop:
-    """Return why the models of the hours stopped, from the iterations of each."""
     from xai_epf.passes.models.elastic_net.hyperparameters import MAX_ITER
 
     most = max(iterations)

@@ -17,11 +17,6 @@ _BLACKOUT = pd.date_range("2025-04-28 12:00", "2025-04-29 23:00", freq="h")
 
 
 def check(table: pd.DataFrame) -> None:
-    """Refuse the dataset if it is not consistent.
-
-    `table` has a row per day and hour, with the day, `YYYY-MM-DD`, and the hour, from 0
-    to 23, as index, and a column per series.
-    """
     days = pd.to_datetime(table.index.get_level_values(0), format="%Y-%m-%d")
     hours = table.index.get_level_values(1)
     _check_rows(table.index, days, hours)
@@ -31,10 +26,6 @@ def check(table: pd.DataFrame) -> None:
 
 
 def _check_rows(rows: pd.Index, days: pd.DatetimeIndex, hours: pd.Index) -> None:
-    """Refuse rows that are not each hour of each day, once and in order.
-
-    `days` and `hours` are those of each of the `rows`.
-    """
     from xai_epf.days import HOURS_PER_DAY
 
     repeated = int(rows.duplicated().sum())
@@ -82,16 +73,12 @@ def _check_rows(rows: pd.Index, days: pd.DatetimeIndex, hours: pd.Index) -> None
 
 
 def _check_values(name: str, values: np.ndarray, instants: pd.DatetimeIndex) -> None:
-    """Refuse a series with an absent value that is not declared.
-
-    It is looked for from the first to the last day with some value, because outside
-    them the series has nothing.
-    """
     absent = np.isnan(values)
     if absent.all():
         raise _inconsistent(f"the series {name} has no value")
     days = instants.normalize()
     present = days[~absent]
+    # Before its first day with a value, and past its last, a series has nothing.
     span = (days >= present[0]) & (days <= present[-1])
     undeclared = instants[span & absent].difference(_unpublished(name))
     if len(undeclared):
@@ -105,7 +92,6 @@ def _check_values(name: str, values: np.ndarray, instants: pd.DatetimeIndex) -> 
 
 
 def _unpublished(name: str) -> pd.DatetimeIndex:
-    """Return the hours of a series that the source did not publish."""
     from xai_epf.information_sets import kind_of
 
     return _BLACKOUT if kind_of(name).anchored else pd.DatetimeIndex([])

@@ -15,10 +15,9 @@ import shap
 def deep(
     network: object, background: np.ndarray, rows: np.ndarray
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Return the attribution of a neural network's prediction of each of `rows`.
+    """Return contributions of `(rows, columns, outputs)`, and a base for each output.
 
-    The contributions, `(rows, columns, outputs)`, and the base of each output, the
-    network's mean prediction on `background`, the rows the explainer is made from.
+    The base is the network's mean prediction on `background`.
     """
     with _quiet():
         explainer = shap.DeepExplainer(network, background)
@@ -54,14 +53,11 @@ def _is_wanted(record: logging.LogRecord) -> bool:
 
 
 def trees(model: object, rows: pd.DataFrame) -> tuple[np.ndarray, float]:
-    """Return the TreeSHAP attribution of a tree model's prediction of each of `rows`.
-
-    The contributions, `(rows, columns)`, and the base, the same for every row.
-    """
+    """Return contributions of `(rows, columns)`, and the one base of every row."""
     explainer = shap.TreeExplainer(model)
     return explainer.shap_values(rows), float(np.ravel(explainer.expected_value)[0])
 
 
 def tree_interactions(model: object, rows: pd.DataFrame) -> np.ndarray:
-    """Return the interactions in each of `rows`, `(rows, columns, columns)`."""
+    """Return `(rows, columns, columns)`."""
     return shap.TreeExplainer(model).shap_interaction_values(rows)

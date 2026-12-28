@@ -20,7 +20,7 @@ if TYPE_CHECKING:
 def _drawn(trial: "Trial") -> dict[str, Any]:
     layers = range(1, LAYERS + 1)
     # The sampler draws them all from a single stream, and in another order it would
-    # draw others.
+    # draw others; the study keeps each by its name.
     return {
         "hidden": [trial.integer(f"neurons_{layer}", *NEURONS) for layer in layers],
         "activation": [
@@ -32,11 +32,6 @@ def _drawn(trial: "Trial") -> dict[str, Any]:
 
 
 def _tried(training: Rows, validation: Rows, drawn: dict[str, Any], seed: int) -> Tried:
-    """Fit the numbers of a trial, and score them by the loss of the validation rows.
-
-    That loss is what the article's code scores by, and without any penalty it is the
-    MAE.
-    """
     from xai_epf.passes.models.dnn import network
 
     fit = network.fit_rows(
@@ -48,6 +43,7 @@ def _tried(training: Rows, validation: Rows, drawn: dict[str, Any], seed: int) -
         predicting=(),
         explaining=(),
     )
+    # What the article's code scores by; without any penalty, it is the MAE.
     (loss,) = fit.losses
     return Tried(drawn, loss, {"epochs": fit.epoch})
 

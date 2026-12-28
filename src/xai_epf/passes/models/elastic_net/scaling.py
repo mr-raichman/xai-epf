@@ -15,13 +15,12 @@ NORMAL_CONSISTENCY = 0.6744897501960817
 
 
 class Scaler:
-    """The transformation, with the median and the scale of each column of `values`.
+    """A column without a MAD is refused, by its name of `names`.
 
-    A column without a MAD is refused by its name of `names`, where the code of Lago et
-    al. (2021) divides by zero in silence; with `std_where_flat`, its standard deviation
-    is its scale instead. That is a solar forecast at an evening hour, zero on more than
-    half of the days and of thousands of MW on the others. A column that does not move
-    at all has no scale of either kind.
+    The code of Lago et al. (2021) divides by zero there in silence. With
+    `std_where_flat`, its standard deviation is its scale instead: that is a solar
+    forecast at an evening hour, zero on more than half of the days and of thousands of
+    MW on the others.
     """
 
     def __init__(

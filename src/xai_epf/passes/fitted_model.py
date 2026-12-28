@@ -1,7 +1,6 @@
 """The file of a fitted model: its days, its forecast, its scores and its explanation.
 
-A file of NumPy arrays, `.npz`, each by its name. The forecast is written flat, a row an
-hour, and a table of decimals in `float32`.
+The forecast is written flat, a row an hour, and a table of decimals in `float32`.
 """
 
 from collections.abc import Generator, Mapping
@@ -19,10 +18,10 @@ _SCORES = ("r2", "mae")
 
 
 class Forecast(NamedTuple):
-    """What a model forecasts of its test days, `days`, by day and hour, in EUR/MWh.
+    """`predicted` and `actual` are of the test days, `days`, by hour, in EUR/MWh.
 
-    With the days it was trained and validated on. `training_mae` and `training_mse` are
-    of the forecast on the training days, of the copy that divides the main rMAE alone.
+    `training_mae` and `training_mse` are of the forecast on the training days, of the
+    copy that divides the main rMAE alone.
     """
 
     days_training: np.ndarray
@@ -39,13 +38,11 @@ class Forecast(NamedTuple):
 
 
 class Explanation(NamedTuple):
-    """The explanation of the rows of some days, in the unit of its contributions.
+    """`values`, the contributions, are `(rows, columns)` or `(days, columns, 24)`.
 
-    `columns`, and the group of each, `groups`, are those of `inputs`. A family that
-    predicts whole days has a row a day there, and its `values`, the contributions, are
-    `(days, columns, 24)`; another, a row an hour, and `(rows, columns)`. `transformed`
-    is the prediction in the space of the contributions, where that is not the price's.
-    `interactions`, `(rows, columns, columns)`, are those of the rows
+    The latter of a family that predicts whole days, whose `inputs` have a row a day.
+    `transformed` is the prediction in the space of the contributions, where that is not
+    the price's. `interactions`, `(rows, columns, columns)`, are those of the rows
     `interaction_rows`.
     """
 
@@ -65,9 +62,8 @@ class Explanation(NamedTuple):
     ) -> np.ndarray:
         """Return what the base plus the contributions must give.
 
-        The prediction in the space of the contributions where that is not the price's,
-        and otherwise what is `predicted` of the explained rows, less the `reference` of
-        each where there is one. `predicted` is by day and hour of the days `tested`.
+        `predicted` is by day and hour of the days `tested`, and `reference` that of
+        each test row.
         """
         if self.transformed is not None:
             return self.transformed
@@ -83,13 +79,10 @@ class Explanation(NamedTuple):
 
 
 class FittedModel(NamedTuple):
-    """A family fitted at a seed and a configuration, the one of that `rank`.
+    """`strayed` is how far the explanation is, where it is most, from what it explains.
 
-    `scores` are its R² and its MAE, `"r2"` and `"mae"`, over all its test rows
-    together; `strayed`, how far its explanation is, where it is most, from what it
-    explains; and `reference`, that of each test row, in an information set that has
-    one. `kept` is what else the file holds of the fit, by name, which is never read
-    back.
+    `scores` are over all the test rows together; `reference` is that of each test row;
+    and `kept` what else the file holds of the fit, by name, which is never read back.
     """
 
     rank: int
@@ -102,8 +95,8 @@ class FittedModel(NamedTuple):
 
 
 def packed(model: FittedModel) -> bytes:
-    """Return what the file of a fitted model holds."""
     forecast, explanation = model.forecast, model.explanation
+    # The names and their order are those of the files stored.
     arrays: dict[str, ArrayLike | None] = {
         "days_training": _days(forecast.days_training),
         "days_validation": _days(forecast.days_validation),
@@ -154,16 +147,11 @@ def packed(model: FittedModel) -> bytes:
 
 
 def unpacked(content: bytes) -> FittedModel:
-    """Return the fitted model that what a file of one holds gives."""
     with _arrays(content) as found:
         return _read(found)
 
 
 def read(door: Door, path: Path, *, explained: bool) -> FittedModel:
-    """Return the fitted model of a file, refused where it cannot be read.
-
-    One with no explanation is refused too where it is of a family that is `explained`.
-    """
     with _stored(door, path) as found:
         model = _read(found)
         if explained and model.explanation is None:
@@ -172,14 +160,13 @@ def read(door: Door, path: Path, *, explained: bool) -> FittedModel:
 
 
 def scores(door: Door, path: Path) -> dict[str, float]:
-    """Return the scores alone of a fitted model, none of its other arrays made."""
+    """None of the file's other arrays is made."""
     with _stored(door, path) as found:
         return _scores(found)
 
 
 @contextmanager
 def _stored(door: Door, path: Path) -> Generator[Mapping[str, np.ndarray]]:
-    """Open the arrays of a file for the block, refused where they cannot be read."""
     from xai_epf import unreadable
     from xai_epf.commands import CONTINUE
 
@@ -193,7 +180,6 @@ def _stored(door: Door, path: Path) -> Generator[Mapping[str, np.ndarray]]:
 
 @contextmanager
 def _arrays(content: bytes) -> Generator[Mapping[str, np.ndarray]]:
-    """Open the arrays of what a file holds; a `ValueError` where it holds others."""
     from zipfile import BadZipFile, is_zipfile
 
     if not is_zipfile(BytesIO(content)):
@@ -211,7 +197,6 @@ def _days(days: np.ndarray) -> np.ndarray:
 
 
 def _narrowed(computed: ArrayLike) -> np.ndarray:
-    """Return an array as the file holds it, in `float32` a table of decimals."""
     value = np.asarray(computed)
     if value.dtype.kind == "f" and value.ndim > 1:
         return value.astype(np.float32)

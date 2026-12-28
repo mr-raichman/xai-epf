@@ -7,18 +7,15 @@ from xai_epf.door import Door
 
 
 def build(door: Door, *, downloaded: bool) -> None:
-    """Make the dataset from the files, each looked for first unless `downloaded`.
-
-    It says that a download has just left every one there.
-    """
+    """Look for no file where `downloaded`: a download has just left every one there."""
     from xai_epf.dataset import consistency, indicators, stored
 
     span, summed, asked = contents.contents()
     frames, read = indicators.read(door, asked, span, downloaded=downloaded)
     found = _series(frames, summed)
     content = stored.content(found)
-    # Checked as the models will read it, and before it is written, so that a refused
-    # dataset leaves the previous one as it was.
+    # Checked as the models will read it, and before writing: a refused dataset leaves
+    # the previous one as it was.
     consistency.check(stored.table(content))
     stored.save(door, content, read)
     for name, frame in found.items():
@@ -26,7 +23,6 @@ def build(door: Door, *, downloaded: bool) -> None:
 
 
 def _describe(door: Door, name: str, frame: pd.DataFrame) -> None:
-    """Write what describes a series, in its folder: its figures and its outliers."""
     from xai_epf import paths
     from xai_epf.dataset.figures import histograms, outliers, series
     from xai_epf.dataset.outliers import report
@@ -43,11 +39,6 @@ def _describe(door: Door, name: str, frame: pd.DataFrame) -> None:
 def _series(
     frames: dict[str, pd.DataFrame], summed: dict[str, list[int]]
 ) -> dict[str, pd.DataFrame]:
-    """Return each series in days by hours.
-
-    `frames` are the indicators, by the name of their folder, and `summed` the numbers
-    of those each series sums.
-    """
     return {
         name: _summed([frames[contents.folder(name, number)] for number in ids])
         for name, ids in summed.items()
@@ -55,11 +46,7 @@ def _series(
 
 
 def _summed(parts: list[pd.DataFrame]) -> pd.DataFrame:
-    """Return the sum of the indicators of a series, `parts`, in days by hours.
-
-    It goes from its first day to the last without any day missing: a day that none of
-    its indicators published, like that of the blackout, is left empty.
-    """
+    """Leave empty a day that no indicator published, like the blackout's."""
     total = sum(parts[1:], parts[0])
     return total.reindex(
         pd.date_range(total.index[0], total.index[-1], freq="D", name="day")

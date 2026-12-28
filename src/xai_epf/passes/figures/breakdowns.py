@@ -28,7 +28,6 @@ def _itself(_secondary: pd.DataFrame, place: int) -> str:
 
 
 def _decile_top(secondary: pd.DataFrame, decile: int) -> str:
-    """Return the upper limit of a price decile, as the axis writes it."""
     from xai_epf.look.digits import catalan
 
     top = table.number(secondary, "price_decile_top", None, subject=str(decile))
@@ -36,18 +35,16 @@ def _decile_top(secondary: pd.DataFrame, decile: int) -> str:
 
 
 class _Breakdown(NamedTuple):
-    """A breakdown of the rMAE, by the name of its figure.
-
-    `key` is the column of the measure that says the part, whose place on the axis is
-    `shift` more. The axis has its title and its unit, and writes one place in `step`,
-    as `written` gives it.
-    """
-
+    # That of its figure.
     name: str
     measure: str
+    # The column of the measure that says the part.
     key: str
+    # Its title and its unit.
     axis: tuple[str, str]
+    # What is added to a part to give its place on the axis.
     shift: int
+    # The axis writes one place in this many.
     step: int
     written: Callable[[pd.DataFrame, int], str]
 
@@ -87,15 +84,12 @@ _BREAKDOWNS = (
 def drawings(
     secondary: pd.DataFrame, complete: list[str], colours: dict[str, Colour]
 ) -> "Iterator[tuple[str, Drawing]]":
-    """Yield the name and the drawing of each breakdown.
-
-    A pass without the copy that divides the rMAE has none.
-    """
     import functools
 
     for breakdown in _BREAKDOWNS:
         name, measure, key, axis, shift, step, written = breakdown
         shown = _placed(secondary, complete, measure, key, shift)
+        # A pass without the copy that divides the rMAE has none.
         if shown:
             places = sorted(set(next(iter(shown.values()))["place"]))[::step]
             texts = list(map(functools.partial(written, secondary), places))
@@ -105,10 +99,6 @@ def drawings(
 def _placed(
     secondary: pd.DataFrame, complete: list[str], measure: str, key: str, shift: int
 ) -> dict[str, pd.DataFrame]:
-    """Return the rows of each family that has a breakdown, each with its `place`.
-
-    That is what its column `key` says, `shift` more.
-    """
     found = {
         family: table.rows(secondary, measure, family).dropna(subset=[key])
         for family in complete
@@ -127,11 +117,6 @@ def _drawing(
     axis: tuple[str, str],
     colours: dict[str, Colour],
 ) -> "Drawing":
-    """Return a panel per family, and a last one with the mean of each.
-
-    Each has a line at 1, that of the copy that divides the rMAE. `places` are those the
-    axis writes, each as its text.
-    """
     from xai_epf.look import figure
     from xai_epf.passes.figures import labels
 
@@ -145,6 +130,7 @@ def _drawing(
     total.title("totes les famílies")
     turned = 90 if sum(map(len, texts)) > _LEVEL_CHARACTERS else 0
     for panel in drawing.panels[: len(shown) + 1]:
+        # Where the copy that divides the rMAE is.
         panel.horizontal(1, **style.GUIDE_LINE)
         panel.xticks(places, texts, turned=turned)
     figure.label_once(drawing, axis, ("rMAE", UNITLESS))
@@ -152,10 +138,6 @@ def _drawing(
 
 
 def _seeds(panel: "Panel", total: "Panel", found: pd.DataFrame, colour: Colour) -> None:
-    """Draw the rMAE of a family at each `place` of `found`.
-
-    That of each seed, light, in `panel`, and their mean, solid, there and in `total`.
-    """
     seeds = found[found["seed"].notna()].sort_values("place")
     for _, one in seeds.groupby("seed"):
         panel.line(

@@ -16,27 +16,19 @@ from xai_epf.passes.measures.gathered import First
 
 
 class Results(NamedTuple):
-    """The table of each file, and what else the figures draw, read with it.
-
-    By family: of each complete one, the forecast of the best configuration of each
-    seed, `forecasts`; and of each interpreted one, its first model with some
-    contribution, `first`, and the Spearman correlation of each pair of those, `pairs`.
-    """
-
     part_i_main: pd.DataFrame
     part_i_secondary: pd.DataFrame
     part_ii_main: pd.DataFrame
     part_ii_secondary: pd.DataFrame
+    # Of the best configuration of each seed.
     forecasts: dict[str, dict[int, Forecast]]
     first: dict[str, First | None]
+    # The Spearman correlation of each pair of models with some contribution.
     pairs: dict[str, np.ndarray]
 
 
 def write(door: Door, where: Path, held: Held, at_the_hour: Collection[str]) -> Results:
-    """Write the four files, each fitted model read once.
-
-    `at_the_hour` are the groups of columns read at the hour of the row.
-    """
+    """`at_the_hour` are the groups of columns read at the hour of the row."""
     from xai_epf.passes.measures.gathered import gathered
     from xai_epf.passes.measures.part_i import comparisons, secondary
     from xai_epf.passes.measures.part_ii import main as main_ii
@@ -107,7 +99,6 @@ def write(door: Door, where: Path, held: Held, at_the_hour: Collection[str]) -> 
 
 
 def write_main(door: Door, where: Path, held: Held) -> None:
-    """Write the main metrics of Part I alone, `part_i_main.csv`."""
     scores = {family: _scores(door, files) for family, files in held.files.items()}
     _main(door, where, held.records, held.complete, scores)
 
@@ -136,10 +127,8 @@ def _main(
 
 
 def _main_copy(records: dict[str, FamilyRecord]) -> str | None:
-    """Return the family that divides the main rMAE, None where no record says so."""
     return next(iter(_dividing(records, "main")), None)
 
 
 def _dividing(records: dict[str, FamilyRecord], which: str) -> list[str]:
-    """Return the families that divide an rMAE, `which` the main or the secondary."""
     return [family for family, record in records.items() if record.denominator == which]

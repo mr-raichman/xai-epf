@@ -5,17 +5,11 @@ Whoever launches a chain of commands names it, to know how far the chain has got
 
 from xai_epf.door import Door
 
-# The environment variable that names the program, with its arguments. Without it
-# nothing is run.
 _NOTIFY = "XAI_EPF_NOTIFY"
 
 
 def call(door: Door, name: str) -> None:
-    """Run the program, if any, with `name` after its words.
-
-    Nothing of the program reaches the terminal, and nothing is said of one that ends in
-    failure. `OSError` is raised where it cannot be run.
-    """
+    """Nothing the program writes reaches the terminal, nor that it ended in failure."""
     import os
     import shlex
 

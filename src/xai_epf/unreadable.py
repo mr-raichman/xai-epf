@@ -7,11 +7,7 @@ from pathlib import Path
 
 @contextmanager
 def refused(path: Path, mend: str) -> Generator[None]:
-    """Refuse the file of a path where the block, which reads it, cannot.
-
-    An `OSError` says why; a `ValueError`, that what the file holds is not what it
-    should. `mend` is what the person can do about it.
-    """
+    """`mend` is what the person can do where the block cannot read the file."""
     from xai_epf import Refusal, paths
 
     try:

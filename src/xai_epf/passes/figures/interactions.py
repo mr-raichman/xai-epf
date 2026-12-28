@@ -26,12 +26,7 @@ def drawings(
     groups: dict[str, tuple[str, str]],
     at_the_hour: Collection[str],
 ) -> "Iterator[tuple[str, Drawing]]":
-    """Yield each series and its drawing, of the first model with some contribution.
-
-    At the rows its interactions are of: a model without them has no drawing.
-    `groups` are the label and the unit of each group, and `at_the_hour` those read at
-    the row's hour.
-    """
+    """Each of `groups` is its label and its unit."""
     from xai_epf.passes.explanation import by_pair, group_values
 
     explanation, contributions = first.explanation, first.contributions
@@ -65,10 +60,6 @@ def drawings(
 def _partners(
     main: pd.DataFrame, family: str, seed: int, rank: int, name: str
 ) -> list[str]:
-    """Return the strongest groups with a series, from the strongest.
-
-    Those of the model of the family of a seed and a rank.
-    """
     from xai_epf.passes.measures.parameters import PARTNERS
     from xai_epf.passes.measures.table import rows
 
@@ -89,12 +80,7 @@ def _drawing(
     groups: dict[str, tuple[str, str]],
     unit: str,
 ) -> "Drawing":
-    """Return the panels of a series: its contribution, `whole`, and its parts.
-
-    `by_group` gives its effect without interactions, under its own name, and its
-    interaction with each other group; `values`, the value of each group; and `unit` is
-    that of the contributions.
-    """
+    """`by_group` has, under `name` itself, its effect without interactions."""
     from xai_epf.passes.explanation import PER_GW
 
     x = values[name] / PER_GW
@@ -123,10 +109,6 @@ def _interaction(
     values: np.ndarray,
     group: tuple[str, str],
 ) -> None:
-    """Draw the interaction `y` of a series with a group, against the series' value.
-
-    Each point is painted by the group's value, `values`, which a colour bar explains.
-    """
     label, unit = group
     figure.draw_painted_points(panel, x, y, values)
     figure.colorbar(drawing, panel, panel, figure.unit_label("valor del grup", unit))

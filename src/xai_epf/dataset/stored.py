@@ -14,21 +14,15 @@ _DATASET = paths.DATA / "dataset.csv"
 # The digest of the dataset, and of each downloaded file it was made from.
 _RECORD = paths.DATA / "dataset.json"
 
-# The two columns that say which local day and which hour each row is.
+# The columns of each row's local day and hour.
 _DAY, _HOUR = "day", "hour"
 
 
 def content(found: dict[str, pd.DataFrame]) -> bytes:
-    """Return the dataset's file, of each series of `found` in days by hours."""
     return _rows(found).to_csv(index=False, lineterminator="\n").encode()
 
 
 def _rows(found: dict[str, pd.DataFrame]) -> pd.DataFrame:
-    """Return a row per local day and hour, with a column per series.
-
-    It goes from the first day that some series has to the last, and each column is
-    empty outside the stretch of its series.
-    """
     days = pd.date_range(
         min(frame.index[0] for frame in found.values()),
         max(frame.index[-1] for frame in found.values()),
@@ -42,17 +36,12 @@ def _rows(found: dict[str, pd.DataFrame]) -> pd.DataFrame:
 
 
 def written_hours(days: pd.Index) -> tuple[pd.Index, np.ndarray]:
-    """Return the day, `YYYY-MM-DD`, and the hour of each hour of `days`."""
     from xai_epf.days import instants, row_hours
 
     return instants(days).strftime("%Y-%m-%d"), row_hours(len(days))
 
 
 def table(content: bytes) -> pd.DataFrame:
-    """Return what the dataset's file holds, a column per series.
-
-    The index is the day, as text, and the hour, from 0 to 23.
-    """
     from io import BytesIO
 
     # `round_trip`, the only pandas reader that returns exactly what was written: the
@@ -63,10 +52,6 @@ def table(content: bytes) -> pd.DataFrame:
 
 
 def save(door: Door, content: bytes, read: dict[Path, str]) -> None:
-    """Write the dataset's file and its record.
-
-    `read` is the digest of each downloaded file it was made from.
-    """
     door.write(_DATASET, content)
     record = {
         "files": {
@@ -79,11 +64,6 @@ def save(door: Door, content: bytes, read: dict[Path, str]) -> None:
 
 
 def series(door: Door) -> tuple[dict[str, pd.DataFrame], str]:
-    """Read each series, by its name, in days by hours, and the dataset's digest.
-
-    Each one goes from the first to the last day with any value: an empty day outside
-    the stretch of a series would make a row with the price to predict absent.
-    """
     from xai_epf.days import HOUR_COLUMNS
 
     content, digest = _current(door)
@@ -93,19 +73,15 @@ def series(door: Door) -> tuple[dict[str, pd.DataFrame], str]:
     found = {}
     for name in rows.columns:
         frame = pd.DataFrame(wide[name].to_numpy(), index=days, columns=HOUR_COLUMNS)
+        # An empty day outside a series' stretch would make a row with the price to
+        # predict absent.
         present = frame.index[frame.notna().any(axis="columns")]
         found[name] = frame.loc[present[0] : present[-1]]
     return found, digest
 
 
 def _current(door: Door) -> tuple[bytes, str]:
-    """Return what the dataset's file holds and its digest, if it is not stale.
-
-    It refuses one that is not there or that is stale: the files it was made from must
-    be as they were, and its own as it was written. A download writes again the file of
-    each year that is not complete yet, so that one with no dataset made after it is
-    refused too.
-    """
+    """Refuse one whose files changed, as a download does those of incomplete years."""
     from xai_epf import Refusal, unreadable
     from xai_epf.commands import DATASET, typed
     from xai_epf.dataset.esios import files

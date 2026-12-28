@@ -7,12 +7,12 @@ from xai_epf.passes.measures.table import Row
 
 
 def stability(models: list[Summary]) -> dict[str, tuple[float, float]]:
-    """Return, of each group, the deviation among a seed's models and its magnitude.
+    """How each group deviates among a seed's models, and its magnitude.
 
-    `models` have some contribution, and explain the same rows. The deviation is the
-    mean over the rows of the sample standard deviation among the models of the group's
-    contribution to the row, NaN with a single model, that of the stability index of
-    Caraker et al. (2026b); the magnitude, the mean absolute contribution of all.
+    The deviation is that of the stability index of Caraker et al. (2026b): the sample
+    one among the models of the group's contribution to a row, its mean over the rows.
+    The magnitude is the mean absolute contribution of all. `models` explain the same
+    rows.
     """
     stacked = np.stack([one.rows for one in models if one.rows is not None])
     names = list(models[0].magnitudes)
@@ -31,11 +31,6 @@ def stability(models: list[Summary]) -> dict[str, tuple[float, float]]:
 def rows(
     family: str, stabilities: dict[int, dict[str, tuple[float, float]]], unit: str
 ) -> list[Row]:
-    """Return the stability index and the consensus importance of each group.
-
-    `stabilities` gives, of each seed, the deviation and the magnitude of each, which is
-    in `unit`. The index averages the seeds with two models or more.
-    """
     names = next(iter(stabilities.values()))
     return [
         one
@@ -56,8 +51,7 @@ def _of_group(
 
     consensus = float(np.mean([magnitude for _, magnitude in found]))
     present = [deviation for deviation, _ in found if not np.isnan(deviation)]
-    # A group that no model reads, like one the elastic net leaves at zero everywhere,
-    # has no importance to divide by.
+    # A group the elastic net leaves at zero everywhere has no importance to divide by.
     index = float(np.mean(present)) / consensus if present and consensus else math.nan
     return [
         row("stability_index", family, index, UNITLESS, subject=name),
