@@ -7,7 +7,7 @@ if TYPE_CHECKING:
 
 
 class Published(NamedTuple):
-    """`instant` is as ESIOS writes it."""
+    """`instant` is as ESIOS writes it, and `value` is NaN where it writes a `null`."""
 
     geography: str
     instant: str
@@ -25,12 +25,17 @@ def is_answer(content: bytes) -> bool:
 def published(content: bytes) -> list[Published]:
     """Raise a `ValueError` where it holds no indicator, or no JSON."""
     import json
+    import math
 
     # `datetime` and not `datetime_utc`, which mislabels the first 02:00 of the clock
     # change of October.
     try:
         return [
-            Published(value["geo_name"], value["datetime"], value["value"])
+            Published(
+                value["geo_name"],
+                value["datetime"],
+                math.nan if value["value"] is None else value["value"],
+            )
             for value in json.loads(content)["indicator"]["values"]
         ]
     except (KeyError, TypeError) as error:

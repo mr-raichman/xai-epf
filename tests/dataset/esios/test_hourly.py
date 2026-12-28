@@ -1,7 +1,9 @@
 """The tests of an indicator's values as days by hours."""
 
+import math
 from typing import NamedTuple
 
+import numpy as np
 import pandas as pd
 import pytest
 from hypothesis import given
@@ -27,21 +29,21 @@ def _instants(start: str) -> pd.DatetimeIndex:
 class _Served(NamedTuple):
     """Some days' instants, the values served and those the anchor published.
 
-    Both by the place of their instant.
+    Both by the place of their instant; a value served empty is `None`.
     """
 
     instants: pd.DatetimeIndex
-    values: dict[int, int]
+    values: dict[int, int | None]
     anchored: set[int] | None
 
     def published(self, *again: int) -> list[Published]:
         """Return the values served, the first one again so many minutes later."""
         first = self.instants[min(self.values)]
-        served = {self.instants[place]: value for place, value in self.values.items()}
+        served = [(self.instants[place], value) for place, value in self.values.items()]
         return [
             Published("Península", at.isoformat(), value)
             for at, value in [
-                *served.items(),
+                *((at, math.nan if value is None else value) for at, value in served),
                 *((first + pd.Timedelta(minutes=late), 1) for late in again),
             ]
         ]
@@ -58,10 +60,14 @@ _PLACES = st.integers(0, 70)
 
 @st.composite
 def _served(draw: st.DrawFn) -> _Served:
-    """Draw which instants were served, each with a value of its own."""
+    """Draw which instants were served, each with a value of its own or empty."""
+    served = draw(st.dictionaries(_PLACES, st.booleans(), min_size=1))
     return _Served(
         _instants(draw(st.sampled_from(_STARTS))),
-        {place: place + 1 for place in draw(st.sets(_PLACES, min_size=1))},
+        {
+            place: place + 1 if with_number else None
+            for place, with_number in served.items()
+        },
         draw(st.one_of(st.none(), st.sets(_PLACES))),
     )
 
@@ -72,8 +78,6 @@ def test_an_hour_is_what_was_served_or_zero_by_the_anchor(
     served: _Served, minutes: int
 ) -> None:
     """An hour is as served, zero by its anchor or empty, and no value is lost."""
-    import numpy as np
-
     from xai_epf import Refusal
 
     # One value more, at the same instant or off the hour, would be doubled or lost.
@@ -91,26 +95,36 @@ def test_an_hour_is_what_was_served_or_zero_by_the_anchor(
         if instant.date() not in days or repaired:
             continue
         day = found.loc[str(instant.date())].to_numpy(dtype=float)
-        if place in there:
-            assert day[instant.hour] == values.get(place, 0)
-        else:
+        value = values.get(place)
+        if value is None and place in (anchored or ()):
+            value = 0
+        if value is None:
             assert np.isnan(day[instant.hour])
+        else:
+            assert day[instant.hour] == value
+
+
+# A price, or an hour served with none.
+_HOURS = st.one_of(st.floats(-500, 4000), st.just(math.nan))
 
 
 @pytest.mark.operation(of=hourly._repair_dst)
 @given(
     hours=st.sampled_from([23, 24, 25]).flatmap(
-        lambda count: st.lists(st.floats(-500, 4000), min_size=count, max_size=count)
+        lambda count: st.lists(_HOURS, min_size=count, max_size=count)
     )
 )
 def test_a_repair_moves_the_changed_hour_alone(hours: list[float]) -> None:
-    """A day has 24 hours, the served in order and the repaired between its two."""
+    """A day keeps its hours, the repaired between its two, or empty where one is."""
     found = hourly._repair_dst(hours)
     assert len(found) == 24
-    assert found[:2] == hours[:2]
-    assert found[3:] == hours[-21:]
+    kept, served = found[:2] + found[3:], hours[:2] + hours[-21:]
+    assert np.array_equal(kept, served, equal_nan=True)
     beside = {23: hours[1:3], 24: hours[2:3], 25: hours[2:4]}[len(hours)]
-    assert min(beside) <= found[2] <= max(beside)
+    if any(map(math.isnan, beside)):
+        assert math.isnan(found[2])
+    else:
+        assert min(beside) <= found[2] <= max(beside)
 
 
 @pytest.mark.formula(of=hourly._repair_dst)
