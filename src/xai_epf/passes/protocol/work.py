@@ -239,9 +239,9 @@ def _its(trials: int) -> str:
 def _told(stop: Stop) -> str:
     from xai_epf.wording import counted
 
+    made = counted(stop.made, stop.unit, f"{stop.unit}s")
     if stop.best is None:
-        made = counted(stop.made, stop.unit, f"{stop.unit}s")
         reached = f"at most {made} in one of the hours"
     else:
-        reached = f"{stop.made} {stop.unit}s, the best at {stop.best}"
+        reached = f"{made}, the best at {stop.best}"
     return f"{reached}; stopped by the {stop.reason}"
