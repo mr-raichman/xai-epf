@@ -36,6 +36,16 @@ def test_the_p_value_of_the_day_is_of_the_mean_loss_of_its_hours() -> None:
     assert hours[23] == pytest.approx(math.erfc(2 / math.sqrt(of_hour / 3 * 2)) / 2)
 
 
+@pytest.mark.formula(of=comparisons._diebold_mariano)
+def test_families_that_predict_alike_have_no_p_value() -> None:
+    """Two families whose losses never differ are not told apart, nor told equal."""
+    # Each loses 2, 4 and 6: the differences are 0, with no variance to divide by.
+    errors = by_day([2, -4, 6])
+    day, hours = comparisons._diebold_mariano(errors, -errors)
+    assert math.isnan(day)
+    assert np.isnan(hours).all()
+
+
 @pytest.mark.formula(of=comparisons._correlation_row)
 def test_two_families_errors_correlate_by_the_mean_of_each_day() -> None:
     """The correlation of errors is Pearson's, of the mean error of each day."""
