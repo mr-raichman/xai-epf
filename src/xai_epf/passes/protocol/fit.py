@@ -142,13 +142,7 @@ def _checked(
         attribution.expected_base,
         attribution.interactions,
     )
-    margin = additivity.margin(attribution.unit)
-    if strayed > margin:
-        raise Refusal(
-            f"the explanation of the configuration {rank} does not return the "
-            f"prediction: it strays {strayed:.2g} from it, more than the margin of "
-            f"{margin:.2g}"
-        )
+    _refuse_past("explanation", rank, strayed, additivity.margin(attribution.unit))
     rows, interactions = attribution.interactions or (None, None)
     return strayed, Explanation(
         days.to_numpy(),
@@ -206,11 +200,15 @@ def _content(model: FittedModel) -> bytes:
         else Interactions(rows, interactions),
         explanation.unit,
     )
+    _refuse_past("saved explanation", model.rank, distance, margin)
+    return content
+
+
+def _refuse_past(said: str, rank: int, distance: float, margin: float) -> None:
+    """Refuse the explanation of a configuration, `said`, past its margin."""
     # `not ... <=` and not `>`, so that a NaN is refused too.
     if not distance <= margin:
         raise Refusal(
-            f"the saved explanation of the configuration {model.rank} does not return "
-            f"the prediction: it strays {distance:.2g} from it, more than the margin "
-            f"of {margin:.2g}"
+            f"the {said} of the configuration {rank} does not return the prediction: "
+            f"it strays {distance:.2g} from it, more than the margin of {margin:.2g}"
         )
-    return content

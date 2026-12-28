@@ -47,7 +47,8 @@ def strayed(
     if interactions is not None:
         rows, by_pair = interactions
         found.append(_distance(0.0, by_pair, 2, values[rows]))
-    return max(found)
+    # NumPy's, because Python's `max` passes over a NaN.
+    return float(np.max(found))
 
 
 def read_back(
