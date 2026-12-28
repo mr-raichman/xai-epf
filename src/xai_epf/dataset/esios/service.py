@@ -34,7 +34,7 @@ def key(door: Door) -> str:
     raise Refusal(f"{file} has no line {_KEY}=<key>")
 
 
-def fetched(
+def fetch(
     door: Door,
     key: str,
     indicator: int,
