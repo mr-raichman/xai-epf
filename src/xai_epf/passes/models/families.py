@@ -41,6 +41,24 @@ _MODELS = {
 }
 
 
+def meanings() -> dict[str, str]:
+    """Return what each name `--family` takes is, each model's before its families'."""
+    found = {}
+    for model, families in _MODELS.items():
+        found |= _meanings(model, families)
+    return found
+
+
+def _meanings(model: str, families: tuple[str, ...]) -> dict[str, str]:
+    """Return what a model says, all its families, and what each of another name is."""
+    others = {one: FAMILIES[one].meaning for one in families if one != model}
+    listed = ", ".join(others)
+    if model not in FAMILIES:
+        return {model: f"the families {listed}"} | others
+    meaning = FAMILIES[model].meaning
+    return {model: f"{meaning}, and {listed} with it" if others else meaning} | others
+
+
 def in_order(named: Collection[str]) -> list[str]:
     """Return the families of `named`, each once, in the order of all of them."""
     return [family for family in EVERY if family in named]

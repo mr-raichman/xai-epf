@@ -103,16 +103,18 @@ SERIES = {
 }
 
 
-class InformationSet(NamedTuple):
+class _InformationSet(NamedTuple):
     """An information set as it is declared.
 
     The series of `SERIES` it reads, in the order of their columns in the matrices, each
     with the days before delivery on which it enters; and whether the explained families
-    predict there the distance of each hour to the reference.
+    predict there the distance of each hour to the reference. `meaning` is what it is,
+    in a line for who chooses one.
     """
 
     series: dict[str, list[int]]
     reference: bool
+    meaning: str
 
 
 # Each information set by the name `--set` takes, in the order they are listed. The D+1
@@ -120,7 +122,7 @@ class InformationSet(NamedTuple):
 # the day before's price did with what the day's will do; the schedule, the day before,
 # closed two days before and within everyone's reach before the auction's close.
 SETS = {
-    "WITH_PRICE": InformationSet(
+    "WITH_PRICE": _InformationSet(
         {
             PRICE: [1],
             "demand_fcst": [0, 1],
@@ -132,8 +134,10 @@ SETS = {
             "coal_sched": [1],
         },
         reference=False,
+        meaning="the previous day's price, the forecasts of demand, solar and wind, "
+        "and the previous day's schedule",
     ),
-    "WITHOUT_PRICE": InformationSet(
+    "WITHOUT_PRICE": _InformationSet(
         {
             "demand_fcst": [0, 1],
             "solar_fcst": [0, 1],
@@ -144,5 +148,7 @@ SETS = {
             "coal_sched": [1],
         },
         reference=True,
+        meaning="the forecasts of demand, solar and wind, and the previous day's "
+        "schedule, to predict how far the price is from the previous day's mean",
     ),
 }

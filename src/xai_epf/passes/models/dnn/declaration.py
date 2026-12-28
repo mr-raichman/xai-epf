@@ -14,6 +14,7 @@ FAMILIES = (
     Family(
         name="dnn",
         model="dnn",
+        meaning="the neural network, one for the 24 hours",
         matrix="daily",
         fixed={
             "epochs": EPOCHS,

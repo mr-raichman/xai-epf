@@ -5,7 +5,7 @@ from typing import Any, NamedTuple
 
 from xai_epf import Refusal
 from xai_epf.columns import column
-from xai_epf.information import KINDS, PRICE, SERIES, TARGET, InformationSet, Kind
+from xai_epf.information import KINDS, PRICE, SERIES, TARGET, Kind
 
 
 class Resolved(NamedTuple):
@@ -35,7 +35,10 @@ def every() -> dict[str, Resolved]:
     """
     from xai_epf.information import SETS
 
-    found = {name: _resolved(name, declared) for name, declared in SETS.items()}
+    found = {
+        name: _resolved(name, declared.series, weighed=declared.reference)
+        for name, declared in SETS.items()
+    }
     _refuse_unusable(found)
     return found
 
@@ -49,13 +52,13 @@ def resolved(name: str) -> Resolved:
     return found[name]
 
 
-def _resolved(name: str, declared: InformationSet) -> Resolved:
+def _resolved(name: str, series: dict[str, list[int]], *, weighed: bool) -> Resolved:
     from xai_epf.information import REFERENCE_LAG
 
-    reference = TARGET.weights if declared.reference else None
-    lags = declared.series.get(PRICE, ())
+    reference = TARGET.weights if weighed else None
+    lags = series.get(PRICE, ())
     gap = max((*lags, *((REFERENCE_LAG,) if reference else ())), default=0)
-    return Resolved(name, declared.series, reference, gap)
+    return Resolved(name, series, reference, gap)
 
 
 def _refuse_unusable(found: dict[str, Resolved]) -> None:

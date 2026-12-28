@@ -20,6 +20,8 @@ FAMILIES = (
     Family(
         name="naive_similar_day",
         model="naive",
+        meaning="the previous day's price, and from Saturday to Monday that of the "
+        "week before",
         matrix="daily",
         fixed={
             "lag": DAY_LAG,
@@ -35,6 +37,7 @@ FAMILIES = (
     Family(
         name="naive_previous_week",
         model="naive",
+        meaning="the price of the same hour a week before",
         matrix="daily",
         fixed={"lag": WEEK_LAG},
         fitted=previous_week,
@@ -46,6 +49,7 @@ FAMILIES = (
     Family(
         name="naive_previous_day",
         model="naive",
+        meaning="the price of the same hour the day before",
         matrix="daily",
         fixed={"lag": DAY_LAG},
         fitted=previous_day,

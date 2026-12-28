@@ -120,6 +120,8 @@ class Searcher(NamedTuple):
 class Family(NamedTuple):
     """A family as its model declares it.
 
+    `meaning` is what it is, in a line for who chooses one.
+
     `matrix` is the one its rows are of; `fixed`, the numbers every trial and fit of it
     reads, which its record and its studies keep; and `reads`, the columns without which
     it is not fitted.
@@ -143,6 +145,7 @@ class Family(NamedTuple):
 
     name: str
     model: str
+    meaning: str
     matrix: Literal["daily", "hourly"]
     fixed: dict[str, Any]
     fitted: Callable[

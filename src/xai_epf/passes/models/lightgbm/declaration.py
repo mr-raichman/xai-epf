@@ -15,6 +15,7 @@ from xai_epf.passes.models.lightgbm.search import SEARCHER
 _TREE = Family(
     name="lightgbm",
     model="lightgbm",
+    meaning="the tree, gradient boosting, one model for the 24 hours",
     matrix="hourly",
     fixed={
         "most_trees": MOST_TREES,
@@ -35,6 +36,7 @@ _TREE = Family(
 # the counter sets it apart from the tree it is compared with.
 _PROBE = _TREE._replace(
     name="date_probe",
+    meaning="the tree with a day counter, to tell how much knowing the date gains",
     fitted=date_probe.fitted,
     interpreted=False,
     searcher=None,

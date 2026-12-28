@@ -15,7 +15,11 @@ type Lean = str | Literal[False]
 
 def flag(variant: str) -> str:
     """Return what is typed to choose a lean variant: `--lean 1` for `LEAN_1`."""
-    return f"--lean {variant.removeprefix(_PREFIX).removeprefix('_')}".strip()
+    return f"--lean {_number(variant)}".strip()
+
+
+def _number(variant: str) -> str:
+    return variant.removeprefix(_PREFIX).removeprefix("_")
 
 
 def variant(number: str = "") -> str:
@@ -25,6 +29,14 @@ def variant(number: str = "") -> str:
     if not number.isdigit():
         raise Refusal(f"a lean variant is chosen by its number, and {number} is none")
     return f"{_PREFIX}_{number}"
+
+
+def meanings() -> dict[str, str]:
+    """Return the values each variant gives, by its number, empty for that with none."""
+    return {
+        _number(name): ", ".join(f"{value} {given}" for value, given in values.items())
+        for name, values in _variants().items()
+    }
 
 
 def chosen(lean: Lean, read: Sequence[str]) -> dict[str, Any]:

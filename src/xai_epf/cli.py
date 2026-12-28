@@ -1,14 +1,16 @@
 """What is typed by hand: one command, its subjects, and what each of them starts."""
 
 import signal
-from collections.abc import Callable
+from collections.abc import Callable, Mapping, Sequence
 from types import FunctionType
 from typing import NamedTuple, Never
 
-from xai_epf import Refusal, commands, terminal
+from xai_epf import Refusal, commands, lean, terminal
 from xai_epf.door import Door
 from xai_epf.grammar import Action, Command, Option, Subject, Typed
+from xai_epf.information import SETS
 from xai_epf.lean import Lean
+from xai_epf.passes.models import families
 
 
 class _Asked(NamedTuple):
@@ -136,29 +138,51 @@ def _read(typed: Typed, action: FunctionType) -> _Asked:
 
     An option the action does not declare is never typed, and is read as one left out.
     """
-    from xai_epf.lean import variant
-
-    lean = variant(*typed.option(action, "--lean"))
+    numbers = _whole(typed.option(action, "--lean"), tuple(lean.meanings()))
+    variant = lean.variant(*numbers)
     replace = typed.given(action, "--replace")
-    if replace and typed.given(action, "--continue"):
+    if replace and typed.given(action, commands.CONTINUE):
         raise Refusal("--replace and --continue are typed together")
-    set_name = typed.option(action, "--set")
+    set_name = _whole(typed.option(action, "--set"), tuple(SETS))
     if not set_name:
         raise Refusal("--set takes the name of an information set, and none was typed")
     return _Asked(
         set_name=set_name[0],
-        lean=lean if typed.given(action, "--lean") else False,
-        family=list(typed.option(action, "--family")) or None,
+        lean=variant if typed.given(action, "--lean") else False,
+        family=_whole(typed.option(action, "--family"), tuple(families.meanings()))
+        or None,
         answer="replace"
         if replace
         else "continue"
-        if typed.given(action, "--continue")
+        if typed.given(action, commands.CONTINUE)
         else None,
     )
 
 
+def _whole(words: Sequence[str], names: Sequence[str]) -> list[str]:
+    """Return each word typed as the name it begins, or as it is where it begins none.
+
+    What looks up a word that is no name refuses it, in words of its own.
+    """
+    from xai_epf.grammar import expand
+
+    return [expand(word, names) or word for word in words]
+
+
+def _listing(does: str, values: Mapping[str, str]) -> str:
+    """Return what the help says of an option that takes one of some `values`."""
+    return "\n".join(
+        [f"{does}:", *(f"    {name}: {meaning}" for name, meaning in values.items())]
+    )
+
+
 _SET = Option(
-    "--set", "the information set of this name in information.py", value="name"
+    "--set",
+    _listing(
+        "the information set, what a model may read",
+        {name: declared.meaning for name, declared in SETS.items()},
+    ),
+    value="name",
 )
 
 # What a pass is made by, alone or once the dataset is there.
@@ -166,14 +190,26 @@ _MAKING = (
     _SET,
     Option(
         "--lean",
-        "the values of LEAN in parameters.py, or of LEAN_N with a number, in place of "
-        "the measurement's",
+        _listing(
+            "a lean pass, with a variant's values in place of the measurement's",
+            {
+                number or "with no number": meaning
+                for number, meaning in lean.meanings().items()
+            },
+        ),
         value="variant",
         optional=True,
     ),
-    Option("--family", "only these families or models", value="name", many=True),
+    Option(
+        "--family",
+        _listing("only this family or model, typed once for each", families.meanings()),
+        value="name",
+        many=True,
+    ),
     Option("--replace", "replaces what is on disk"),
-    Option("--continue", "continues the pass on disk if it can and, if not, stops"),
+    Option(
+        commands.CONTINUE, "continues the pass on disk if it can and, if not, stops"
+    ),
 )
 
 _COMMAND = Command(

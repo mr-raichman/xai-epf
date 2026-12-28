@@ -151,7 +151,7 @@ def run(command: Command, words: Sequence[str], *handed: object) -> bool:
     conditions, rest = _split(command.name, command.conditions, words)
     if not rest and command.function is not None:
         return command.function(*handed, Typed(conditions, {}, {}))
-    if not rest or _expand(rest[0], HELP):
+    if not rest or expand(rest[0], HELP):
         _print(command.conditions, command.subjects)
         return False
     subject = _choose(command.name, command.subjects, rest[0])
@@ -178,7 +178,7 @@ def _split(
         word = rest.pop(0)
         if _blank(word):
             continue
-        name = _expand(word[1:], names)
+        name = expand(word[1:], names)
         if name is None:
             raise Refusal(f"{command} has no condition {word!r}")
         typed.append(name)
@@ -196,13 +196,13 @@ def _refuse_together(name: str, against: tuple[str, ...], typed: list[str]) -> N
 
 def _choose(command: str, subjects: tuple[Subject, ...], word: str) -> Subject:
     """Choose the subject the word names, typed whole or by its beginning."""
-    name = _expand(word, [subject.name for subject in subjects])
+    name = expand(word, [subject.name for subject in subjects])
     if name is None:
         raise Refusal(f"{command} has no subject {word!r}")
     return next(subject for subject in subjects if subject.name == name)
 
 
-def _expand(word: str, names: Sequence[str]) -> str | None:
+def expand(word: str, names: Sequence[str]) -> str | None:
     """Expand a word typed to the one name it begins, None where it begins none.
 
     A name typed whole is itself, and a word with one dash is not expanded. A refusal
@@ -308,7 +308,7 @@ class _Flags:
         """Expand a flag typed to the spelling it begins, None where it is no flag."""
         if not word.startswith("-"):
             return None
-        return _expand(word, [*self.spelled, *HELP])
+        return expand(word, [*self.spelled, *HELP])
 
     def line(self, flag: Action | Option) -> str:
         """Return the flag's line: its spellings, its value and what it does."""

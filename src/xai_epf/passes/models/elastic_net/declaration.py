@@ -11,6 +11,7 @@ FAMILIES = (
     Family(
         name="elastic_net",
         model="elastic_net",
+        meaning="the elastic net, a linear model for each hour",
         matrix="hourly",
         fixed={
             "max_iter": MAX_ITER,
