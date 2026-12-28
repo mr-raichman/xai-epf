@@ -24,6 +24,9 @@ class _Asked(NamedTuple):
     answer: str | None
 
 
+# The exit status of a command the person stopped.
+_STOPPED = 130
+
 # An action typed of a pass, and what does it, handed all that is asked of any.
 type _Chosen = tuple[FunctionType, Callable[..., bool | None]]
 
@@ -229,7 +232,7 @@ def main() -> int:
 
     signal.signal(signal.SIGINT, _interrupted)
     try:
-        return 1 if run(_COMMAND, sys.argv[1:], Door()) else 0
+        return _STOPPED if run(_COMMAND, sys.argv[1:], Door()) else 0
     except Refusal as refusal:
         terminal.tell_error(str(refusal))
         return 2
@@ -241,7 +244,7 @@ def main() -> int:
         return 2
     except KeyboardInterrupt:
         terminal.tell("Stopped")
-        return 130
+        return _STOPPED
 
 
 def _interrupted(*_: object) -> Never:
