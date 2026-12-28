@@ -148,3 +148,7 @@ shap = "decision"  # how a model's attribution is computed: another could replac
 time = '(?<=Elapsed time: )\d+:\d\d:\d\d'  # how long a command took, which the machine's own clock says
 frame = '(?<=", line )\d+(?=, in )'  # the line of the code a traceback names in a pass's log, which an edit above it moves
 figure = '(?<=\.svg:\n)(?:(?!made |changed |removed ).*\n)+'  # a drawn figure, which a person looks at and nothing compares
+
+[tool.python-praxis.set-aside]
+"tests/passes/test_split.py" = ["mismarked"]  # gale's check takes a parameter named `deleted` for the function
+"tests/passes/test_explanation.py" = ["mismarked"]  # gale's check takes a parameter named `contributions` for the function
