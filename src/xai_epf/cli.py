@@ -181,7 +181,7 @@ _MAKING = (
         _listing(
             "a lean pass, with a variant's values in place of the measurement's",
             {
-                number or "with no number": meaning
+                lean.named(number): meaning
                 for number, meaning in lean.meanings().items()
             },
         ),

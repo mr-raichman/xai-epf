@@ -3,7 +3,7 @@
 from collections.abc import Sequence
 from typing import Any, Literal
 
-from xai_epf import Refusal, parameters
+from xai_epf import parameters
 
 _PREFIX = "LEAN"
 
@@ -21,11 +21,12 @@ def _number(variant: str) -> str:
 
 
 def variant(number: str = "") -> str:
-    if not number:
-        return _PREFIX
-    if not number.isdigit():
-        raise Refusal(f"a lean variant is chosen by its number, and {number} is none")
-    return f"{_PREFIX}_{number}"
+    """Name one for a number that chooses none too, which `chosen` refuses."""
+    return f"{_PREFIX}_{number}" if number else _PREFIX
+
+
+def named(number: str) -> str:
+    return number or "with no number"
 
 
 def meanings() -> dict[str, str]:
@@ -41,6 +42,8 @@ def chosen(lean: Lean, read: Sequence[str]) -> dict[str, Any]:
     A variant that changes another is refused: it would change nothing, and the record
     of the pass would say it changed.
     """
+    from xai_epf import Refusal
+
     declared = {
         name: value
         for name, value in vars(parameters).items()
@@ -50,7 +53,8 @@ def chosen(lean: Lean, read: Sequence[str]) -> dict[str, Any]:
     if not lean:
         return declared
     if lean not in variants:
-        raise Refusal(f"{lean} does not exist")
+        listed = ", ".join(map(named, meanings()))
+        raise Refusal(f'"{_number(lean)}" is no lean variant; the variants: {listed}')
     unread = [name for name in variants[lean] if name not in read]
     if unread:
         changed = (
