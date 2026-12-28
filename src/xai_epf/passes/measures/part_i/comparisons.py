@@ -89,7 +89,10 @@ def _diebold_mariano(first: np.ndarray, second: np.ndarray) -> tuple[float, np.n
 
 def _one_tail(differences: np.ndarray) -> np.ndarray:
     variance = differences.var(axis=0) / len(differences)
-    return 1 - scipy.normal_cdf(differences.mean(axis=0) / np.sqrt(variance))
+    # Two families that predict alike have no variance, and no number.
+    with np.errstate(divide="ignore", invalid="ignore"):
+        statistic = differences.mean(axis=0) / np.sqrt(variance)
+    return 1 - scipy.normal_cdf(statistic)
 
 
 def _correlation_row(
