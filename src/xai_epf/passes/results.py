@@ -21,8 +21,8 @@ def redraw(door: Door, set_name: str, lean: Lean) -> None:
     found = folder.passes(door, lean, set_name)
     if not found:
         kind = "lean" if lean else "measurement"
-        runs = paths.relative(paths.runs(lean, set_name))
-        raise Refusal(f"no {kind} pass in {runs}/")
+        passes = paths.relative(paths.passes(lean, set_name))
+        raise Refusal(f"no {kind} pass in {passes}/")
     where = found[-1]
     terminal.tell(f"Pass {where.name}\n")
     write(door, where, held.read(door, where))

@@ -16,5 +16,6 @@ __pycache__/
 /tests/smoke/gave/
 
 # Generated outputs
+/downloads/fetched/
+/data/
 /output/
-/lean_output/

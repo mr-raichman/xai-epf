@@ -203,7 +203,7 @@ _COMMAND = Command(
                         _SET,
                         Option(
                             "--lean",
-                            "the lean pass, in lean_output/, in place of the "
+                            "the lean pass, in output/lean/, in place of the "
                             "measurement",
                         ),
                     ),

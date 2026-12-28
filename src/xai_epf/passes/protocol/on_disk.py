@@ -44,7 +44,7 @@ def standing(
     a seed each family the matrices let be fitted can have, and `seeds` those of the
     pass.
     """
-    runs = paths.runs(lean, set_name)
+    where = paths.passes(lean, set_name)
     passes = folder.passes(door, lean, set_name)
     found = [
         Standing(
@@ -53,7 +53,7 @@ def standing(
             if path in passes
             else _told_other(door, path),
         )
-        for path in (door.iterdir(runs) if door.exists(runs) else ())
+        for path in (door.iterdir(where) if door.exists(where) else ())
     ]
     studies = [
         _outdated(door, lean, set_name, family, seed, making)
@@ -193,7 +193,7 @@ def delete(door: Door, found: list[Standing], lean: Lean, set_name: str) -> None
     That is one gone since it was found, or outside the folders of the passes and of the
     searches of the kind and the information set.
     """
-    roots = (paths.runs(lean, set_name), paths.searches(lean, set_name))
+    roots = (paths.passes(lean, set_name), paths.searches(lean, set_name))
     every = [path for one in found for path in one.paths]
     strays = [
         path

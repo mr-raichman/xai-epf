@@ -14,17 +14,17 @@ KEYS = _ROOT / "api-keys"
 # The exact version of each library, which `uv run` installs before each command.
 LOCK = _ROOT / "uv.lock"
 
-# All that the commands write, and apart, a lean pass and its searches.
-_OUTPUT = _ROOT / "output"
-_LEAN_OUTPUT = _ROOT / "lean_output"
-
 # The files as ESIOS serves them, where only the download writes: a folder per
-# indicator, `output/downloads/<series>_<number>/<year>.json`.
-DOWNLOADS = _OUTPUT / "downloads"
+# indicator, `downloads/fetched/<series>_<number>/<year>.json`.
+DOWNLOADS = _ROOT / "downloads" / "fetched"
 
 # The dataset, the record of the downloaded files it was made from, and what describes
 # it, a folder per series.
-DATA = _OUTPUT / "data"
+DATA = _ROOT / "data"
+
+# Every pass and its searches, a lean one's apart.
+_OUTPUT = _ROOT / "output"
+_LEAN_OUTPUT = _OUTPUT / "lean"
 
 
 def series_figures(name: str) -> pathlib.Path:
@@ -32,8 +32,8 @@ def series_figures(name: str) -> pathlib.Path:
     return DATA / "figures" / name
 
 
-def runs(lean: Lean, set_name: str) -> pathlib.Path:
-    return _of_set(lean, "runs", set_name)
+def passes(lean: Lean, set_name: str) -> pathlib.Path:
+    return _of_set(lean, "passes", set_name)
 
 
 def searches(lean: Lean, set_name: str) -> pathlib.Path:

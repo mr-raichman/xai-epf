@@ -26,12 +26,12 @@ def passes(door: Door, lean: Lean, set_name: str) -> tuple[Path, ...]:
     No other folder beside them is a pass that can be continued.
     """
     named = f"{_opening(lean, set_name)}??-??"
-    return door.glob(paths.runs(lean, set_name), named)
+    return door.glob(paths.passes(lean, set_name), named)
 
 
 def new(lean: Lean, set_name: str, day: dt.date) -> Path:
     """Return the folder of a pass that begins on a day."""
-    return paths.runs(lean, set_name) / f"{_opening(lean, set_name)}{day:%d-%m}"
+    return paths.passes(lean, set_name) / f"{_opening(lean, set_name)}{day:%d-%m}"
 
 
 def _opening(lean: Lean, set_name: str) -> str:
