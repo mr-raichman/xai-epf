@@ -40,23 +40,26 @@ def fetched(
     indicator: int,
     aggregation: str,
     queries: Sequence[tuple[dt.date, dt.date, Path]],
-) -> list[tuple[Path, int]]:
-    """Return the path and the HTTP status of each query with no indicator for answer.
+) -> list[tuple[Path, int | None]]:
+    """Return the path of each query answered with no indicator, and the HTTP status.
 
-    `aggregation` is `average` or `sum`, and the two dates of a query are included.
+    The status is `None` where ESIOS answered well, but with no indicator. `aggregation`
+    is `average` or `sum`, and the two dates of a query are included.
     """
     from xai_epf.dataset.esios.answer import is_answer
 
-    refused = []
+    refused: list[tuple[Path, int | None]] = []
     with requests.Session() as session:
         session.headers.update({"x-api-key": key, "Accept": _ACCEPT})
         for first, last, path in queries:
             response = _response(session, indicator, aggregation, first, last)
             content = response.text.encode()
-            if response.status_code == requests.codes.ok and is_answer(content):
+            if response.status_code != requests.codes.ok:
+                refused.append((path, response.status_code))
+            elif is_answer(content):
                 door.write(path, content)
             else:
-                refused.append((path, response.status_code))
+                refused.append((path, None))
     return refused
 
 

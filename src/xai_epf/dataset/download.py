@@ -47,7 +47,8 @@ def _refused(
     """Download what `queries` ask, and tell and return the files that ESIOS refused."""
     refused = service.fetched(door, key, number, aggregation, queries)
     for path, status in refused:
-        terminal.tell_error(f"could not download {paths.relative(path)}: HTTP {status}")
+        why = "the answer has no indicator" if status is None else f"HTTP {status}"
+        terminal.tell_error(f"could not download {paths.relative(path)}: {why}")
     files = wording.counted(
         len(queries) - len(refused), "file downloaded", "files downloaded"
     )
