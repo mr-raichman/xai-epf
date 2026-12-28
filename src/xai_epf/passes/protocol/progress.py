@@ -60,15 +60,16 @@ def _tally(done: int, total: int, word: str, digits: int = 0) -> str:
 def _cut(line: str, columns: int) -> str:
     """Return the first row of `line` cut at `columns` columns.
 
-    If it takes anything out, it ends with `_MORE`. With 0 columns, which is how a
-    terminal that does not say its width answers, it does not cut it for length.
+    If it takes anything out, it ends with what fits of `_MORE`. With 0 columns, which
+    is how a terminal that does not say its width answers, it does not cut it for
+    length.
     """
     first, newline, _ = line.partition("\n")
     # A column of margin: some terminals break the line that reaches it.
     room = columns - 1 if columns else len(first) + len(_MORE)
     if len(first) <= room and not newline:
         return first
-    return first[: max(room - len(_MORE), 0)] + _MORE
+    return first[: max(room - len(_MORE), 0)] + _MORE[:room]
 
 
 class Progress:
