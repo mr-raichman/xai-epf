@@ -24,7 +24,7 @@ def key(door: Door) -> str:
     file = paths.relative(paths.KEYS)
     if not door.exists(paths.KEYS):
         raise Refusal(f"{file} does not exist; create it with the line {_KEY}=<key>")
-    mend = f"write it again as UTF-8 text, with the line {_KEY}=<key>"
+    mend = f"delete it and create it again, in UTF-8, with the line {_KEY}=<key>"
     with unreadable.refused(paths.KEYS, mend):
         lines = door.read_text(paths.KEYS).splitlines()
     for line in lines:
