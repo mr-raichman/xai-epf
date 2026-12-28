@@ -52,10 +52,10 @@ def _do_download(door: Door) -> None:
     download(door)
 
 
-def _do_build(door: Door) -> None:
+def _do_build(door: Door, *, downloaded: bool = False) -> None:
     from xai_epf.dataset.build import build
 
-    build(door)
+    build(door, downloaded=downloaded)
 
 
 def _do_make(
@@ -83,7 +83,7 @@ def _do_prepare(
 ) -> bool:
     _do_download(door)
     _notify(door, f"{commands.DATASET} {commands.DOWNLOAD}")
-    _do_build(door)
+    _do_build(door, downloaded=True)
     _notify(door, commands.DATASET)
     return _do_make(door, set_name, lean, family, answer)
 

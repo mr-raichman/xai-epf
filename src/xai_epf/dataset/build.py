@@ -6,11 +6,15 @@ from xai_epf.dataset import contents
 from xai_epf.door import Door
 
 
-def build(door: Door) -> None:
+def build(door: Door, *, downloaded: bool) -> None:
+    """Make the dataset from the files, each looked for first unless `downloaded`.
+
+    It says that a download has just left every one there.
+    """
     from xai_epf.dataset import consistency, indicators, stored
 
     span, summed, asked = contents.contents()
-    frames, read = indicators.read(door, asked, span)
+    frames, read = indicators.read(door, asked, span, downloaded=downloaded)
     found = _series(frames, summed)
     content = stored.content(found)
     # Checked as the models will read it, and before it is written, so that a refused

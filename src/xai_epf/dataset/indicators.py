@@ -14,12 +14,17 @@ from xai_epf.door import Door
 
 
 def read(
-    door: Door, asked: dict[str, Indicator], span: tuple[dt.date, dt.date]
+    door: Door,
+    asked: dict[str, Indicator],
+    span: tuple[dt.date, dt.date],
+    *,
+    downloaded: bool,
 ) -> tuple[dict[str, pd.DataFrame], dict[Path, str]]:
     """Read each indicator `asked`, by the name of its folder, on the days of `span`.
 
-    An anchor must precede in `asked` the indicators anchored to it. It also returns the
-    digest of each file read.
+    An anchor must precede in `asked` the indicators anchored to it, and `downloaded`
+    says that a download has just left every file there, which is else looked for. It
+    also returns the digest of each file read.
     """
     from xai_epf import paths
     from xai_epf.dataset.esios.answer import instants
@@ -28,9 +33,11 @@ def read(
     anchors = {indicator.anchor for indicator in asked.values()} - {None}
     anchored, frames, digests = {}, {}, {}
     for name, indicator in asked.items():
-        found, of_files = _published(
-            door, files.files(door, paths.DOWNLOADS / name, span)
-        )
+        folder = paths.DOWNLOADS / name
+        of_years = files.files(folder, span)
+        if not downloaded:
+            files.refuse_absent(door, folder, of_years)
+        found, of_files = _published(door, of_years.values())
         digests |= of_files
         try:
             values = _admissible(found, indicator.geography, only=indicator.only)

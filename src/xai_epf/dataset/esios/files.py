@@ -17,6 +17,13 @@ _PUBLICATION_MARGIN = dt.timedelta(days=2)
 _MEND = f'download with "{typed(DATASET, DOWNLOAD)}"'
 
 
+def files(folder: Path, span: tuple[dt.date, dt.date]) -> dict[int, Path]:
+    """Return the file of each year that `span` touches, there or not."""
+    return {
+        year: folder / f"{year}.json" for year in range(span[0].year, span[1].year + 1)
+    }
+
+
 def missing(
     door: Door, folder: Path, span: tuple[dt.date, dt.date]
 ) -> list[tuple[dt.date, dt.date, Path]]:
@@ -27,7 +34,7 @@ def missing(
     """
     whole = [
         (dt.date(year, 1, 1), dt.date(year, 12, 31), path)
-        for year, path in _files(folder, span).items()
+        for year, path in files(folder, span).items()
     ]
     return [
         (first, last, path)
@@ -36,17 +43,15 @@ def missing(
     ]
 
 
-def files(door: Door, folder: Path, span: tuple[dt.date, dt.date]) -> list[Path]:
-    """Return the files that the days of `span` are read from, in order.
+def refuse_absent(door: Door, folder: Path, found: dict[int, Path]) -> None:
+    """Refuse the folder of an indicator that lacks the file of some year of `found`.
 
-    It refuses a folder that lacks some year: that of an anchored indicator would be
-    read as zeros of the anchor.
+    That of an anchored indicator would be read as zeros of the anchor.
     """
     from xai_epf import Refusal
     from xai_epf.paths import relative
     from xai_epf.wording import with_first
 
-    found = _files(folder, span)
     absent = [year for year, path in found.items() if not door.exists(path)]
     if absent:
         where = f"{relative(folder)}/"
@@ -57,7 +62,6 @@ def files(door: Door, folder: Path, span: tuple[dt.date, dt.date]) -> list[Path]
             absent[0],
         )
         raise Refusal(f"{said}; {_MEND}")
-    return list(found.values())
 
 
 def content(door: Door, path: Path) -> bytes:
@@ -78,13 +82,6 @@ def _refused(path: Path) -> AbstractContextManager[None]:
     from xai_epf import unreadable
 
     return unreadable.refused(path, f"delete it and {_MEND}")
-
-
-def _files(folder: Path, span: tuple[dt.date, dt.date]) -> dict[int, Path]:
-    """Return the file of each year that `span` touches, there or not."""
-    return {
-        year: folder / f"{year}.json" for year in range(span[0].year, span[1].year + 1)
-    }
 
 
 def _is_complete(door: Door, path: Path, last: dt.date) -> bool:
