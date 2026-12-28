@@ -42,7 +42,7 @@ def where(
     # What is on disk may have changed while a person thought.
     waited = answer is None
     if _agreed(door, "Replace what is on disk?", answer, "replace"):
-        on_disk.delete(door, found, lean, set_name, waited=waited)
+        on_disk.delete(door, found, lean, set_name)
         return _new(lean, set_name)
     if waited:
         passes = on_disk.read(door, lean, set_name)

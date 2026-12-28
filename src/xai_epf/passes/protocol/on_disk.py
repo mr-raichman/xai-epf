@@ -187,31 +187,24 @@ def _outdated(
     )
 
 
-def delete(
-    door: Door, found: list[Standing], lean: Lean, set_name: str, *, waited: bool
-) -> None:
-    """Delete nothing where any of it is not there to be replaced.
+def delete(door: Door, found: list[Standing], lean: Lean, set_name: str) -> None:
+    """Delete nothing where any of it is in no folder of the kind.
 
-    `waited` is whether a person was waited for: something may have gone meanwhile.
+    What a person deleted while being asked is left as it is, gone.
     """
     roots = (paths.passes(lean, set_name), paths.searches(lean, set_name))
     every = {path: one.whole for one in found for path in one.paths}
-    strays = [
-        path
-        for path in every
-        if not any(map(path.is_relative_to, roots))
-        or (waited and not door.exists(path))
-    ]
+    strays = [path for path in every if not any(map(path.is_relative_to, roots))]
     if strays:
         raise ValueError(
-            f"{paths.relative(strays[0])} is no longer there, or is not in the folder "
-            "of the passes or of the searches of the kind"
+            f"{paths.relative(strays[0])} is not in the folder of the passes or of the "
+            "searches of the kind"
         )
     for path, whole in every.items():
-        if whole:
-            door.rmtree(path)
-        else:
+        if not whole:
             door.unlink(path)
+        elif door.exists(path):
+            door.rmtree(path)
 
 
 def continuable(
