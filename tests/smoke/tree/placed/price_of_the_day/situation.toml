@@ -1,0 +1,5 @@
+sentence = "The price of the day predicted read as an input is refused."
+words = "xai-epf pass --set WITH_PRICE --lean"
+
+[environment]
+STAND_IN = "<project>/tests/smoke/stand_ins/price_of_the_day.py"

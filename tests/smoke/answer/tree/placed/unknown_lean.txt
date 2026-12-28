@@ -1,0 +1,4 @@
+Elapsed time: <time>
+
+error: "9" is no lean variant; the variants: with no number, 1, 2
+exit 2

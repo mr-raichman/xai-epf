@@ -1,0 +1,3 @@
+dataset: creates the dataset from the downloaded files, checks it and makes the outlier study
+--download, -d: downloads the data from ESIOS
+exit 0

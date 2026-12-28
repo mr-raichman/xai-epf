@@ -1,0 +1,4 @@
+Elapsed time: <time>
+
+error: WITH_PRICE reads the series coal_sched, which SERIES does not have
+exit 2

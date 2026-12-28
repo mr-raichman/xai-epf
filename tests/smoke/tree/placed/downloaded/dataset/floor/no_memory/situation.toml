@@ -1,0 +1,5 @@
+sentence = "A library that finds no memory for a fit fails its seed, and not as a bug."
+words = "xai-epf pass --set WITH_PRICE --lean --family dnn --family lightgbm --continue"
+
+[environment]
+STAND_IN = "<project>/tests/smoke/stand_ins/library_without_memory.py"

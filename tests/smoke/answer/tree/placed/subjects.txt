@@ -1,0 +1,3 @@
+dataset: creates the dataset from the downloaded files, checks it and makes the outlier study
+pass: carries out the protocol of Trebbien et al. (2023) with one information set: searches the hyperparameters, trains the models and describes the price
+exit 0

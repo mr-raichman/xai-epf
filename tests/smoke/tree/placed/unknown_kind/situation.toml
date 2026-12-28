@@ -1,0 +1,5 @@
+sentence = "A series declared of a kind that does not exist is refused, whatever set is asked for."
+words = "xai-epf pass --set WITH_PRICE --lean"
+
+[environment]
+STAND_IN = "<project>/tests/smoke/stand_ins/unknown_kind.py"

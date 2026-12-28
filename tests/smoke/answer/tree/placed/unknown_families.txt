@@ -1,0 +1,4 @@
+Elapsed time: <time>
+
+error: "ridge", "lasso" are no family or model; the families: dnn, elastic_net, lightgbm, date_probe, floor, naive_similar_day, naive_previous_week, naive_previous_day; the models: dnn, elastic_net, lightgbm, floor, naive
+exit 2

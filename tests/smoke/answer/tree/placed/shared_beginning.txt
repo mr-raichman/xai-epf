@@ -1,0 +1,2 @@
+error: WITH_PRICE and WITHOUT_PRICE begin with WITH
+exit 2

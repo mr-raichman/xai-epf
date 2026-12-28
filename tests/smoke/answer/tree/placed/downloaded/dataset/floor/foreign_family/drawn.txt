@@ -1,0 +1,7 @@
+Pass lean_with_price_01-01
+
+Elapsed time: <time>
+
+Finished
+exit 0
+removed output/lean/passes/with_price/lean_with_price_01-01/ridge/dependence.svg

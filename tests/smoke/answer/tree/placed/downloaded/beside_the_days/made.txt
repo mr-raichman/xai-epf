@@ -1,0 +1,4 @@
+Elapsed time: <time>
+
+error: the indicator price_600 has no value from 2018-12-25 to 2026-09-28
+exit 2

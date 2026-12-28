@@ -1,0 +1,4 @@
+Elapsed time: <time>
+
+error: api-keys cannot be read: Permission denied; delete it and create it again, in UTF-8, with the line ESIOS_KEY=<key>
+exit 2

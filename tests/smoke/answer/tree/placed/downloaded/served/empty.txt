@@ -1,0 +1,23 @@
+Downloading the data from ESIOS
+
+wind_sched_12: 0 files downloaded
+price_600: 0 files downloaded
+demand_fcst_1775: 0 files downloaded
+solar_fcst_1779: 0 files downloaded
+wind_fcst_1777: 0 files downloaded
+hydro_sched_1: 0 files downloaded
+hydro_sched_2: 0 files downloaded
+hydro_sched_3: 0 files downloaded
+hydro_sched_25: 0 files downloaded
+nuclear_sched_4: 0 files downloaded
+gas_sched_9: 0 files downloaded
+error: could not download downloads/fetched/gas_sched_11/2025.json: the answer has no indicator
+gas_sched_11: 0 files downloaded
+gas_sched_17: 0 files downloaded
+coal_sched_7: 0 files downloaded
+coal_sched_8: 0 files downloaded
+
+Elapsed time: <time>
+
+error: could not download 1 file, downloads/fetched/gas_sched_11/2025.json
+exit 2

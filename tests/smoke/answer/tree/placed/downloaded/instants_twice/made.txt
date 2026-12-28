@@ -1,0 +1,4 @@
+Elapsed time: <time>
+
+error: the indicator wind_fcst_1777 has 2 instants with more than one value, the first at 2020-01-05 03:00 UTC
+exit 2

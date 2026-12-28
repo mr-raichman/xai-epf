@@ -1,0 +1,4 @@
+Elapsed time: <time>
+
+error: the price enters WITH_PRICE at lag 0, the day that is predicted
+exit 2

@@ -1,0 +1,2 @@
+error: --draw and --prepare are typed together
+exit 2

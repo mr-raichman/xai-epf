@@ -1,0 +1,4 @@
+Elapsed time: <time>
+
+error: no chosen family can be fitted with WITH_PRICE
+exit 2

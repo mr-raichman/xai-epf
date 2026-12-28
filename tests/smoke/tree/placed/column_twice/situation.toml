@@ -1,0 +1,5 @@
+sentence = "A column made twice is refused."
+words = "xai-epf pass --set WITH_PRICE --lean"
+
+[environment]
+STAND_IN = "<project>/tests/smoke/stand_ins/column_twice.py"

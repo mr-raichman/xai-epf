@@ -1,0 +1,5 @@
+sentence = "A fit that reaches its ceiling says so in the log, whatever its family."
+words = "xai-epf pass --set WITH_PRICE --lean --family dnn --family elastic_net --family lightgbm --continue"
+
+[environment]
+STAND_IN = "<project>/tests/smoke/stand_ins/low_ceilings.py"

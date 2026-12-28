@@ -1,0 +1,203 @@
+output/lean/passes/with_price/lean_with_price_01-01/
+dnn                  0/2 seeds    0/4 fits
+elastic_net          0/2 seeds    0/4 fits
+lightgbm             0/2 seeds    0/4 fits
+date_probe           0/2 seeds    0/2 fits
+floor                2/2 seeds    2/2 fits
+naive_similar_day    0/2 seeds    0/2 fits
+naive_previous_week  0/2 seeds    0/2 fits
+naive_previous_day   0/2 seeds    0/2 fits
+
+Replace what is on disk? [y/n] n (--continue)
+
+Continue the pass lean_with_price_01-01? [y/n] y (--continue)
+
+14 deleted days of the period, 2 weeks of 404
+2019-01-01: without demand_fcst_lag1, solar_fcst_lag1, wind_fcst_lag1
+from 2019-01-02 to 2019-01-07: its week
+from 2025-04-29 to 2025-04-30: without hydro_sched_lag1, nuclear_sched_lag1, gas_sched_lag1, coal_sched_lag1
+from 2025-05-01 to 2025-05-05: its week
+
+Continuing pass lean_with_price_01-01
+
+error: elastic_net seed 3 failed: its process died, with status 9
+error: elastic_net seed 11 failed: its process died, with status 9
+
+Elapsed time: <time>
+
+error: the pass lean_with_price_01-01 is not finished: 2 seeds failed, the first elastic_net seed 3; read output/lean/passes/with_price/lean_with_price_01-01/workers.log
+exit 2
+made output/lean/passes/with_price/lean_with_price_01-01/elastic_net/record.json:
+{
+  "family": "elastic_net",
+  "lean": "LEAN",
+  "code": "e1c27f908e25af516c0907576fb0d1379d4289dcadab1874979c75cd8fd4999a",
+  "dataset": "0f4541947548f4680198debcbf48d955ee7eb335159695a8192c9d2a6ed315a4",
+  "matrices": "80cd32d4bc6afc4cd14dae4ef7bab99de938476ef5ac91e459c82049c982b131",
+  "environment": "dbab12665d98aef021ba64953c61b0ed8a908cfb56a1c01e2fcb4b052b71a2a1",
+  "fixed": {
+    "max_iter": 100000,
+    "normal_consistency": 0.6744897501960817,
+    "threads": 4
+  },
+  "ljung_box_tested": true,
+  "interpreted": true,
+  "benchmark": false,
+  "selection": true,
+  "configurations": {},
+  "seconds": {},
+  "codes": {},
+  "started": {},
+  "load": {},
+  "information": {
+    "name": "WITH_PRICE",
+    "series": {
+      "price": {
+        "ids": [
+          600
+        ],
+        "kind": "price",
+        "lags": [
+          1
+        ]
+      },
+      "demand_fcst": {
+        "ids": [
+          1775
+        ],
+        "kind": "forecast",
+        "lags": [
+          0,
+          1
+        ]
+      },
+      "solar_fcst": {
+        "ids": [
+          1779
+        ],
+        "kind": "forecast",
+        "lags": [
+          0,
+          1
+        ]
+      },
+      "wind_fcst": {
+        "ids": [
+          1777
+        ],
+        "kind": "forecast",
+        "lags": [
+          0,
+          1
+        ]
+      },
+      "hydro_sched": {
+        "ids": [
+          1,
+          2,
+          3,
+          25
+        ],
+        "kind": "schedule",
+        "lags": [
+          1
+        ]
+      },
+      "nuclear_sched": {
+        "ids": [
+          4
+        ],
+        "kind": "schedule",
+        "lags": [
+          1
+        ]
+      },
+      "gas_sched": {
+        "ids": [
+          9,
+          11,
+          17
+        ],
+        "kind": "schedule",
+        "lags": [
+          1
+        ]
+      },
+      "coal_sched": {
+        "ids": [
+          7,
+          8
+        ],
+        "kind": "schedule",
+        "lags": [
+          1
+        ]
+      }
+    },
+    "target": {
+      "id": 600,
+      "name": "price"
+    },
+    "reference": null
+  },
+  "gap": 1,
+  "deleted": {
+    "2019-01-01": [
+      "demand_fcst_lag1",
+      "solar_fcst_lag1",
+      "wind_fcst_lag1"
+    ],
+    "2019-01-02": "week",
+    "2019-01-03": "week",
+    "2019-01-04": "week",
+    "2019-01-05": "week",
+    "2019-01-06": "week",
+    "2019-01-07": "week",
+    "2025-04-29": [
+      "hydro_sched_lag1",
+      "nuclear_sched_lag1",
+      "gas_sched_lag1",
+      "coal_sched_lag1"
+    ],
+    "2025-04-30": [
+      "hydro_sched_lag1",
+      "nuclear_sched_lag1",
+      "gas_sched_lag1",
+      "coal_sched_lag1"
+    ],
+    "2025-05-01": "week",
+    "2025-05-02": "week",
+    "2025-05-03": "week",
+    "2025-05-04": "week",
+    "2025-05-05": "week"
+  },
+  "settings": {
+    "DEVELOPMENT": [
+      "2019-01-01",
+      "2026-09-28"
+    ],
+    "SHARES": [
+      48,
+      32,
+      20
+    ],
+    "SEEDS": [
+      3,
+      11
+    ],
+    "PROJECT_SEED": 0,
+    "BEST": 10,
+    "EXPLAINED_DAYS": 7,
+    "INTERACTION_ROWS": 2000,
+    "WORKERS": 4,
+    "THREADS": 4
+  }
+}
+changed output/lean/passes/with_price/lean_with_price_01-01/workers.log:
+@@ -0,0 +1,4 @@
++elastic_net seed 3 trial 0 failed: its process died, with status 9
++elastic_net seed 3 trial 1 failed: its process died, with status 9
++elastic_net seed 11 trial 0 failed: its process died, with status 9
++elastic_net seed 11 trial 1 failed: its process died, with status 9
+made output/lean/searches/with_price/elastic_net/seed_11.db, no text: 5b4b35b87114533e
+made output/lean/searches/with_price/elastic_net/seed_3.db, no text: 4aefcf45317aea60

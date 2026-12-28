@@ -1,0 +1,12 @@
+The pass lean_with_price_01-01 was begun with other matrices
+
+output/lean/searches/with_price/elastic_net/seed_3.db: 2 trials, made on other matrices
+
+output/lean/searches/with_price/elastic_net/seed_11.db: 2 trials, made on other matrices
+
+Replace what is on disk? [y/n] n (--continue)
+
+Elapsed time: <time>
+
+Stopped
+exit 130

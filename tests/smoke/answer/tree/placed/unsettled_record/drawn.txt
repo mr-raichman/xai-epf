@@ -1,0 +1,6 @@
+Pass lean_with_price_01-01
+
+Elapsed time: <time>
+
+error: the pass lean_with_price_01-01 has no complete family
+exit 2

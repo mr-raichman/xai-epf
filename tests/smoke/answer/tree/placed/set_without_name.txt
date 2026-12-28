@@ -1,0 +1,2 @@
+error: xai-epf pass: --set takes a name
+exit 2

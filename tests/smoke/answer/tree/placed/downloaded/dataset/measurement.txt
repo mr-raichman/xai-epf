@@ -1,0 +1,14 @@
+14 deleted days of the period, 2 weeks of 404
+2019-01-01: without demand_fcst_lag1, solar_fcst_lag1, wind_fcst_lag1
+from 2019-01-02 to 2019-01-07: its week
+from 2025-04-29 to 2025-04-30: without hydro_sched_lag1, nuclear_sched_lag1, gas_sched_lag1, coal_sched_lag1
+from 2025-05-01 to 2025-05-05: its week
+
+Pass with_price_01-01
+
+floor   0/20 seeds     0/20 fits
+
+Elapsed time: <time>
+
+Stopped
+exit 130

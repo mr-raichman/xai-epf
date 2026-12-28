@@ -1,0 +1,40 @@
+output/lean/passes/with_price/lean_with_price_01-01/
+dnn                  0/2 seeds    0/4 fits
+elastic_net          0/2 seeds    0/4 fits
+lightgbm             0/2 seeds    0/4 fits
+date_probe           0/2 seeds    0/2 fits
+floor                1/2 seeds    1/2 fits
+naive_similar_day    0/2 seeds    0/2 fits
+naive_previous_week  0/2 seeds    0/2 fits
+naive_previous_day   0/2 seeds    0/2 fits
+
+Replace what is on disk? [y/n] n (--continue)
+
+Continue the pass lean_with_price_01-01? [y/n] y (--continue)
+
+14 deleted days of the period, 2 weeks of 404
+2019-01-01: without demand_fcst_lag1, solar_fcst_lag1, wind_fcst_lag1
+from 2019-01-02 to 2019-01-07: its week
+from 2025-04-29 to 2025-04-30: without hydro_sched_lag1, nuclear_sched_lag1, gas_sched_lag1, coal_sched_lag1
+from 2025-05-01 to 2025-05-05: its week
+
+Continuing pass lean_with_price_01-01
+
+error: floor seed 11 failed: the disk ran out of space: [Errno 28] No space left on device
+
+Elapsed time: <time>
+
+error: the pass lean_with_price_01-01 is not finished: 1 seed failed, floor seed 11; read output/lean/passes/with_price/lean_with_price_01-01/workers.log
+exit 2
+changed output/lean/passes/with_price/lean_with_price_01-01/part_i_main.csv:
+@@ -3 +2,0 @@
+-r2,floor,,11,0,,,,0.917245251811228,sense unitats
+@@ -5,5 +3,0 @@
+-mae,floor,,11,0,,,,3.4301967043556507,EUR/MWh
+-r2_mean,floor,,,0,,,,0.9190224805319028,sense unitats
+-r2_std,floor,,,0,,,,0.00251338096021739,sense unitats
+-mae_mean,floor,,,0,,,,3.3892410750172877,EUR/MWh
+-mae_std,floor,,,0,,,,0.05792000646583814,EUR/MWh
+changed output/lean/passes/with_price/lean_with_price_01-01/workers.log:
+@@ -0,0 +1 @@
++floor seed 11 fit 0 failed: the disk ran out of space: [Errno 28] No space left on device

@@ -1,0 +1,4 @@
+Elapsed time: <time>
+
+error: downloads/fetched/price_600/2020.json cannot be read: Permission denied; delete it and download with "uv run xai-epf dataset --download"
+exit 2

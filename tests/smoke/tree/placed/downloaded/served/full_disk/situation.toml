@@ -1,0 +1,5 @@
+sentence = "A download the disk has no space for ends refused, and not as a bug."
+words = "xai-epf dataset --download"
+
+[environment]
+STAND_IN = "<project>/tests/smoke/stand_ins/full_disk.py"

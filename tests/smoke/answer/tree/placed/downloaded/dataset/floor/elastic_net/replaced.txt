@@ -1,0 +1,2485 @@
+output/lean/passes/with_price/lean_with_price_01-01/
+dnn                  0/2 seeds    0/4 fits
+elastic_net          2/2 seeds    4/4 fits
+lightgbm             0/2 seeds    0/4 fits
+date_probe           0/2 seeds    0/2 fits
+floor                2/2 seeds    2/2 fits
+naive_similar_day    0/2 seeds    0/2 fits
+naive_previous_week  0/2 seeds    0/2 fits
+naive_previous_day   0/2 seeds    0/2 fits
+
+output/lean/searches/with_price/elastic_net/seed_3.db: 2 trials, made on another space
+
+output/lean/searches/with_price/elastic_net/seed_11.db: 2 trials, made on another space
+
+Replace what is on disk? [y/n] y (--replace)
+
+14 deleted days of the period, 2 weeks of 404
+2019-01-01: without demand_fcst_lag1, solar_fcst_lag1, wind_fcst_lag1
+from 2019-01-02 to 2019-01-07: its week
+from 2025-04-29 to 2025-04-30: without hydro_sched_lag1, nuclear_sched_lag1, gas_sched_lag1, coal_sched_lag1
+from 2025-05-01 to 2025-05-05: its week
+
+Pass lean_with_price_01-01
+
+elastic_net: 1/2 seeds    4/4 trials    2/4 fits
+elastic_net: 2/2 seeds    4/4 trials    4/4 fits
+
+Elapsed time: <time>
+
+Finished
+exit 0
+changed output/lean/passes/with_price/lean_with_price_01-01/actual_against_forecast.svg:
+<figure>changed output/lean/passes/with_price/lean_with_price_01-01/autocorrelation.svg:
+<figure>changed output/lean/passes/with_price/lean_with_price_01-01/beeswarm.svg:
+<figure>changed output/lean/passes/with_price/lean_with_price_01-01/elastic_net/dependence.svg:
+<figure>changed output/lean/passes/with_price/lean_with_price_01-01/elastic_net/record.json:
+@@ -22 +22 @@
+-          "penalty": 0.009379000891136403,
++          "penalty": 0.028970266843943288,
+@@ -25 +25 @@
+-        "score": 3.5257207674211974,
++        "score": 3.5238478363100265,
+@@ -32 +32 @@
+-          "penalty": 0.6871205444992265,
++          "penalty": 0.9547509006728923,
+@@ -35 +35 @@
+-        "score": 6.678494120121506,
++        "score": 7.650232505357467,
+@@ -44 +44 @@
+-          "penalty": 0.0029244106178835647,
++          "penalty": 0.01587567609580242,
+@@ -47 +47 @@
+-        "score": 3.4957260765692797,
++        "score": 3.4826356869876895,
+@@ -54 +54 @@
+-          "penalty": 0.3406867906914092,
++          "penalty": 0.4733827606581573,
+@@ -57 +57 @@
+-        "score": 5.769218605069025,
++        "score": 6.815847934262234,
+changed output/lean/passes/with_price/lean_with_price_01-01/elastic_net/seed_11.db, no text: 0a65833e2600b149
+changed output/lean/passes/with_price/lean_with_price_01-01/elastic_net/seed_11_0.npz, no text: 9ba7406f5ad23a7c
+changed output/lean/passes/with_price/lean_with_price_01-01/elastic_net/seed_11_1.npz, no text: 1f56bdb99872142f
+changed output/lean/passes/with_price/lean_with_price_01-01/elastic_net/seed_3.db, no text: b8762e71f5c458dc
+changed output/lean/passes/with_price/lean_with_price_01-01/elastic_net/seed_3_0.npz, no text: 4dffdf5899c6f55b
+changed output/lean/passes/with_price/lean_with_price_01-01/elastic_net/seed_3_1.npz, no text: 7f402a03289f9783
+removed output/lean/passes/with_price/lean_with_price_01-01/floor/record.json
+removed output/lean/passes/with_price/lean_with_price_01-01/floor/seed_11_0.npz
+removed output/lean/passes/with_price/lean_with_price_01-01/floor/seed_3_0.npz
+changed output/lean/passes/with_price/lean_with_price_01-01/groups.svg:
+<figure>changed output/lean/passes/with_price/lean_with_price_01-01/late_against_own.svg:
+<figure>changed output/lean/passes/with_price/lean_with_price_01-01/part_i_main.csv:
+@@ -2,20 +2,12 @@
+-r2,elastic_net,,3,0,,,,0.911240585835646,sense unitats
+-r2,elastic_net,,3,1,,,,0.6659478108332586,sense unitats
+-r2,elastic_net,,11,0,,,,0.9052168006316064,sense unitats
+-r2,elastic_net,,11,1,,,,0.741802389189524,sense unitats
+-r2,floor,,3,0,,,,0.9207997092525777,sense unitats
+-r2,floor,,11,0,,,,0.917245251811228,sense unitats
+-mae,elastic_net,,3,0,,,,3.4831055671909326,EUR/MWh
+-mae,elastic_net,,3,1,,,,6.58420986888461,EUR/MWh
+-mae,elastic_net,,11,0,,,,3.5929072480550412,EUR/MWh
+-mae,elastic_net,,11,1,,,,5.71087085378338,EUR/MWh
+-mae,floor,,3,0,,,,3.348285445678925,EUR/MWh
+-mae,floor,,11,0,,,,3.4301967043556507,EUR/MWh
+-r2_mean,elastic_net,,,0,,,,0.9082286932336262,sense unitats
+-r2_mean,floor,,,0,,,,0.9190224805319028,sense unitats
+-r2_std,elastic_net,,,0,,,,0.004259459366187647,sense unitats
+-r2_std,floor,,,0,,,,0.00251338096021739,sense unitats
+-mae_mean,elastic_net,,,0,,,,3.538006407622987,EUR/MWh
+-mae_mean,floor,,,0,,,,3.3892410750172877,EUR/MWh
+-mae_std,elastic_net,,,0,,,,0.07764151312469242,EUR/MWh
+-mae_std,floor,,,0,,,,0.05792000646583814,EUR/MWh
++r2,elastic_net,,3,0,,,,0.9112293570111062,sense unitats
++r2,elastic_net,,3,1,,,,0.5606708980696036,sense unitats
++r2,elastic_net,,11,0,,,,0.9065923631851035,sense unitats
++r2,elastic_net,,11,1,,,,0.6385526656704518,sense unitats
++mae,elastic_net,,3,0,,,,3.4849543701966588,EUR/MWh
++mae,elastic_net,,3,1,,,,7.543407296606248,EUR/MWh
++mae,elastic_net,,11,0,,,,3.57557607586289,EUR/MWh
++mae,elastic_net,,11,1,,,,6.744775451202139,EUR/MWh
++r2_mean,elastic_net,,,0,,,,0.9089108600981048,sense unitats
++r2_std,elastic_net,,,0,,,,0.0032788497786866554,sense unitats
++mae_mean,elastic_net,,,0,,,,3.530265223029774,EUR/MWh
++mae_std,elastic_net,,,0,,,,0.06407922259928352,EUR/MWh
+changed output/lean/passes/with_price/lean_with_price_01-01/part_i_secondary.csv:
+@@ -2,254 +2,127 @@
+-rmse,elastic_net,,3,0,,,,4.187676519806057,EUR/MWh
+-rmse,elastic_net,,11,0,,,,4.318189430426784,EUR/MWh
+-rmse,floor,,3,0,,,,3.9557542312787604,EUR/MWh
+-rmse,floor,,11,0,,,,4.034897148236194,EUR/MWh
+-mse,elastic_net,,3,0,,,,17.536634634534966,(EUR/MWh)²
+-mse,elastic_net,,11,0,,,,18.646759957049596,(EUR/MWh)²
+-mse,floor,,3,0,,,,15.647991538279816,(EUR/MWh)²
+-mse,floor,,11,0,,,,16.28039499684457,(EUR/MWh)²
+-mdae,elastic_net,,3,0,,,,3.212061886575036,EUR/MWh
+-mdae,elastic_net,,11,0,,,,3.302548185649421,EUR/MWh
+-mdae,floor,,3,0,,,,3.097280501702535,EUR/MWh
+-mdae,floor,,11,0,,,,3.215978323479348,EUR/MWh
+-mean_error,elastic_net,,3,0,,,,0.08750586429194963,EUR/MWh
+-mean_error,elastic_net,,11,0,,,,-0.149035005123717,EUR/MWh
+-mean_error,floor,,3,0,,,,-0.010022308624490982,EUR/MWh
+-mean_error,floor,,11,0,,,,-0.15391286579105454,EUR/MWh
+-wape,elastic_net,,3,0,,,,0.09878721317272778,sense unitats
+-wape,elastic_net,,11,0,,,,0.10266715159152225,sense unitats
+-wape,floor,,3,0,,,,0.094963469152669,sense unitats
+-wape,floor,,11,0,,,,0.09801770564087398,sense unitats
+-corr,elastic_net,,3,0,,,,0.9546814407660337,sense unitats
+-corr,elastic_net,,11,0,,,,0.9519073589123211,sense unitats
+-corr,floor,,3,0,,,,0.9597333835866221,sense unitats
+-corr,floor,,11,0,,,,0.9579090395049459,sense unitats
+-wmae,elastic_net,,3,0,,,,0.1003358988596241,sense unitats
+-wmae,elastic_net,,11,0,,,,0.10421822360820002,sense unitats
+-wmae,floor,,3,0,,,,0.09622221756421467,sense unitats
+-wmae,floor,,11,0,,,,0.09930177344468935,sense unitats
+-cov_e,elastic_net,,3,0,,,,28.16782264834195,log (EUR/MWh)⁴⁸
+-cov_e,elastic_net,,11,0,,,,28.79820147576804,log (EUR/MWh)⁴⁸
+-cov_e,floor,,3,0,,,,22.58010826614391,log (EUR/MWh)⁴⁸
+-cov_e,floor,,11,0,,,,22.381180190575634,log (EUR/MWh)⁴⁸
+-corr_f,elastic_net,,3,0,,,,0.9707873176507125,sense unitats
+-corr_f,elastic_net,,11,0,,,,0.9704581072747442,sense unitats
+-corr_f,floor,,3,0,,,,0.9813046868778608,sense unitats
+-corr_f,floor,,11,0,,,,0.9809389956583983,sense unitats
+-mhd,elastic_net,,3,0,,,,1.2035714285714285,hores
+-mhd,elastic_net,,11,0,,,,1.0214285714285714,hores
+-mhd,floor,,3,0,,,,1.1732142857142858,hores
+-mhd,floor,,11,0,,,,1.2017857142857142,hores
+-mpd,elastic_net,,3,0,,,,0.9482142857142857,EUR/MWh
+-mpd,elastic_net,,11,0,,,,0.7767857142857143,EUR/MWh
+-mpd,floor,,3,0,,,,0.6982142857142857,EUR/MWh
+-mpd,floor,,11,0,,,,0.7696428571428572,EUR/MWh
+-deviation_from_best,elastic_net,,3,0,,,,0.04026542052619719,sense unitats
+-deviation_from_best,elastic_net,,11,0,,,,0.047434755998914335,sense unitats
+-deviation_from_best,floor,,3,0,,,,0.0,sense unitats
+-deviation_from_best,floor,,11,0,,,,0.0,sense unitats
+-mae,elastic_net,,3,0,0,,,3.4269984954654604,EUR/MWh
+-mae,elastic_net,,3,0,1,,,3.4367152389862397,EUR/MWh
+-mae,elastic_net,,3,0,2,,,3.38974058696239,EUR/MWh
+-mae,elastic_net,,3,0,3,,,3.366306298364495,EUR/MWh
+-mae,elastic_net,,3,0,4,,,3.3989918258383445,EUR/MWh
+-mae,elastic_net,,3,0,5,,,3.530687340451141,EUR/MWh
+-mae,elastic_net,,3,0,6,,,3.429537971065608,EUR/MWh
+-mae,elastic_net,,3,0,7,,,3.333211684462289,EUR/MWh
+-mae,elastic_net,,3,0,8,,,3.441096505658593,EUR/MWh
+-mae,elastic_net,,3,0,9,,,3.4259606933432574,EUR/MWh
+-mae,elastic_net,,3,0,10,,,3.5788675054752215,EUR/MWh
+-mae,elastic_net,,3,0,11,,,3.594255483472992,EUR/MWh
+-mae,elastic_net,,3,0,12,,,3.6025695187425697,EUR/MWh
+-mae,elastic_net,,3,0,13,,,3.6647452042746207,EUR/MWh
+-mae,elastic_net,,3,0,14,,,3.61866437323785,EUR/MWh
+-mae,elastic_net,,3,0,15,,,3.64237788842655,EUR/MWh
+-mae,elastic_net,,3,0,16,,,3.585445787764461,EUR/MWh
+-mae,elastic_net,,3,0,17,,,3.4509627140569976,EUR/MWh
+-mae,elastic_net,,3,0,18,,,3.4564671614431033,EUR/MWh
+-mae,elastic_net,,3,0,19,,,3.4847572064428385,EUR/MWh
+-mae,elastic_net,,3,0,20,,,3.4359744838558983,EUR/MWh
+-mae,elastic_net,,3,0,21,,,3.464061741428336,EUR/MWh
+-mae,elastic_net,,3,0,22,,,3.3824319450927627,EUR/MWh
+-mae,elastic_net,,3,0,23,,,3.4537059582703584,EUR/MWh
+-mae,elastic_net,,11,0,0,,,3.598934945743025,EUR/MWh
+-mae,elastic_net,,11,0,1,,,3.591921901739204,EUR/MWh
+-mae,elastic_net,,11,0,2,,,3.383397291774657,EUR/MWh
+-mae,elastic_net,,11,0,3,,,3.37242504177437,EUR/MWh
+-mae,elastic_net,,11,0,4,,,3.5079279398755765,EUR/MWh
+-mae,elastic_net,,11,0,5,,,3.5007582366574064,EUR/MWh
+-mae,elastic_net,,11,0,6,,,3.592796922227565,EUR/MWh
+-mae,elastic_net,,11,0,7,,,3.5618609956117315,EUR/MWh
+-mae,elastic_net,,11,0,8,,,3.574772530062898,EUR/MWh
+-mae,elastic_net,,11,0,9,,,3.6082076260684914,EUR/MWh
+-mae,elastic_net,,11,0,10,,,3.7262556708512804,EUR/MWh
+-mae,elastic_net,,11,0,11,,,3.6513123257964444,EUR/MWh
+-mae,elastic_net,,11,0,12,,,3.7149548454382,EUR/MWh
+-mae,elastic_net,,11,0,13,,,3.8454964954868087,EUR/MWh
+-mae,elastic_net,,11,0,14,,,3.7704884828842298,EUR/MWh
+-mae,elastic_net,,11,0,15,,,3.7459783825686577,EUR/MWh
+-mae,elastic_net,,11,0,16,,,3.650816202321623,EUR/MWh
+-mae,elastic_net,,11,0,17,,,3.61373658063133,EUR/MWh
+-mae,elastic_net,,11,0,18,,,3.549447203576731,EUR/MWh
+-mae,elastic_net,,11,0,19,,,3.491396925089089,EUR/MWh
+-mae,elastic_net,,11,0,20,,,3.5574684860965724,EUR/MWh
+-mae,elastic_net,,11,0,21,,,3.5842927117165493,EUR/MWh
+-mae,elastic_net,,11,0,22,,,3.5556081998423257,EUR/MWh
+-mae,elastic_net,,11,0,23,,,3.479518009486224,EUR/MWh
+-mae,floor,,3,0,0,,,3.362305056674808,EUR/MWh
+-mae,floor,,3,0,1,,,3.35477230550689,EUR/MWh
+-mae,floor,,3,0,2,,,3.318101289744091,EUR/MWh
+-mae,floor,,3,0,3,,,3.335996540714558,EUR/MWh
+-mae,floor,,3,0,4,,,3.3323739331373354,EUR/MWh
+-mae,floor,,3,0,5,,,3.4570646527862987,EUR/MWh
+-mae,floor,,3,0,6,,,3.3848260514874444,EUR/MWh
+-mae,floor,,3,0,7,,,3.2421709475764193,EUR/MWh
+-mae,floor,,3,0,8,,,3.41219258573291,EUR/MWh
+-mae,floor,,3,0,9,,,3.3491427956153355,EUR/MWh
+-mae,floor,,3,0,10,,,3.3510799230812878,EUR/MWh
+-mae,floor,,3,0,11,,,3.347293797838619,EUR/MWh
+-mae,floor,,3,0,12,,,3.3476379589580754,EUR/MWh
+-mae,floor,,3,0,13,,,3.332908411027014,EUR/MWh
+-mae,floor,,3,0,14,,,3.3523408885417196,EUR/MWh
+-mae,floor,,3,0,15,,,3.383576763226095,EUR/MWh
+-mae,floor,,3,0,16,,,3.3138566815405457,EUR/MWh
+-mae,floor,,3,0,17,,,3.24611369430206,EUR/MWh
+-mae,floor,,3,0,18,,,3.3611212457362165,EUR/MWh
+-mae,floor,,3,0,19,,,3.403755632049491,EUR/MWh
+-mae,floor,,3,0,20,,,3.3669099083554377,EUR/MWh
+-mae,floor,,3,0,21,,,3.345596922226996,EUR/MWh
+-mae,floor,,3,0,22,,,3.297681321597758,EUR/MWh
+-mae,floor,,3,0,23,,,3.3600313888367985,EUR/MWh
+-mae,floor,,11,0,0,,,3.4431294142230104,EUR/MWh
+-mae,floor,,11,0,1,,,3.464299389725679,EUR/MWh
+-mae,floor,,11,0,2,,,3.3695043919023013,EUR/MWh
+-mae,floor,,11,0,3,,,3.3473532047852204,EUR/MWh
+-mae,floor,,11,0,4,,,3.484255496191851,EUR/MWh
+-mae,floor,,11,0,5,,,3.4784644326402234,EUR/MWh
+-mae,floor,,11,0,6,,,3.5081583308772655,EUR/MWh
+-mae,floor,,11,0,7,,,3.4834503804192707,EUR/MWh
+-mae,floor,,11,0,8,,,3.472368475575868,EUR/MWh
+-mae,floor,,11,0,9,,,3.4361499243782254,EUR/MWh
+-mae,floor,,11,0,10,,,3.3942278194754487,EUR/MWh
+-mae,floor,,11,0,11,,,3.3771945750728247,EUR/MWh
+-mae,floor,,11,0,12,,,3.4097781518658485,EUR/MWh
+-mae,floor,,11,0,13,,,3.4680197655338207,EUR/MWh
+-mae,floor,,11,0,14,,,3.3437741180004577,EUR/MWh
+-mae,floor,,11,0,15,,,3.4625123163309115,EUR/MWh
+-mae,floor,,11,0,16,,,3.3706650119497326,EUR/MWh
+-mae,floor,,11,0,17,,,3.346243954643215,EUR/MWh
+-mae,floor,,11,0,18,,,3.4931470474014428,EUR/MWh
+-mae,floor,,11,0,19,,,3.4523878974457807,EUR/MWh
+-mae,floor,,11,0,20,,,3.3974258912295934,EUR/MWh
+-mae,floor,,11,0,21,,,3.4318950601355662,EUR/MWh
+-mae,floor,,11,0,22,,,3.473863045970724,EUR/MWh
+-mae,floor,,11,0,23,,,3.4164528087613455,EUR/MWh
+-r2,elastic_net,,3,0,0,,,0.8645833200077668,sense unitats
+-r2,elastic_net,,3,0,1,,,0.87102420175388,sense unitats
+-r2,elastic_net,,3,0,2,,,0.8621979264901418,sense unitats
+-r2,elastic_net,,3,0,3,,,0.8660895560091743,sense unitats
+-r2,elastic_net,,3,0,4,,,0.8636007793038973,sense unitats
+-r2,elastic_net,,3,0,5,,,0.8559807567578326,sense unitats
+-r2,elastic_net,,3,0,6,,,0.8679748033905511,sense unitats
+-r2,elastic_net,,3,0,7,,,0.8717939067203198,sense unitats
+-r2,elastic_net,,3,0,8,,,0.8670912883166597,sense unitats
+-r2,elastic_net,,3,0,9,,,0.8798870505789038,sense unitats
+-r2,elastic_net,,3,0,10,,,0.879766720271808,sense unitats
+-r2,elastic_net,,3,0,11,,,0.8856121680620564,sense unitats
+-r2,elastic_net,,3,0,12,,,0.8896819112463263,sense unitats
+-r2,elastic_net,,3,0,13,,,0.8922642121166777,sense unitats
+-r2,elastic_net,,3,0,14,,,0.8933503955919214,sense unitats
+-r2,elastic_net,,3,0,15,,,0.8918089210462509,sense unitats
+-r2,elastic_net,,3,0,16,,,0.8920093715624585,sense unitats
+-r2,elastic_net,,3,0,17,,,0.885211499226183,sense unitats
+-r2,elastic_net,,3,0,18,,,0.8729517839612972,sense unitats
+-r2,elastic_net,,3,0,19,,,0.8610567679865845,sense unitats
+-r2,elastic_net,,3,0,20,,,0.8684319282084619,sense unitats
+-r2,elastic_net,,3,0,21,,,0.8698502518947022,sense unitats
+-r2,elastic_net,,3,0,22,,,0.8666738179337822,sense unitats
+-r2,elastic_net,,3,0,23,,,0.8580462928850178,sense unitats
+-r2,elastic_net,,11,0,0,,,0.8513843030358376,sense unitats
+-r2,elastic_net,,11,0,1,,,0.8517010421981493,sense unitats
+-r2,elastic_net,,11,0,2,,,0.8713198671094043,sense unitats
+-r2,elastic_net,,11,0,3,,,0.8702083224937509,sense unitats
+-r2,elastic_net,,11,0,4,,,0.8662411893983974,sense unitats
+-r2,elastic_net,,11,0,5,,,0.8620291189354047,sense unitats
+-r2,elastic_net,,11,0,6,,,0.8486125884605531,sense unitats
+-r2,elastic_net,,11,0,7,,,0.8526836423820272,sense unitats
+-r2,elastic_net,,11,0,8,,,0.8553218365518569,sense unitats
+-r2,elastic_net,,11,0,9,,,0.8659982003988405,sense unitats
+-r2,elastic_net,,11,0,10,,,0.8772351145934237,sense unitats
+-r2,elastic_net,,11,0,11,,,0.8854115472941301,sense unitats
+-r2,elastic_net,,11,0,12,,,0.8815494161192892,sense unitats
+-r2,elastic_net,,11,0,13,,,0.8829028389223035,sense unitats
+-r2,elastic_net,,11,0,14,,,0.8875259388765524,sense unitats
+-r2,elastic_net,,11,0,15,,,0.8852910220626071,sense unitats
+-r2,elastic_net,,11,0,16,,,0.8919305609461605,sense unitats
+-r2,elastic_net,,11,0,17,,,0.8862307370491974,sense unitats
+-r2,elastic_net,,11,0,18,,,0.8793546935866148,sense unitats
+-r2,elastic_net,,11,0,19,,,0.8703790982550955,sense unitats
+-r2,elastic_net,,11,0,20,,,0.8554019032027808,sense unitats
+-r2,elastic_net,,11,0,21,,,0.8525650489518021,sense unitats
+-r2,elastic_net,,11,0,22,,,0.862776557865253,sense unitats
+-r2,elastic_net,,11,0,23,,,0.8645364672849367,sense unitats
+-r2,floor,,3,0,0,,,0.8741193422714606,sense unitats
+-r2,floor,,3,0,1,,,0.8772410810575872,sense unitats
+-r2,floor,,3,0,2,,,0.8698760854562747,sense unitats
+-r2,floor,,3,0,3,,,0.8705662101145671,sense unitats
+-r2,floor,,3,0,4,,,0.8687208710042618,sense unitats
+-r2,floor,,3,0,5,,,0.862393019404191,sense unitats
+-r2,floor,,3,0,6,,,0.8759497113592396,sense unitats
+-r2,floor,,3,0,7,,,0.8817302662811578,sense unitats
+-r2,floor,,3,0,8,,,0.8740198114248396,sense unitats
+-r2,floor,,3,0,9,,,0.8888598663701666,sense unitats
+-r2,floor,,3,0,10,,,0.8986966034352647,sense unitats
+-r2,floor,,3,0,11,,,0.9073265888288229,sense unitats
+-r2,floor,,3,0,12,,,0.9129052009783212,sense unitats
+-r2,floor,,3,0,13,,,0.9170986771813863,sense unitats
+-r2,floor,,3,0,14,,,0.9164653175780114,sense unitats
+-r2,floor,,3,0,15,,,0.9128130717468375,sense unitats
+-r2,floor,,3,0,16,,,0.9095881009378102,sense unitats
+-r2,floor,,3,0,17,,,0.9015589423617495,sense unitats
+-r2,floor,,3,0,18,,,0.885159662784359,sense unitats
+-r2,floor,,3,0,19,,,0.8685269875269633,sense unitats
+-r2,floor,,3,0,20,,,0.8765749423202199,sense unitats
+-r2,floor,,3,0,21,,,0.8800619616838313,sense unitats
+-r2,floor,,3,0,22,,,0.8740471719695897,sense unitats
+-r2,floor,,3,0,23,,,0.8680073502281792,sense unitats
+-r2,floor,,11,0,0,,,0.8642009730741957,sense unitats
+-r2,floor,,11,0,1,,,0.8642559048455287,sense unitats
+-r2,floor,,11,0,2,,,0.8776727292997389,sense unitats
+-r2,floor,,11,0,3,,,0.8754032127678547,sense unitats
+-r2,floor,,11,0,4,,,0.8716419108157365,sense unitats
+-r2,floor,,11,0,5,,,0.868823732839771,sense unitats
+-r2,floor,,11,0,6,,,0.8583827707271379,sense unitats
+-r2,floor,,11,0,7,,,0.8609529692702043,sense unitats
+-r2,floor,,11,0,8,,,0.8662925830345586,sense unitats
+-r2,floor,,11,0,9,,,0.8797385133766067,sense unitats
+-r2,floor,,11,0,10,,,0.9023452253715889,sense unitats
+-r2,floor,,11,0,11,,,0.9119404664184505,sense unitats
+-r2,floor,,11,0,12,,,0.9109010145175443,sense unitats
+-r2,floor,,11,0,13,,,0.9132826596258399,sense unitats
+-r2,floor,,11,0,14,,,0.9188238147445885,sense unitats
+-r2,floor,,11,0,15,,,0.9091275158126473,sense unitats
+-r2,floor,,11,0,16,,,0.9141570081460488,sense unitats
+-r2,floor,,11,0,17,,,0.9058817391936317,sense unitats
+-r2,floor,,11,0,18,,,0.8877649841828492,sense unitats
+-r2,floor,,11,0,19,,,0.8770004724359267,sense unitats
+-r2,floor,,11,0,20,,,0.8696249945156386,sense unitats
+-r2,floor,,11,0,21,,,0.864366574786277,sense unitats
+-r2,floor,,11,0,22,,,0.8724741674761116,sense unitats
+-r2,floor,,11,0,23,,,0.8736562425479144,sense unitats
+-deviation_from_best_mean,elastic_net,,,0,,,,0.043850088262555764,sense unitats
+-deviation_from_best_mean,floor,,,0,,,,0.0,sense unitats
+-ljung_box_q,elastic_net,,,0,,,,31.27384144696979,sense unitats
+-ljung_box_q,elastic_net,,3,0,,,,36.03414153396305,sense unitats
+-ljung_box_q,elastic_net,,11,0,,,,34.63767320538165,sense unitats
+-ljung_box_q,floor,,,0,,,,33.29911567922535,sense unitats
+-ljung_box_q,floor,,3,0,,,,29.723465665306882,sense unitats
+-ljung_box_q,floor,,11,0,,,,37.59768573983371,sense unitats
+-ljung_box_p,elastic_net,,,0,,,,0.005074227272661892,sense unitats
+-ljung_box_p,elastic_net,,3,0,,,,0.0010312335438256198,sense unitats
+-ljung_box_p,elastic_net,,11,0,,,,0.0016627156881789443,sense unitats
+-ljung_box_p,floor,,,0,,,,0.002608117922243279,sense unitats
+-ljung_box_p,floor,,3,0,,,,0.008329518455560741,sense unitats
+-ljung_box_p,floor,,11,0,,,,0.0005985978592695477,sense unitats
++rmse,elastic_net,,3,0,,,,4.187941399865341,EUR/MWh
++rmse,elastic_net,,11,0,,,,4.286740562305476,EUR/MWh
++mse,elastic_net,,3,0,,,,17.538853168706076,(EUR/MWh)²
++mse,elastic_net,,11,0,,,,18.37614464851507,(EUR/MWh)²
++mdae,elastic_net,,3,0,,,,3.1698126518315846,EUR/MWh
++mdae,elastic_net,,11,0,,,,3.304175996094422,EUR/MWh
++mean_error,elastic_net,,3,0,,,,0.1185331168022452,EUR/MWh
++mean_error,elastic_net,,11,0,,,,-0.11602696478529362,EUR/MWh
++wape,elastic_net,,3,0,,,,0.09883964859081025,sense unitats
++wape,elastic_net,,11,0,,,,0.1021719141807392,sense unitats
++corr,elastic_net,,3,0,,,,0.9548744846782105,sense unitats
++corr,elastic_net,,11,0,,,,0.9522414033282726,sense unitats
++wmae,elastic_net,,3,0,,,,0.10032537725687578,sense unitats
++wmae,elastic_net,,11,0,,,,0.10370211791372368,sense unitats
++cov_e,elastic_net,,3,0,,,,27.798080388324248,log (EUR/MWh)⁴⁸
++cov_e,elastic_net,,11,0,,,,28.029282766096713,log (EUR/MWh)⁴⁸
++corr_f,elastic_net,,3,0,,,,0.9704583729325581,sense unitats
++corr_f,elastic_net,,11,0,,,,0.9705295027420638,sense unitats
++mhd,elastic_net,,3,0,,,,1.1839285714285714,hores
++mhd,elastic_net,,11,0,,,,1.0267857142857142,hores
++mpd,elastic_net,,3,0,,,,0.9375,EUR/MWh
++mpd,elastic_net,,11,0,,,,0.8321428571428572,EUR/MWh
++deviation_from_best,elastic_net,,3,0,,,,0.0,sense unitats
++deviation_from_best,elastic_net,,11,0,,,,0.0,sense unitats
++mae,elastic_net,,3,0,0,,,3.441982356942635,EUR/MWh
++mae,elastic_net,,3,0,1,,,3.4556894197773715,EUR/MWh
++mae,elastic_net,,3,0,2,,,3.3776525481001167,EUR/MWh
++mae,elastic_net,,3,0,3,,,3.3612419952214005,EUR/MWh
++mae,elastic_net,,3,0,4,,,3.3926623673069343,EUR/MWh
++mae,elastic_net,,3,0,5,,,3.52436594522131,EUR/MWh
++mae,elastic_net,,3,0,6,,,3.4344759607491775,EUR/MWh
++mae,elastic_net,,3,0,7,,,3.3432200689476472,EUR/MWh
++mae,elastic_net,,3,0,8,,,3.481082110195441,EUR/MWh
++mae,elastic_net,,3,0,9,,,3.4802006403558394,EUR/MWh
++mae,elastic_net,,3,0,10,,,3.558493789035631,EUR/MWh
++mae,elastic_net,,3,0,11,,,3.584974778523316,EUR/MWh
++mae,elastic_net,,3,0,12,,,3.604275030895439,EUR/MWh
++mae,elastic_net,,3,0,13,,,3.655903380029717,EUR/MWh
++mae,elastic_net,,3,0,14,,,3.6389415626984705,EUR/MWh
++mae,elastic_net,,3,0,15,,,3.610614890080233,EUR/MWh
++mae,elastic_net,,3,0,16,,,3.5858206408853284,EUR/MWh
++mae,elastic_net,,3,0,17,,,3.444328446321166,EUR/MWh
++mae,elastic_net,,3,0,18,,,3.4649781357987948,EUR/MWh
++mae,elastic_net,,3,0,19,,,3.458876232890477,EUR/MWh
++mae,elastic_net,,3,0,20,,,3.433941845681088,EUR/MWh
++mae,elastic_net,,3,0,21,,,3.4916089676935695,EUR/MWh
++mae,elastic_net,,3,0,22,,,3.3861020613831494,EUR/MWh
++mae,elastic_net,,3,0,23,,,3.427471709985548,EUR/MWh
++mae,elastic_net,,11,0,0,,,3.5865622592973154,EUR/MWh
++mae,elastic_net,,11,0,1,,,3.582537866603683,EUR/MWh
++mae,elastic_net,,11,0,2,,,3.374008807129544,EUR/MWh
++mae,elastic_net,,11,0,3,,,3.360582857273569,EUR/MWh
++mae,elastic_net,,11,0,4,,,3.5152505735146624,EUR/MWh
++mae,elastic_net,,11,0,5,,,3.4808494143576785,EUR/MWh
++mae,elastic_net,,11,0,6,,,3.5985409167410465,EUR/MWh
++mae,elastic_net,,11,0,7,,,3.559425296303456,EUR/MWh
++mae,elastic_net,,11,0,8,,,3.563530776784131,EUR/MWh
++mae,elastic_net,,11,0,9,,,3.5817761155887937,EUR/MWh
++mae,elastic_net,,11,0,10,,,3.6961021566168384,EUR/MWh
++mae,elastic_net,,11,0,11,,,3.630014617417423,EUR/MWh
++mae,elastic_net,,11,0,12,,,3.69275184940033,EUR/MWh
++mae,elastic_net,,11,0,13,,,3.8310303117324063,EUR/MWh
++mae,elastic_net,,11,0,14,,,3.7546819647327343,EUR/MWh
++mae,elastic_net,,11,0,15,,,3.7109316738145544,EUR/MWh
++mae,elastic_net,,11,0,16,,,3.6090122591966454,EUR/MWh
++mae,elastic_net,,11,0,17,,,3.59169214565558,EUR/MWh
++mae,elastic_net,,11,0,18,,,3.5170381763315635,EUR/MWh
++mae,elastic_net,,11,0,19,,,3.4791035646275823,EUR/MWh
++mae,elastic_net,,11,0,20,,,3.5413164627413902,EUR/MWh
++mae,elastic_net,,11,0,21,,,3.577639165177131,EUR/MWh
++mae,elastic_net,,11,0,22,,,3.5159414450273965,EUR/MWh
++mae,elastic_net,,11,0,23,,,3.4635051446439067,EUR/MWh
++r2,elastic_net,,3,0,0,,,0.8629356082462385,sense unitats
++r2,elastic_net,,3,0,1,,,0.8705232979171567,sense unitats
++r2,elastic_net,,3,0,2,,,0.8630253181637129,sense unitats
++r2,elastic_net,,3,0,3,,,0.8664756542489502,sense unitats
++r2,elastic_net,,3,0,4,,,0.8643242340817333,sense unitats
++r2,elastic_net,,3,0,5,,,0.8558876756376329,sense unitats
++r2,elastic_net,,3,0,6,,,0.8673205102251345,sense unitats
++r2,elastic_net,,3,0,7,,,0.8690536391065465,sense unitats
++r2,elastic_net,,3,0,8,,,0.8640338083325687,sense unitats
++r2,elastic_net,,3,0,9,,,0.8755692451797509,sense unitats
++r2,elastic_net,,3,0,10,,,0.8826542351480486,sense unitats
++r2,elastic_net,,3,0,11,,,0.8879495594473915,sense unitats
++r2,elastic_net,,3,0,12,,,0.889975469524943,sense unitats
++r2,elastic_net,,3,0,13,,,0.8928722808890329,sense unitats
++r2,elastic_net,,3,0,14,,,0.8940046520097793,sense unitats
++r2,elastic_net,,3,0,15,,,0.8928393273216861,sense unitats
++r2,elastic_net,,3,0,16,,,0.8916706851360439,sense unitats
++r2,elastic_net,,3,0,17,,,0.8864396022740656,sense unitats
++r2,elastic_net,,3,0,18,,,0.872619515654177,sense unitats
++r2,elastic_net,,3,0,19,,,0.8624029719027706,sense unitats
++r2,elastic_net,,3,0,20,,,0.8679801816181114,sense unitats
++r2,elastic_net,,3,0,21,,,0.867228320210219,sense unitats
++r2,elastic_net,,3,0,22,,,0.8669294505392502,sense unitats
++r2,elastic_net,,3,0,23,,,0.8600747432465569,sense unitats
++r2,elastic_net,,11,0,0,,,0.8513142747794533,sense unitats
++r2,elastic_net,,11,0,1,,,0.8520849864053827,sense unitats
++r2,elastic_net,,11,0,2,,,0.8724874732394661,sense unitats
++r2,elastic_net,,11,0,3,,,0.87162000513432,sense unitats
++r2,elastic_net,,11,0,4,,,0.8665323464340466,sense unitats
++r2,elastic_net,,11,0,5,,,0.8642133185253105,sense unitats
++r2,elastic_net,,11,0,6,,,0.8481120750096807,sense unitats
++r2,elastic_net,,11,0,7,,,0.8517918519929725,sense unitats
++r2,elastic_net,,11,0,8,,,0.8558735484092125,sense unitats
++r2,elastic_net,,11,0,9,,,0.8682784725128836,sense unitats
++r2,elastic_net,,11,0,10,,,0.880669569360981,sense unitats
++r2,elastic_net,,11,0,11,,,0.8884967825329055,sense unitats
++r2,elastic_net,,11,0,12,,,0.8848266654438706,sense unitats
++r2,elastic_net,,11,0,13,,,0.8861876584065436,sense unitats
++r2,elastic_net,,11,0,14,,,0.8901708338152041,sense unitats
++r2,elastic_net,,11,0,15,,,0.8882901119525541,sense unitats
++r2,elastic_net,,11,0,16,,,0.8955860263008115,sense unitats
++r2,elastic_net,,11,0,17,,,0.8886330830868718,sense unitats
++r2,elastic_net,,11,0,18,,,0.8807834533996408,sense unitats
++r2,elastic_net,,11,0,19,,,0.8719456704165838,sense unitats
++r2,elastic_net,,11,0,20,,,0.8561068118973729,sense unitats
++r2,elastic_net,,11,0,21,,,0.8527717514674404,sense unitats
++r2,elastic_net,,11,0,22,,,0.8653575971168953,sense unitats
++r2,elastic_net,,11,0,23,,,0.8666575570649429,sense unitats
++deviation_from_best_mean,elastic_net,,,0,,,,0.0,sense unitats
++ljung_box_q,elastic_net,,,0,,,,30.276415223101253,sense unitats
++ljung_box_q,elastic_net,,3,0,,,,37.18039056549453,sense unitats
++ljung_box_q,elastic_net,,11,0,,,,37.6209998402091,sense unitats
++ljung_box_p,elastic_net,,,0,,,,0.006990082312829967,sense unitats
++ljung_box_p,elastic_net,,3,0,,,,0.0006927412484948956,sense unitats
++ljung_box_p,elastic_net,,11,0,,,,0.0005937216005548313,sense unitats
+@@ -259,31 +132,14 @@
+-ljung_box_days,floor,,,0,,,,994,dies
+-ljung_box_days,floor,,3,0,,,,560,dies
+-ljung_box_days,floor,,11,0,,,,560,dies
+-autocorrelation,elastic_net,,,0,,1,,-0.027336281064836064,sense unitats
+-autocorrelation,elastic_net,,,0,,2,,4.28452873046599e-06,sense unitats
+-autocorrelation,elastic_net,,,0,,3,,-0.04150234003342054,sense unitats
+-autocorrelation,elastic_net,,,0,,4,,-0.05022788557434127,sense unitats
+-autocorrelation,elastic_net,,,0,,5,,0.01959111719758608,sense unitats
+-autocorrelation,elastic_net,,,0,,6,,0.035980314602734854,sense unitats
+-autocorrelation,elastic_net,,,0,,7,,-0.06008048046139701,sense unitats
+-autocorrelation,elastic_net,,,0,,8,,0.09982994574265149,sense unitats
+-autocorrelation,elastic_net,,,0,,9,,0.0624943490431093,sense unitats
+-autocorrelation,elastic_net,,,0,,10,,-0.02564057293929042,sense unitats
+-autocorrelation,elastic_net,,,0,,11,,0.05560099831203257,sense unitats
+-autocorrelation,elastic_net,,,0,,12,,-0.007106590988900029,sense unitats
+-autocorrelation,elastic_net,,,0,,13,,-0.050714443042329575,sense unitats
+-autocorrelation,elastic_net,,,0,,14,,0.024958174618343116,sense unitats
+-autocorrelation,floor,,,0,,1,,-0.045929970260757305,sense unitats
+-autocorrelation,floor,,,0,,2,,0.013190560926680367,sense unitats
+-autocorrelation,floor,,,0,,3,,-0.03929319373849496,sense unitats
+-autocorrelation,floor,,,0,,4,,-0.0463598650538413,sense unitats
+-autocorrelation,floor,,,0,,5,,0.020807125370857806,sense unitats
+-autocorrelation,floor,,,0,,6,,0.04330407816669025,sense unitats
+-autocorrelation,floor,,,0,,7,,-0.0811178306642595,sense unitats
+-autocorrelation,floor,,,0,,8,,0.09021195778667518,sense unitats
+-autocorrelation,floor,,,0,,9,,0.062082843308064815,sense unitats
+-autocorrelation,floor,,,0,,10,,-0.03780129159833282,sense unitats
+-autocorrelation,floor,,,0,,11,,0.021119998870502876,sense unitats
+-autocorrelation,floor,,,0,,12,,0.011140182943511467,sense unitats
+-autocorrelation,floor,,,0,,13,,-0.04620115450615279,sense unitats
+-autocorrelation,floor,,,0,,14,,0.04673181301587291,sense unitats
++autocorrelation,elastic_net,,,0,,1,,-0.033008184726287276,sense unitats
++autocorrelation,elastic_net,,,0,,2,,0.010447650074730567,sense unitats
++autocorrelation,elastic_net,,,0,,3,,-0.03491164065045455,sense unitats
++autocorrelation,elastic_net,,,0,,4,,-0.05545340136059395,sense unitats
++autocorrelation,elastic_net,,,0,,5,,0.023729192042258686,sense unitats
++autocorrelation,elastic_net,,,0,,6,,0.038234398391566206,sense unitats
++autocorrelation,elastic_net,,,0,,7,,-0.0491719613660989,sense unitats
++autocorrelation,elastic_net,,,0,,8,,0.10241743941004217,sense unitats
++autocorrelation,elastic_net,,,0,,9,,0.05379780394317049,sense unitats
++autocorrelation,elastic_net,,,0,,10,,-0.02862215343108144,sense unitats
++autocorrelation,elastic_net,,,0,,11,,0.055530992594700936,sense unitats
++autocorrelation,elastic_net,,,0,,12,,-0.009058438887756216,sense unitats
++autocorrelation,elastic_net,,,0,,13,,-0.04268432738775195,sense unitats
++autocorrelation,elastic_net,,,0,,14,,0.03211780538304847,sense unitats
+@@ -300,107 +155,0 @@
+-dm_day,elastic_net,floor,3,0,,,,2.7114322965759996e-06,sense unitats
+-dm_day,elastic_net,floor,11,0,,,,5.141618830695194e-07,sense unitats
+-dm_day,floor,elastic_net,3,0,,,,0.9999972885677034,sense unitats
+-dm_day,floor,elastic_net,11,0,,,,0.9999994858381169,sense unitats
+-dm_hour,elastic_net,floor,3,0,0,,,0.08446919486931947,sense unitats
+-dm_hour,elastic_net,floor,3,0,1,,,0.029267907611185473,sense unitats
+-dm_hour,elastic_net,floor,3,0,2,,,0.048804472264505905,sense unitats
+-dm_hour,elastic_net,floor,3,0,3,,,0.2474523824359014,sense unitats
+-dm_hour,elastic_net,floor,3,0,4,,,0.064826193774697,sense unitats
+-dm_hour,elastic_net,floor,3,0,5,,,0.046255160432723263,sense unitats
+-dm_hour,elastic_net,floor,3,0,6,,,0.1600746250241587,sense unitats
+-dm_hour,elastic_net,floor,3,0,7,,,0.030024115669266105,sense unitats
+-dm_hour,elastic_net,floor,3,0,8,,,0.2853104436124958,sense unitats
+-dm_hour,elastic_net,floor,3,0,9,,,0.07907967125432258,sense unitats
+-dm_hour,elastic_net,floor,3,0,10,,,0.00058416353677615,sense unitats
+-dm_hour,elastic_net,floor,3,0,11,,,0.0001584780324903612,sense unitats
+-dm_hour,elastic_net,floor,3,0,12,,,0.00020693513112124418,sense unitats
+-dm_hour,elastic_net,floor,3,0,13,,,4.071284417150878e-06,sense unitats
+-dm_hour,elastic_net,floor,3,0,14,,,0.00021574705358484714,sense unitats
+-dm_hour,elastic_net,floor,3,0,15,,,0.0001606494956344351,sense unitats
+-dm_hour,elastic_net,floor,3,0,16,,,1.3753905652391651e-05,sense unitats
+-dm_hour,elastic_net,floor,3,0,17,,,0.0007716596679469001,sense unitats
+-dm_hour,elastic_net,floor,3,0,18,,,0.0366480408530786,sense unitats
+-dm_hour,elastic_net,floor,3,0,19,,,0.041534930187848706,sense unitats
+-dm_hour,elastic_net,floor,3,0,20,,,0.05412450097437893,sense unitats
+-dm_hour,elastic_net,floor,3,0,21,,,0.007580811609151916,sense unitats
+-dm_hour,elastic_net,floor,3,0,22,,,0.02601369150246735,sense unitats
+-dm_hour,elastic_net,floor,3,0,23,,,0.016373981119417347,sense unitats
+-dm_hour,elastic_net,floor,11,0,0,,,0.0007203454234349094,sense unitats
+-dm_hour,elastic_net,floor,11,0,1,,,0.0033315785221034178,sense unitats
+-dm_hour,elastic_net,floor,11,0,2,,,0.3857751307734333,sense unitats
+-dm_hour,elastic_net,floor,11,0,3,,,0.2960437026741044,sense unitats
+-dm_hour,elastic_net,floor,11,0,4,,,0.3080717747503323,sense unitats
+-dm_hour,elastic_net,floor,11,0,5,,,0.31993330773729234,sense unitats
+-dm_hour,elastic_net,floor,11,0,6,,,0.04099140568476689,sense unitats
+-dm_hour,elastic_net,floor,11,0,7,,,0.051527455248805865,sense unitats
+-dm_hour,elastic_net,floor,11,0,8,,,0.029041475506333847,sense unitats
+-dm_hour,elastic_net,floor,11,0,9,,,0.0021562026203534312,sense unitats
+-dm_hour,elastic_net,floor,11,0,10,,,8.000598342272625e-06,sense unitats
+-dm_hour,elastic_net,floor,11,0,11,,,0.00027757514311577136,sense unitats
+-dm_hour,elastic_net,floor,11,0,12,,,8.204032609271383e-05,sense unitats
+-dm_hour,elastic_net,floor,11,0,13,,,3.015482641699485e-06,sense unitats
+-dm_hour,elastic_net,floor,11,0,14,,,1.6093278421003276e-07,sense unitats
+-dm_hour,elastic_net,floor,11,0,15,,,0.0002081402262175125,sense unitats
+-dm_hour,elastic_net,floor,11,0,16,,,0.00011519941347348794,sense unitats
+-dm_hour,elastic_net,floor,11,0,17,,,9.71292472556895e-05,sense unitats
+-dm_hour,elastic_net,floor,11,0,18,,,0.16513540010506444,sense unitats
+-dm_hour,elastic_net,floor,11,0,19,,,0.23875184901258995,sense unitats
+-dm_hour,elastic_net,floor,11,0,20,,,0.0003218019720678811,sense unitats
+-dm_hour,elastic_net,floor,11,0,21,,,0.0008506642197051439,sense unitats
+-dm_hour,elastic_net,floor,11,0,22,,,0.044457817505397346,sense unitats
+-dm_hour,elastic_net,floor,11,0,23,,,0.0826967991340638,sense unitats
+-dm_hour,floor,elastic_net,3,0,0,,,0.9155308051306805,sense unitats
+-dm_hour,floor,elastic_net,3,0,1,,,0.9707320923888145,sense unitats
+-dm_hour,floor,elastic_net,3,0,2,,,0.9511955277354941,sense unitats
+-dm_hour,floor,elastic_net,3,0,3,,,0.7525476175640986,sense unitats
+-dm_hour,floor,elastic_net,3,0,4,,,0.935173806225303,sense unitats
+-dm_hour,floor,elastic_net,3,0,5,,,0.9537448395672767,sense unitats
+-dm_hour,floor,elastic_net,3,0,6,,,0.8399253749758413,sense unitats
+-dm_hour,floor,elastic_net,3,0,7,,,0.9699758843307339,sense unitats
+-dm_hour,floor,elastic_net,3,0,8,,,0.7146895563875042,sense unitats
+-dm_hour,floor,elastic_net,3,0,9,,,0.9209203287456774,sense unitats
+-dm_hour,floor,elastic_net,3,0,10,,,0.9994158364632239,sense unitats
+-dm_hour,floor,elastic_net,3,0,11,,,0.9998415219675096,sense unitats
+-dm_hour,floor,elastic_net,3,0,12,,,0.9997930648688788,sense unitats
+-dm_hour,floor,elastic_net,3,0,13,,,0.9999959287155828,sense unitats
+-dm_hour,floor,elastic_net,3,0,14,,,0.9997842529464152,sense unitats
+-dm_hour,floor,elastic_net,3,0,15,,,0.9998393505043656,sense unitats
+-dm_hour,floor,elastic_net,3,0,16,,,0.9999862460943476,sense unitats
+-dm_hour,floor,elastic_net,3,0,17,,,0.9992283403320531,sense unitats
+-dm_hour,floor,elastic_net,3,0,18,,,0.9633519591469214,sense unitats
+-dm_hour,floor,elastic_net,3,0,19,,,0.9584650698121513,sense unitats
+-dm_hour,floor,elastic_net,3,0,20,,,0.9458754990256211,sense unitats
+-dm_hour,floor,elastic_net,3,0,21,,,0.9924191883908481,sense unitats
+-dm_hour,floor,elastic_net,3,0,22,,,0.9739863084975326,sense unitats
+-dm_hour,floor,elastic_net,3,0,23,,,0.9836260188805827,sense unitats
+-dm_hour,floor,elastic_net,11,0,0,,,0.9992796545765651,sense unitats
+-dm_hour,floor,elastic_net,11,0,1,,,0.9966684214778966,sense unitats
+-dm_hour,floor,elastic_net,11,0,2,,,0.6142248692265666,sense unitats
+-dm_hour,floor,elastic_net,11,0,3,,,0.7039562973258956,sense unitats
+-dm_hour,floor,elastic_net,11,0,4,,,0.6919282252496677,sense unitats
+-dm_hour,floor,elastic_net,11,0,5,,,0.6800666922627077,sense unitats
+-dm_hour,floor,elastic_net,11,0,6,,,0.9590085943152331,sense unitats
+-dm_hour,floor,elastic_net,11,0,7,,,0.9484725447511941,sense unitats
+-dm_hour,floor,elastic_net,11,0,8,,,0.9709585244936662,sense unitats
+-dm_hour,floor,elastic_net,11,0,9,,,0.9978437973796466,sense unitats
+-dm_hour,floor,elastic_net,11,0,10,,,0.9999919994016577,sense unitats
+-dm_hour,floor,elastic_net,11,0,11,,,0.9997224248568842,sense unitats
+-dm_hour,floor,elastic_net,11,0,12,,,0.9999179596739073,sense unitats
+-dm_hour,floor,elastic_net,11,0,13,,,0.9999969845173583,sense unitats
+-dm_hour,floor,elastic_net,11,0,14,,,0.9999998390672158,sense unitats
+-dm_hour,floor,elastic_net,11,0,15,,,0.9997918597737825,sense unitats
+-dm_hour,floor,elastic_net,11,0,16,,,0.9998848005865265,sense unitats
+-dm_hour,floor,elastic_net,11,0,17,,,0.9999028707527443,sense unitats
+-dm_hour,floor,elastic_net,11,0,18,,,0.8348645998949356,sense unitats
+-dm_hour,floor,elastic_net,11,0,19,,,0.76124815098741,sense unitats
+-dm_hour,floor,elastic_net,11,0,20,,,0.9996781980279321,sense unitats
+-dm_hour,floor,elastic_net,11,0,21,,,0.9991493357802949,sense unitats
+-dm_hour,floor,elastic_net,11,0,22,,,0.9555421824946027,sense unitats
+-dm_hour,floor,elastic_net,11,0,23,,,0.9173032008659362,sense unitats
+-error_correlation,elastic_net,floor,3,0,,,,0.9731211607923166,sense unitats
+-error_correlation,elastic_net,floor,11,0,,,,0.9665445911327496,sense unitats
+-t_test,elastic_net,floor,,0,,,,0.07269519049645909,sense unitats
+-t_statistic,elastic_net,floor,,0,,,,8.719288779814647,sense unitats
+-t_left,elastic_net,floor,,0,,,,0.029527017405106586,sense unitats
+-t_rope,elastic_net,floor,,0,,,,0.017708650405960914,sense unitats
+-t_right,elastic_net,floor,,0,,,,0.9527643321889325,sense unitats
+changed output/lean/passes/with_price/lean_with_price_01-01/part_ii_main.csv:
+@@ -2,88 +2,88 @@
+-share,elastic_net,,3,,,price_lag1,,0.001852357021152199,sense unitats
+-share,elastic_net,,3,,,demand_fcst,,0.23087582833394704,sense unitats
+-share,elastic_net,,3,,,demand_fcst_lag1,,6.530296551533646e-06,sense unitats
+-share,elastic_net,,3,,,solar_fcst,,0.16724673399427548,sense unitats
+-share,elastic_net,,3,,,solar_fcst_lag1,,0.03342773457543942,sense unitats
+-share,elastic_net,,3,,,wind_fcst,,0.5598554569960557,sense unitats
+-share,elastic_net,,3,,,wind_fcst_lag1,,0.00023093723371123235,sense unitats
+-share,elastic_net,,3,,,hydro_sched_lag1,,0.00037757131953087793,sense unitats
+-share,elastic_net,,3,,,nuclear_sched_lag1,,7.355985644455328e-05,sense unitats
+-share,elastic_net,,3,,,gas_sched_lag1,,0.00040765080300448893,sense unitats
+-share,elastic_net,,3,,,coal_sched_lag1,,0.0007394223406292284,sense unitats
+-share,elastic_net,,3,,,calendar,,0.0049062172292584855,sense unitats
+-share,elastic_net,,11,,,price_lag1,,0.009940112242853358,sense unitats
+-share,elastic_net,,11,,,demand_fcst,,0.24330183281127227,sense unitats
+-share,elastic_net,,11,,,demand_fcst_lag1,,0.0010095921198950632,sense unitats
+-share,elastic_net,,11,,,solar_fcst,,0.21020049471175922,sense unitats
+-share,elastic_net,,11,,,solar_fcst_lag1,,0.01619832090856566,sense unitats
+-share,elastic_net,,11,,,wind_fcst,,0.4860036786586357,sense unitats
+-share,elastic_net,,11,,,wind_fcst_lag1,,0.00622118222571886,sense unitats
+-share,elastic_net,,11,,,hydro_sched_lag1,,0.002081823944137882,sense unitats
+-share,elastic_net,,11,,,nuclear_sched_lag1,,0.0012353910786016982,sense unitats
+-share,elastic_net,,11,,,gas_sched_lag1,,0.0013264883012462252,sense unitats
+-share,elastic_net,,11,,,coal_sched_lag1,,0.0033866006406915207,sense unitats
+-share,elastic_net,,11,,,calendar,,0.019094482356622606,sense unitats
+-share_mean,elastic_net,,,,,price_lag1,,0.005896234632002778,sense unitats
+-share_mean,elastic_net,,,,,demand_fcst,,0.23708883057260965,sense unitats
+-share_mean,elastic_net,,,,,demand_fcst_lag1,,0.0005080612082232984,sense unitats
+-share_mean,elastic_net,,,,,solar_fcst,,0.18872361435301735,sense unitats
+-share_mean,elastic_net,,,,,solar_fcst_lag1,,0.024813027742002537,sense unitats
+-share_mean,elastic_net,,,,,wind_fcst,,0.5229295678273457,sense unitats
+-share_mean,elastic_net,,,,,wind_fcst_lag1,,0.003226059729715046,sense unitats
+-share_mean,elastic_net,,,,,hydro_sched_lag1,,0.00122969763183438,sense unitats
+-share_mean,elastic_net,,,,,nuclear_sched_lag1,,0.0006544754675231257,sense unitats
+-share_mean,elastic_net,,,,,gas_sched_lag1,,0.0008670695521253571,sense unitats
+-share_mean,elastic_net,,,,,coal_sched_lag1,,0.0020630114906603743,sense unitats
+-share_mean,elastic_net,,,,,calendar,,0.012000349792940545,sense unitats
+-share_std,elastic_net,,,,,price_lag1,,0.005718906561841799,sense unitats
+-share_std,elastic_net,,,,,demand_fcst,,0.008786512028971068,sense unitats
+-share_std,elastic_net,,,,,demand_fcst_lag1,,0.0007092718172355525,sense unitats
+-share_std,elastic_net,,,,,solar_fcst,,0.0303728954807971,sense unitats
+-share_std,elastic_net,,,,,solar_fcst_lag1,,0.012183035239714615,sense unitats
+-share_std,elastic_net,,,,,wind_fcst,,0.05222109326507542,sense unitats
+-share_std,elastic_net,,,,,wind_fcst_lag1,,0.0042357428548173495,sense unitats
+-share_std,elastic_net,,,,,hydro_sched_lag1,,0.0012050885877145842,sense unitats
+-share_std,elastic_net,,,,,nuclear_sched_lag1,,0.0008215387357815714,sense unitats
+-share_std,elastic_net,,,,,gas_sched_lag1,,0.0006497162258152141,sense unitats
+-share_std,elastic_net,,,,,coal_sched_lag1,,0.0018718377269839241,sense unitats
+-share_std,elastic_net,,,,,calendar,,0.010032618484831784,sense unitats
+-slope,elastic_net,,3,,,demand_fcst,,18.02061508858082,espai transformat per GW
+-slope,elastic_net,,3,,,demand_fcst_lag1,,0.0013669379596711001,espai transformat per GW
+-slope,elastic_net,,3,,,solar_fcst,,33.66678699054859,espai transformat per GW
+-slope,elastic_net,,3,,,solar_fcst_lag1,,4.263683115426437,espai transformat per GW
+-slope,elastic_net,,3,,,wind_fcst,,-94.85468611616275,espai transformat per GW
+-slope,elastic_net,,3,,,wind_fcst_lag1,,0.06494771447852588,espai transformat per GW
+-slope,elastic_net,,3,,,hydro_sched_lag1,,0.02820979629568491,espai transformat per GW
+-slope,elastic_net,,3,,,nuclear_sched_lag1,,0.053274710409843,espai transformat per GW
+-slope,elastic_net,,3,,,gas_sched_lag1,,0.04848021113855232,espai transformat per GW
+-slope,elastic_net,,3,,,coal_sched_lag1,,-0.5842660382607012,espai transformat per GW
+-slope,elastic_net,,11,,,demand_fcst,,18.67185247832714,espai transformat per GW
+-slope,elastic_net,,11,,,demand_fcst_lag1,,-0.013757271501546249,espai transformat per GW
+-slope,elastic_net,,11,,,solar_fcst,,43.92502693707797,espai transformat per GW
+-slope,elastic_net,,11,,,solar_fcst_lag1,,2.3469071249018625,espai transformat per GW
+-slope,elastic_net,,11,,,wind_fcst,,-107.51792996840624,espai transformat per GW
+-slope,elastic_net,,11,,,wind_fcst_lag1,,-1.6506804263225012,espai transformat per GW
+-slope,elastic_net,,11,,,hydro_sched_lag1,,0.07334163901155018,espai transformat per GW
+-slope,elastic_net,,11,,,nuclear_sched_lag1,,0.6932816825442694,espai transformat per GW
+-slope,elastic_net,,11,,,gas_sched_lag1,,0.0663969514534084,espai transformat per GW
+-slope,elastic_net,,11,,,coal_sched_lag1,,-2.2534969832168463,espai transformat per GW
+-slope_mean,elastic_net,,,,,demand_fcst,,18.34623378345398,espai transformat per GW
+-slope_mean,elastic_net,,,,,demand_fcst_lag1,,-0.006195166770937574,espai transformat per GW
+-slope_mean,elastic_net,,,,,solar_fcst,,38.79590696381328,espai transformat per GW
+-slope_mean,elastic_net,,,,,solar_fcst_lag1,,3.30529512016415,espai transformat per GW
+-slope_mean,elastic_net,,,,,wind_fcst,,-101.1863080422845,espai transformat per GW
+-slope_mean,elastic_net,,,,,wind_fcst_lag1,,-0.7928663559219877,espai transformat per GW
+-slope_mean,elastic_net,,,,,hydro_sched_lag1,,0.05077571765361755,espai transformat per GW
+-slope_mean,elastic_net,,,,,nuclear_sched_lag1,,0.3732781964770562,espai transformat per GW
+-slope_mean,elastic_net,,,,,gas_sched_lag1,,0.05743858129598036,espai transformat per GW
+-slope_mean,elastic_net,,,,,coal_sched_lag1,,-1.4188815107387738,espai transformat per GW
+-slope_std,elastic_net,,,,,demand_fcst,,0.46049437445184993,espai transformat per GW
+-slope_std,elastic_net,,,,,demand_fcst_lag1,,0.010694431070112528,espai transformat per GW
+-slope_std,elastic_net,,,,,solar_fcst,,7.253671029229656,espai transformat per GW
+-slope_std,elastic_net,,,,,solar_fcst_lag1,,1.355365300915488,espai transformat per GW
+-slope_std,elastic_net,,,,,wind_fcst,,8.954265599740225,espai transformat per GW
+-slope_std,elastic_net,,,,,wind_fcst_lag1,,1.2131322923548753,espai transformat per GW
+-slope_std,elastic_net,,,,,hydro_sched_lag1,,0.03191303203183302,espai transformat per GW
+-slope_std,elastic_net,,,,,nuclear_sched_lag1,,0.45255327000292267,espai transformat per GW
+-slope_std,elastic_net,,,,,gas_sched_lag1,,0.012669048573393137,espai transformat per GW
+-slope_std,elastic_net,,,,,coal_sched_lag1,,1.1803245205449189,espai transformat per GW
++share,elastic_net,,3,,,price_lag1,,0.0,sense unitats
++share,elastic_net,,3,,,demand_fcst,,0.21111347348820042,sense unitats
++share,elastic_net,,3,,,demand_fcst_lag1,,0.0,sense unitats
++share,elastic_net,,3,,,solar_fcst,,0.16395011873900628,sense unitats
++share,elastic_net,,3,,,solar_fcst_lag1,,0.030673160512972534,sense unitats
++share,elastic_net,,3,,,wind_fcst,,0.593785277742603,sense unitats
++share,elastic_net,,3,,,wind_fcst_lag1,,0.0,sense unitats
++share,elastic_net,,3,,,hydro_sched_lag1,,0.0,sense unitats
++share,elastic_net,,3,,,nuclear_sched_lag1,,0.0,sense unitats
++share,elastic_net,,3,,,gas_sched_lag1,,0.0,sense unitats
++share,elastic_net,,3,,,coal_sched_lag1,,0.0,sense unitats
++share,elastic_net,,3,,,calendar,,0.00047796951721771773,sense unitats
++share,elastic_net,,11,,,price_lag1,,0.002508288678345962,sense unitats
++share,elastic_net,,11,,,demand_fcst,,0.22587624100560094,sense unitats
++share,elastic_net,,11,,,demand_fcst_lag1,,7.212419306878637e-06,sense unitats
++share,elastic_net,,11,,,solar_fcst,,0.21033263636677296,sense unitats
++share,elastic_net,,11,,,solar_fcst_lag1,,0.011096145539346711,sense unitats
++share,elastic_net,,11,,,wind_fcst,,0.5330178699244899,sense unitats
++share,elastic_net,,11,,,wind_fcst_lag1,,0.0010407609700996403,sense unitats
++share,elastic_net,,11,,,hydro_sched_lag1,,0.0010451409570385972,sense unitats
++share,elastic_net,,11,,,nuclear_sched_lag1,,0.0005169933732908266,sense unitats
++share,elastic_net,,11,,,gas_sched_lag1,,0.0006921428574420784,sense unitats
++share,elastic_net,,11,,,coal_sched_lag1,,0.0022833455764159137,sense unitats
++share,elastic_net,,11,,,calendar,,0.011583222331849656,sense unitats
++share_mean,elastic_net,,,,,price_lag1,,0.001254144339172981,sense unitats
++share_mean,elastic_net,,,,,demand_fcst,,0.21849485724690068,sense unitats
++share_mean,elastic_net,,,,,demand_fcst_lag1,,3.6062096534393184e-06,sense unitats
++share_mean,elastic_net,,,,,solar_fcst,,0.18714137755288962,sense unitats
++share_mean,elastic_net,,,,,solar_fcst_lag1,,0.020884653026159623,sense unitats
++share_mean,elastic_net,,,,,wind_fcst,,0.5634015738335465,sense unitats
++share_mean,elastic_net,,,,,wind_fcst_lag1,,0.0005203804850498202,sense unitats
++share_mean,elastic_net,,,,,hydro_sched_lag1,,0.0005225704785192986,sense unitats
++share_mean,elastic_net,,,,,nuclear_sched_lag1,,0.0002584966866454133,sense unitats
++share_mean,elastic_net,,,,,gas_sched_lag1,,0.0003460714287210392,sense unitats
++share_mean,elastic_net,,,,,coal_sched_lag1,,0.0011416727882079568,sense unitats
++share_mean,elastic_net,,,,,calendar,,0.006030595924533687,sense unitats
++share_std,elastic_net,,,,,price_lag1,,0.0017736279336318726,sense unitats
++share_std,elastic_net,,,,,demand_fcst,,0.010438853020634402,sense unitats
++share_std,elastic_net,,,,,demand_fcst_lag1,,5.099950600654663e-06,sense unitats
++share_std,elastic_net,,,,,solar_fcst,,0.0327973927430984,sense unitats
++share_std,elastic_net,,,,,solar_fcst_lag1,,0.0138430400432414,sense unitats
++share_std,elastic_net,,,,,wind_fcst,,0.04296904614331626,sense unitats
++share_std,elastic_net,,,,,wind_fcst_lag1,,0.0007359291395517453,sense unitats
++share_std,elastic_net,,,,,hydro_sched_lag1,,0.0007390262580177902,sense unitats
++share_std,elastic_net,,,,,nuclear_sched_lag1,,0.00036556952008245166,sense unitats
++share_std,elastic_net,,,,,gas_sched_lag1,,0.0004894189080471274,sense unitats
++share_std,elastic_net,,,,,coal_sched_lag1,,0.0016145691408759987,sense unitats
++share_std,elastic_net,,,,,calendar,,0.007852599572017237,sense unitats
++slope,elastic_net,,3,,,demand_fcst,,15.349576017218565,espai transformat per GW
++slope,elastic_net,,3,,,demand_fcst_lag1,,0.0,espai transformat per GW
++slope,elastic_net,,3,,,solar_fcst,,30.13372065072206,espai transformat per GW
++slope,elastic_net,,3,,,solar_fcst_lag1,,2.797125822165115,espai transformat per GW
++slope,elastic_net,,3,,,wind_fcst,,-85.1407599492634,espai transformat per GW
++slope,elastic_net,,3,,,wind_fcst_lag1,,0.0,espai transformat per GW
++slope,elastic_net,,3,,,hydro_sched_lag1,,0.0,espai transformat per GW
++slope,elastic_net,,3,,,nuclear_sched_lag1,,0.0,espai transformat per GW
++slope,elastic_net,,3,,,gas_sched_lag1,,0.0,espai transformat per GW
++slope,elastic_net,,3,,,coal_sched_lag1,,0.0,espai transformat per GW
++slope,elastic_net,,11,,,demand_fcst,,15.657482750954193,espai transformat per GW
++slope,elastic_net,,11,,,demand_fcst_lag1,,-0.0009361378333625212,espai transformat per GW
++slope,elastic_net,,11,,,solar_fcst,,38.68025957195785,espai transformat per GW
++slope,elastic_net,,11,,,solar_fcst_lag1,,1.627510246154452,espai transformat per GW
++slope,elastic_net,,11,,,wind_fcst,,-98.4344765882261,espai transformat per GW
++slope,elastic_net,,11,,,wind_fcst_lag1,,-0.2558704557019214,espai transformat per GW
++slope,elastic_net,,11,,,hydro_sched_lag1,,0.013909255110404271,espai transformat per GW
++slope,elastic_net,,11,,,nuclear_sched_lag1,,0.05585740890464228,espai transformat per GW
++slope,elastic_net,,11,,,gas_sched_lag1,,0.05083106294929168,espai transformat per GW
++slope,elastic_net,,11,,,coal_sched_lag1,,-1.3387017930917786,espai transformat per GW
++slope_mean,elastic_net,,,,,demand_fcst,,15.503529384086379,espai transformat per GW
++slope_mean,elastic_net,,,,,demand_fcst_lag1,,-0.0004680689166812606,espai transformat per GW
++slope_mean,elastic_net,,,,,solar_fcst,,34.40699011133995,espai transformat per GW
++slope_mean,elastic_net,,,,,solar_fcst_lag1,,2.2123180341597832,espai transformat per GW
++slope_mean,elastic_net,,,,,wind_fcst,,-91.78761826874475,espai transformat per GW
++slope_mean,elastic_net,,,,,wind_fcst_lag1,,-0.1279352278509607,espai transformat per GW
++slope_mean,elastic_net,,,,,hydro_sched_lag1,,0.006954627555202136,espai transformat per GW
++slope_mean,elastic_net,,,,,nuclear_sched_lag1,,0.02792870445232114,espai transformat per GW
++slope_mean,elastic_net,,,,,gas_sched_lag1,,0.02541553147464584,espai transformat per GW
++slope_mean,elastic_net,,,,,coal_sched_lag1,,-0.6693508965458893,espai transformat per GW
++slope_std,elastic_net,,,,,demand_fcst,,0.21772293939746312,espai transformat per GW
++slope_std,elastic_net,,,,,demand_fcst_lag1,,0.000661949410095921,espai transformat per GW
++slope_std,elastic_net,,,,,solar_fcst,,6.043315626880585,espai transformat per GW
++slope_std,elastic_net,,,,,solar_fcst_lag1,,0.8270431051785496,espai transformat per GW
++slope_std,elastic_net,,,,,wind_fcst,,9.400077182582969,espai transformat per GW
++slope_std,elastic_net,,,,,wind_fcst_lag1,,0.18092773433212073,espai transformat per GW
++slope_std,elastic_net,,,,,hydro_sched_lag1,,0.0098353286098205,espai transformat per GW
++slope_std,elastic_net,,,,,nuclear_sched_lag1,,0.039497152615982405,espai transformat per GW
++slope_std,elastic_net,,,,,gas_sched_lag1,,0.035942989306364415,espai transformat per GW
++slope_std,elastic_net,,,,,coal_sched_lag1,,0.9466051158817871,espai transformat per GW
+@@ -106,4 +106,4 @@
+-sign_against,elastic_net,,,,,hydro_sched_lag1,,0,sense unitats
+-sign_against,elastic_net,,,,,nuclear_sched_lag1,,0,sense unitats
+-sign_against,elastic_net,,,,,gas_sched_lag1,,0,sense unitats
+-sign_against,elastic_net,,,,,coal_sched_lag1,,0,sense unitats
++sign_against,elastic_net,,,,,hydro_sched_lag1,,1,sense unitats
++sign_against,elastic_net,,,,,nuclear_sched_lag1,,1,sense unitats
++sign_against,elastic_net,,,,,gas_sched_lag1,,1,sense unitats
++sign_against,elastic_net,,,,,coal_sched_lag1,,1,sense unitats
+@@ -111 +111 @@
+-order_against,elastic_net,,,,,price_lag1,demand_fcst_lag1,0,sense unitats
++order_against,elastic_net,,,,,price_lag1,demand_fcst_lag1,1,sense unitats
+@@ -115,5 +115,5 @@
+-order_against,elastic_net,,,,,price_lag1,wind_fcst_lag1,0,sense unitats
+-order_against,elastic_net,,,,,price_lag1,hydro_sched_lag1,0,sense unitats
+-order_against,elastic_net,,,,,price_lag1,nuclear_sched_lag1,0,sense unitats
+-order_against,elastic_net,,,,,price_lag1,gas_sched_lag1,0,sense unitats
+-order_against,elastic_net,,,,,price_lag1,coal_sched_lag1,0,sense unitats
++order_against,elastic_net,,,,,price_lag1,wind_fcst_lag1,1,sense unitats
++order_against,elastic_net,,,,,price_lag1,hydro_sched_lag1,1,sense unitats
++order_against,elastic_net,,,,,price_lag1,nuclear_sched_lag1,1,sense unitats
++order_against,elastic_net,,,,,price_lag1,gas_sched_lag1,1,sense unitats
++order_against,elastic_net,,,,,price_lag1,coal_sched_lag1,1,sense unitats
+@@ -134,5 +134,5 @@
+-order_against,elastic_net,,,,,wind_fcst_lag1,demand_fcst_lag1,0,sense unitats
+-order_against,elastic_net,,,,,hydro_sched_lag1,demand_fcst_lag1,0,sense unitats
+-order_against,elastic_net,,,,,nuclear_sched_lag1,demand_fcst_lag1,0,sense unitats
+-order_against,elastic_net,,,,,gas_sched_lag1,demand_fcst_lag1,0,sense unitats
+-order_against,elastic_net,,,,,coal_sched_lag1,demand_fcst_lag1,0,sense unitats
++order_against,elastic_net,,,,,wind_fcst_lag1,demand_fcst_lag1,1,sense unitats
++order_against,elastic_net,,,,,hydro_sched_lag1,demand_fcst_lag1,1,sense unitats
++order_against,elastic_net,,,,,nuclear_sched_lag1,demand_fcst_lag1,1,sense unitats
++order_against,elastic_net,,,,,gas_sched_lag1,demand_fcst_lag1,1,sense unitats
++order_against,elastic_net,,,,,coal_sched_lag1,demand_fcst_lag1,1,sense unitats
+@@ -161,2 +161,2 @@
+-order_against,elastic_net,,,,,wind_fcst_lag1,hydro_sched_lag1,1,sense unitats
+-order_against,elastic_net,,,,,wind_fcst_lag1,nuclear_sched_lag1,0,sense unitats
++order_against,elastic_net,,,,,hydro_sched_lag1,wind_fcst_lag1,1,sense unitats
++order_against,elastic_net,,,,,wind_fcst_lag1,nuclear_sched_lag1,1,sense unitats
+@@ -164 +164 @@
+-order_against,elastic_net,,,,,wind_fcst_lag1,coal_sched_lag1,1,sense unitats
++order_against,elastic_net,,,,,coal_sched_lag1,wind_fcst_lag1,1,sense unitats
+@@ -166 +166 @@
+-order_against,elastic_net,,,,,hydro_sched_lag1,nuclear_sched_lag1,0,sense unitats
++order_against,elastic_net,,,,,hydro_sched_lag1,nuclear_sched_lag1,1,sense unitats
+@@ -168 +168 @@
+-order_against,elastic_net,,,,,coal_sched_lag1,hydro_sched_lag1,0,sense unitats
++order_against,elastic_net,,,,,coal_sched_lag1,hydro_sched_lag1,1,sense unitats
+@@ -170,2 +170,2 @@
+-order_against,elastic_net,,,,,gas_sched_lag1,nuclear_sched_lag1,0,sense unitats
+-order_against,elastic_net,,,,,coal_sched_lag1,nuclear_sched_lag1,0,sense unitats
++order_against,elastic_net,,,,,gas_sched_lag1,nuclear_sched_lag1,1,sense unitats
++order_against,elastic_net,,,,,coal_sched_lag1,nuclear_sched_lag1,1,sense unitats
+@@ -173 +173 @@
+-order_against,elastic_net,,,,,coal_sched_lag1,gas_sched_lag1,0,sense unitats
++order_against,elastic_net,,,,,coal_sched_lag1,gas_sched_lag1,1,sense unitats
+@@ -176,10 +176,10 @@
+-selection,elastic_net,,,,,price_lag1_h00,,0.16666666666666666,sense unitats
+-selection,elastic_net,,,,,price_lag1_h01,,0.3020833333333333,sense unitats
+-selection,elastic_net,,,,,price_lag1_h02,,0.052083333333333336,sense unitats
+-selection,elastic_net,,,,,price_lag1_h03,,0.10416666666666667,sense unitats
+-selection,elastic_net,,,,,price_lag1_h04,,0.09375,sense unitats
+-selection,elastic_net,,,,,price_lag1_h05,,0.19791666666666666,sense unitats
+-selection,elastic_net,,,,,price_lag1_h06,,0.25,sense unitats
+-selection,elastic_net,,,,,price_lag1_h07,,0.23958333333333334,sense unitats
+-selection,elastic_net,,,,,price_lag1_h08,,0.010416666666666666,sense unitats
+-selection,elastic_net,,,,,price_lag1_h09,,0.16666666666666666,sense unitats
++selection,elastic_net,,,,,price_lag1_h00,,0.0,sense unitats
++selection,elastic_net,,,,,price_lag1_h01,,0.125,sense unitats
++selection,elastic_net,,,,,price_lag1_h02,,0.0,sense unitats
++selection,elastic_net,,,,,price_lag1_h03,,0.0,sense unitats
++selection,elastic_net,,,,,price_lag1_h04,,0.010416666666666666,sense unitats
++selection,elastic_net,,,,,price_lag1_h05,,0.010416666666666666,sense unitats
++selection,elastic_net,,,,,price_lag1_h06,,0.041666666666666664,sense unitats
++selection,elastic_net,,,,,price_lag1_h07,,0.0,sense unitats
++selection,elastic_net,,,,,price_lag1_h08,,0.0,sense unitats
++selection,elastic_net,,,,,price_lag1_h09,,0.010416666666666666,sense unitats
+@@ -187,20 +187,20 @@
+-selection,elastic_net,,,,,price_lag1_h11,,0.07291666666666667,sense unitats
+-selection,elastic_net,,,,,price_lag1_h12,,0.17708333333333334,sense unitats
+-selection,elastic_net,,,,,price_lag1_h13,,0.23958333333333334,sense unitats
+-selection,elastic_net,,,,,price_lag1_h14,,0.08333333333333333,sense unitats
+-selection,elastic_net,,,,,price_lag1_h15,,0.03125,sense unitats
+-selection,elastic_net,,,,,price_lag1_h16,,0.10416666666666667,sense unitats
+-selection,elastic_net,,,,,price_lag1_h17,,0.041666666666666664,sense unitats
+-selection,elastic_net,,,,,price_lag1_h18,,0.09375,sense unitats
+-selection,elastic_net,,,,,price_lag1_h19,,0.10416666666666667,sense unitats
+-selection,elastic_net,,,,,price_lag1_h20,,0.1875,sense unitats
+-selection,elastic_net,,,,,price_lag1_h21,,0.10416666666666667,sense unitats
+-selection,elastic_net,,,,,price_lag1_h22,,0.041666666666666664,sense unitats
+-selection,elastic_net,,,,,price_lag1_h23,,0.07291666666666667,sense unitats
+-selection,elastic_net,,,,,day_of_week_0,,0.22916666666666666,sense unitats
+-selection,elastic_net,,,,,day_of_week_1,,0.3958333333333333,sense unitats
+-selection,elastic_net,,,,,day_of_week_2,,0.17708333333333334,sense unitats
+-selection,elastic_net,,,,,day_of_week_3,,0.2708333333333333,sense unitats
+-selection,elastic_net,,,,,day_of_week_4,,0.20833333333333334,sense unitats
+-selection,elastic_net,,,,,day_of_week_5,,0.40625,sense unitats
+-selection,elastic_net,,,,,day_of_week_6,,0.3541666666666667,sense unitats
++selection,elastic_net,,,,,price_lag1_h11,,0.03125,sense unitats
++selection,elastic_net,,,,,price_lag1_h12,,0.0,sense unitats
++selection,elastic_net,,,,,price_lag1_h13,,0.020833333333333332,sense unitats
++selection,elastic_net,,,,,price_lag1_h14,,0.0,sense unitats
++selection,elastic_net,,,,,price_lag1_h15,,0.0,sense unitats
++selection,elastic_net,,,,,price_lag1_h16,,0.0,sense unitats
++selection,elastic_net,,,,,price_lag1_h17,,0.0,sense unitats
++selection,elastic_net,,,,,price_lag1_h18,,0.0,sense unitats
++selection,elastic_net,,,,,price_lag1_h19,,0.0,sense unitats
++selection,elastic_net,,,,,price_lag1_h20,,0.0,sense unitats
++selection,elastic_net,,,,,price_lag1_h21,,0.0,sense unitats
++selection,elastic_net,,,,,price_lag1_h22,,0.0,sense unitats
++selection,elastic_net,,,,,price_lag1_h23,,0.0,sense unitats
++selection,elastic_net,,,,,day_of_week_0,,0.0625,sense unitats
++selection,elastic_net,,,,,day_of_week_1,,0.2604166666666667,sense unitats
++selection,elastic_net,,,,,day_of_week_2,,0.07291666666666667,sense unitats
++selection,elastic_net,,,,,day_of_week_3,,0.07291666666666667,sense unitats
++selection,elastic_net,,,,,day_of_week_4,,0.10416666666666667,sense unitats
++selection,elastic_net,,,,,day_of_week_5,,0.21875,sense unitats
++selection,elastic_net,,,,,day_of_week_6,,0.20833333333333334,sense unitats
+@@ -208 +208 @@
+-selection,elastic_net,,,,,demand_fcst_lag1,,0.13541666666666666,sense unitats
++selection,elastic_net,,,,,demand_fcst_lag1,,0.010416666666666666,sense unitats
+@@ -210 +210 @@
+-selection,elastic_net,,,,,solar_fcst_lag1,,0.2708333333333333,sense unitats
++selection,elastic_net,,,,,solar_fcst_lag1,,0.22916666666666666,sense unitats
+@@ -212,8 +212,8 @@
+-selection,elastic_net,,,,,wind_fcst_lag1,,0.3125,sense unitats
+-selection,elastic_net,,,,,hydro_sched_lag1,,0.20833333333333334,sense unitats
+-selection,elastic_net,,,,,nuclear_sched_lag1,,0.22916666666666666,sense unitats
+-selection,elastic_net,,,,,gas_sched_lag1,,0.2708333333333333,sense unitats
+-selection,elastic_net,,,,,coal_sched_lag1,,0.2604166666666667,sense unitats
+-selection,elastic_net,,,,0,price_lag1_h00,,0.25,sense unitats
+-selection,elastic_net,,,,0,price_lag1_h01,,0.25,sense unitats
+-selection,elastic_net,,,,0,price_lag1_h02,,0.25,sense unitats
++selection,elastic_net,,,,,wind_fcst_lag1,,0.11458333333333333,sense unitats
++selection,elastic_net,,,,,hydro_sched_lag1,,0.125,sense unitats
++selection,elastic_net,,,,,nuclear_sched_lag1,,0.11458333333333333,sense unitats
++selection,elastic_net,,,,,gas_sched_lag1,,0.15625,sense unitats
++selection,elastic_net,,,,,coal_sched_lag1,,0.16666666666666666,sense unitats
++selection,elastic_net,,,,0,price_lag1_h00,,0.0,sense unitats
++selection,elastic_net,,,,0,price_lag1_h01,,0.0,sense unitats
++selection,elastic_net,,,,0,price_lag1_h02,,0.0,sense unitats
+@@ -223,2 +223,2 @@
+-selection,elastic_net,,,,0,price_lag1_h06,,0.25,sense unitats
+-selection,elastic_net,,,,0,price_lag1_h07,,0.25,sense unitats
++selection,elastic_net,,,,0,price_lag1_h06,,0.0,sense unitats
++selection,elastic_net,,,,0,price_lag1_h07,,0.0,sense unitats
+@@ -227,2 +227,2 @@
+-selection,elastic_net,,,,0,price_lag1_h10,,0.0,sense unitats
+-selection,elastic_net,,,,0,price_lag1_h11,,0.25,sense unitats
++selection,elastic_net,,,,0,price_lag1_h10,,0.25,sense unitats
++selection,elastic_net,,,,0,price_lag1_h11,,0.0,sense unitats
+@@ -230,4 +230,4 @@
+-selection,elastic_net,,,,0,price_lag1_h13,,0.25,sense unitats
+-selection,elastic_net,,,,0,price_lag1_h14,,0.25,sense unitats
+-selection,elastic_net,,,,0,price_lag1_h15,,0.25,sense unitats
+-selection,elastic_net,,,,0,price_lag1_h16,,0.25,sense unitats
++selection,elastic_net,,,,0,price_lag1_h13,,0.0,sense unitats
++selection,elastic_net,,,,0,price_lag1_h14,,0.0,sense unitats
++selection,elastic_net,,,,0,price_lag1_h15,,0.0,sense unitats
++selection,elastic_net,,,,0,price_lag1_h16,,0.0,sense unitats
+@@ -235,3 +235,3 @@
+-selection,elastic_net,,,,0,price_lag1_h18,,0.25,sense unitats
+-selection,elastic_net,,,,0,price_lag1_h19,,0.25,sense unitats
+-selection,elastic_net,,,,0,price_lag1_h20,,0.25,sense unitats
++selection,elastic_net,,,,0,price_lag1_h18,,0.0,sense unitats
++selection,elastic_net,,,,0,price_lag1_h19,,0.0,sense unitats
++selection,elastic_net,,,,0,price_lag1_h20,,0.0,sense unitats
+@@ -242 +242 @@
+-selection,elastic_net,,,,0,day_of_week_1,,0.5,sense unitats
++selection,elastic_net,,,,0,day_of_week_1,,0.25,sense unitats
+@@ -244,2 +244,2 @@
+-selection,elastic_net,,,,0,day_of_week_3,,0.5,sense unitats
+-selection,elastic_net,,,,0,day_of_week_4,,0.25,sense unitats
++selection,elastic_net,,,,0,day_of_week_3,,0.25,sense unitats
++selection,elastic_net,,,,0,day_of_week_4,,0.0,sense unitats
+@@ -247 +247 @@
+-selection,elastic_net,,,,0,day_of_week_6,,0.5,sense unitats
++selection,elastic_net,,,,0,day_of_week_6,,0.25,sense unitats
+@@ -258,3 +258,3 @@
+-selection,elastic_net,,,,1,price_lag1_h00,,0.25,sense unitats
+-selection,elastic_net,,,,1,price_lag1_h01,,0.25,sense unitats
+-selection,elastic_net,,,,1,price_lag1_h02,,0.25,sense unitats
++selection,elastic_net,,,,1,price_lag1_h00,,0.0,sense unitats
++selection,elastic_net,,,,1,price_lag1_h01,,0.0,sense unitats
++selection,elastic_net,,,,1,price_lag1_h02,,0.0,sense unitats
+@@ -263 +263 @@
+-selection,elastic_net,,,,1,price_lag1_h05,,0.25,sense unitats
++selection,elastic_net,,,,1,price_lag1_h05,,0.0,sense unitats
+@@ -265 +265 @@
+-selection,elastic_net,,,,1,price_lag1_h07,,0.25,sense unitats
++selection,elastic_net,,,,1,price_lag1_h07,,0.0,sense unitats
+@@ -267 +267 @@
+-selection,elastic_net,,,,1,price_lag1_h09,,0.25,sense unitats
++selection,elastic_net,,,,1,price_lag1_h09,,0.0,sense unitats
+@@ -269 +269 @@
+-selection,elastic_net,,,,1,price_lag1_h11,,0.25,sense unitats
++selection,elastic_net,,,,1,price_lag1_h11,,0.0,sense unitats
+@@ -271,2 +271,2 @@
+-selection,elastic_net,,,,1,price_lag1_h13,,0.25,sense unitats
+-selection,elastic_net,,,,1,price_lag1_h14,,0.25,sense unitats
++selection,elastic_net,,,,1,price_lag1_h13,,0.0,sense unitats
++selection,elastic_net,,,,1,price_lag1_h14,,0.0,sense unitats
+@@ -274 +274 @@
+-selection,elastic_net,,,,1,price_lag1_h16,,0.25,sense unitats
++selection,elastic_net,,,,1,price_lag1_h16,,0.0,sense unitats
+@@ -277,2 +277,2 @@
+-selection,elastic_net,,,,1,price_lag1_h19,,0.25,sense unitats
+-selection,elastic_net,,,,1,price_lag1_h20,,0.25,sense unitats
++selection,elastic_net,,,,1,price_lag1_h19,,0.0,sense unitats
++selection,elastic_net,,,,1,price_lag1_h20,,0.0,sense unitats
+@@ -283 +283 @@
+-selection,elastic_net,,,,1,day_of_week_1,,0.5,sense unitats
++selection,elastic_net,,,,1,day_of_week_1,,0.25,sense unitats
+@@ -285,2 +285,2 @@
+-selection,elastic_net,,,,1,day_of_week_3,,0.5,sense unitats
+-selection,elastic_net,,,,1,day_of_week_4,,0.5,sense unitats
++selection,elastic_net,,,,1,day_of_week_3,,0.0,sense unitats
++selection,elastic_net,,,,1,day_of_week_4,,0.25,sense unitats
+@@ -290 +290 @@
+-selection,elastic_net,,,,1,demand_fcst_lag1,,0.5,sense unitats
++selection,elastic_net,,,,1,demand_fcst_lag1,,0.0,sense unitats
+@@ -294 +294 @@
+-selection,elastic_net,,,,1,wind_fcst_lag1,,0.5,sense unitats
++selection,elastic_net,,,,1,wind_fcst_lag1,,0.0,sense unitats
+@@ -297 +297 @@
+-selection,elastic_net,,,,1,gas_sched_lag1,,0.5,sense unitats
++selection,elastic_net,,,,1,gas_sched_lag1,,0.0,sense unitats
+@@ -304,3 +304,3 @@
+-selection,elastic_net,,,,2,price_lag1_h05,,0.25,sense unitats
+-selection,elastic_net,,,,2,price_lag1_h06,,0.25,sense unitats
+-selection,elastic_net,,,,2,price_lag1_h07,,0.5,sense unitats
++selection,elastic_net,,,,2,price_lag1_h05,,0.0,sense unitats
++selection,elastic_net,,,,2,price_lag1_h06,,0.0,sense unitats
++selection,elastic_net,,,,2,price_lag1_h07,,0.0,sense unitats
+@@ -309 +309 @@
+-selection,elastic_net,,,,2,price_lag1_h10,,0.25,sense unitats
++selection,elastic_net,,,,2,price_lag1_h10,,0.0,sense unitats
+@@ -311,2 +311,2 @@
+-selection,elastic_net,,,,2,price_lag1_h12,,0.25,sense unitats
+-selection,elastic_net,,,,2,price_lag1_h13,,0.25,sense unitats
++selection,elastic_net,,,,2,price_lag1_h12,,0.0,sense unitats
++selection,elastic_net,,,,2,price_lag1_h13,,0.0,sense unitats
+@@ -317 +317 @@
+-selection,elastic_net,,,,2,price_lag1_h18,,0.25,sense unitats
++selection,elastic_net,,,,2,price_lag1_h18,,0.0,sense unitats
+@@ -320 +320 @@
+-selection,elastic_net,,,,2,price_lag1_h21,,0.25,sense unitats
++selection,elastic_net,,,,2,price_lag1_h21,,0.0,sense unitats
+@@ -322,7 +322,7 @@
+-selection,elastic_net,,,,2,price_lag1_h23,,0.25,sense unitats
+-selection,elastic_net,,,,2,day_of_week_0,,0.5,sense unitats
+-selection,elastic_net,,,,2,day_of_week_1,,0.5,sense unitats
+-selection,elastic_net,,,,2,day_of_week_2,,0.25,sense unitats
+-selection,elastic_net,,,,2,day_of_week_3,,0.25,sense unitats
+-selection,elastic_net,,,,2,day_of_week_4,,0.25,sense unitats
+-selection,elastic_net,,,,2,day_of_week_5,,0.5,sense unitats
++selection,elastic_net,,,,2,price_lag1_h23,,0.0,sense unitats
++selection,elastic_net,,,,2,day_of_week_0,,0.0,sense unitats
++selection,elastic_net,,,,2,day_of_week_1,,0.25,sense unitats
++selection,elastic_net,,,,2,day_of_week_2,,0.0,sense unitats
++selection,elastic_net,,,,2,day_of_week_3,,0.0,sense unitats
++selection,elastic_net,,,,2,day_of_week_4,,0.0,sense unitats
++selection,elastic_net,,,,2,day_of_week_5,,0.25,sense unitats
+@@ -337 +337 @@
+-selection,elastic_net,,,,2,nuclear_sched_lag1,,0.5,sense unitats
++selection,elastic_net,,,,2,nuclear_sched_lag1,,0.25,sense unitats
+@@ -340,2 +340,2 @@
+-selection,elastic_net,,,,3,price_lag1_h00,,0.25,sense unitats
+-selection,elastic_net,,,,3,price_lag1_h01,,0.5,sense unitats
++selection,elastic_net,,,,3,price_lag1_h00,,0.0,sense unitats
++selection,elastic_net,,,,3,price_lag1_h01,,0.25,sense unitats
+@@ -345,3 +345,3 @@
+-selection,elastic_net,,,,3,price_lag1_h05,,0.25,sense unitats
+-selection,elastic_net,,,,3,price_lag1_h06,,0.25,sense unitats
+-selection,elastic_net,,,,3,price_lag1_h07,,0.5,sense unitats
++selection,elastic_net,,,,3,price_lag1_h05,,0.0,sense unitats
++selection,elastic_net,,,,3,price_lag1_h06,,0.0,sense unitats
++selection,elastic_net,,,,3,price_lag1_h07,,0.0,sense unitats
+@@ -352,2 +352,2 @@
+-selection,elastic_net,,,,3,price_lag1_h12,,0.25,sense unitats
+-selection,elastic_net,,,,3,price_lag1_h13,,0.25,sense unitats
++selection,elastic_net,,,,3,price_lag1_h12,,0.0,sense unitats
++selection,elastic_net,,,,3,price_lag1_h13,,0.0,sense unitats
+@@ -360,2 +360,2 @@
+-selection,elastic_net,,,,3,price_lag1_h20,,0.25,sense unitats
+-selection,elastic_net,,,,3,price_lag1_h21,,0.25,sense unitats
++selection,elastic_net,,,,3,price_lag1_h20,,0.0,sense unitats
++selection,elastic_net,,,,3,price_lag1_h21,,0.0,sense unitats
+@@ -364 +364 @@
+-selection,elastic_net,,,,3,day_of_week_0,,0.25,sense unitats
++selection,elastic_net,,,,3,day_of_week_0,,0.0,sense unitats
+@@ -366,2 +366,2 @@
+-selection,elastic_net,,,,3,day_of_week_2,,0.5,sense unitats
+-selection,elastic_net,,,,3,day_of_week_3,,0.5,sense unitats
++selection,elastic_net,,,,3,day_of_week_2,,0.0,sense unitats
++selection,elastic_net,,,,3,day_of_week_3,,0.0,sense unitats
+@@ -370 +370 @@
+-selection,elastic_net,,,,3,day_of_week_6,,0.5,sense unitats
++selection,elastic_net,,,,3,day_of_week_6,,0.0,sense unitats
+@@ -372 +372 @@
+-selection,elastic_net,,,,3,demand_fcst_lag1,,0.25,sense unitats
++selection,elastic_net,,,,3,demand_fcst_lag1,,0.0,sense unitats
+@@ -377 +377 @@
+-selection,elastic_net,,,,3,hydro_sched_lag1,,0.5,sense unitats
++selection,elastic_net,,,,3,hydro_sched_lag1,,0.25,sense unitats
+@@ -381 +381 @@
+-selection,elastic_net,,,,4,price_lag1_h00,,0.25,sense unitats
++selection,elastic_net,,,,4,price_lag1_h00,,0.0,sense unitats
+@@ -383,2 +383,2 @@
+-selection,elastic_net,,,,4,price_lag1_h02,,0.25,sense unitats
+-selection,elastic_net,,,,4,price_lag1_h03,,0.25,sense unitats
++selection,elastic_net,,,,4,price_lag1_h02,,0.0,sense unitats
++selection,elastic_net,,,,4,price_lag1_h03,,0.0,sense unitats
+@@ -386,3 +386,3 @@
+-selection,elastic_net,,,,4,price_lag1_h05,,0.25,sense unitats
+-selection,elastic_net,,,,4,price_lag1_h06,,0.25,sense unitats
+-selection,elastic_net,,,,4,price_lag1_h07,,0.5,sense unitats
++selection,elastic_net,,,,4,price_lag1_h05,,0.0,sense unitats
++selection,elastic_net,,,,4,price_lag1_h06,,0.0,sense unitats
++selection,elastic_net,,,,4,price_lag1_h07,,0.0,sense unitats
+@@ -390 +390 @@
+-selection,elastic_net,,,,4,price_lag1_h09,,0.25,sense unitats
++selection,elastic_net,,,,4,price_lag1_h09,,0.0,sense unitats
+@@ -393 +393 @@
+-selection,elastic_net,,,,4,price_lag1_h12,,0.25,sense unitats
++selection,elastic_net,,,,4,price_lag1_h12,,0.0,sense unitats
+@@ -401 +401 @@
+-selection,elastic_net,,,,4,price_lag1_h20,,0.25,sense unitats
++selection,elastic_net,,,,4,price_lag1_h20,,0.0,sense unitats
+@@ -405,3 +405,3 @@
+-selection,elastic_net,,,,4,day_of_week_0,,0.5,sense unitats
+-selection,elastic_net,,,,4,day_of_week_1,,0.5,sense unitats
+-selection,elastic_net,,,,4,day_of_week_2,,0.5,sense unitats
++selection,elastic_net,,,,4,day_of_week_0,,0.0,sense unitats
++selection,elastic_net,,,,4,day_of_week_1,,0.25,sense unitats
++selection,elastic_net,,,,4,day_of_week_2,,0.25,sense unitats
+@@ -410,2 +410,2 @@
+-selection,elastic_net,,,,4,day_of_week_5,,0.25,sense unitats
+-selection,elastic_net,,,,4,day_of_week_6,,0.25,sense unitats
++selection,elastic_net,,,,4,day_of_week_5,,0.0,sense unitats
++selection,elastic_net,,,,4,day_of_week_6,,0.0,sense unitats
+@@ -417 +417 @@
+-selection,elastic_net,,,,4,wind_fcst_lag1,,0.25,sense unitats
++selection,elastic_net,,,,4,wind_fcst_lag1,,0.0,sense unitats
+@@ -422,8 +422,8 @@
+-selection,elastic_net,,,,5,price_lag1_h00,,0.25,sense unitats
+-selection,elastic_net,,,,5,price_lag1_h01,,0.5,sense unitats
+-selection,elastic_net,,,,5,price_lag1_h02,,0.25,sense unitats
+-selection,elastic_net,,,,5,price_lag1_h03,,0.25,sense unitats
+-selection,elastic_net,,,,5,price_lag1_h04,,0.25,sense unitats
+-selection,elastic_net,,,,5,price_lag1_h05,,0.25,sense unitats
+-selection,elastic_net,,,,5,price_lag1_h06,,0.25,sense unitats
+-selection,elastic_net,,,,5,price_lag1_h07,,0.25,sense unitats
++selection,elastic_net,,,,5,price_lag1_h00,,0.0,sense unitats
++selection,elastic_net,,,,5,price_lag1_h01,,0.25,sense unitats
++selection,elastic_net,,,,5,price_lag1_h02,,0.0,sense unitats
++selection,elastic_net,,,,5,price_lag1_h03,,0.0,sense unitats
++selection,elastic_net,,,,5,price_lag1_h04,,0.0,sense unitats
++selection,elastic_net,,,,5,price_lag1_h05,,0.0,sense unitats
++selection,elastic_net,,,,5,price_lag1_h06,,0.0,sense unitats
++selection,elastic_net,,,,5,price_lag1_h07,,0.0,sense unitats
+@@ -434,2 +434,2 @@
+-selection,elastic_net,,,,5,price_lag1_h12,,0.25,sense unitats
+-selection,elastic_net,,,,5,price_lag1_h13,,0.25,sense unitats
++selection,elastic_net,,,,5,price_lag1_h12,,0.0,sense unitats
++selection,elastic_net,,,,5,price_lag1_h13,,0.0,sense unitats
+@@ -446 +446 @@
+-selection,elastic_net,,,,5,day_of_week_0,,0.25,sense unitats
++selection,elastic_net,,,,5,day_of_week_0,,0.0,sense unitats
+@@ -451 +451 @@
+-selection,elastic_net,,,,5,day_of_week_5,,0.5,sense unitats
++selection,elastic_net,,,,5,day_of_week_5,,0.0,sense unitats
+@@ -461 +461 @@
+-selection,elastic_net,,,,5,gas_sched_lag1,,0.25,sense unitats
++selection,elastic_net,,,,5,gas_sched_lag1,,0.0,sense unitats
+@@ -463,2 +463,2 @@
+-selection,elastic_net,,,,6,price_lag1_h00,,0.25,sense unitats
+-selection,elastic_net,,,,6,price_lag1_h01,,0.25,sense unitats
++selection,elastic_net,,,,6,price_lag1_h00,,0.0,sense unitats
++selection,elastic_net,,,,6,price_lag1_h01,,0.0,sense unitats
+@@ -467,3 +467,3 @@
+-selection,elastic_net,,,,6,price_lag1_h04,,0.25,sense unitats
+-selection,elastic_net,,,,6,price_lag1_h05,,0.25,sense unitats
+-selection,elastic_net,,,,6,price_lag1_h06,,0.25,sense unitats
++selection,elastic_net,,,,6,price_lag1_h04,,0.0,sense unitats
++selection,elastic_net,,,,6,price_lag1_h05,,0.0,sense unitats
++selection,elastic_net,,,,6,price_lag1_h06,,0.0,sense unitats
+@@ -472 +472 @@
+-selection,elastic_net,,,,6,price_lag1_h09,,0.25,sense unitats
++selection,elastic_net,,,,6,price_lag1_h09,,0.0,sense unitats
+@@ -474,4 +474,4 @@
+-selection,elastic_net,,,,6,price_lag1_h11,,0.25,sense unitats
+-selection,elastic_net,,,,6,price_lag1_h12,,0.25,sense unitats
+-selection,elastic_net,,,,6,price_lag1_h13,,0.25,sense unitats
+-selection,elastic_net,,,,6,price_lag1_h14,,0.25,sense unitats
++selection,elastic_net,,,,6,price_lag1_h11,,0.0,sense unitats
++selection,elastic_net,,,,6,price_lag1_h12,,0.0,sense unitats
++selection,elastic_net,,,,6,price_lag1_h13,,0.0,sense unitats
++selection,elastic_net,,,,6,price_lag1_h14,,0.0,sense unitats
+@@ -481,3 +481,3 @@
+-selection,elastic_net,,,,6,price_lag1_h18,,0.25,sense unitats
+-selection,elastic_net,,,,6,price_lag1_h19,,0.25,sense unitats
+-selection,elastic_net,,,,6,price_lag1_h20,,0.25,sense unitats
++selection,elastic_net,,,,6,price_lag1_h18,,0.0,sense unitats
++selection,elastic_net,,,,6,price_lag1_h19,,0.0,sense unitats
++selection,elastic_net,,,,6,price_lag1_h20,,0.0,sense unitats
+@@ -486,3 +486,3 @@
+-selection,elastic_net,,,,6,price_lag1_h23,,0.25,sense unitats
+-selection,elastic_net,,,,6,day_of_week_0,,0.25,sense unitats
+-selection,elastic_net,,,,6,day_of_week_1,,0.5,sense unitats
++selection,elastic_net,,,,6,price_lag1_h23,,0.0,sense unitats
++selection,elastic_net,,,,6,day_of_week_0,,0.0,sense unitats
++selection,elastic_net,,,,6,day_of_week_1,,0.25,sense unitats
+@@ -490 +490 @@
+-selection,elastic_net,,,,6,day_of_week_3,,0.25,sense unitats
++selection,elastic_net,,,,6,day_of_week_3,,0.0,sense unitats
+@@ -499 +499 @@
+-selection,elastic_net,,,,6,wind_fcst_lag1,,0.5,sense unitats
++selection,elastic_net,,,,6,wind_fcst_lag1,,0.0,sense unitats
+@@ -501 +501 @@
+-selection,elastic_net,,,,6,nuclear_sched_lag1,,0.25,sense unitats
++selection,elastic_net,,,,6,nuclear_sched_lag1,,0.0,sense unitats
+@@ -504,2 +504,2 @@
+-selection,elastic_net,,,,7,price_lag1_h00,,0.25,sense unitats
+-selection,elastic_net,,,,7,price_lag1_h01,,0.25,sense unitats
++selection,elastic_net,,,,7,price_lag1_h00,,0.0,sense unitats
++selection,elastic_net,,,,7,price_lag1_h01,,0.0,sense unitats
+@@ -507,3 +507,3 @@
+-selection,elastic_net,,,,7,price_lag1_h03,,0.25,sense unitats
+-selection,elastic_net,,,,7,price_lag1_h04,,0.25,sense unitats
+-selection,elastic_net,,,,7,price_lag1_h05,,0.25,sense unitats
++selection,elastic_net,,,,7,price_lag1_h03,,0.0,sense unitats
++selection,elastic_net,,,,7,price_lag1_h04,,0.0,sense unitats
++selection,elastic_net,,,,7,price_lag1_h05,,0.0,sense unitats
+@@ -511 +511 @@
+-selection,elastic_net,,,,7,price_lag1_h07,,0.25,sense unitats
++selection,elastic_net,,,,7,price_lag1_h07,,0.0,sense unitats
+@@ -513 +513 @@
+-selection,elastic_net,,,,7,price_lag1_h09,,0.25,sense unitats
++selection,elastic_net,,,,7,price_lag1_h09,,0.0,sense unitats
+@@ -515,3 +515,3 @@
+-selection,elastic_net,,,,7,price_lag1_h11,,0.25,sense unitats
+-selection,elastic_net,,,,7,price_lag1_h12,,0.25,sense unitats
+-selection,elastic_net,,,,7,price_lag1_h13,,0.25,sense unitats
++selection,elastic_net,,,,7,price_lag1_h11,,0.0,sense unitats
++selection,elastic_net,,,,7,price_lag1_h12,,0.0,sense unitats
++selection,elastic_net,,,,7,price_lag1_h13,,0.0,sense unitats
+@@ -521 +521 @@
+-selection,elastic_net,,,,7,price_lag1_h17,,0.25,sense unitats
++selection,elastic_net,,,,7,price_lag1_h17,,0.0,sense unitats
+@@ -523,2 +523,2 @@
+-selection,elastic_net,,,,7,price_lag1_h19,,0.25,sense unitats
+-selection,elastic_net,,,,7,price_lag1_h20,,0.25,sense unitats
++selection,elastic_net,,,,7,price_lag1_h19,,0.0,sense unitats
++selection,elastic_net,,,,7,price_lag1_h20,,0.0,sense unitats
+@@ -527,2 +527,2 @@
+-selection,elastic_net,,,,7,price_lag1_h23,,0.25,sense unitats
+-selection,elastic_net,,,,7,day_of_week_0,,0.25,sense unitats
++selection,elastic_net,,,,7,price_lag1_h23,,0.0,sense unitats
++selection,elastic_net,,,,7,day_of_week_0,,0.0,sense unitats
+@@ -531,2 +531,2 @@
+-selection,elastic_net,,,,7,day_of_week_3,,0.5,sense unitats
+-selection,elastic_net,,,,7,day_of_week_4,,0.5,sense unitats
++selection,elastic_net,,,,7,day_of_week_3,,0.25,sense unitats
++selection,elastic_net,,,,7,day_of_week_4,,0.25,sense unitats
+@@ -534 +534 @@
+-selection,elastic_net,,,,7,day_of_week_6,,0.5,sense unitats
++selection,elastic_net,,,,7,day_of_week_6,,0.25,sense unitats
+@@ -544,9 +544,9 @@
+-selection,elastic_net,,,,7,coal_sched_lag1,,0.5,sense unitats
+-selection,elastic_net,,,,8,price_lag1_h00,,0.25,sense unitats
+-selection,elastic_net,,,,8,price_lag1_h01,,0.25,sense unitats
+-selection,elastic_net,,,,8,price_lag1_h02,,0.25,sense unitats
+-selection,elastic_net,,,,8,price_lag1_h03,,0.25,sense unitats
+-selection,elastic_net,,,,8,price_lag1_h04,,0.25,sense unitats
+-selection,elastic_net,,,,8,price_lag1_h05,,0.25,sense unitats
+-selection,elastic_net,,,,8,price_lag1_h06,,0.25,sense unitats
+-selection,elastic_net,,,,8,price_lag1_h07,,0.25,sense unitats
++selection,elastic_net,,,,7,coal_sched_lag1,,0.25,sense unitats
++selection,elastic_net,,,,8,price_lag1_h00,,0.0,sense unitats
++selection,elastic_net,,,,8,price_lag1_h01,,0.0,sense unitats
++selection,elastic_net,,,,8,price_lag1_h02,,0.0,sense unitats
++selection,elastic_net,,,,8,price_lag1_h03,,0.0,sense unitats
++selection,elastic_net,,,,8,price_lag1_h04,,0.0,sense unitats
++selection,elastic_net,,,,8,price_lag1_h05,,0.0,sense unitats
++selection,elastic_net,,,,8,price_lag1_h06,,0.0,sense unitats
++selection,elastic_net,,,,8,price_lag1_h07,,0.0,sense unitats
+@@ -554 +554 @@
+-selection,elastic_net,,,,8,price_lag1_h09,,0.25,sense unitats
++selection,elastic_net,,,,8,price_lag1_h09,,0.0,sense unitats
+@@ -558 +558 @@
+-selection,elastic_net,,,,8,price_lag1_h13,,0.25,sense unitats
++selection,elastic_net,,,,8,price_lag1_h13,,0.0,sense unitats
+@@ -561 +561 @@
+-selection,elastic_net,,,,8,price_lag1_h16,,0.25,sense unitats
++selection,elastic_net,,,,8,price_lag1_h16,,0.0,sense unitats
+@@ -565 +565 @@
+-selection,elastic_net,,,,8,price_lag1_h20,,0.25,sense unitats
++selection,elastic_net,,,,8,price_lag1_h20,,0.0,sense unitats
+@@ -567 +567 @@
+-selection,elastic_net,,,,8,price_lag1_h22,,0.25,sense unitats
++selection,elastic_net,,,,8,price_lag1_h22,,0.0,sense unitats
+@@ -570,2 +570,2 @@
+-selection,elastic_net,,,,8,day_of_week_1,,0.5,sense unitats
+-selection,elastic_net,,,,8,day_of_week_2,,0.25,sense unitats
++selection,elastic_net,,,,8,day_of_week_1,,0.25,sense unitats
++selection,elastic_net,,,,8,day_of_week_2,,0.0,sense unitats
+@@ -573 +573 @@
+-selection,elastic_net,,,,8,day_of_week_4,,0.5,sense unitats
++selection,elastic_net,,,,8,day_of_week_4,,0.25,sense unitats
+@@ -577 +577 @@
+-selection,elastic_net,,,,8,demand_fcst_lag1,,0.25,sense unitats
++selection,elastic_net,,,,8,demand_fcst_lag1,,0.0,sense unitats
+@@ -579 +579 @@
+-selection,elastic_net,,,,8,solar_fcst_lag1,,0.25,sense unitats
++selection,elastic_net,,,,8,solar_fcst_lag1,,0.0,sense unitats
+@@ -583,2 +583,2 @@
+-selection,elastic_net,,,,8,nuclear_sched_lag1,,0.25,sense unitats
+-selection,elastic_net,,,,8,gas_sched_lag1,,0.5,sense unitats
++selection,elastic_net,,,,8,nuclear_sched_lag1,,0.0,sense unitats
++selection,elastic_net,,,,8,gas_sched_lag1,,0.25,sense unitats
+@@ -587 +587 @@
+-selection,elastic_net,,,,9,price_lag1_h01,,0.25,sense unitats
++selection,elastic_net,,,,9,price_lag1_h01,,0.0,sense unitats
+@@ -591,3 +591,3 @@
+-selection,elastic_net,,,,9,price_lag1_h05,,0.25,sense unitats
+-selection,elastic_net,,,,9,price_lag1_h06,,0.25,sense unitats
+-selection,elastic_net,,,,9,price_lag1_h07,,0.25,sense unitats
++selection,elastic_net,,,,9,price_lag1_h05,,0.0,sense unitats
++selection,elastic_net,,,,9,price_lag1_h06,,0.0,sense unitats
++selection,elastic_net,,,,9,price_lag1_h07,,0.0,sense unitats
+@@ -595 +595 @@
+-selection,elastic_net,,,,9,price_lag1_h09,,0.25,sense unitats
++selection,elastic_net,,,,9,price_lag1_h09,,0.0,sense unitats
+@@ -598,2 +598,2 @@
+-selection,elastic_net,,,,9,price_lag1_h12,,0.25,sense unitats
+-selection,elastic_net,,,,9,price_lag1_h13,,0.25,sense unitats
++selection,elastic_net,,,,9,price_lag1_h12,,0.0,sense unitats
++selection,elastic_net,,,,9,price_lag1_h13,,0.0,sense unitats
+@@ -603 +603 @@
+-selection,elastic_net,,,,9,price_lag1_h17,,0.25,sense unitats
++selection,elastic_net,,,,9,price_lag1_h17,,0.0,sense unitats
+@@ -605,2 +605,2 @@
+-selection,elastic_net,,,,9,price_lag1_h19,,0.5,sense unitats
+-selection,elastic_net,,,,9,price_lag1_h20,,0.25,sense unitats
++selection,elastic_net,,,,9,price_lag1_h19,,0.0,sense unitats
++selection,elastic_net,,,,9,price_lag1_h20,,0.0,sense unitats
+@@ -610,3 +610,3 @@
+-selection,elastic_net,,,,9,day_of_week_0,,0.25,sense unitats
+-selection,elastic_net,,,,9,day_of_week_1,,0.5,sense unitats
+-selection,elastic_net,,,,9,day_of_week_2,,0.25,sense unitats
++selection,elastic_net,,,,9,day_of_week_0,,0.0,sense unitats
++selection,elastic_net,,,,9,day_of_week_1,,0.25,sense unitats
++selection,elastic_net,,,,9,day_of_week_2,,0.0,sense unitats
+@@ -615,2 +615,2 @@
+-selection,elastic_net,,,,9,day_of_week_5,,0.5,sense unitats
+-selection,elastic_net,,,,9,day_of_week_6,,0.5,sense unitats
++selection,elastic_net,,,,9,day_of_week_5,,0.25,sense unitats
++selection,elastic_net,,,,9,day_of_week_6,,0.25,sense unitats
+@@ -620 +620 @@
+-selection,elastic_net,,,,9,solar_fcst_lag1,,0.25,sense unitats
++selection,elastic_net,,,,9,solar_fcst_lag1,,0.0,sense unitats
+@@ -622,3 +622,3 @@
+-selection,elastic_net,,,,9,wind_fcst_lag1,,0.5,sense unitats
+-selection,elastic_net,,,,9,hydro_sched_lag1,,0.5,sense unitats
+-selection,elastic_net,,,,9,nuclear_sched_lag1,,0.25,sense unitats
++selection,elastic_net,,,,9,wind_fcst_lag1,,0.0,sense unitats
++selection,elastic_net,,,,9,hydro_sched_lag1,,0.25,sense unitats
++selection,elastic_net,,,,9,nuclear_sched_lag1,,0.0,sense unitats
+@@ -627 +627 @@
+-selection,elastic_net,,,,10,price_lag1_h00,,0.25,sense unitats
++selection,elastic_net,,,,10,price_lag1_h00,,0.0,sense unitats
+@@ -632,3 +632,3 @@
+-selection,elastic_net,,,,10,price_lag1_h05,,0.25,sense unitats
+-selection,elastic_net,,,,10,price_lag1_h06,,0.25,sense unitats
+-selection,elastic_net,,,,10,price_lag1_h07,,0.25,sense unitats
++selection,elastic_net,,,,10,price_lag1_h05,,0.0,sense unitats
++selection,elastic_net,,,,10,price_lag1_h06,,0.0,sense unitats
++selection,elastic_net,,,,10,price_lag1_h07,,0.0,sense unitats
+@@ -639,3 +639,3 @@
+-selection,elastic_net,,,,10,price_lag1_h12,,0.25,sense unitats
+-selection,elastic_net,,,,10,price_lag1_h13,,0.25,sense unitats
+-selection,elastic_net,,,,10,price_lag1_h14,,0.25,sense unitats
++selection,elastic_net,,,,10,price_lag1_h12,,0.0,sense unitats
++selection,elastic_net,,,,10,price_lag1_h13,,0.0,sense unitats
++selection,elastic_net,,,,10,price_lag1_h14,,0.0,sense unitats
+@@ -643 +643 @@
+-selection,elastic_net,,,,10,price_lag1_h16,,0.25,sense unitats
++selection,elastic_net,,,,10,price_lag1_h16,,0.0,sense unitats
+@@ -647,3 +647,3 @@
+-selection,elastic_net,,,,10,price_lag1_h20,,0.25,sense unitats
+-selection,elastic_net,,,,10,price_lag1_h21,,0.25,sense unitats
+-selection,elastic_net,,,,10,price_lag1_h22,,0.25,sense unitats
++selection,elastic_net,,,,10,price_lag1_h20,,0.0,sense unitats
++selection,elastic_net,,,,10,price_lag1_h21,,0.0,sense unitats
++selection,elastic_net,,,,10,price_lag1_h22,,0.0,sense unitats
+@@ -655,3 +655,3 @@
+-selection,elastic_net,,,,10,day_of_week_4,,0.25,sense unitats
+-selection,elastic_net,,,,10,day_of_week_5,,0.25,sense unitats
+-selection,elastic_net,,,,10,day_of_week_6,,0.5,sense unitats
++selection,elastic_net,,,,10,day_of_week_4,,0.0,sense unitats
++selection,elastic_net,,,,10,day_of_week_5,,0.0,sense unitats
++selection,elastic_net,,,,10,day_of_week_6,,0.25,sense unitats
+@@ -659 +659 @@
+-selection,elastic_net,,,,10,demand_fcst_lag1,,0.25,sense unitats
++selection,elastic_net,,,,10,demand_fcst_lag1,,0.0,sense unitats
+@@ -664 +664 @@
+-selection,elastic_net,,,,10,hydro_sched_lag1,,0.5,sense unitats
++selection,elastic_net,,,,10,hydro_sched_lag1,,0.25,sense unitats
+@@ -666,2 +666,2 @@
+-selection,elastic_net,,,,10,gas_sched_lag1,,0.25,sense unitats
+-selection,elastic_net,,,,10,coal_sched_lag1,,0.5,sense unitats
++selection,elastic_net,,,,10,gas_sched_lag1,,0.0,sense unitats
++selection,elastic_net,,,,10,coal_sched_lag1,,0.25,sense unitats
+@@ -674,2 +674,2 @@
+-selection,elastic_net,,,,11,price_lag1_h06,,0.25,sense unitats
+-selection,elastic_net,,,,11,price_lag1_h07,,0.25,sense unitats
++selection,elastic_net,,,,11,price_lag1_h06,,0.0,sense unitats
++selection,elastic_net,,,,11,price_lag1_h07,,0.0,sense unitats
+@@ -677 +677 @@
+-selection,elastic_net,,,,11,price_lag1_h09,,0.25,sense unitats
++selection,elastic_net,,,,11,price_lag1_h09,,0.0,sense unitats
+@@ -681 +681 @@
+-selection,elastic_net,,,,11,price_lag1_h13,,0.25,sense unitats
++selection,elastic_net,,,,11,price_lag1_h13,,0.0,sense unitats
+@@ -683 +683 @@
+-selection,elastic_net,,,,11,price_lag1_h15,,0.25,sense unitats
++selection,elastic_net,,,,11,price_lag1_h15,,0.0,sense unitats
+@@ -686 +686 @@
+-selection,elastic_net,,,,11,price_lag1_h18,,0.25,sense unitats
++selection,elastic_net,,,,11,price_lag1_h18,,0.0,sense unitats
+@@ -689 +689 @@
+-selection,elastic_net,,,,11,price_lag1_h21,,0.25,sense unitats
++selection,elastic_net,,,,11,price_lag1_h21,,0.0,sense unitats
+@@ -691,2 +691,2 @@
+-selection,elastic_net,,,,11,price_lag1_h23,,0.25,sense unitats
+-selection,elastic_net,,,,11,day_of_week_0,,0.25,sense unitats
++selection,elastic_net,,,,11,price_lag1_h23,,0.0,sense unitats
++selection,elastic_net,,,,11,day_of_week_0,,0.0,sense unitats
+@@ -694,5 +694,5 @@
+-selection,elastic_net,,,,11,day_of_week_2,,0.25,sense unitats
+-selection,elastic_net,,,,11,day_of_week_3,,0.25,sense unitats
+-selection,elastic_net,,,,11,day_of_week_4,,0.0,sense unitats
+-selection,elastic_net,,,,11,day_of_week_5,,0.25,sense unitats
+-selection,elastic_net,,,,11,day_of_week_6,,0.25,sense unitats
++selection,elastic_net,,,,11,day_of_week_2,,0.0,sense unitats
++selection,elastic_net,,,,11,day_of_week_3,,0.0,sense unitats
++selection,elastic_net,,,,11,day_of_week_4,,0.25,sense unitats
++selection,elastic_net,,,,11,day_of_week_5,,0.0,sense unitats
++selection,elastic_net,,,,11,day_of_week_6,,0.0,sense unitats
+@@ -702 +702 @@
+-selection,elastic_net,,,,11,solar_fcst_lag1,,0.75,sense unitats
++selection,elastic_net,,,,11,solar_fcst_lag1,,0.5,sense unitats
+@@ -705 +705 @@
+-selection,elastic_net,,,,11,hydro_sched_lag1,,0.25,sense unitats
++selection,elastic_net,,,,11,hydro_sched_lag1,,0.0,sense unitats
+@@ -709,2 +709,2 @@
+-selection,elastic_net,,,,12,price_lag1_h00,,0.25,sense unitats
+-selection,elastic_net,,,,12,price_lag1_h01,,0.25,sense unitats
++selection,elastic_net,,,,12,price_lag1_h00,,0.0,sense unitats
++selection,elastic_net,,,,12,price_lag1_h01,,0.0,sense unitats
+@@ -714,2 +714,2 @@
+-selection,elastic_net,,,,12,price_lag1_h05,,0.25,sense unitats
+-selection,elastic_net,,,,12,price_lag1_h06,,0.25,sense unitats
++selection,elastic_net,,,,12,price_lag1_h05,,0.0,sense unitats
++selection,elastic_net,,,,12,price_lag1_h06,,0.0,sense unitats
+@@ -718 +718 @@
+-selection,elastic_net,,,,12,price_lag1_h09,,0.25,sense unitats
++selection,elastic_net,,,,12,price_lag1_h09,,0.0,sense unitats
+@@ -721,2 +721,2 @@
+-selection,elastic_net,,,,12,price_lag1_h12,,0.25,sense unitats
+-selection,elastic_net,,,,12,price_lag1_h13,,0.25,sense unitats
++selection,elastic_net,,,,12,price_lag1_h12,,0.0,sense unitats
++selection,elastic_net,,,,12,price_lag1_h13,,0.0,sense unitats
+@@ -727,4 +727,4 @@
+-selection,elastic_net,,,,12,price_lag1_h18,,0.25,sense unitats
+-selection,elastic_net,,,,12,price_lag1_h19,,0.25,sense unitats
+-selection,elastic_net,,,,12,price_lag1_h20,,0.25,sense unitats
+-selection,elastic_net,,,,12,price_lag1_h21,,0.25,sense unitats
++selection,elastic_net,,,,12,price_lag1_h18,,0.0,sense unitats
++selection,elastic_net,,,,12,price_lag1_h19,,0.0,sense unitats
++selection,elastic_net,,,,12,price_lag1_h20,,0.0,sense unitats
++selection,elastic_net,,,,12,price_lag1_h21,,0.0,sense unitats
+@@ -734 +734 @@
+-selection,elastic_net,,,,12,day_of_week_1,,0.5,sense unitats
++selection,elastic_net,,,,12,day_of_week_1,,0.25,sense unitats
+@@ -736,3 +736,3 @@
+-selection,elastic_net,,,,12,day_of_week_3,,0.25,sense unitats
+-selection,elastic_net,,,,12,day_of_week_4,,0.5,sense unitats
+-selection,elastic_net,,,,12,day_of_week_5,,0.5,sense unitats
++selection,elastic_net,,,,12,day_of_week_3,,0.0,sense unitats
++selection,elastic_net,,,,12,day_of_week_4,,0.25,sense unitats
++selection,elastic_net,,,,12,day_of_week_5,,0.25,sense unitats
+@@ -745,2 +745,2 @@
+-selection,elastic_net,,,,12,wind_fcst_lag1,,0.25,sense unitats
+-selection,elastic_net,,,,12,hydro_sched_lag1,,0.25,sense unitats
++selection,elastic_net,,,,12,wind_fcst_lag1,,0.0,sense unitats
++selection,elastic_net,,,,12,hydro_sched_lag1,,0.0,sense unitats
+@@ -748,2 +748,2 @@
+-selection,elastic_net,,,,12,gas_sched_lag1,,0.5,sense unitats
+-selection,elastic_net,,,,12,coal_sched_lag1,,0.25,sense unitats
++selection,elastic_net,,,,12,gas_sched_lag1,,0.25,sense unitats
++selection,elastic_net,,,,12,coal_sched_lag1,,0.0,sense unitats
+@@ -751 +751 @@
+-selection,elastic_net,,,,13,price_lag1_h01,,0.25,sense unitats
++selection,elastic_net,,,,13,price_lag1_h01,,0.0,sense unitats
+@@ -756,2 +756,2 @@
+-selection,elastic_net,,,,13,price_lag1_h06,,0.25,sense unitats
+-selection,elastic_net,,,,13,price_lag1_h07,,0.25,sense unitats
++selection,elastic_net,,,,13,price_lag1_h06,,0.0,sense unitats
++selection,elastic_net,,,,13,price_lag1_h07,,0.0,sense unitats
+@@ -761,3 +761,3 @@
+-selection,elastic_net,,,,13,price_lag1_h11,,0.0,sense unitats
+-selection,elastic_net,,,,13,price_lag1_h12,,0.25,sense unitats
+-selection,elastic_net,,,,13,price_lag1_h13,,0.25,sense unitats
++selection,elastic_net,,,,13,price_lag1_h11,,0.25,sense unitats
++selection,elastic_net,,,,13,price_lag1_h12,,0.0,sense unitats
++selection,elastic_net,,,,13,price_lag1_h13,,0.0,sense unitats
+@@ -768 +768 @@
+-selection,elastic_net,,,,13,price_lag1_h18,,0.25,sense unitats
++selection,elastic_net,,,,13,price_lag1_h18,,0.0,sense unitats
+@@ -770,2 +770,2 @@
+-selection,elastic_net,,,,13,price_lag1_h20,,0.25,sense unitats
+-selection,elastic_net,,,,13,price_lag1_h21,,0.25,sense unitats
++selection,elastic_net,,,,13,price_lag1_h20,,0.0,sense unitats
++selection,elastic_net,,,,13,price_lag1_h21,,0.0,sense unitats
+@@ -775,3 +775,3 @@
+-selection,elastic_net,,,,13,day_of_week_1,,0.5,sense unitats
+-selection,elastic_net,,,,13,day_of_week_2,,0.25,sense unitats
+-selection,elastic_net,,,,13,day_of_week_3,,0.25,sense unitats
++selection,elastic_net,,,,13,day_of_week_1,,0.25,sense unitats
++selection,elastic_net,,,,13,day_of_week_2,,0.0,sense unitats
++selection,elastic_net,,,,13,day_of_week_3,,0.0,sense unitats
+@@ -779,2 +779,2 @@
+-selection,elastic_net,,,,13,day_of_week_5,,0.5,sense unitats
+-selection,elastic_net,,,,13,day_of_week_6,,0.5,sense unitats
++selection,elastic_net,,,,13,day_of_week_5,,0.25,sense unitats
++selection,elastic_net,,,,13,day_of_week_6,,0.25,sense unitats
+@@ -782 +782 @@
+-selection,elastic_net,,,,13,demand_fcst_lag1,,0.25,sense unitats
++selection,elastic_net,,,,13,demand_fcst_lag1,,0.0,sense unitats
+@@ -786 +786 @@
+-selection,elastic_net,,,,13,wind_fcst_lag1,,0.25,sense unitats
++selection,elastic_net,,,,13,wind_fcst_lag1,,0.0,sense unitats
+@@ -788 +788 @@
+-selection,elastic_net,,,,13,nuclear_sched_lag1,,0.25,sense unitats
++selection,elastic_net,,,,13,nuclear_sched_lag1,,0.0,sense unitats
+@@ -790 +790 @@
+-selection,elastic_net,,,,13,coal_sched_lag1,,0.25,sense unitats
++selection,elastic_net,,,,13,coal_sched_lag1,,0.0,sense unitats
+@@ -792 +792 @@
+-selection,elastic_net,,,,14,price_lag1_h01,,0.25,sense unitats
++selection,elastic_net,,,,14,price_lag1_h01,,0.0,sense unitats
+@@ -795 +795 @@
+-selection,elastic_net,,,,14,price_lag1_h04,,0.25,sense unitats
++selection,elastic_net,,,,14,price_lag1_h04,,0.0,sense unitats
+@@ -797,2 +797,2 @@
+-selection,elastic_net,,,,14,price_lag1_h06,,0.25,sense unitats
+-selection,elastic_net,,,,14,price_lag1_h07,,0.25,sense unitats
++selection,elastic_net,,,,14,price_lag1_h06,,0.0,sense unitats
++selection,elastic_net,,,,14,price_lag1_h07,,0.0,sense unitats
+@@ -800 +800 @@
+-selection,elastic_net,,,,14,price_lag1_h09,,0.25,sense unitats
++selection,elastic_net,,,,14,price_lag1_h09,,0.0,sense unitats
+@@ -803 +803 @@
+-selection,elastic_net,,,,14,price_lag1_h12,,0.25,sense unitats
++selection,elastic_net,,,,14,price_lag1_h12,,0.0,sense unitats
+@@ -809 +809 @@
+-selection,elastic_net,,,,14,price_lag1_h18,,0.25,sense unitats
++selection,elastic_net,,,,14,price_lag1_h18,,0.0,sense unitats
+@@ -814 +814 @@
+-selection,elastic_net,,,,14,price_lag1_h23,,0.25,sense unitats
++selection,elastic_net,,,,14,price_lag1_h23,,0.0,sense unitats
+@@ -818,2 +818,2 @@
+-selection,elastic_net,,,,14,day_of_week_3,,0.5,sense unitats
+-selection,elastic_net,,,,14,day_of_week_4,,0.5,sense unitats
++selection,elastic_net,,,,14,day_of_week_3,,0.0,sense unitats
++selection,elastic_net,,,,14,day_of_week_4,,0.25,sense unitats
+@@ -821 +821 @@
+-selection,elastic_net,,,,14,day_of_week_6,,0.5,sense unitats
++selection,elastic_net,,,,14,day_of_week_6,,0.25,sense unitats
+@@ -825 +825 @@
+-selection,elastic_net,,,,14,solar_fcst_lag1,,0.5,sense unitats
++selection,elastic_net,,,,14,solar_fcst_lag1,,0.75,sense unitats
+@@ -827 +827 @@
+-selection,elastic_net,,,,14,wind_fcst_lag1,,0.5,sense unitats
++selection,elastic_net,,,,14,wind_fcst_lag1,,0.0,sense unitats
+@@ -830,2 +830,2 @@
+-selection,elastic_net,,,,14,gas_sched_lag1,,0.5,sense unitats
+-selection,elastic_net,,,,14,coal_sched_lag1,,0.5,sense unitats
++selection,elastic_net,,,,14,gas_sched_lag1,,0.25,sense unitats
++selection,elastic_net,,,,14,coal_sched_lag1,,0.25,sense unitats
+@@ -833 +833 @@
+-selection,elastic_net,,,,15,price_lag1_h01,,0.25,sense unitats
++selection,elastic_net,,,,15,price_lag1_h01,,0.0,sense unitats
+@@ -835 +835 @@
+-selection,elastic_net,,,,15,price_lag1_h03,,0.25,sense unitats
++selection,elastic_net,,,,15,price_lag1_h03,,0.0,sense unitats
+@@ -838,2 +838,2 @@
+-selection,elastic_net,,,,15,price_lag1_h06,,0.25,sense unitats
+-selection,elastic_net,,,,15,price_lag1_h07,,0.25,sense unitats
++selection,elastic_net,,,,15,price_lag1_h06,,0.0,sense unitats
++selection,elastic_net,,,,15,price_lag1_h07,,0.0,sense unitats
+@@ -845 +845 @@
+-selection,elastic_net,,,,15,price_lag1_h13,,0.25,sense unitats
++selection,elastic_net,,,,15,price_lag1_h13,,0.0,sense unitats
+@@ -852 +852 @@
+-selection,elastic_net,,,,15,price_lag1_h20,,0.25,sense unitats
++selection,elastic_net,,,,15,price_lag1_h20,,0.0,sense unitats
+@@ -854 +854 @@
+-selection,elastic_net,,,,15,price_lag1_h22,,0.25,sense unitats
++selection,elastic_net,,,,15,price_lag1_h22,,0.0,sense unitats
+@@ -859,3 +859,3 @@
+-selection,elastic_net,,,,15,day_of_week_3,,0.25,sense unitats
+-selection,elastic_net,,,,15,day_of_week_4,,0.5,sense unitats
+-selection,elastic_net,,,,15,day_of_week_5,,0.5,sense unitats
++selection,elastic_net,,,,15,day_of_week_3,,0.0,sense unitats
++selection,elastic_net,,,,15,day_of_week_4,,0.25,sense unitats
++selection,elastic_net,,,,15,day_of_week_5,,0.25,sense unitats
+@@ -864 +864 @@
+-selection,elastic_net,,,,15,demand_fcst_lag1,,0.25,sense unitats
++selection,elastic_net,,,,15,demand_fcst_lag1,,0.0,sense unitats
+@@ -866 +866 @@
+-selection,elastic_net,,,,15,solar_fcst_lag1,,0.5,sense unitats
++selection,elastic_net,,,,15,solar_fcst_lag1,,0.75,sense unitats
+@@ -868,2 +868,2 @@
+-selection,elastic_net,,,,15,wind_fcst_lag1,,0.5,sense unitats
+-selection,elastic_net,,,,15,hydro_sched_lag1,,0.25,sense unitats
++selection,elastic_net,,,,15,wind_fcst_lag1,,0.0,sense unitats
++selection,elastic_net,,,,15,hydro_sched_lag1,,0.0,sense unitats
+@@ -871,4 +871,4 @@
+-selection,elastic_net,,,,15,gas_sched_lag1,,0.5,sense unitats
+-selection,elastic_net,,,,15,coal_sched_lag1,,0.5,sense unitats
+-selection,elastic_net,,,,16,price_lag1_h00,,0.25,sense unitats
+-selection,elastic_net,,,,16,price_lag1_h01,,0.5,sense unitats
++selection,elastic_net,,,,15,gas_sched_lag1,,0.25,sense unitats
++selection,elastic_net,,,,15,coal_sched_lag1,,0.25,sense unitats
++selection,elastic_net,,,,16,price_lag1_h00,,0.0,sense unitats
++selection,elastic_net,,,,16,price_lag1_h01,,0.25,sense unitats
+@@ -879,2 +879,2 @@
+-selection,elastic_net,,,,16,price_lag1_h06,,0.25,sense unitats
+-selection,elastic_net,,,,16,price_lag1_h07,,0.25,sense unitats
++selection,elastic_net,,,,16,price_lag1_h06,,0.0,sense unitats
++selection,elastic_net,,,,16,price_lag1_h07,,0.0,sense unitats
+@@ -885,2 +885,2 @@
+-selection,elastic_net,,,,16,price_lag1_h12,,0.25,sense unitats
+-selection,elastic_net,,,,16,price_lag1_h13,,0.25,sense unitats
++selection,elastic_net,,,,16,price_lag1_h12,,0.0,sense unitats
++selection,elastic_net,,,,16,price_lag1_h13,,0.0,sense unitats
+@@ -889 +889 @@
+-selection,elastic_net,,,,16,price_lag1_h16,,0.25,sense unitats
++selection,elastic_net,,,,16,price_lag1_h16,,0.0,sense unitats
+@@ -894 +894 @@
+-selection,elastic_net,,,,16,price_lag1_h21,,0.25,sense unitats
++selection,elastic_net,,,,16,price_lag1_h21,,0.0,sense unitats
+@@ -898 +898 @@
+-selection,elastic_net,,,,16,day_of_week_1,,0.5,sense unitats
++selection,elastic_net,,,,16,day_of_week_1,,0.25,sense unitats
+@@ -901,3 +901,3 @@
+-selection,elastic_net,,,,16,day_of_week_4,,0.0,sense unitats
+-selection,elastic_net,,,,16,day_of_week_5,,0.25,sense unitats
+-selection,elastic_net,,,,16,day_of_week_6,,0.25,sense unitats
++selection,elastic_net,,,,16,day_of_week_4,,0.25,sense unitats
++selection,elastic_net,,,,16,day_of_week_5,,0.0,sense unitats
++selection,elastic_net,,,,16,day_of_week_6,,0.0,sense unitats
+@@ -905 +905 @@
+-selection,elastic_net,,,,16,demand_fcst_lag1,,0.25,sense unitats
++selection,elastic_net,,,,16,demand_fcst_lag1,,0.0,sense unitats
+@@ -909 +909 @@
+-selection,elastic_net,,,,16,wind_fcst_lag1,,0.25,sense unitats
++selection,elastic_net,,,,16,wind_fcst_lag1,,0.0,sense unitats
+@@ -911 +911 @@
+-selection,elastic_net,,,,16,nuclear_sched_lag1,,0.25,sense unitats
++selection,elastic_net,,,,16,nuclear_sched_lag1,,0.0,sense unitats
+@@ -917 +917 @@
+-selection,elastic_net,,,,17,price_lag1_h03,,0.25,sense unitats
++selection,elastic_net,,,,17,price_lag1_h03,,0.0,sense unitats
+@@ -919,3 +919,3 @@
+-selection,elastic_net,,,,17,price_lag1_h05,,0.25,sense unitats
+-selection,elastic_net,,,,17,price_lag1_h06,,0.25,sense unitats
+-selection,elastic_net,,,,17,price_lag1_h07,,0.25,sense unitats
++selection,elastic_net,,,,17,price_lag1_h05,,0.0,sense unitats
++selection,elastic_net,,,,17,price_lag1_h06,,0.0,sense unitats
++selection,elastic_net,,,,17,price_lag1_h07,,0.0,sense unitats
+@@ -923 +923 @@
+-selection,elastic_net,,,,17,price_lag1_h09,,0.25,sense unitats
++selection,elastic_net,,,,17,price_lag1_h09,,0.0,sense unitats
+@@ -927,4 +927,4 @@
+-selection,elastic_net,,,,17,price_lag1_h13,,0.25,sense unitats
+-selection,elastic_net,,,,17,price_lag1_h14,,0.25,sense unitats
+-selection,elastic_net,,,,17,price_lag1_h15,,0.25,sense unitats
+-selection,elastic_net,,,,17,price_lag1_h16,,0.25,sense unitats
++selection,elastic_net,,,,17,price_lag1_h13,,0.0,sense unitats
++selection,elastic_net,,,,17,price_lag1_h14,,0.0,sense unitats
++selection,elastic_net,,,,17,price_lag1_h15,,0.0,sense unitats
++selection,elastic_net,,,,17,price_lag1_h16,,0.0,sense unitats
+@@ -934,2 +934,2 @@
+-selection,elastic_net,,,,17,price_lag1_h20,,0.25,sense unitats
+-selection,elastic_net,,,,17,price_lag1_h21,,0.25,sense unitats
++selection,elastic_net,,,,17,price_lag1_h20,,0.0,sense unitats
++selection,elastic_net,,,,17,price_lag1_h21,,0.0,sense unitats
+@@ -938 +938 @@
+-selection,elastic_net,,,,17,day_of_week_0,,0.25,sense unitats
++selection,elastic_net,,,,17,day_of_week_0,,0.0,sense unitats
+@@ -940 +940 @@
+-selection,elastic_net,,,,17,day_of_week_2,,0.25,sense unitats
++selection,elastic_net,,,,17,day_of_week_2,,0.0,sense unitats
+@@ -942,2 +942,2 @@
+-selection,elastic_net,,,,17,day_of_week_4,,0.25,sense unitats
+-selection,elastic_net,,,,17,day_of_week_5,,0.25,sense unitats
++selection,elastic_net,,,,17,day_of_week_4,,0.0,sense unitats
++selection,elastic_net,,,,17,day_of_week_5,,0.0,sense unitats
+@@ -946 +946 @@
+-selection,elastic_net,,,,17,demand_fcst_lag1,,0.25,sense unitats
++selection,elastic_net,,,,17,demand_fcst_lag1,,0.0,sense unitats
+@@ -950,4 +950,4 @@
+-selection,elastic_net,,,,17,wind_fcst_lag1,,0.25,sense unitats
+-selection,elastic_net,,,,17,hydro_sched_lag1,,0.25,sense unitats
+-selection,elastic_net,,,,17,nuclear_sched_lag1,,0.5,sense unitats
+-selection,elastic_net,,,,17,gas_sched_lag1,,0.25,sense unitats
++selection,elastic_net,,,,17,wind_fcst_lag1,,0.0,sense unitats
++selection,elastic_net,,,,17,hydro_sched_lag1,,0.0,sense unitats
++selection,elastic_net,,,,17,nuclear_sched_lag1,,0.0,sense unitats
++selection,elastic_net,,,,17,gas_sched_lag1,,0.0,sense unitats
+@@ -956 +956 @@
+-selection,elastic_net,,,,18,price_lag1_h01,,0.5,sense unitats
++selection,elastic_net,,,,18,price_lag1_h01,,0.25,sense unitats
+@@ -958 +958 @@
+-selection,elastic_net,,,,18,price_lag1_h03,,0.25,sense unitats
++selection,elastic_net,,,,18,price_lag1_h03,,0.0,sense unitats
+@@ -960,3 +960,3 @@
+-selection,elastic_net,,,,18,price_lag1_h05,,0.25,sense unitats
+-selection,elastic_net,,,,18,price_lag1_h06,,0.25,sense unitats
+-selection,elastic_net,,,,18,price_lag1_h07,,0.25,sense unitats
++selection,elastic_net,,,,18,price_lag1_h05,,0.0,sense unitats
++selection,elastic_net,,,,18,price_lag1_h06,,0.0,sense unitats
++selection,elastic_net,,,,18,price_lag1_h07,,0.0,sense unitats
+@@ -967,2 +967,2 @@
+-selection,elastic_net,,,,18,price_lag1_h12,,0.25,sense unitats
+-selection,elastic_net,,,,18,price_lag1_h13,,0.25,sense unitats
++selection,elastic_net,,,,18,price_lag1_h12,,0.0,sense unitats
++selection,elastic_net,,,,18,price_lag1_h13,,0.0,sense unitats
+@@ -971 +971 @@
+-selection,elastic_net,,,,18,price_lag1_h16,,0.25,sense unitats
++selection,elastic_net,,,,18,price_lag1_h16,,0.0,sense unitats
+@@ -974,3 +974,3 @@
+-selection,elastic_net,,,,18,price_lag1_h19,,0.25,sense unitats
+-selection,elastic_net,,,,18,price_lag1_h20,,0.25,sense unitats
+-selection,elastic_net,,,,18,price_lag1_h21,,0.25,sense unitats
++selection,elastic_net,,,,18,price_lag1_h19,,0.0,sense unitats
++selection,elastic_net,,,,18,price_lag1_h20,,0.0,sense unitats
++selection,elastic_net,,,,18,price_lag1_h21,,0.0,sense unitats
+@@ -979,3 +979,3 @@
+-selection,elastic_net,,,,18,day_of_week_0,,0.5,sense unitats
+-selection,elastic_net,,,,18,day_of_week_1,,0.5,sense unitats
+-selection,elastic_net,,,,18,day_of_week_2,,0.25,sense unitats
++selection,elastic_net,,,,18,day_of_week_0,,0.0,sense unitats
++selection,elastic_net,,,,18,day_of_week_1,,0.25,sense unitats
++selection,elastic_net,,,,18,day_of_week_2,,0.0,sense unitats
+@@ -984 +984 @@
+-selection,elastic_net,,,,18,day_of_week_5,,0.5,sense unitats
++selection,elastic_net,,,,18,day_of_week_5,,0.0,sense unitats
+@@ -989 +989 @@
+-selection,elastic_net,,,,18,solar_fcst_lag1,,0.5,sense unitats
++selection,elastic_net,,,,18,solar_fcst_lag1,,0.0,sense unitats
+@@ -996 +996 @@
+-selection,elastic_net,,,,19,price_lag1_h00,,0.25,sense unitats
++selection,elastic_net,,,,19,price_lag1_h00,,0.0,sense unitats
+@@ -999 +999 @@
+-selection,elastic_net,,,,19,price_lag1_h03,,0.25,sense unitats
++selection,elastic_net,,,,19,price_lag1_h03,,0.0,sense unitats
+@@ -1001,2 +1001,2 @@
+-selection,elastic_net,,,,19,price_lag1_h05,,0.25,sense unitats
+-selection,elastic_net,,,,19,price_lag1_h06,,0.25,sense unitats
++selection,elastic_net,,,,19,price_lag1_h05,,0.0,sense unitats
++selection,elastic_net,,,,19,price_lag1_h06,,0.0,sense unitats
+@@ -1004,2 +1004,2 @@
+-selection,elastic_net,,,,19,price_lag1_h08,,0.25,sense unitats
+-selection,elastic_net,,,,19,price_lag1_h09,,0.25,sense unitats
++selection,elastic_net,,,,19,price_lag1_h08,,0.0,sense unitats
++selection,elastic_net,,,,19,price_lag1_h09,,0.0,sense unitats
+@@ -1008,3 +1008,3 @@
+-selection,elastic_net,,,,19,price_lag1_h12,,0.25,sense unitats
+-selection,elastic_net,,,,19,price_lag1_h13,,0.25,sense unitats
+-selection,elastic_net,,,,19,price_lag1_h14,,0.25,sense unitats
++selection,elastic_net,,,,19,price_lag1_h12,,0.0,sense unitats
++selection,elastic_net,,,,19,price_lag1_h13,,0.0,sense unitats
++selection,elastic_net,,,,19,price_lag1_h14,,0.0,sense unitats
+@@ -1012 +1012 @@
+-selection,elastic_net,,,,19,price_lag1_h16,,0.25,sense unitats
++selection,elastic_net,,,,19,price_lag1_h16,,0.0,sense unitats
+@@ -1016,3 +1016,3 @@
+-selection,elastic_net,,,,19,price_lag1_h20,,0.25,sense unitats
+-selection,elastic_net,,,,19,price_lag1_h21,,0.25,sense unitats
+-selection,elastic_net,,,,19,price_lag1_h22,,0.25,sense unitats
++selection,elastic_net,,,,19,price_lag1_h20,,0.0,sense unitats
++selection,elastic_net,,,,19,price_lag1_h21,,0.0,sense unitats
++selection,elastic_net,,,,19,price_lag1_h22,,0.0,sense unitats
+@@ -1020 +1020 @@
+-selection,elastic_net,,,,19,day_of_week_0,,0.25,sense unitats
++selection,elastic_net,,,,19,day_of_week_0,,0.0,sense unitats
+@@ -1022,2 +1022,2 @@
+-selection,elastic_net,,,,19,day_of_week_2,,0.25,sense unitats
+-selection,elastic_net,,,,19,day_of_week_3,,0.25,sense unitats
++selection,elastic_net,,,,19,day_of_week_2,,0.0,sense unitats
++selection,elastic_net,,,,19,day_of_week_3,,0.0,sense unitats
+@@ -1025,2 +1025,2 @@
+-selection,elastic_net,,,,19,day_of_week_5,,0.25,sense unitats
+-selection,elastic_net,,,,19,day_of_week_6,,0.5,sense unitats
++selection,elastic_net,,,,19,day_of_week_5,,0.0,sense unitats
++selection,elastic_net,,,,19,day_of_week_6,,0.25,sense unitats
+@@ -1028 +1028 @@
+-selection,elastic_net,,,,19,demand_fcst_lag1,,0.25,sense unitats
++selection,elastic_net,,,,19,demand_fcst_lag1,,0.0,sense unitats
+@@ -1030 +1030 @@
+-selection,elastic_net,,,,19,solar_fcst_lag1,,0.25,sense unitats
++selection,elastic_net,,,,19,solar_fcst_lag1,,0.0,sense unitats
+@@ -1033,2 +1033,2 @@
+-selection,elastic_net,,,,19,hydro_sched_lag1,,0.25,sense unitats
+-selection,elastic_net,,,,19,nuclear_sched_lag1,,0.25,sense unitats
++selection,elastic_net,,,,19,hydro_sched_lag1,,0.0,sense unitats
++selection,elastic_net,,,,19,nuclear_sched_lag1,,0.0,sense unitats
+@@ -1036,3 +1036,3 @@
+-selection,elastic_net,,,,19,coal_sched_lag1,,0.5,sense unitats
+-selection,elastic_net,,,,20,price_lag1_h00,,0.25,sense unitats
+-selection,elastic_net,,,,20,price_lag1_h01,,0.25,sense unitats
++selection,elastic_net,,,,19,coal_sched_lag1,,0.25,sense unitats
++selection,elastic_net,,,,20,price_lag1_h00,,0.0,sense unitats
++selection,elastic_net,,,,20,price_lag1_h01,,0.0,sense unitats
+@@ -1040,3 +1040,3 @@
+-selection,elastic_net,,,,20,price_lag1_h03,,0.25,sense unitats
+-selection,elastic_net,,,,20,price_lag1_h04,,0.25,sense unitats
+-selection,elastic_net,,,,20,price_lag1_h05,,0.25,sense unitats
++selection,elastic_net,,,,20,price_lag1_h03,,0.0,sense unitats
++selection,elastic_net,,,,20,price_lag1_h04,,0.0,sense unitats
++selection,elastic_net,,,,20,price_lag1_h05,,0.0,sense unitats
+@@ -1044 +1044 @@
+-selection,elastic_net,,,,20,price_lag1_h07,,0.25,sense unitats
++selection,elastic_net,,,,20,price_lag1_h07,,0.0,sense unitats
+@@ -1046 +1046 @@
+-selection,elastic_net,,,,20,price_lag1_h09,,0.25,sense unitats
++selection,elastic_net,,,,20,price_lag1_h09,,0.0,sense unitats
+@@ -1050,2 +1050,2 @@
+-selection,elastic_net,,,,20,price_lag1_h13,,0.25,sense unitats
+-selection,elastic_net,,,,20,price_lag1_h14,,0.25,sense unitats
++selection,elastic_net,,,,20,price_lag1_h13,,0.0,sense unitats
++selection,elastic_net,,,,20,price_lag1_h14,,0.0,sense unitats
+@@ -1053 +1053 @@
+-selection,elastic_net,,,,20,price_lag1_h16,,0.25,sense unitats
++selection,elastic_net,,,,20,price_lag1_h16,,0.0,sense unitats
+@@ -1055,3 +1055,3 @@
+-selection,elastic_net,,,,20,price_lag1_h18,,0.25,sense unitats
+-selection,elastic_net,,,,20,price_lag1_h19,,0.25,sense unitats
+-selection,elastic_net,,,,20,price_lag1_h20,,0.25,sense unitats
++selection,elastic_net,,,,20,price_lag1_h18,,0.0,sense unitats
++selection,elastic_net,,,,20,price_lag1_h19,,0.0,sense unitats
++selection,elastic_net,,,,20,price_lag1_h20,,0.0,sense unitats
+@@ -1060,3 +1060,3 @@
+-selection,elastic_net,,,,20,price_lag1_h23,,0.25,sense unitats
+-selection,elastic_net,,,,20,day_of_week_0,,0.25,sense unitats
+-selection,elastic_net,,,,20,day_of_week_1,,0.5,sense unitats
++selection,elastic_net,,,,20,price_lag1_h23,,0.0,sense unitats
++selection,elastic_net,,,,20,day_of_week_0,,0.0,sense unitats
++selection,elastic_net,,,,20,day_of_week_1,,0.25,sense unitats
+@@ -1064 +1064 @@
+-selection,elastic_net,,,,20,day_of_week_3,,0.25,sense unitats
++selection,elastic_net,,,,20,day_of_week_3,,0.0,sense unitats
+@@ -1066 +1066 @@
+-selection,elastic_net,,,,20,day_of_week_5,,0.5,sense unitats
++selection,elastic_net,,,,20,day_of_week_5,,0.25,sense unitats
+@@ -1073 +1073 @@
+-selection,elastic_net,,,,20,wind_fcst_lag1,,0.5,sense unitats
++selection,elastic_net,,,,20,wind_fcst_lag1,,0.0,sense unitats
+@@ -1075 +1075 @@
+-selection,elastic_net,,,,20,nuclear_sched_lag1,,0.25,sense unitats
++selection,elastic_net,,,,20,nuclear_sched_lag1,,0.0,sense unitats
+@@ -1077,3 +1077,3 @@
+-selection,elastic_net,,,,20,coal_sched_lag1,,0.5,sense unitats
+-selection,elastic_net,,,,21,price_lag1_h00,,0.25,sense unitats
+-selection,elastic_net,,,,21,price_lag1_h01,,0.25,sense unitats
++selection,elastic_net,,,,20,coal_sched_lag1,,0.25,sense unitats
++selection,elastic_net,,,,21,price_lag1_h00,,0.0,sense unitats
++selection,elastic_net,,,,21,price_lag1_h01,,0.0,sense unitats
+@@ -1082,2 +1082,2 @@
+-selection,elastic_net,,,,21,price_lag1_h04,,0.25,sense unitats
+-selection,elastic_net,,,,21,price_lag1_h05,,0.25,sense unitats
++selection,elastic_net,,,,21,price_lag1_h04,,0.0,sense unitats
++selection,elastic_net,,,,21,price_lag1_h05,,0.0,sense unitats
+@@ -1085 +1085 @@
+-selection,elastic_net,,,,21,price_lag1_h07,,0.25,sense unitats
++selection,elastic_net,,,,21,price_lag1_h07,,0.0,sense unitats
+@@ -1087 +1087 @@
+-selection,elastic_net,,,,21,price_lag1_h09,,0.25,sense unitats
++selection,elastic_net,,,,21,price_lag1_h09,,0.0,sense unitats
+@@ -1089,3 +1089,3 @@
+-selection,elastic_net,,,,21,price_lag1_h11,,0.25,sense unitats
+-selection,elastic_net,,,,21,price_lag1_h12,,0.25,sense unitats
+-selection,elastic_net,,,,21,price_lag1_h13,,0.25,sense unitats
++selection,elastic_net,,,,21,price_lag1_h11,,0.0,sense unitats
++selection,elastic_net,,,,21,price_lag1_h12,,0.0,sense unitats
++selection,elastic_net,,,,21,price_lag1_h13,,0.0,sense unitats
+@@ -1094,2 +1094,2 @@
+-selection,elastic_net,,,,21,price_lag1_h16,,0.25,sense unitats
+-selection,elastic_net,,,,21,price_lag1_h17,,0.25,sense unitats
++selection,elastic_net,,,,21,price_lag1_h16,,0.0,sense unitats
++selection,elastic_net,,,,21,price_lag1_h17,,0.0,sense unitats
+@@ -1097,2 +1097,2 @@
+-selection,elastic_net,,,,21,price_lag1_h19,,0.25,sense unitats
+-selection,elastic_net,,,,21,price_lag1_h20,,0.25,sense unitats
++selection,elastic_net,,,,21,price_lag1_h19,,0.0,sense unitats
++selection,elastic_net,,,,21,price_lag1_h20,,0.0,sense unitats
+@@ -1101,5 +1101,5 @@
+-selection,elastic_net,,,,21,price_lag1_h23,,0.25,sense unitats
+-selection,elastic_net,,,,21,day_of_week_0,,0.0,sense unitats
+-selection,elastic_net,,,,21,day_of_week_1,,0.5,sense unitats
+-selection,elastic_net,,,,21,day_of_week_2,,0.0,sense unitats
+-selection,elastic_net,,,,21,day_of_week_3,,0.5,sense unitats
++selection,elastic_net,,,,21,price_lag1_h23,,0.0,sense unitats
++selection,elastic_net,,,,21,day_of_week_0,,0.25,sense unitats
++selection,elastic_net,,,,21,day_of_week_1,,0.25,sense unitats
++selection,elastic_net,,,,21,day_of_week_2,,0.25,sense unitats
++selection,elastic_net,,,,21,day_of_week_3,,0.0,sense unitats
+@@ -1108 +1108 @@
+-selection,elastic_net,,,,21,day_of_week_6,,0.5,sense unitats
++selection,elastic_net,,,,21,day_of_week_6,,0.25,sense unitats
+@@ -1110 +1110 @@
+-selection,elastic_net,,,,21,demand_fcst_lag1,,0.25,sense unitats
++selection,elastic_net,,,,21,demand_fcst_lag1,,0.0,sense unitats
+@@ -1114 +1114 @@
+-selection,elastic_net,,,,21,wind_fcst_lag1,,0.25,sense unitats
++selection,elastic_net,,,,21,wind_fcst_lag1,,0.0,sense unitats
+@@ -1117 +1117 @@
+-selection,elastic_net,,,,21,gas_sched_lag1,,0.5,sense unitats
++selection,elastic_net,,,,21,gas_sched_lag1,,0.25,sense unitats
+@@ -1119 +1119 @@
+-selection,elastic_net,,,,22,price_lag1_h00,,0.25,sense unitats
++selection,elastic_net,,,,22,price_lag1_h00,,0.0,sense unitats
+@@ -1124,3 +1124,3 @@
+-selection,elastic_net,,,,22,price_lag1_h05,,0.25,sense unitats
+-selection,elastic_net,,,,22,price_lag1_h06,,0.25,sense unitats
+-selection,elastic_net,,,,22,price_lag1_h07,,0.25,sense unitats
++selection,elastic_net,,,,22,price_lag1_h05,,0.0,sense unitats
++selection,elastic_net,,,,22,price_lag1_h06,,0.0,sense unitats
++selection,elastic_net,,,,22,price_lag1_h07,,0.0,sense unitats
+@@ -1128 +1128 @@
+-selection,elastic_net,,,,22,price_lag1_h09,,0.5,sense unitats
++selection,elastic_net,,,,22,price_lag1_h09,,0.0,sense unitats
+@@ -1131,2 +1131,2 @@
+-selection,elastic_net,,,,22,price_lag1_h12,,0.25,sense unitats
+-selection,elastic_net,,,,22,price_lag1_h13,,0.25,sense unitats
++selection,elastic_net,,,,22,price_lag1_h12,,0.0,sense unitats
++selection,elastic_net,,,,22,price_lag1_h13,,0.0,sense unitats
+@@ -1136 +1136 @@
+-selection,elastic_net,,,,22,price_lag1_h17,,0.25,sense unitats
++selection,elastic_net,,,,22,price_lag1_h17,,0.0,sense unitats
+@@ -1139 +1139 @@
+-selection,elastic_net,,,,22,price_lag1_h20,,0.25,sense unitats
++selection,elastic_net,,,,22,price_lag1_h20,,0.0,sense unitats
+@@ -1143 +1143 @@
+-selection,elastic_net,,,,22,day_of_week_0,,0.25,sense unitats
++selection,elastic_net,,,,22,day_of_week_0,,0.0,sense unitats
+@@ -1147,3 +1147,3 @@
+-selection,elastic_net,,,,22,day_of_week_4,,0.25,sense unitats
+-selection,elastic_net,,,,22,day_of_week_5,,0.25,sense unitats
+-selection,elastic_net,,,,22,day_of_week_6,,0.5,sense unitats
++selection,elastic_net,,,,22,day_of_week_4,,0.0,sense unitats
++selection,elastic_net,,,,22,day_of_week_5,,0.0,sense unitats
++selection,elastic_net,,,,22,day_of_week_6,,0.25,sense unitats
+@@ -1151 +1151 @@
+-selection,elastic_net,,,,22,demand_fcst_lag1,,0.25,sense unitats
++selection,elastic_net,,,,22,demand_fcst_lag1,,0.0,sense unitats
+@@ -1155 +1155 @@
+-selection,elastic_net,,,,22,wind_fcst_lag1,,0.25,sense unitats
++selection,elastic_net,,,,22,wind_fcst_lag1,,0.0,sense unitats
+@@ -1158 +1158 @@
+-selection,elastic_net,,,,22,gas_sched_lag1,,0.5,sense unitats
++selection,elastic_net,,,,22,gas_sched_lag1,,0.25,sense unitats
+@@ -1160,2 +1160,2 @@
+-selection,elastic_net,,,,23,price_lag1_h00,,0.25,sense unitats
+-selection,elastic_net,,,,23,price_lag1_h01,,0.5,sense unitats
++selection,elastic_net,,,,23,price_lag1_h00,,0.0,sense unitats
++selection,elastic_net,,,,23,price_lag1_h01,,0.25,sense unitats
+@@ -1163,4 +1163,4 @@
+-selection,elastic_net,,,,23,price_lag1_h03,,0.25,sense unitats
+-selection,elastic_net,,,,23,price_lag1_h04,,0.25,sense unitats
+-selection,elastic_net,,,,23,price_lag1_h05,,0.25,sense unitats
+-selection,elastic_net,,,,23,price_lag1_h06,,0.25,sense unitats
++selection,elastic_net,,,,23,price_lag1_h03,,0.0,sense unitats
++selection,elastic_net,,,,23,price_lag1_h04,,0.0,sense unitats
++selection,elastic_net,,,,23,price_lag1_h05,,0.0,sense unitats
++selection,elastic_net,,,,23,price_lag1_h06,,0.0,sense unitats
+@@ -1172 +1172 @@
+-selection,elastic_net,,,,23,price_lag1_h12,,0.25,sense unitats
++selection,elastic_net,,,,23,price_lag1_h12,,0.0,sense unitats
+@@ -1174 +1174 @@
+-selection,elastic_net,,,,23,price_lag1_h14,,0.25,sense unitats
++selection,elastic_net,,,,23,price_lag1_h14,,0.0,sense unitats
+@@ -1178 +1178 @@
+-selection,elastic_net,,,,23,price_lag1_h18,,0.25,sense unitats
++selection,elastic_net,,,,23,price_lag1_h18,,0.0,sense unitats
+@@ -1184 +1184 @@
+-selection,elastic_net,,,,23,day_of_week_0,,0.5,sense unitats
++selection,elastic_net,,,,23,day_of_week_0,,0.25,sense unitats
+@@ -1187,3 +1187,3 @@
+-selection,elastic_net,,,,23,day_of_week_3,,0.25,sense unitats
+-selection,elastic_net,,,,23,day_of_week_4,,0.25,sense unitats
+-selection,elastic_net,,,,23,day_of_week_5,,0.25,sense unitats
++selection,elastic_net,,,,23,day_of_week_3,,0.0,sense unitats
++selection,elastic_net,,,,23,day_of_week_4,,0.0,sense unitats
++selection,elastic_net,,,,23,day_of_week_5,,0.0,sense unitats
+@@ -1198 +1198 @@
+-selection,elastic_net,,,,23,nuclear_sched_lag1,,0.25,sense unitats
++selection,elastic_net,,,,23,nuclear_sched_lag1,,0.0,sense unitats
+@@ -1200 +1200 @@
+-selection,elastic_net,,,,23,coal_sched_lag1,,0.5,sense unitats
++selection,elastic_net,,,,23,coal_sched_lag1,,0.25,sense unitats
+changed output/lean/passes/with_price/lean_with_price_01-01/part_ii_secondary.csv:
+@@ -2,4 +2,4 @@
+-model_share,elastic_net,,3,0,,price_lag1,,0.003704714042304398,sense unitats
+-model_share,elastic_net,,3,0,,demand_fcst,,0.2541885404179203,sense unitats
+-model_share,elastic_net,,3,0,,demand_fcst_lag1,,1.3060593103067292e-05,sense unitats
+-model_share,elastic_net,,3,0,,solar_fcst,,0.20394970306766408,sense unitats
++model_share,elastic_net,,3,0,,price_lag1,,0.0,sense unitats
++model_share,elastic_net,,3,0,,demand_fcst,,0.2582605975937601,sense unitats
++model_share,elastic_net,,3,0,,demand_fcst_lag1,,0.0,sense unitats
++model_share,elastic_net,,3,0,,solar_fcst,,0.20451563859214877,sense unitats
+@@ -7,7 +7,7 @@
+-model_share,elastic_net,,3,0,,wind_fcst,,0.5246732643138508,sense unitats
+-model_share,elastic_net,,3,0,,wind_fcst_lag1,,0.0004618744674224647,sense unitats
+-model_share,elastic_net,,3,0,,hydro_sched_lag1,,0.0007551426390617559,sense unitats
+-model_share,elastic_net,,3,0,,nuclear_sched_lag1,,0.00014711971288910655,sense unitats
+-model_share,elastic_net,,3,0,,gas_sched_lag1,,0.0008153016060089779,sense unitats
+-model_share,elastic_net,,3,0,,coal_sched_lag1,,0.0014788446812584568,sense unitats
+-model_share,elastic_net,,3,0,,calendar,,0.009812434458516971,sense unitats
++model_share,elastic_net,,3,0,,wind_fcst,,0.5362678247796557,sense unitats
++model_share,elastic_net,,3,0,,wind_fcst_lag1,,0.0,sense unitats
++model_share,elastic_net,,3,0,,hydro_sched_lag1,,0.0,sense unitats
++model_share,elastic_net,,3,0,,nuclear_sched_lag1,,0.0,sense unitats
++model_share,elastic_net,,3,0,,gas_sched_lag1,,0.0,sense unitats
++model_share,elastic_net,,3,0,,coal_sched_lag1,,0.0,sense unitats
++model_share,elastic_net,,3,0,,calendar,,0.0009559390344354355,sense unitats
+@@ -15 +15 @@
+-model_share,elastic_net,,3,1,,demand_fcst,,0.20756311624997378,sense unitats
++model_share,elastic_net,,3,1,,demand_fcst,,0.16396634938264076,sense unitats
+@@ -17,3 +17,3 @@
+-model_share,elastic_net,,3,1,,solar_fcst,,0.13054376492088687,sense unitats
+-model_share,elastic_net,,3,1,,solar_fcst_lag1,,0.06685546915087884,sense unitats
+-model_share,elastic_net,,3,1,,wind_fcst,,0.5950376496782604,sense unitats
++model_share,elastic_net,,3,1,,solar_fcst,,0.12338459888586377,sense unitats
++model_share,elastic_net,,3,1,,solar_fcst_lag1,,0.06134632102594507,sense unitats
++model_share,elastic_net,,3,1,,wind_fcst,,0.6513027307055503,sense unitats
+@@ -26,12 +26,12 @@
+-model_share,elastic_net,,11,0,,price_lag1,,0.019880224485706716,sense unitats
+-model_share,elastic_net,,11,0,,demand_fcst,,0.25010919437519796,sense unitats
+-model_share,elastic_net,,11,0,,demand_fcst_lag1,,0.0020191842397901264,sense unitats
+-model_share,elastic_net,,11,0,,solar_fcst,,0.23123941487519334,sense unitats
+-model_share,elastic_net,,11,0,,solar_fcst_lag1,,0.0040929065659714445,sense unitats
+-model_share,elastic_net,,11,0,,wind_fcst,,0.4259671383641029,sense unitats
+-model_share,elastic_net,,11,0,,wind_fcst_lag1,,0.01244236445143772,sense unitats
+-model_share,elastic_net,,11,0,,hydro_sched_lag1,,0.004163647888275764,sense unitats
+-model_share,elastic_net,,11,0,,nuclear_sched_lag1,,0.0024707821572033965,sense unitats
+-model_share,elastic_net,,11,0,,gas_sched_lag1,,0.0026529766024924505,sense unitats
+-model_share,elastic_net,,11,0,,coal_sched_lag1,,0.006773201281383041,sense unitats
+-model_share,elastic_net,,11,0,,calendar,,0.03818896471324521,sense unitats
++model_share,elastic_net,,11,0,,price_lag1,,0.005016577356691924,sense unitats
++model_share,elastic_net,,11,0,,demand_fcst,,0.26026294480486756,sense unitats
++model_share,elastic_net,,11,0,,demand_fcst_lag1,,1.4424838613757273e-05,sense unitats
++model_share,elastic_net,,11,0,,solar_fcst,,0.23698635695571849,sense unitats
++model_share,elastic_net,,11,0,,solar_fcst_lag1,,0.003732571029582827,sense unitats
++model_share,elastic_net,,11,0,,wind_fcst,,0.45966391288225206,sense unitats
++model_share,elastic_net,,11,0,,wind_fcst_lag1,,0.0020815219401992806,sense unitats
++model_share,elastic_net,,11,0,,hydro_sched_lag1,,0.0020902819140771944,sense unitats
++model_share,elastic_net,,11,0,,nuclear_sched_lag1,,0.0010339867465816532,sense unitats
++model_share,elastic_net,,11,0,,gas_sched_lag1,,0.0013842857148841567,sense unitats
++model_share,elastic_net,,11,0,,coal_sched_lag1,,0.004566691152831827,sense unitats
++model_share,elastic_net,,11,0,,calendar,,0.023166444663699312,sense unitats
+@@ -39 +39 @@
+-model_share,elastic_net,,11,1,,demand_fcst,,0.23649447124734654,sense unitats
++model_share,elastic_net,,11,1,,demand_fcst,,0.1914895372063343,sense unitats
+@@ -41,3 +41,3 @@
+-model_share,elastic_net,,11,1,,solar_fcst,,0.18916157454832508,sense unitats
+-model_share,elastic_net,,11,1,,solar_fcst_lag1,,0.02830373525115987,sense unitats
+-model_share,elastic_net,,11,1,,wind_fcst,,0.5460402189531686,sense unitats
++model_share,elastic_net,,11,1,,solar_fcst,,0.1836789157778274,sense unitats
++model_share,elastic_net,,11,1,,solar_fcst_lag1,,0.018459720049110596,sense unitats
++model_share,elastic_net,,11,1,,wind_fcst,,0.6063718269667278,sense unitats
+@@ -50,3 +50,3 @@
+-model_slope,elastic_net,,3,0,,demand_fcst,,26.822366496717112,espai transformat per GW
+-model_slope,elastic_net,,3,0,,demand_fcst_lag1,,0.0027338759193422002,espai transformat per GW
+-model_slope,elastic_net,,3,0,,solar_fcst,,51.45689543057345,espai transformat per GW
++model_slope,elastic_net,,3,0,,demand_fcst,,25.75245512763831,espai transformat per GW
++model_slope,elastic_net,,3,0,,demand_fcst_lag1,,0.0,espai transformat per GW
++model_slope,elastic_net,,3,0,,solar_fcst,,49.51108053990293,espai transformat per GW
+@@ -54,7 +54,7 @@
+-model_slope,elastic_net,,3,0,,wind_fcst,,-128.09766745088754,espai transformat per GW
+-model_slope,elastic_net,,3,0,,wind_fcst_lag1,,0.12989542895705175,espai transformat per GW
+-model_slope,elastic_net,,3,0,,hydro_sched_lag1,,0.05641959259136982,espai transformat per GW
+-model_slope,elastic_net,,3,0,,nuclear_sched_lag1,,0.106549420819686,espai transformat per GW
+-model_slope,elastic_net,,3,0,,gas_sched_lag1,,0.09696042227710464,espai transformat per GW
+-model_slope,elastic_net,,3,0,,coal_sched_lag1,,-1.1685320765214025,espai transformat per GW
+-model_slope,elastic_net,,3,1,,demand_fcst,,9.218863680444523,espai transformat per GW
++model_slope,elastic_net,,3,0,,wind_fcst,,-124.31966835902772,espai transformat per GW
++model_slope,elastic_net,,3,0,,wind_fcst_lag1,,0.0,espai transformat per GW
++model_slope,elastic_net,,3,0,,hydro_sched_lag1,,0.0,espai transformat per GW
++model_slope,elastic_net,,3,0,,nuclear_sched_lag1,,0.0,espai transformat per GW
++model_slope,elastic_net,,3,0,,gas_sched_lag1,,0.0,espai transformat per GW
++model_slope,elastic_net,,3,0,,coal_sched_lag1,,0.0,espai transformat per GW
++model_slope,elastic_net,,3,1,,demand_fcst,,4.94669690679882,espai transformat per GW
+@@ -62,3 +62,3 @@
+-model_slope,elastic_net,,3,1,,solar_fcst,,15.876678550523735,espai transformat per GW
+-model_slope,elastic_net,,3,1,,solar_fcst_lag1,,8.527366230852873,espai transformat per GW
+-model_slope,elastic_net,,3,1,,wind_fcst,,-61.611704781437965,espai transformat per GW
++model_slope,elastic_net,,3,1,,solar_fcst,,10.756360761541195,espai transformat per GW
++model_slope,elastic_net,,3,1,,solar_fcst_lag1,,5.59425164433023,espai transformat per GW
++model_slope,elastic_net,,3,1,,wind_fcst,,-45.96185153949909,espai transformat per GW
+@@ -70,11 +70,11 @@
+-model_slope,elastic_net,,11,0,,demand_fcst,,25.682852660424512,espai transformat per GW
+-model_slope,elastic_net,,11,0,,demand_fcst_lag1,,-0.027514543003092497,espai transformat per GW
+-model_slope,elastic_net,,11,0,,solar_fcst,,60.32501685227016,espai transformat per GW
+-model_slope,elastic_net,,11,0,,solar_fcst_lag1,,0.40068197990221865,espai transformat per GW
+-model_slope,elastic_net,,11,0,,wind_fcst,,-133.18018703999303,espai transformat per GW
+-model_slope,elastic_net,,11,0,,wind_fcst_lag1,,-3.3013608526450025,espai transformat per GW
+-model_slope,elastic_net,,11,0,,hydro_sched_lag1,,0.14668327802310036,espai transformat per GW
+-model_slope,elastic_net,,11,0,,nuclear_sched_lag1,,1.3865633650885387,espai transformat per GW
+-model_slope,elastic_net,,11,0,,gas_sched_lag1,,0.1327939029068168,espai transformat per GW
+-model_slope,elastic_net,,11,0,,coal_sched_lag1,,-4.506993966433693,espai transformat per GW
+-model_slope,elastic_net,,11,1,,demand_fcst,,11.66085229622977,espai transformat per GW
++model_slope,elastic_net,,11,0,,demand_fcst,,24.681865045530632,espai transformat per GW
++model_slope,elastic_net,,11,0,,demand_fcst_lag1,,-0.0018722756667250424,espai transformat per GW
++model_slope,elastic_net,,11,0,,solar_fcst,,57.0775464322501,espai transformat per GW
++model_slope,elastic_net,,11,0,,solar_fcst_lag1,,1.0738442585708083,espai transformat per GW
++model_slope,elastic_net,,11,0,,wind_fcst,,-131.38015188894113,espai transformat per GW
++model_slope,elastic_net,,11,0,,wind_fcst_lag1,,-0.5117409114038428,espai transformat per GW
++model_slope,elastic_net,,11,0,,hydro_sched_lag1,,0.027818510220808543,espai transformat per GW
++model_slope,elastic_net,,11,0,,nuclear_sched_lag1,,0.11171481780928456,espai transformat per GW
++model_slope,elastic_net,,11,0,,gas_sched_lag1,,0.10166212589858337,espai transformat per GW
++model_slope,elastic_net,,11,0,,coal_sched_lag1,,-2.6774035861835572,espai transformat per GW
++model_slope,elastic_net,,11,1,,demand_fcst,,6.633100456377753,espai transformat per GW
+@@ -82,3 +82,3 @@
+-model_slope,elastic_net,,11,1,,solar_fcst,,27.52503702188578,espai transformat per GW
+-model_slope,elastic_net,,11,1,,solar_fcst_lag1,,4.293132269901506,espai transformat per GW
+-model_slope,elastic_net,,11,1,,wind_fcst,,-81.85567289681943,espai transformat per GW
++model_slope,elastic_net,,11,1,,solar_fcst,,20.28297271166559,espai transformat per GW
++model_slope,elastic_net,,11,1,,solar_fcst_lag1,,2.1811762337380953,espai transformat per GW
++model_slope,elastic_net,,11,1,,wind_fcst,,-65.48880128751108,espai transformat per GW
+@@ -90 +90 @@
+-spearman_mean,elastic_net,,,,,,,0.713868108004572,sense unitats
++spearman_mean,elastic_net,,,,,,,0.8159305908192676,sense unitats
+@@ -92,11 +92,11 @@
+-group_order,elastic_net,,,,,wind_fcst > demand_fcst > solar_fcst > calendar > price_lag1 > coal_sched_lag1 > gas_sched_lag1 > hydro_sched_lag1 > wind_fcst_lag1 > nuclear_sched_lag1 > demand_fcst_lag1 > solar_fcst_lag1,,1,sense unitats
+-group_order,elastic_net,,,,,wind_fcst > demand_fcst > solar_fcst > calendar > price_lag1 > wind_fcst_lag1 > coal_sched_lag1 > hydro_sched_lag1 > solar_fcst_lag1 > gas_sched_lag1 > nuclear_sched_lag1 > demand_fcst_lag1,,1,sense unitats
+-stability_index,elastic_net,,,,,price_lag1,,1.4142135623730947,sense unitats
+-stability_index,elastic_net,,,,,demand_fcst,,0.6071313622994546,sense unitats
+-stability_index,elastic_net,,,,,demand_fcst_lag1,,1.4142135623730943,sense unitats
+-stability_index,elastic_net,,,,,solar_fcst,,0.703670767130224,sense unitats
+-stability_index,elastic_net,,,,,solar_fcst_lag1,,1.288376138334193,sense unitats
+-stability_index,elastic_net,,,,,wind_fcst,,0.4216114288726303,sense unitats
+-stability_index,elastic_net,,,,,wind_fcst_lag1,,1.4142135623730947,sense unitats
+-stability_index,elastic_net,,,,,hydro_sched_lag1,,1.4142135623730956,sense unitats
+-stability_index,elastic_net,,,,,nuclear_sched_lag1,,1.4142135623730954,sense unitats
++group_order,elastic_net,,,,,wind_fcst > demand_fcst > solar_fcst > calendar > price_lag1 = demand_fcst_lag1 = solar_fcst_lag1 = wind_fcst_lag1 = hydro_sched_lag1 = nuclear_sched_lag1 = gas_sched_lag1 = coal_sched_lag1,,1,sense unitats
++group_order,elastic_net,,,,,wind_fcst > demand_fcst > solar_fcst > calendar > price_lag1 > coal_sched_lag1 > solar_fcst_lag1 > hydro_sched_lag1 > wind_fcst_lag1 > gas_sched_lag1 > nuclear_sched_lag1 > demand_fcst_lag1,,1,sense unitats
++stability_index,elastic_net,,,,,price_lag1,,1.4142135623730945,sense unitats
++stability_index,elastic_net,,,,,demand_fcst,,0.8762396251601037,sense unitats
++stability_index,elastic_net,,,,,demand_fcst_lag1,,1.414213562373095,sense unitats
++stability_index,elastic_net,,,,,solar_fcst,,0.8647550635781824,sense unitats
++stability_index,elastic_net,,,,,solar_fcst_lag1,,1.1308606170758302,sense unitats
++stability_index,elastic_net,,,,,wind_fcst,,0.5668747183956989,sense unitats
++stability_index,elastic_net,,,,,wind_fcst_lag1,,1.4142135623730945,sense unitats
++stability_index,elastic_net,,,,,hydro_sched_lag1,,1.4142135623730951,sense unitats
++stability_index,elastic_net,,,,,nuclear_sched_lag1,,1.4142135623730947,sense unitats
+@@ -104,14 +104,14 @@
+-stability_index,elastic_net,,,,,coal_sched_lag1,,1.414213562373095,sense unitats
+-stability_index,elastic_net,,,,,calendar,,1.4142135623730951,sense unitats
+-consensus_importance,elastic_net,,,,,price_lag1,,0.006065637216672283,espai transformat
+-consensus_importance,elastic_net,,,,,demand_fcst,,0.1818096011847956,espai transformat
+-consensus_importance,elastic_net,,,,,demand_fcst_lag1,,0.0005222483203916844,espai transformat
+-consensus_importance,elastic_net,,,,,solar_fcst,,0.14971528451756708,espai transformat
+-consensus_importance,elastic_net,,,,,solar_fcst_lag1,,0.011861348528847366,espai transformat
+-consensus_importance,elastic_net,,,,,wind_fcst,,0.3774532867495769,espai transformat
+-consensus_importance,elastic_net,,,,,wind_fcst_lag1,,0.003316651519615529,espai transformat
+-consensus_importance,elastic_net,,,,,hydro_sched_lag1,,0.001265004206342859,espai transformat
+-consensus_importance,elastic_net,,,,,nuclear_sched_lag1,,0.0006729254593470353,espai transformat
+-consensus_importance,elastic_net,,,,,gas_sched_lag1,,0.000892343094926267,espai transformat
+-consensus_importance,elastic_net,,,,,coal_sched_lag1,,0.002122527565613079,espai transformat
+-consensus_importance,elastic_net,,,,,calendar,,0.0123481691760882,espai transformat
++stability_index,elastic_net,,,,,coal_sched_lag1,,1.4142135623730945,sense unitats
++stability_index,elastic_net,,,,,calendar,,1.414213562373095,sense unitats
++consensus_importance,elastic_net,,,,,price_lag1,,0.001178676410860917,espai transformat
++consensus_importance,elastic_net,,,,,demand_fcst,,0.1537284552864765,espai transformat
++consensus_importance,elastic_net,,,,,demand_fcst_lag1,,3.389206583614439e-06,espai transformat
++consensus_importance,elastic_net,,,,,solar_fcst,,0.1313567027446836,espai transformat
++consensus_importance,elastic_net,,,,,solar_fcst_lag1,,0.007093892254834784,espai transformat
++consensus_importance,elastic_net,,,,,wind_fcst,,0.3419671544300703,espai transformat
++consensus_importance,elastic_net,,,,,wind_fcst_lag1,,0.0004890666753757008,espai transformat
++consensus_importance,elastic_net,,,,,hydro_sched_lag1,,0.0004911248863501376,espai transformat
++consensus_importance,elastic_net,,,,,nuclear_sched_lag1,,0.00024294169125347426,espai transformat
++consensus_importance,elastic_net,,,,,gas_sched_lag1,,0.0003252466376999391,espai transformat
++consensus_importance,elastic_net,,,,,coal_sched_lag1,,0.0010729728168847768,espai transformat
++consensus_importance,elastic_net,,,,,calendar,,0.005677546300643956,espai transformat
+@@ -119 +119 @@
+-flip_rate,elastic_net,,,,,price_lag1,demand_fcst_lag1,0.5,sense unitats
++flip_rate,elastic_net,,,,,price_lag1,demand_fcst_lag1,0.75,sense unitats
+@@ -123,5 +123,5 @@
+-flip_rate,elastic_net,,,,,price_lag1,wind_fcst_lag1,0.5,sense unitats
+-flip_rate,elastic_net,,,,,price_lag1,hydro_sched_lag1,0.5,sense unitats
+-flip_rate,elastic_net,,,,,price_lag1,nuclear_sched_lag1,0.5,sense unitats
+-flip_rate,elastic_net,,,,,price_lag1,gas_sched_lag1,0.5,sense unitats
+-flip_rate,elastic_net,,,,,price_lag1,coal_sched_lag1,0.5,sense unitats
++flip_rate,elastic_net,,,,,price_lag1,wind_fcst_lag1,0.75,sense unitats
++flip_rate,elastic_net,,,,,price_lag1,hydro_sched_lag1,0.75,sense unitats
++flip_rate,elastic_net,,,,,price_lag1,nuclear_sched_lag1,0.75,sense unitats
++flip_rate,elastic_net,,,,,price_lag1,gas_sched_lag1,0.75,sense unitats
++flip_rate,elastic_net,,,,,price_lag1,coal_sched_lag1,0.75,sense unitats
+@@ -142,5 +142,5 @@
+-flip_rate,elastic_net,,,,,demand_fcst_lag1,wind_fcst_lag1,0.5,sense unitats
+-flip_rate,elastic_net,,,,,demand_fcst_lag1,hydro_sched_lag1,0.5,sense unitats
+-flip_rate,elastic_net,,,,,demand_fcst_lag1,nuclear_sched_lag1,0.5,sense unitats
+-flip_rate,elastic_net,,,,,demand_fcst_lag1,gas_sched_lag1,0.5,sense unitats
+-flip_rate,elastic_net,,,,,demand_fcst_lag1,coal_sched_lag1,0.5,sense unitats
++flip_rate,elastic_net,,,,,demand_fcst_lag1,wind_fcst_lag1,0.75,sense unitats
++flip_rate,elastic_net,,,,,demand_fcst_lag1,hydro_sched_lag1,0.75,sense unitats
++flip_rate,elastic_net,,,,,demand_fcst_lag1,nuclear_sched_lag1,0.75,sense unitats
++flip_rate,elastic_net,,,,,demand_fcst_lag1,gas_sched_lag1,0.75,sense unitats
++flip_rate,elastic_net,,,,,demand_fcst_lag1,coal_sched_lag1,0.75,sense unitats
+@@ -157,2 +157,2 @@
+-flip_rate,elastic_net,,,,,solar_fcst_lag1,wind_fcst_lag1,0.5,sense unitats
+-flip_rate,elastic_net,,,,,solar_fcst_lag1,hydro_sched_lag1,0.5,sense unitats
++flip_rate,elastic_net,,,,,solar_fcst_lag1,wind_fcst_lag1,0.25,sense unitats
++flip_rate,elastic_net,,,,,solar_fcst_lag1,hydro_sched_lag1,0.25,sense unitats
+@@ -170 +170 @@
+-flip_rate,elastic_net,,,,,wind_fcst_lag1,nuclear_sched_lag1,0.5,sense unitats
++flip_rate,elastic_net,,,,,wind_fcst_lag1,nuclear_sched_lag1,0.75,sense unitats
+@@ -174 +174 @@
+-flip_rate,elastic_net,,,,,hydro_sched_lag1,nuclear_sched_lag1,0.5,sense unitats
++flip_rate,elastic_net,,,,,hydro_sched_lag1,nuclear_sched_lag1,0.75,sense unitats
+@@ -176 +176 @@
+-flip_rate,elastic_net,,,,,hydro_sched_lag1,coal_sched_lag1,0.5,sense unitats
++flip_rate,elastic_net,,,,,hydro_sched_lag1,coal_sched_lag1,0.75,sense unitats
+@@ -178,2 +178,2 @@
+-flip_rate,elastic_net,,,,,nuclear_sched_lag1,gas_sched_lag1,0.5,sense unitats
+-flip_rate,elastic_net,,,,,nuclear_sched_lag1,coal_sched_lag1,0.5,sense unitats
++flip_rate,elastic_net,,,,,nuclear_sched_lag1,gas_sched_lag1,0.75,sense unitats
++flip_rate,elastic_net,,,,,nuclear_sched_lag1,coal_sched_lag1,0.75,sense unitats
+@@ -181 +181 @@
+-flip_rate,elastic_net,,,,,gas_sched_lag1,coal_sched_lag1,0.5,sense unitats
++flip_rate,elastic_net,,,,,gas_sched_lag1,coal_sched_lag1,0.75,sense unitats
+@@ -184,24 +184,24 @@
+-between_seeds_share,elastic_net,,,,,price_lag1,,0.24236829130555332,sense unitats
+-between_seeds_share,elastic_net,,,,,demand_fcst,,0.11574189067751511,sense unitats
+-between_seeds_share,elastic_net,,,,,demand_fcst_lag1,,0.3304462256309696,sense unitats
+-between_seeds_share,elastic_net,,,,,solar_fcst,,0.3401273627792205,sense unitats
+-between_seeds_share,elastic_net,,,,,solar_fcst_lag1,,0.10508946535053813,sense unitats
+-between_seeds_share,elastic_net,,,,,wind_fcst,,0.3602807458029067,sense unitats
+-between_seeds_share,elastic_net,,,,,wind_fcst_lag1,,0.31644027793629287,sense unitats
+-between_seeds_share,elastic_net,,,,,hydro_sched_lag1,,0.24494688071693846,sense unitats
+-between_seeds_share,elastic_net,,,,,nuclear_sched_lag1,,0.3058768684676512,sense unitats
+-between_seeds_share,elastic_net,,,,,gas_sched_lag1,,0.17979236280418237,sense unitats
+-between_seeds_share,elastic_net,,,,,coal_sched_lag1,,0.2257648191963933,sense unitats
+-between_seeds_share,elastic_net,,,,,calendar,,0.20569909525659827,sense unitats
+-between_seeds_slope,elastic_net,,,,,demand_fcst,,0.001671870653515522,sense unitats
+-between_seeds_slope,elastic_net,,,,,demand_fcst_lag1,,0.3743703655691372,sense unitats
+-between_seeds_slope,elastic_net,,,,,solar_fcst,,0.08246162653700376,sense unitats
+-between_seeds_slope,elastic_net,,,,,solar_fcst_lag1,,0.07717318294899585,sense unitats
+-between_seeds_slope,elastic_net,,,,,wind_fcst,,0.04348505080168224,sense unitats
+-between_seeds_slope,elastic_net,,,,,wind_fcst_lag1,,0.35034781411828964,sense unitats
+-between_seeds_slope,elastic_net,,,,,hydro_sched_lag1,,0.14158334717754326,sense unitats
+-between_seeds_slope,elastic_net,,,,,nuclear_sched_lag1,,0.29755887566300243,sense unitats
+-between_seeds_slope,elastic_net,,,,,gas_sched_lag1,,0.0231963760667445,sense unitats
+-between_seeds_slope,elastic_net,,,,,coal_sched_lag1,,0.20449297955392923,sense unitats
+-own_hour,elastic_net,,,,0,,,0.011553815266649638,espai transformat
+-own_hour,elastic_net,,,,1,,,0.020378085651568005,espai transformat
++between_seeds_share,elastic_net,,,,,price_lag1,,0.3333333333333333,sense unitats
++between_seeds_share,elastic_net,,,,,demand_fcst,,0.03100779541500207,sense unitats
++between_seeds_share,elastic_net,,,,,demand_fcst_lag1,,0.33333333333333337,sense unitats
++between_seeds_share,elastic_net,,,,,solar_fcst,,0.31345521740665755,sense unitats
++between_seeds_share,elastic_net,,,,,solar_fcst_lag1,,0.1614819274550312,sense unitats
++between_seeds_share,elastic_net,,,,,wind_fcst,,0.17525096749142732,sense unitats
++between_seeds_share,elastic_net,,,,,wind_fcst_lag1,,0.33333333333333337,sense unitats
++between_seeds_share,elastic_net,,,,,hydro_sched_lag1,,0.33333333333333337,sense unitats
++between_seeds_share,elastic_net,,,,,nuclear_sched_lag1,,0.3333333333333333,sense unitats
++between_seeds_share,elastic_net,,,,,gas_sched_lag1,,0.3333333333333333,sense unitats
++between_seeds_share,elastic_net,,,,,coal_sched_lag1,,0.33333333333333337,sense unitats
++between_seeds_share,elastic_net,,,,,calendar,,0.31450798153551374,sense unitats
++between_seeds_slope,elastic_net,,,,,demand_fcst,,0.0002498765733266755,sense unitats
++between_seeds_slope,elastic_net,,,,,demand_fcst_lag1,,0.3333333333333334,sense unitats
++between_seeds_slope,elastic_net,,,,,solar_fcst,,0.048665450234462566,sense unitats
++between_seeds_slope,elastic_net,,,,,solar_fcst_lag1,,0.0775998031398098,sense unitats
++between_seeds_slope,elastic_net,,,,,wind_fcst,,0.03262055725023137,sense unitats
++between_seeds_slope,elastic_net,,,,,wind_fcst_lag1,,0.33333333333333326,sense unitats
++between_seeds_slope,elastic_net,,,,,hydro_sched_lag1,,0.3333333333333333,sense unitats
++between_seeds_slope,elastic_net,,,,,nuclear_sched_lag1,,0.3333333333333333,sense unitats
++between_seeds_slope,elastic_net,,,,,gas_sched_lag1,,0.3333333333333333,sense unitats
++between_seeds_slope,elastic_net,,,,,coal_sched_lag1,,0.3333333333333333,sense unitats
++own_hour,elastic_net,,,,0,,,0.0,espai transformat
++own_hour,elastic_net,,,,1,,,0.0,espai transformat
+@@ -211,3 +211,3 @@
+-own_hour,elastic_net,,,,5,,,0.0025766127260534893,espai transformat
+-own_hour,elastic_net,,,,6,,,0.030660747550427914,espai transformat
+-own_hour,elastic_net,,,,7,,,0.005420470626891724,espai transformat
++own_hour,elastic_net,,,,5,,,0.0,espai transformat
++own_hour,elastic_net,,,,6,,,0.0,espai transformat
++own_hour,elastic_net,,,,7,,,0.0,espai transformat
+@@ -215 +215 @@
+-own_hour,elastic_net,,,,9,,,0.00011395669779241351,espai transformat
++own_hour,elastic_net,,,,9,,,0.0,espai transformat
+@@ -218,2 +218,2 @@
+-own_hour,elastic_net,,,,12,,,0.005472596173474033,espai transformat
+-own_hour,elastic_net,,,,13,,,0.0030376946529031557,espai transformat
++own_hour,elastic_net,,,,12,,,0.0,espai transformat
++own_hour,elastic_net,,,,13,,,0.0,espai transformat
+@@ -222 +222 @@
+-own_hour,elastic_net,,,,16,,,0.0008985927810759417,espai transformat
++own_hour,elastic_net,,,,16,,,0.0,espai transformat
+@@ -226 +226 @@
+-own_hour,elastic_net,,,,20,,,0.00519882731272706,espai transformat
++own_hour,elastic_net,,,,20,,,0.0,espai transformat
+@@ -254,2 +254,2 @@
+-own_hour,elastic_net,,11,,0,,,0.023107630533299277,espai transformat
+-own_hour,elastic_net,,11,,1,,,0.04075617130313601,espai transformat
++own_hour,elastic_net,,11,,0,,,0.0,espai transformat
++own_hour,elastic_net,,11,,1,,,0.0,espai transformat
+@@ -259,3 +259,3 @@
+-own_hour,elastic_net,,11,,5,,,0.005153225452106979,espai transformat
+-own_hour,elastic_net,,11,,6,,,0.06132149510085583,espai transformat
+-own_hour,elastic_net,,11,,7,,,0.010840941253783447,espai transformat
++own_hour,elastic_net,,11,,5,,,0.0,espai transformat
++own_hour,elastic_net,,11,,6,,,0.0,espai transformat
++own_hour,elastic_net,,11,,7,,,0.0,espai transformat
+@@ -263 +263 @@
+-own_hour,elastic_net,,11,,9,,,0.00022791339558482702,espai transformat
++own_hour,elastic_net,,11,,9,,,0.0,espai transformat
+@@ -266,2 +266,2 @@
+-own_hour,elastic_net,,11,,12,,,0.010945192346948065,espai transformat
+-own_hour,elastic_net,,11,,13,,,0.006075389305806311,espai transformat
++own_hour,elastic_net,,11,,12,,,0.0,espai transformat
++own_hour,elastic_net,,11,,13,,,0.0,espai transformat
+@@ -270 +270 @@
+-own_hour,elastic_net,,11,,16,,,0.0017971855621518834,espai transformat
++own_hour,elastic_net,,11,,16,,,0.0,espai transformat
+@@ -274 +274 @@
+-own_hour,elastic_net,,11,,20,,,0.01039765462545412,espai transformat
++own_hour,elastic_net,,11,,20,,,0.0,espai transformat
+@@ -280,2 +280,2 @@
+-late_evening,elastic_net,,,,2,,,0.003002742090584001,espai transformat
+-late_evening,elastic_net,,,,3,,,0.0017886328444417033,espai transformat
++late_evening,elastic_net,,,,2,,,0.0,espai transformat
++late_evening,elastic_net,,,,3,,,0.0,espai transformat
+@@ -284,3 +284,3 @@
+-late_evening,elastic_net,,,,6,,,2.4013212407139473e-05,espai transformat
+-late_evening,elastic_net,,,,7,,,0.001020595256704837,espai transformat
+-late_evening,elastic_net,,,,8,,,0.0001909610873553902,espai transformat
++late_evening,elastic_net,,,,6,,,0.0,espai transformat
++late_evening,elastic_net,,,,7,,,0.0,espai transformat
++late_evening,elastic_net,,,,8,,,0.0,espai transformat
+@@ -288,12 +288,12 @@
+-late_evening,elastic_net,,,,10,,,0.0011651193046764959,espai transformat
+-late_evening,elastic_net,,,,11,,,0.0013239968663713497,espai transformat
+-late_evening,elastic_net,,,,12,,,0.00037208263252285265,espai transformat
+-late_evening,elastic_net,,,,13,,,0.0009193982141801998,espai transformat
+-late_evening,elastic_net,,,,14,,,0.0002492552727441459,espai transformat
+-late_evening,elastic_net,,,,15,,,1.5384005640347215e-05,espai transformat
+-late_evening,elastic_net,,,,16,,,0.0008894891611167362,espai transformat
+-late_evening,elastic_net,,,,17,,,0.0019693306225928523,espai transformat
+-late_evening,elastic_net,,,,18,,,0.0008736479073940288,espai transformat
+-late_evening,elastic_net,,,,19,,,0.0013084206868717004,espai transformat
+-late_evening,elastic_net,,,,20,,,0.000712947645557246,espai transformat
+-late_evening,elastic_net,,,,21,,,0.0005609142823405342,espai transformat
++late_evening,elastic_net,,,,10,,,0.0,espai transformat
++late_evening,elastic_net,,,,11,,,0.0,espai transformat
++late_evening,elastic_net,,,,12,,,0.0,espai transformat
++late_evening,elastic_net,,,,13,,,0.0,espai transformat
++late_evening,elastic_net,,,,14,,,0.0,espai transformat
++late_evening,elastic_net,,,,15,,,0.0,espai transformat
++late_evening,elastic_net,,,,16,,,0.0,espai transformat
++late_evening,elastic_net,,,,17,,,0.0,espai transformat
++late_evening,elastic_net,,,,18,,,0.0,espai transformat
++late_evening,elastic_net,,,,19,,,0.0,espai transformat
++late_evening,elastic_net,,,,20,,,0.0,espai transformat
++late_evening,elastic_net,,,,21,,,0.0,espai transformat
+@@ -317 +317 @@
+-late_evening,elastic_net,,3,,15,,,3.076801128069443e-05,espai transformat
++late_evening,elastic_net,,3,,15,,,0.0,espai transformat
+@@ -328,2 +328,2 @@
+-late_evening,elastic_net,,11,,2,,,0.006005484181168002,espai transformat
+-late_evening,elastic_net,,11,,3,,,0.0035772656888834065,espai transformat
++late_evening,elastic_net,,11,,2,,,0.0,espai transformat
++late_evening,elastic_net,,11,,3,,,0.0,espai transformat
+@@ -332,3 +332,3 @@
+-late_evening,elastic_net,,11,,6,,,4.8026424814278946e-05,espai transformat
+-late_evening,elastic_net,,11,,7,,,0.002041190513409674,espai transformat
+-late_evening,elastic_net,,11,,8,,,0.0003819221747107804,espai transformat
++late_evening,elastic_net,,11,,6,,,0.0,espai transformat
++late_evening,elastic_net,,11,,7,,,0.0,espai transformat
++late_evening,elastic_net,,11,,8,,,0.0,espai transformat
+@@ -336,5 +336,5 @@
+-late_evening,elastic_net,,11,,10,,,0.0023302386093529918,espai transformat
+-late_evening,elastic_net,,11,,11,,,0.0026479937327426994,espai transformat
+-late_evening,elastic_net,,11,,12,,,0.0007441652650457053,espai transformat
+-late_evening,elastic_net,,11,,13,,,0.0018387964283603996,espai transformat
+-late_evening,elastic_net,,11,,14,,,0.0004985105454882918,espai transformat
++late_evening,elastic_net,,11,,10,,,0.0,espai transformat
++late_evening,elastic_net,,11,,11,,,0.0,espai transformat
++late_evening,elastic_net,,11,,12,,,0.0,espai transformat
++late_evening,elastic_net,,11,,13,,,0.0,espai transformat
++late_evening,elastic_net,,11,,14,,,0.0,espai transformat
+@@ -342,6 +342,6 @@
+-late_evening,elastic_net,,11,,16,,,0.0017789783222334724,espai transformat
+-late_evening,elastic_net,,11,,17,,,0.003938661245185705,espai transformat
+-late_evening,elastic_net,,11,,18,,,0.0017472958147880576,espai transformat
+-late_evening,elastic_net,,11,,19,,,0.0026168413737434008,espai transformat
+-late_evening,elastic_net,,11,,20,,,0.001425895291114492,espai transformat
+-late_evening,elastic_net,,11,,21,,,0.0011218285646810685,espai transformat
++late_evening,elastic_net,,11,,16,,,0.0,espai transformat
++late_evening,elastic_net,,11,,17,,,0.0,espai transformat
++late_evening,elastic_net,,11,,18,,,0.0,espai transformat
++late_evening,elastic_net,,11,,19,,,0.0,espai transformat
++late_evening,elastic_net,,11,,20,,,0.0,espai transformat
++late_evening,elastic_net,,11,,21,,,0.0,espai transformat
+changed output/lean/passes/with_price/lean_with_price_01-01/performance.svg:
+<figure>changed output/lean/passes/with_price/lean_with_price_01-01/spearman.svg:
+<figure>changed output/lean/passes/with_price/lean_with_price_01-01/workers.log:
+@@ -3,4 +3,4 @@
+-elastic_net seed 3 fit 0: at most 57 iterations in one of the hours; stopped by the tolerance
+-elastic_net seed 3 fit 1: at most 11 iterations in one of the hours; stopped by the tolerance
+-elastic_net seed 11 fit 0: at most 750 iterations in one of the hours; stopped by the tolerance
+-elastic_net seed 11 fit 1: at most 17 iterations in one of the hours; stopped by the tolerance
++elastic_net seed 3 fit 0: at most 15 iterations in one of the hours; stopped by the tolerance
++elastic_net seed 3 fit 1: at most 9 iterations in one of the hours; stopped by the tolerance
++elastic_net seed 11 fit 0: at most 56 iterations in one of the hours; stopped by the tolerance
++elastic_net seed 11 fit 1: at most 14 iterations in one of the hours; stopped by the tolerance
+changed output/lean/searches/with_price/elastic_net/seed_11.db, no text: c492776e6039480a
+changed output/lean/searches/with_price/elastic_net/seed_11.json:
+@@ -177 +177 @@
+-    "ratio": 0.0001
++    "ratio": 0.001
+@@ -188 +188 @@
+-        "penalty": 0.0029244106178835647,
++        "penalty": 0.01587567609580242,
+@@ -191 +191 @@
+-      "score": 3.4957260765692797,
++      "score": 3.4826356869876895,
+@@ -200 +200 @@
+-        "penalty": 0.3406867906914092,
++        "penalty": 0.4733827606581573,
+@@ -203 +203 @@
+-      "score": 5.769218605069025,
++      "score": 6.815847934262234,
+changed output/lean/searches/with_price/elastic_net/seed_3.db, no text: c4ea58711f3b9993
+changed output/lean/searches/with_price/elastic_net/seed_3.json:
+@@ -177 +177 @@
+-    "ratio": 0.0001
++    "ratio": 0.001
+@@ -188 +188 @@
+-        "penalty": 0.009379000891136403,
++        "penalty": 0.028970266843943288,
+@@ -191 +191 @@
+-      "score": 3.5257207674211974,
++      "score": 3.5238478363100265,
+@@ -200 +200 @@
+-        "penalty": 0.6871205444992265,
++        "penalty": 0.9547509006728923,
+@@ -203 +203 @@
+-      "score": 6.678494120121506,
++      "score": 7.650232505357467,

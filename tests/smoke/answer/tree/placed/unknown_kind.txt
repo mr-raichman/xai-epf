@@ -1,0 +1,4 @@
+Elapsed time: <time>
+
+error: the series price has a kind that does not exist, "rumour"; the kinds: price, forecast, schedule
+exit 2

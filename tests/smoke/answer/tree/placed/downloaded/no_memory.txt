@@ -1,0 +1,4 @@
+Elapsed time: <time>
+
+error: the machine ran out of memory
+exit 2

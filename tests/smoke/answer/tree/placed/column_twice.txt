@@ -1,0 +1,4 @@
+Elapsed time: <time>
+
+error: the column demand_fcst is made twice in WITH_PRICE
+exit 2

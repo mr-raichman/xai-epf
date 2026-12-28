@@ -1,0 +1,22 @@
+output/lean/passes/with_price/lean_with_price_01-01/
+dnn                  0/2 seeds    0/4 fits
+elastic_net          2/2 seeds    4/4 fits
+lightgbm             0/2 seeds    0/4 fits
+date_probe           0/2 seeds    0/2 fits
+floor                2/2 seeds    2/2 fits
+naive_similar_day    0/2 seeds    0/2 fits
+naive_previous_week  0/2 seeds    0/2 fits
+naive_previous_day   0/2 seeds    0/2 fits
+
+output/lean/searches/with_price/elastic_net/seed_3.db: 2 trials, made with other fixed numbers
+
+output/lean/searches/with_price/elastic_net/seed_11.db: 2 trials, made with other fixed numbers
+
+Replace what is on disk? [y/n] n (--continue)
+
+Nothing is left to do: every chosen family of the pass lean_with_price_01-01 is complete
+
+Elapsed time: <time>
+
+Finished
+exit 0

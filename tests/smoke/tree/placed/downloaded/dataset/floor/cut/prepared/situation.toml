@@ -1,0 +1,5 @@
+sentence = "A pass prepared downloads what is missing, makes the dataset and then the pass, and notifies the end of each but the last."
+words = "xai-epf pass --prepare --set WITH_PRICE --lean --family floor --continue"
+
+[environment]
+XAI_EPF_NOTIFY = "touch"

@@ -1,0 +1,5 @@
+sentence = "A lean variant that changes several values no pass reads from one is refused, with the first."
+words = "xai-epf pass --set WITH_PRICE --lean"
+
+[environment]
+STAND_IN = "<project>/tests/smoke/stand_ins/unread_values.py"

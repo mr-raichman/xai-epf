@@ -1,0 +1,2 @@
+error: --replace and --continue are typed together
+exit 2

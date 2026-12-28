@@ -1,0 +1,18 @@
+output/lean/passes/with_price/lean_with_price_01-01/
+dnn                  0/2 seeds    0/4 fits
+elastic_net          1/2 seeds    2/4 fits
+lightgbm             0/2 seeds    0/4 fits
+date_probe           0/2 seeds    0/2 fits
+floor                2/2 seeds    2/2 fits
+naive_similar_day    0/2 seeds    0/2 fits
+naive_previous_week  0/2 seeds    0/2 fits
+naive_previous_day   0/2 seeds    0/2 fits
+
+output/lean/searches/with_price/elastic_net/seed_11.db: 2 trials, made on another space
+
+Replace what is on disk? [y/n] n (--continue)
+
+Elapsed time: <time>
+
+error: the study was made on another space; delete output/lean/searches/with_price/elastic_net/seed_11.db
+exit 2

@@ -1,0 +1,4 @@
+Elapsed time: <time>
+
+error: no lean pass in output/lean/passes/without_price/
+exit 2

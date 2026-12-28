@@ -1,0 +1,31 @@
+Downloading the data from ESIOS
+
+wind_sched_12: 0 files downloaded
+price_600: 0 files downloaded
+demand_fcst_1775: 0 files downloaded
+solar_fcst_1779: 0 files downloaded
+wind_fcst_1777: 0 files downloaded
+hydro_sched_1: 0 files downloaded
+hydro_sched_2: 0 files downloaded
+hydro_sched_3: 0 files downloaded
+hydro_sched_25: 0 files downloaded
+nuclear_sched_4: 0 files downloaded
+gas_sched_9: 0 files downloaded
+gas_sched_11: 2 files downloaded
+gas_sched_17: 0 files downloaded
+coal_sched_7: 0 files downloaded
+coal_sched_8: 0 files downloaded
+
+Elapsed time: <time>
+
+Finished
+exit 0
+made downloads/fetched/gas_sched_11/2025.json:
+{"indicator":{"id":11,"values":[{"value":2,"datetime":"2025-10-16T00:00:00.000+02:00","geo_name":"Península"},{"value":2,"datetime":"2025-10-16T01:00:00.000+02:00","geo_name":"Península"},{"value":2,"datetime":"2025-10-16T02:00:00.000+02:00","geo_name":"Península"},{"value":2,"datetime":"2025-10-16T03:00:00.000+02:00","geo_name":"Península"},{"value":2,"datetime":"2025-10-16T04:00:00.000+02:00","geo_name":"Península"},{"value":2,"datetime":"2025-10-16T05:00:00.000+02:00","geo_name":"Península"},{"value":2,"datetime":"2025-10-16T06:00:00.000+02:00","geo_name":"Península"},{"value":2,"datetime":"2025-10-16T07:00:00.000+02:00","geo_name":"Península"},{"value":2,"datetime":"2025-10-16T08:00:00.000+02:00","geo_name":"Península"},{"value":2,"datetime":"2025-10-16T09:00:00.000+02:00","geo_name":"Península"},{"value":2,"datetime":"2025-10-16T10:00:00.000+02:00","geo_name":"Península"},{"value":2,"datetime":"2025-10-16T11:00:00.000+02:00","geo_name":"Península"},{"value":2,"datetime":"2025-10-16T12:00:00.000+02:00","geo_name":"Península"},{"value":2,"datetime":"2025-10-16T13:00:00.000+02:00","geo_name":"Península"},{"value":2,"datetime":"2025-10-16T14:00:00.000+02:00","geo_name":"Península"},{"value":2,"datetime":"2025-10-16T15:00:00.000+02:00","geo_name":"Península"},{"value":2,"datetime":"2025-10-16T16:00:00.000+02:00","geo_name":"Península"},{"value":2,"datetime":"2025-10-16T17:00:00.000+02:00","geo_name":"Península"},{"value":2,"datetime":"2025-10-16T18:00:00.000+02:00","geo_name":"Península"},{"value":2,"datetime":"2025-10-16T19:00:00.000+02:00","geo_name":"Península"},{"value":2,"datetime":"2025-10-16T20:00:00.000+02:00","geo_name":"Península"},{"value":2,"datetime":"2025-10-16T21:00:00.000+02:00","geo_name":"Península"},{"value":2,"datetime":"2025-10-16T22:00:00.000+02:00","geo_name":"Península"},{"value":2,"datetime":"2025-10-16T23:00:00.000+02:00","geo_name":"Península"}]}}
+\ No newline at end of file
+changed downloads/fetched/gas_sched_11/2026.json:
+@@ -1 +1 @@
+-{"indicator":{"id":11,"values":[]}}
+\ No newline at end of file
++{"indicator":{"id":11,"values":[{"value":2,"datetime":"2026-03-10T00:00:00.000+01:00","geo_name":"Península"},{"value":2,"datetime":"2026-03-10T01:00:00.000+01:00","geo_name":"Península"},{"value":2,"datetime":"2026-03-10T02:00:00.000+01:00","geo_name":"Península"},{"value":2,"datetime":"2026-03-10T03:00:00.000+01:00","geo_name":"Península"},{"value":2,"datetime":"2026-03-10T04:00:00.000+01:00","geo_name":"Península"},{"value":2,"datetime":"2026-03-10T05:00:00.000+01:00","geo_name":"Península"},{"value":2,"datetime":"2026-03-10T06:00:00.000+01:00","geo_name":"Península"},{"value":2,"datetime":"2026-03-10T07:00:00.000+01:00","geo_name":"Península"},{"value":2,"datetime":"2026-03-10T08:00:00.000+01:00","geo_name":"Península"},{"value":2,"datetime":"2026-03-10T09:00:00.000+01:00","geo_name":"Península"},{"value":2,"datetime":"2026-03-10T10:00:00.000+01:00","geo_name":"Península"},{"value":2,"datetime":"2026-03-10T11:00:00.000+01:00","geo_name":"Península"},{"value":2,"datetime":"2026-03-10T12:00:00.000+01:00","geo_name":"Península"},{"value":2,"datetime":"2026-03-10T13:00:00.000+01:00","geo_name":"Península"},{"value":2,"datetime":"2026-03-10T14:00:00.000+01:00","geo_name":"Península"},{"value":2,"datetime":"2026-03-10T15:00:00.000+01:00","geo_name":"Península"},{"value":2,"datetime":"2026-03-10T16:00:00.000+01:00","geo_name":"Península"},{"value":2,"datetime":"2026-03-10T17:00:00.000+01:00","geo_name":"Península"},{"value":2,"datetime":"2026-03-10T18:00:00.000+01:00","geo_name":"Península"},{"value":2,"datetime":"2026-03-10T19:00:00.000+01:00","geo_name":"Península"},{"value":2,"datetime":"2026-03-10T20:00:00.000+01:00","geo_name":"Península"},{"value":2,"datetime":"2026-03-10T21:00:00.000+01:00","geo_name":"Península"},{"value":2,"datetime":"2026-03-10T22:00:00.000+01:00","geo_name":"Península"},{"value":2,"datetime":"2026-03-10T23:00:00.000+01:00","geo_name":"Península"}]}}
+\ No newline at end of file

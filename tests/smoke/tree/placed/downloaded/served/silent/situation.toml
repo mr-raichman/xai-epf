@@ -1,0 +1,5 @@
+sentence = "A download ESIOS does not answer in time is refused."
+words = "xai-epf dataset --download"
+
+[environment]
+ESIOS = "silent"

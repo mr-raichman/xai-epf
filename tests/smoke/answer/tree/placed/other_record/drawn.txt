@@ -1,0 +1,6 @@
+Pass lean_with_price_01-01
+
+Elapsed time: <time>
+
+error: output/lean/passes/with_price/lean_with_price_01-01/floor/record.json cannot be read: it is cut short, or holds something else; delete it and continue the pass with --continue, which fits the family again
+exit 2

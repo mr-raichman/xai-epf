@@ -1,0 +1,4 @@
+Elapsed time: <time>
+
+error: output/lean/searches/with_price/elastic_net/seed_3.db cannot be read: it is cut short, or holds something else; delete it, and the next pass searches again
+exit 2

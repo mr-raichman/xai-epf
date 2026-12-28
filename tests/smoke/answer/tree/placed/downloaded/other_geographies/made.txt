@@ -1,0 +1,4 @@
+Elapsed time: <time>
+
+error: the indicator demand_fcst_1775 has other geographies besides Península: Baleares, Canarias
+exit 2

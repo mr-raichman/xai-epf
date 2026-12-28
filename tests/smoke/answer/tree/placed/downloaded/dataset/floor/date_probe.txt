@@ -1,0 +1,1050 @@
+output/lean/passes/with_price/lean_with_price_01-01/
+dnn                  0/2 seeds    0/4 fits
+elastic_net          0/2 seeds    0/4 fits
+lightgbm             0/2 seeds    0/4 fits
+date_probe           0/2 seeds    0/2 fits
+floor                2/2 seeds    2/2 fits
+naive_similar_day    0/2 seeds    0/2 fits
+naive_previous_week  0/2 seeds    0/2 fits
+naive_previous_day   0/2 seeds    0/2 fits
+
+Replace what is on disk? [y/n] n (--continue)
+
+Continue the pass lean_with_price_01-01? [y/n] y (--continue)
+
+14 deleted days of the period, 2 weeks of 404
+2019-01-01: without demand_fcst_lag1, solar_fcst_lag1, wind_fcst_lag1
+from 2019-01-02 to 2019-01-07: its week
+from 2025-04-29 to 2025-04-30: without hydro_sched_lag1, nuclear_sched_lag1, gas_sched_lag1, coal_sched_lag1
+from 2025-05-01 to 2025-05-05: its week
+
+Continuing pass lean_with_price_01-01
+
+lightgbm: 1/2 seeds    2/4 trials
+lightgbm: 2/2 seeds    4/4 trials
+date_probe: 1/2 seeds    1/2 fits
+date_probe: 2/2 seeds    2/2 fits
+
+Elapsed time: <time>
+
+Finished
+exit 0
+changed output/lean/passes/with_price/lean_with_price_01-01/actual_against_forecast.svg:
+<figure>changed output/lean/passes/with_price/lean_with_price_01-01/autocorrelation.svg:
+<figure>made output/lean/passes/with_price/lean_with_price_01-01/date_probe/record.json:
+{
+  "family": "date_probe",
+  "lean": "LEAN",
+  "code": "e1c27f908e25af516c0907576fb0d1379d4289dcadab1874979c75cd8fd4999a",
+  "dataset": "0f4541947548f4680198debcbf48d955ee7eb335159695a8192c9d2a6ed315a4",
+  "matrices": "80cd32d4bc6afc4cd14dae4ef7bab99de938476ef5ac91e459c82049c982b131",
+  "environment": "dbab12665d98aef021ba64953c61b0ed8a908cfb56a1c01e2fcb4b052b71a2a1",
+  "fixed": {
+    "most_trees": 50000,
+    "patience": 20,
+    "subsample_freq": 1,
+    "min_child_weight": 0,
+    "threads": 4
+  },
+  "ljung_box_tested": true,
+  "interpreted": false,
+  "benchmark": false,
+  "counter": "day_counter",
+  "configurations": {
+    "3": [
+      {
+        "rank": 0,
+        "numbers": {
+          "num_leaves": 200,
+          "max_depth": 5,
+          "subsample": 0.75,
+          "learning_rate": 0.05,
+          "min_child_samples": 100
+        },
+        "score": 3.5054614372911788,
+        "trial": 0,
+        "trials": 2
+      }
+    ],
+    "11": [
+      {
+        "rank": 0,
+        "numbers": {
+          "num_leaves": 200,
+          "max_depth": 5,
+          "subsample": 0.75,
+          "learning_rate": 0.1,
+          "min_child_samples": 500
+        },
+        "score": 3.4452608719522124,
+        "trial": 0,
+        "trials": 2
+      }
+    ]
+  },
+  "seconds": {
+    "3": {
+      "0": 0.0
+    },
+    "11": {
+      "0": 0.0
+    }
+  },
+  "codes": {
+    "3": {
+      "0": "e1c27f908e25af516c0907576fb0d1379d4289dcadab1874979c75cd8fd4999a"
+    },
+    "11": {
+      "0": "e1c27f908e25af516c0907576fb0d1379d4289dcadab1874979c75cd8fd4999a"
+    }
+  },
+  "started": {
+    "3": {
+      "0": "2037-01-01T13:00:00+01:00"
+    },
+    "11": {
+      "0": "2037-01-01T13:00:00+01:00"
+    }
+  },
+  "load": {
+    "3": {
+      "0": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "11": {
+      "0": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  },
+  "information": {
+    "name": "WITH_PRICE",
+    "series": {
+      "price": {
+        "ids": [
+          600
+        ],
+        "kind": "price",
+        "lags": [
+          1
+        ]
+      },
+      "demand_fcst": {
+        "ids": [
+          1775
+        ],
+        "kind": "forecast",
+        "lags": [
+          0,
+          1
+        ]
+      },
+      "solar_fcst": {
+        "ids": [
+          1779
+        ],
+        "kind": "forecast",
+        "lags": [
+          0,
+          1
+        ]
+      },
+      "wind_fcst": {
+        "ids": [
+          1777
+        ],
+        "kind": "forecast",
+        "lags": [
+          0,
+          1
+        ]
+      },
+      "hydro_sched": {
+        "ids": [
+          1,
+          2,
+          3,
+          25
+        ],
+        "kind": "schedule",
+        "lags": [
+          1
+        ]
+      },
+      "nuclear_sched": {
+        "ids": [
+          4
+        ],
+        "kind": "schedule",
+        "lags": [
+          1
+        ]
+      },
+      "gas_sched": {
+        "ids": [
+          9,
+          11,
+          17
+        ],
+        "kind": "schedule",
+        "lags": [
+          1
+        ]
+      },
+      "coal_sched": {
+        "ids": [
+          7,
+          8
+        ],
+        "kind": "schedule",
+        "lags": [
+          1
+        ]
+      }
+    },
+    "target": {
+      "id": 600,
+      "name": "price"
+    },
+    "reference": null
+  },
+  "gap": 1,
+  "deleted": {
+    "2019-01-01": [
+      "demand_fcst_lag1",
+      "solar_fcst_lag1",
+      "wind_fcst_lag1"
+    ],
+    "2019-01-02": "week",
+    "2019-01-03": "week",
+    "2019-01-04": "week",
+    "2019-01-05": "week",
+    "2019-01-06": "week",
+    "2019-01-07": "week",
+    "2025-04-29": [
+      "hydro_sched_lag1",
+      "nuclear_sched_lag1",
+      "gas_sched_lag1",
+      "coal_sched_lag1"
+    ],
+    "2025-04-30": [
+      "hydro_sched_lag1",
+      "nuclear_sched_lag1",
+      "gas_sched_lag1",
+      "coal_sched_lag1"
+    ],
+    "2025-05-01": "week",
+    "2025-05-02": "week",
+    "2025-05-03": "week",
+    "2025-05-04": "week",
+    "2025-05-05": "week"
+  },
+  "settings": {
+    "DEVELOPMENT": [
+      "2019-01-01",
+      "2026-09-28"
+    ],
+    "SHARES": [
+      48,
+      32,
+      20
+    ],
+    "SEEDS": [
+      3,
+      11
+    ],
+    "PROJECT_SEED": 0,
+    "BEST": 10,
+    "EXPLAINED_DAYS": 7,
+    "INTERACTION_ROWS": 2000,
+    "WORKERS": 4,
+    "THREADS": 4
+  }
+}
+made output/lean/passes/with_price/lean_with_price_01-01/date_probe/seed_11_0.npz, no text: 64820373dc0ac2a6
+made output/lean/passes/with_price/lean_with_price_01-01/date_probe/seed_3_0.npz, no text: eb456151a639b043
+made output/lean/passes/with_price/lean_with_price_01-01/lightgbm/seed_11.db, no text: 9306c944d91e3ac0
+made output/lean/passes/with_price/lean_with_price_01-01/lightgbm/seed_3.db, no text: 96b166504903e2a9
+changed output/lean/passes/with_price/lean_with_price_01-01/part_i_main.csv:
+@@ -1,0 +2,2 @@
++r2,date_probe,,3,0,,,,0.915115549069589,sense unitats
++r2,date_probe,,11,0,,,,0.9110262775082935,sense unitats
+@@ -3,0 +6,2 @@
++mae,date_probe,,3,0,,,,3.4287386072521118,EUR/MWh
++mae,date_probe,,11,0,,,,3.5079938610932784,EUR/MWh
+@@ -5,0 +10 @@
++r2_mean,date_probe,,,0,,,,0.9130709132889412,sense unitats
+@@ -6,0 +12 @@
++r2_std,date_probe,,,0,,,,0.0028915516511053988,sense unitats
+@@ -7,0 +14 @@
++mae_mean,date_probe,,,0,,,,3.468366234172695,EUR/MWh
+@@ -8,0 +16 @@
++mae_std,date_probe,,,0,,,,0.05604192743575007,EUR/MWh
+changed output/lean/passes/with_price/lean_with_price_01-01/part_i_secondary.csv:
+@@ -1,0 +2,2 @@
++rmse,date_probe,,3,0,,,,4.09524590990008,EUR/MWh
++rmse,date_probe,,11,0,,,,4.183761205346778,EUR/MWh
+@@ -3,0 +6,2 @@
++mse,date_probe,,3,0,,,,16.77103906255333,(EUR/MWh)²
++mse,date_probe,,11,0,,,,17.503857823364726,(EUR/MWh)²
+@@ -5,0 +10,2 @@
++mdae,date_probe,,3,0,,,,3.1631678880823433,EUR/MWh
++mdae,date_probe,,11,0,,,,3.2660461458094296,EUR/MWh
+@@ -7,0 +14,2 @@
++mean_error,date_probe,,3,0,,,,-0.04077757338810007,EUR/MWh
++mean_error,date_probe,,11,0,,,,-0.16204668638020234,EUR/MWh
+@@ -9,0 +18,2 @@
++wape,date_probe,,3,0,,,,0.09724526724044848,sense unitats
++wape,date_probe,,11,0,,,,0.10024075564821695,sense unitats
+@@ -11,0 +22,2 @@
++corr,date_probe,,3,0,,,,0.9566290646714113,sense unitats
++corr,date_probe,,11,0,,,,0.9545484528527097,sense unitats
+@@ -13,0 +26,2 @@
++wmae,date_probe,,3,0,,,,0.09842319667607609,sense unitats
++wmae,date_probe,,11,0,,,,0.10158553198924443,sense unitats
+@@ -15,0 +30,2 @@
++cov_e,date_probe,,3,0,,,,28.351976511863622,log (EUR/MWh)⁴⁸
++cov_e,date_probe,,11,0,,,,30.554374684794794,log (EUR/MWh)⁴⁸
+@@ -17,0 +34,2 @@
++corr_f,date_probe,,3,0,,,,0.9735617598438527,sense unitats
++corr_f,date_probe,,11,0,,,,0.9700252481723924,sense unitats
+@@ -19,0 +38,2 @@
++mhd,date_probe,,3,0,,,,1.1125,hores
++mhd,date_probe,,11,0,,,,1.2107142857142856,hores
+@@ -21,0 +42,2 @@
++mpd,date_probe,,3,0,,,,0.7964285714285714,EUR/MWh
++mpd,date_probe,,11,0,,,,1.0285714285714285,EUR/MWh
+@@ -23,0 +46,2 @@
++deviation_from_best,date_probe,,3,0,,,,0.02402816691659737,sense unitats
++deviation_from_best,date_probe,,11,0,,,,0.02268008614166095,sense unitats
+@@ -25,0 +50,48 @@
++mae,date_probe,,3,0,0,,,3.47725799122547,EUR/MWh
++mae,date_probe,,3,0,1,,,3.444620901017037,EUR/MWh
++mae,date_probe,,3,0,2,,,3.385307626211631,EUR/MWh
++mae,date_probe,,3,0,3,,,3.361087603216594,EUR/MWh
++mae,date_probe,,3,0,4,,,3.3627395913855316,EUR/MWh
++mae,date_probe,,3,0,5,,,3.501284680387846,EUR/MWh
++mae,date_probe,,3,0,6,,,3.4319746679289755,EUR/MWh
++mae,date_probe,,3,0,7,,,3.4261523404551397,EUR/MWh
++mae,date_probe,,3,0,8,,,3.5115937885143045,EUR/MWh
++mae,date_probe,,3,0,9,,,3.533008256084039,EUR/MWh
++mae,date_probe,,3,0,10,,,3.4521191863720784,EUR/MWh
++mae,date_probe,,3,0,11,,,3.442108799828134,EUR/MWh
++mae,date_probe,,3,0,12,,,3.481256066407497,EUR/MWh
++mae,date_probe,,3,0,13,,,3.409768679177346,EUR/MWh
++mae,date_probe,,3,0,14,,,3.4163801341134343,EUR/MWh
++mae,date_probe,,3,0,15,,,3.4361081200995054,EUR/MWh
++mae,date_probe,,3,0,16,,,3.4135602785654457,EUR/MWh
++mae,date_probe,,3,0,17,,,3.3723951916245953,EUR/MWh
++mae,date_probe,,3,0,18,,,3.4382679819721487,EUR/MWh
++mae,date_probe,,3,0,19,,,3.4104158229377077,EUR/MWh
++mae,date_probe,,3,0,20,,,3.4900502414032175,EUR/MWh
++mae,date_probe,,3,0,21,,,3.4216811323504857,EUR/MWh
++mae,date_probe,,3,0,22,,,3.3366104403583856,EUR/MWh
++mae,date_probe,,3,0,23,,,3.3339770524141352,EUR/MWh
++mae,date_probe,,11,0,0,,,3.59199467323355,EUR/MWh
++mae,date_probe,,11,0,1,,,3.510627355776155,EUR/MWh
++mae,date_probe,,11,0,2,,,3.4331415178989566,EUR/MWh
++mae,date_probe,,11,0,3,,,3.3194126525694307,EUR/MWh
++mae,date_probe,,11,0,4,,,3.4281395797967136,EUR/MWh
++mae,date_probe,,11,0,5,,,3.4750527915908394,EUR/MWh
++mae,date_probe,,11,0,6,,,3.5286420721954608,EUR/MWh
++mae,date_probe,,11,0,7,,,3.4999893558709094,EUR/MWh
++mae,date_probe,,11,0,8,,,3.5582588018392003,EUR/MWh
++mae,date_probe,,11,0,9,,,3.6385987505968345,EUR/MWh
++mae,date_probe,,11,0,10,,,3.5136952312004843,EUR/MWh
++mae,date_probe,,11,0,11,,,3.3985952457881954,EUR/MWh
++mae,date_probe,,11,0,12,,,3.5152416660545027,EUR/MWh
++mae,date_probe,,11,0,13,,,3.6699939035919704,EUR/MWh
++mae,date_probe,,11,0,14,,,3.545161484884359,EUR/MWh
++mae,date_probe,,11,0,15,,,3.6460313847544716,EUR/MWh
++mae,date_probe,,11,0,16,,,3.5372380328169175,EUR/MWh
++mae,date_probe,,11,0,17,,,3.446260013201561,EUR/MWh
++mae,date_probe,,11,0,18,,,3.585243774066675,EUR/MWh
++mae,date_probe,,11,0,19,,,3.5103480246061953,EUR/MWh
++mae,date_probe,,11,0,20,,,3.428312403879582,EUR/MWh
++mae,date_probe,,11,0,21,,,3.5185456056674678,EUR/MWh
++mae,date_probe,,11,0,22,,,3.462859562901521,EUR/MWh
++mae,date_probe,,11,0,23,,,3.4304687814567223,EUR/MWh
+@@ -73,0 +146,48 @@
++r2,date_probe,,3,0,0,,,0.8608873768519951,sense unitats
++r2,date_probe,,3,0,1,,,0.8714752815640153,sense unitats
++r2,date_probe,,3,0,2,,,0.86303500454664,sense unitats
++r2,date_probe,,3,0,3,,,0.8673367776574399,sense unitats
++r2,date_probe,,3,0,4,,,0.863729615729784,sense unitats
++r2,date_probe,,3,0,5,,,0.8595148111771732,sense unitats
++r2,date_probe,,3,0,6,,,0.8706634367826328,sense unitats
++r2,date_probe,,3,0,7,,,0.870907217508338,sense unitats
++r2,date_probe,,3,0,8,,,0.8601574914685158,sense unitats
++r2,date_probe,,3,0,9,,,0.8739973099689864,sense unitats
++r2,date_probe,,3,0,10,,,0.888366996324627,sense unitats
++r2,date_probe,,3,0,11,,,0.8995043982971609,sense unitats
++r2,date_probe,,3,0,12,,,0.9033842356325552,sense unitats
++r2,date_probe,,3,0,13,,,0.9112801356435196,sense unitats
++r2,date_probe,,3,0,14,,,0.9109415458279776,sense unitats
++r2,date_probe,,3,0,15,,,0.9060184792472126,sense unitats
++r2,date_probe,,3,0,16,,,0.9011990946336581,sense unitats
++r2,date_probe,,3,0,17,,,0.8914994612004241,sense unitats
++r2,date_probe,,3,0,18,,,0.8748353322977911,sense unitats
++r2,date_probe,,3,0,19,,,0.8613055440549016,sense unitats
++r2,date_probe,,3,0,20,,,0.8654864587301461,sense unitats
++r2,date_probe,,3,0,21,,,0.872916034364115,sense unitats
++r2,date_probe,,3,0,22,,,0.8687001866878301,sense unitats
++r2,date_probe,,3,0,23,,,0.8657790733398638,sense unitats
++r2,date_probe,,11,0,0,,,0.8456660666250821,sense unitats
++r2,date_probe,,11,0,1,,,0.8540504574200896,sense unitats
++r2,date_probe,,11,0,2,,,0.8705446364891811,sense unitats
++r2,date_probe,,11,0,3,,,0.8743757151755448,sense unitats
++r2,date_probe,,11,0,4,,,0.8731747457018256,sense unitats
++r2,date_probe,,11,0,5,,,0.8664893896373165,sense unitats
++r2,date_probe,,11,0,6,,,0.8542953064604589,sense unitats
++r2,date_probe,,11,0,7,,,0.8558530092795582,sense unitats
++r2,date_probe,,11,0,8,,,0.8560130141392025,sense unitats
++r2,date_probe,,11,0,9,,,0.8648081428981857,sense unitats
++r2,date_probe,,11,0,10,,,0.8925524489559099,sense unitats
++r2,date_probe,,11,0,11,,,0.9057721281160691,sense unitats
++r2,date_probe,,11,0,12,,,0.9006160794371735,sense unitats
++r2,date_probe,,11,0,13,,,0.8969937082998377,sense unitats
++r2,date_probe,,11,0,14,,,0.903510785961945,sense unitats
++r2,date_probe,,11,0,15,,,0.897236476964237,sense unitats
++r2,date_probe,,11,0,16,,,0.9043057331875048,sense unitats
++r2,date_probe,,11,0,17,,,0.8973382058734392,sense unitats
++r2,date_probe,,11,0,18,,,0.8793711407905401,sense unitats
++r2,date_probe,,11,0,19,,,0.8705764379864738,sense unitats
++r2,date_probe,,11,0,20,,,0.8636066618148446,sense unitats
++r2,date_probe,,11,0,21,,,0.8578656237671609,sense unitats
++r2,date_probe,,11,0,22,,,0.8712274170280428,sense unitats
++r2,date_probe,,11,0,23,,,0.8692385017620022,sense unitats
+@@ -121,0 +242 @@
++deviation_from_best_mean,date_probe,,,0,,,,0.02335412652912916,sense unitats
+@@ -122,0 +244,3 @@
++ljung_box_q,date_probe,,,0,,,,34.428731557981,sense unitats
++ljung_box_q,date_probe,,3,0,,,,28.00522389296864,sense unitats
++ljung_box_q,date_probe,,11,0,,,,36.31198240298369,sense unitats
+@@ -125,0 +250,3 @@
++ljung_box_p,date_probe,,,0,,,,0.0017846691583398645,sense unitats
++ljung_box_p,date_probe,,3,0,,,,0.014205222143229165,sense unitats
++ljung_box_p,date_probe,,11,0,,,,0.0009368634842353547,sense unitats
+@@ -128,0 +256,3 @@
++ljung_box_days,date_probe,,,0,,,,994,dies
++ljung_box_days,date_probe,,3,0,,,,560,dies
++ljung_box_days,date_probe,,11,0,,,,560,dies
+@@ -131,0 +262,14 @@
++autocorrelation,date_probe,,,0,,1,,-0.015048719666220943,sense unitats
++autocorrelation,date_probe,,,0,,2,,0.02471357555781117,sense unitats
++autocorrelation,date_probe,,,0,,3,,-0.03647421779563394,sense unitats
++autocorrelation,date_probe,,,0,,4,,-0.034691455805992664,sense unitats
++autocorrelation,date_probe,,,0,,5,,0.029251969552394463,sense unitats
++autocorrelation,date_probe,,,0,,6,,0.05079964092325453,sense unitats
++autocorrelation,date_probe,,,0,,7,,-0.08029113197537316,sense unitats
++autocorrelation,date_probe,,,0,,8,,0.08800583597919535,sense unitats
++autocorrelation,date_probe,,,0,,9,,0.07672670794113855,sense unitats
++autocorrelation,date_probe,,,0,,10,,-0.025139285475083227,sense unitats
++autocorrelation,date_probe,,,0,,11,,0.01637340884150492,sense unitats
++autocorrelation,date_probe,,,0,,12,,0.022510823485724325,sense unitats
++autocorrelation,date_probe,,,0,,13,,-0.06555977791421073,sense unitats
++autocorrelation,date_probe,,,0,,14,,0.04106930436242947,sense unitats
+@@ -155,0 +300,107 @@
++dm_day,date_probe,floor,3,0,,,,0.0037142771387660423,sense unitats
++dm_day,date_probe,floor,11,0,,,,0.0008146142206901796,sense unitats
++dm_day,floor,date_probe,3,0,,,,0.996285722861234,sense unitats
++dm_day,floor,date_probe,11,0,,,,0.9991853857793098,sense unitats
++dm_hour,date_probe,floor,3,0,0,,,0.0131848657864021,sense unitats
++dm_hour,date_probe,floor,3,0,1,,,0.015105646637392889,sense unitats
++dm_hour,date_probe,floor,3,0,2,,,0.04090348454935633,sense unitats
++dm_hour,date_probe,floor,3,0,3,,,0.2551025698106355,sense unitats
++dm_hour,date_probe,floor,3,0,4,,,0.2181335403403304,sense unitats
++dm_hour,date_probe,floor,3,0,5,,,0.11464209088753663,sense unitats
++dm_hour,date_probe,floor,3,0,6,,,0.1366103335195048,sense unitats
++dm_hour,date_probe,floor,3,0,7,,,0.00012439419171128563,sense unitats
++dm_hour,date_probe,floor,3,0,8,,,0.05037846943316515,sense unitats
++dm_hour,date_probe,floor,3,0,9,,,0.0010446820879305152,sense unitats
++dm_hour,date_probe,floor,3,0,10,,,0.022154777548547888,sense unitats
++dm_hour,date_probe,floor,3,0,11,,,0.026556641205533915,sense unitats
++dm_hour,date_probe,floor,3,0,12,,,0.009538750256226858,sense unitats
++dm_hour,date_probe,floor,3,0,13,,,0.08712837154300002,sense unitats
++dm_hour,date_probe,floor,3,0,14,,,0.13208960252765456,sense unitats
++dm_hour,date_probe,floor,3,0,15,,,0.16350766306788045,sense unitats
++dm_hour,date_probe,floor,3,0,16,,,0.028482825899814546,sense unitats
++dm_hour,date_probe,floor,3,0,17,,,0.004321276265048635,sense unitats
++dm_hour,date_probe,floor,3,0,18,,,0.06491291754433237,sense unitats
++dm_hour,date_probe,floor,3,0,19,,,0.4427059732578805,sense unitats
++dm_hour,date_probe,floor,3,0,20,,,0.010818273375473697,sense unitats
++dm_hour,date_probe,floor,3,0,21,,,0.042122930025121574,sense unitats
++dm_hour,date_probe,floor,3,0,22,,,0.11661180122595094,sense unitats
++dm_hour,date_probe,floor,3,0,23,,,0.7794115447420349,sense unitats
++dm_hour,date_probe,floor,11,0,0,,,0.012039609963585773,sense unitats
++dm_hour,date_probe,floor,11,0,1,,,0.17679509986772657,sense unitats
++dm_hour,date_probe,floor,11,0,2,,,0.07603381847856228,sense unitats
++dm_hour,date_probe,floor,11,0,3,,,0.7577218784733495,sense unitats
++dm_hour,date_probe,floor,11,0,4,,,0.9214574601814295,sense unitats
++dm_hour,date_probe,floor,11,0,5,,,0.5362804613629022,sense unitats
++dm_hour,date_probe,floor,11,0,6,,,0.30454130607502494,sense unitats
++dm_hour,date_probe,floor,11,0,7,,,0.35752421240961896,sense unitats
++dm_hour,date_probe,floor,11,0,8,,,0.060959573235620734,sense unitats
++dm_hour,date_probe,floor,11,0,9,,,0.0001544571900554681,sense unitats
++dm_hour,date_probe,floor,11,0,10,,,0.01124468281865909,sense unitats
++dm_hour,date_probe,floor,11,0,11,,,0.3405025577707096,sense unitats
++dm_hour,date_probe,floor,11,0,12,,,0.03618593408871906,sense unitats
++dm_hour,date_probe,floor,11,0,13,,,0.0018439289207602405,sense unitats
++dm_hour,date_probe,floor,11,0,14,,,0.002462098463353435,sense unitats
++dm_hour,date_probe,floor,11,0,15,,,0.0008490121876436607,sense unitats
++dm_hour,date_probe,floor,11,0,16,,,0.0011868425770468205,sense unitats
++dm_hour,date_probe,floor,11,0,17,,,0.0201493441986047,sense unitats
++dm_hour,date_probe,floor,11,0,18,,,0.028149111764326884,sense unitats
++dm_hour,date_probe,floor,11,0,19,,,0.09642468774940771,sense unitats
++dm_hour,date_probe,floor,11,0,20,,,0.2666612319219903,sense unitats
++dm_hour,date_probe,floor,11,0,21,,,0.013333131923523145,sense unitats
++dm_hour,date_probe,floor,11,0,22,,,0.6207000142775179,sense unitats
++dm_hour,date_probe,floor,11,0,23,,,0.3554087397156591,sense unitats
++dm_hour,floor,date_probe,3,0,0,,,0.9868151342135979,sense unitats
++dm_hour,floor,date_probe,3,0,1,,,0.9848943533626071,sense unitats
++dm_hour,floor,date_probe,3,0,2,,,0.9590965154506437,sense unitats
++dm_hour,floor,date_probe,3,0,3,,,0.7448974301893645,sense unitats
++dm_hour,floor,date_probe,3,0,4,,,0.7818664596596696,sense unitats
++dm_hour,floor,date_probe,3,0,5,,,0.8853579091124634,sense unitats
++dm_hour,floor,date_probe,3,0,6,,,0.8633896664804952,sense unitats
++dm_hour,floor,date_probe,3,0,7,,,0.9998756058082887,sense unitats
++dm_hour,floor,date_probe,3,0,8,,,0.9496215305668348,sense unitats
++dm_hour,floor,date_probe,3,0,9,,,0.9989553179120695,sense unitats
++dm_hour,floor,date_probe,3,0,10,,,0.9778452224514521,sense unitats
++dm_hour,floor,date_probe,3,0,11,,,0.9734433587944661,sense unitats
++dm_hour,floor,date_probe,3,0,12,,,0.9904612497437731,sense unitats
++dm_hour,floor,date_probe,3,0,13,,,0.912871628457,sense unitats
++dm_hour,floor,date_probe,3,0,14,,,0.8679103974723454,sense unitats
++dm_hour,floor,date_probe,3,0,15,,,0.8364923369321196,sense unitats
++dm_hour,floor,date_probe,3,0,16,,,0.9715171741001855,sense unitats
++dm_hour,floor,date_probe,3,0,17,,,0.9956787237349514,sense unitats
++dm_hour,floor,date_probe,3,0,18,,,0.9350870824556676,sense unitats
++dm_hour,floor,date_probe,3,0,19,,,0.5572940267421195,sense unitats
++dm_hour,floor,date_probe,3,0,20,,,0.9891817266245263,sense unitats
++dm_hour,floor,date_probe,3,0,21,,,0.9578770699748784,sense unitats
++dm_hour,floor,date_probe,3,0,22,,,0.8833881987740491,sense unitats
++dm_hour,floor,date_probe,3,0,23,,,0.2205884552579651,sense unitats
++dm_hour,floor,date_probe,11,0,0,,,0.9879603900364142,sense unitats
++dm_hour,floor,date_probe,11,0,1,,,0.8232049001322734,sense unitats
++dm_hour,floor,date_probe,11,0,2,,,0.9239661815214377,sense unitats
++dm_hour,floor,date_probe,11,0,3,,,0.24227812152665051,sense unitats
++dm_hour,floor,date_probe,11,0,4,,,0.07854253981857051,sense unitats
++dm_hour,floor,date_probe,11,0,5,,,0.4637195386370978,sense unitats
++dm_hour,floor,date_probe,11,0,6,,,0.6954586939249751,sense unitats
++dm_hour,floor,date_probe,11,0,7,,,0.642475787590381,sense unitats
++dm_hour,floor,date_probe,11,0,8,,,0.9390404267643793,sense unitats
++dm_hour,floor,date_probe,11,0,9,,,0.9998455428099445,sense unitats
++dm_hour,floor,date_probe,11,0,10,,,0.9887553171813409,sense unitats
++dm_hour,floor,date_probe,11,0,11,,,0.6594974422292904,sense unitats
++dm_hour,floor,date_probe,11,0,12,,,0.9638140659112809,sense unitats
++dm_hour,floor,date_probe,11,0,13,,,0.9981560710792398,sense unitats
++dm_hour,floor,date_probe,11,0,14,,,0.9975379015366466,sense unitats
++dm_hour,floor,date_probe,11,0,15,,,0.9991509878123563,sense unitats
++dm_hour,floor,date_probe,11,0,16,,,0.9988131574229532,sense unitats
++dm_hour,floor,date_probe,11,0,17,,,0.9798506558013953,sense unitats
++dm_hour,floor,date_probe,11,0,18,,,0.9718508882356731,sense unitats
++dm_hour,floor,date_probe,11,0,19,,,0.9035753122505923,sense unitats
++dm_hour,floor,date_probe,11,0,20,,,0.7333387680780097,sense unitats
++dm_hour,floor,date_probe,11,0,21,,,0.9866668680764769,sense unitats
++dm_hour,floor,date_probe,11,0,22,,,0.37929998572248214,sense unitats
++dm_hour,floor,date_probe,11,0,23,,,0.6445912602843409,sense unitats
++error_correlation,date_probe,floor,3,0,,,,0.9744146164435459,sense unitats
++error_correlation,date_probe,floor,11,0,,,,0.9846723650013266,sense unitats
++t_test,date_probe,floor,,0,,,,0.013070702966497493,sense unitats
++t_statistic,date_probe,floor,,0,,,,48.699011687052796,sense unitats
++t_left,date_probe,floor,,0,,,,0.00455985759155868,sense unitats
++t_rope,date_probe,floor,,0,,,,0.0069698117549740245,sense unitats
++t_right,date_probe,floor,,0,,,,0.9884703306534673,sense unitats
+changed output/lean/passes/with_price/lean_with_price_01-01/part_ii_secondary.csv:
+@@ -1,0 +2,2 @@
++counter_share,date_probe,,3,0,,,,0.011571270913725487,sense unitats
++counter_share,date_probe,,11,0,,,,0.0037220980582031594,sense unitats
+changed output/lean/passes/with_price/lean_with_price_01-01/performance.svg:
+<figure>changed output/lean/passes/with_price/lean_with_price_01-01/workers.log:
+@@ -0,0 +1,4 @@
++lightgbm seed 3: search finished with its 2 trials
++lightgbm seed 11: search finished with its 2 trials
++date_probe seed 3 fit 0: 162 trees, the best at 142; stopped by the patience
++date_probe seed 11 fit 0: 94 trees, the best at 74; stopped by the patience
+made output/lean/searches/with_price/lightgbm/seed_11.db, no text: cf44f0a4d7bdacdd
+made output/lean/searches/with_price/lightgbm/seed_11.json:
+{
+  "family": "lightgbm",
+  "lean": "LEAN",
+  "seed": 11,
+  "trials": 2,
+  "made_on": {
+    "information": {
+      "name": "WITH_PRICE",
+      "series": {
+        "price": {
+          "ids": [
+            600
+          ],
+          "kind": "price",
+          "lags": [
+            1
+          ]
+        },
+        "demand_fcst": {
+          "ids": [
+            1775
+          ],
+          "kind": "forecast",
+          "lags": [
+            0,
+            1
+          ]
+        },
+        "solar_fcst": {
+          "ids": [
+            1779
+          ],
+          "kind": "forecast",
+          "lags": [
+            0,
+            1
+          ]
+        },
+        "wind_fcst": {
+          "ids": [
+            1777
+          ],
+          "kind": "forecast",
+          "lags": [
+            0,
+            1
+          ]
+        },
+        "hydro_sched": {
+          "ids": [
+            1,
+            2,
+            3,
+            25
+          ],
+          "kind": "schedule",
+          "lags": [
+            1
+          ]
+        },
+        "nuclear_sched": {
+          "ids": [
+            4
+          ],
+          "kind": "schedule",
+          "lags": [
+            1
+          ]
+        },
+        "gas_sched": {
+          "ids": [
+            9,
+            11,
+            17
+          ],
+          "kind": "schedule",
+          "lags": [
+            1
+          ]
+        },
+        "coal_sched": {
+          "ids": [
+            7,
+            8
+          ],
+          "kind": "schedule",
+          "lags": [
+            1
+          ]
+        }
+      },
+      "target": {
+        "id": 600,
+        "name": "price"
+      },
+      "reference": null
+    },
+    "columns": [
+      "price_lag1_h00",
+      "price_lag1_h01",
+      "price_lag1_h02",
+      "price_lag1_h03",
+      "price_lag1_h04",
+      "price_lag1_h05",
+      "price_lag1_h06",
+      "price_lag1_h07",
+      "price_lag1_h08",
+      "price_lag1_h09",
+      "price_lag1_h10",
+      "price_lag1_h11",
+      "price_lag1_h12",
+      "price_lag1_h13",
+      "price_lag1_h14",
+      "price_lag1_h15",
+      "price_lag1_h16",
+      "price_lag1_h17",
+      "price_lag1_h18",
+      "price_lag1_h19",
+      "price_lag1_h20",
+      "price_lag1_h21",
+      "price_lag1_h22",
+      "price_lag1_h23",
+      "day_of_week_0",
+      "day_of_week_1",
+      "day_of_week_2",
+      "day_of_week_3",
+      "day_of_week_4",
+      "day_of_week_5",
+      "day_of_week_6",
+      "hour",
+      "demand_fcst",
+      "demand_fcst_lag1",
+      "solar_fcst",
+      "solar_fcst_lag1",
+      "wind_fcst",
+      "wind_fcst_lag1",
+      "hydro_sched_lag1",
+      "nuclear_sched_lag1",
+      "gas_sched_lag1",
+      "coal_sched_lag1"
+    ],
+    "period": [
+      "2019-01-01",
+      "2026-09-28"
+    ],
+    "deleted": [
+      "2019-01-01",
+      "2019-01-02",
+      "2019-01-03",
+      "2019-01-04",
+      "2019-01-05",
+      "2019-01-06",
+      "2019-01-07",
+      "2025-04-29",
+      "2025-04-30",
+      "2025-05-01",
+      "2025-05-02",
+      "2025-05-03",
+      "2025-05-04",
+      "2025-05-05"
+    ],
+    "shares": [
+      48,
+      32,
+      20
+    ],
+    "gap": 1,
+    "split": "71e0eaddaac33d468aa6e7e52c89ad37156bc1d94e8d1d77cb75709c30a6c3cc"
+  },
+  "space": {
+    "num_leaves": [
+      10,
+      30,
+      200,
+      900
+    ],
+    "max_depth": [
+      10,
+      5
+    ],
+    "subsample": [
+      1.0,
+      0.75,
+      0.5
+    ],
+    "learning_rate": [
+      0.001,
+      0.05,
+      0.01,
+      0.1
+    ],
+    "min_child_samples": [
+      50,
+      100,
+      500
+    ]
+  },
+  "fixed": {
+    "most_trees": 50000,
+    "patience": 20,
+    "subsample_freq": 1,
+    "min_child_weight": 0,
+    "threads": 4
+  },
+  "PROJECT_SEED": 0,
+  "ranked": [
+    {
+      "numbers": {
+        "num_leaves": 200,
+        "max_depth": 5,
+        "subsample": 0.75,
+        "learning_rate": 0.1,
+        "min_child_samples": 500
+      },
+      "score": 3.4452608719522124,
+      "trial": 0,
+      "code": "e1c27f908e25af516c0907576fb0d1379d4289dcadab1874979c75cd8fd4999a",
+      "dataset": "0f4541947548f4680198debcbf48d955ee7eb335159695a8192c9d2a6ed315a4",
+      "matrices": "80cd32d4bc6afc4cd14dae4ef7bab99de938476ef5ac91e459c82049c982b131",
+      "environment": "dbab12665d98aef021ba64953c61b0ed8a908cfb56a1c01e2fcb4b052b71a2a1"
+    },
+    {
+      "numbers": {
+        "num_leaves": 30,
+        "max_depth": 5,
+        "subsample": 0.5,
+        "learning_rate": 0.1,
+        "min_child_samples": 500
+      },
+      "score": 3.498076485573654,
+      "trial": 1,
+      "code": "e1c27f908e25af516c0907576fb0d1379d4289dcadab1874979c75cd8fd4999a",
+      "dataset": "0f4541947548f4680198debcbf48d955ee7eb335159695a8192c9d2a6ed315a4",
+      "matrices": "80cd32d4bc6afc4cd14dae4ef7bab99de938476ef5ac91e459c82049c982b131",
+      "environment": "dbab12665d98aef021ba64953c61b0ed8a908cfb56a1c01e2fcb4b052b71a2a1"
+    }
+  ]
+}
+made output/lean/searches/with_price/lightgbm/seed_3.db, no text: 8f3fc7aeed901d8b
+made output/lean/searches/with_price/lightgbm/seed_3.json:
+{
+  "family": "lightgbm",
+  "lean": "LEAN",
+  "seed": 3,
+  "trials": 2,
+  "made_on": {
+    "information": {
+      "name": "WITH_PRICE",
+      "series": {
+        "price": {
+          "ids": [
+            600
+          ],
+          "kind": "price",
+          "lags": [
+            1
+          ]
+        },
+        "demand_fcst": {
+          "ids": [
+            1775
+          ],
+          "kind": "forecast",
+          "lags": [
+            0,
+            1
+          ]
+        },
+        "solar_fcst": {
+          "ids": [
+            1779
+          ],
+          "kind": "forecast",
+          "lags": [
+            0,
+            1
+          ]
+        },
+        "wind_fcst": {
+          "ids": [
+            1777
+          ],
+          "kind": "forecast",
+          "lags": [
+            0,
+            1
+          ]
+        },
+        "hydro_sched": {
+          "ids": [
+            1,
+            2,
+            3,
+            25
+          ],
+          "kind": "schedule",
+          "lags": [
+            1
+          ]
+        },
+        "nuclear_sched": {
+          "ids": [
+            4
+          ],
+          "kind": "schedule",
+          "lags": [
+            1
+          ]
+        },
+        "gas_sched": {
+          "ids": [
+            9,
+            11,
+            17
+          ],
+          "kind": "schedule",
+          "lags": [
+            1
+          ]
+        },
+        "coal_sched": {
+          "ids": [
+            7,
+            8
+          ],
+          "kind": "schedule",
+          "lags": [
+            1
+          ]
+        }
+      },
+      "target": {
+        "id": 600,
+        "name": "price"
+      },
+      "reference": null
+    },
+    "columns": [
+      "price_lag1_h00",
+      "price_lag1_h01",
+      "price_lag1_h02",
+      "price_lag1_h03",
+      "price_lag1_h04",
+      "price_lag1_h05",
+      "price_lag1_h06",
+      "price_lag1_h07",
+      "price_lag1_h08",
+      "price_lag1_h09",
+      "price_lag1_h10",
+      "price_lag1_h11",
+      "price_lag1_h12",
+      "price_lag1_h13",
+      "price_lag1_h14",
+      "price_lag1_h15",
+      "price_lag1_h16",
+      "price_lag1_h17",
+      "price_lag1_h18",
+      "price_lag1_h19",
+      "price_lag1_h20",
+      "price_lag1_h21",
+      "price_lag1_h22",
+      "price_lag1_h23",
+      "day_of_week_0",
+      "day_of_week_1",
+      "day_of_week_2",
+      "day_of_week_3",
+      "day_of_week_4",
+      "day_of_week_5",
+      "day_of_week_6",
+      "hour",
+      "demand_fcst",
+      "demand_fcst_lag1",
+      "solar_fcst",
+      "solar_fcst_lag1",
+      "wind_fcst",
+      "wind_fcst_lag1",
+      "hydro_sched_lag1",
+      "nuclear_sched_lag1",
+      "gas_sched_lag1",
+      "coal_sched_lag1"
+    ],
+    "period": [
+      "2019-01-01",
+      "2026-09-28"
+    ],
+    "deleted": [
+      "2019-01-01",
+      "2019-01-02",
+      "2019-01-03",
+      "2019-01-04",
+      "2019-01-05",
+      "2019-01-06",
+      "2019-01-07",
+      "2025-04-29",
+      "2025-04-30",
+      "2025-05-01",
+      "2025-05-02",
+      "2025-05-03",
+      "2025-05-04",
+      "2025-05-05"
+    ],
+    "shares": [
+      48,
+      32,
+      20
+    ],
+    "gap": 1,
+    "split": "b0672f9413327031137fb9b3df296a40bf9d83af53d4ae1bfe02bcf601d5b660"
+  },
+  "space": {
+    "num_leaves": [
+      10,
+      30,
+      200,
+      900
+    ],
+    "max_depth": [
+      10,
+      5
+    ],
+    "subsample": [
+      1.0,
+      0.75,
+      0.5
+    ],
+    "learning_rate": [
+      0.001,
+      0.05,
+      0.01,
+      0.1
+    ],
+    "min_child_samples": [
+      50,
+      100,
+      500
+    ]
+  },
+  "fixed": {
+    "most_trees": 50000,
+    "patience": 20,
+    "subsample_freq": 1,
+    "min_child_weight": 0,
+    "threads": 4
+  },
+  "PROJECT_SEED": 0,
+  "ranked": [
+    {
+      "numbers": {
+        "num_leaves": 200,
+        "max_depth": 5,
+        "subsample": 0.75,
+        "learning_rate": 0.05,
+        "min_child_samples": 100
+      },
+      "score": 3.5054614372911788,
+      "trial": 0,
+      "code": "e1c27f908e25af516c0907576fb0d1379d4289dcadab1874979c75cd8fd4999a",
+      "dataset": "0f4541947548f4680198debcbf48d955ee7eb335159695a8192c9d2a6ed315a4",
+      "matrices": "80cd32d4bc6afc4cd14dae4ef7bab99de938476ef5ac91e459c82049c982b131",
+      "environment": "dbab12665d98aef021ba64953c61b0ed8a908cfb56a1c01e2fcb4b052b71a2a1"
+    },
+    {
+      "numbers": {
+        "num_leaves": 900,
+        "max_depth": 10,
+        "subsample": 0.5,
+        "learning_rate": 0.05,
+        "min_child_samples": 100
+      },
+      "score": 3.520333423413377,
+      "trial": 1,
+      "code": "e1c27f908e25af516c0907576fb0d1379d4289dcadab1874979c75cd8fd4999a",
+      "dataset": "0f4541947548f4680198debcbf48d955ee7eb335159695a8192c9d2a6ed315a4",
+      "matrices": "80cd32d4bc6afc4cd14dae4ef7bab99de938476ef5ac91e459c82049c982b131",
+      "environment": "dbab12665d98aef021ba64953c61b0ed8a908cfb56a1c01e2fcb4b052b71a2a1"
+    }
+  ]
+}

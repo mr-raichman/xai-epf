@@ -1,0 +1,2 @@
+error: --set takes the name of an information set, and none was typed
+exit 2

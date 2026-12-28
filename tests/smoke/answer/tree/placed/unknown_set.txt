@@ -1,0 +1,4 @@
+Elapsed time: <time>
+
+error: "PRICE" is no information set; the information sets: WITH_PRICE, WITHOUT_PRICE
+exit 2

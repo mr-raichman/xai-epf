@@ -1,0 +1,5 @@
+sentence = "A download whose connection drops halfway is refused, the files that came before kept."
+words = "xai-epf dataset --download"
+
+[environment]
+ESIOS = "cut"

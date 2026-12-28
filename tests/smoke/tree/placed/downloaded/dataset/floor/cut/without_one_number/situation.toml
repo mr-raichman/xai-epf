@@ -1,0 +1,5 @@
+sentence = "A fit one of whose predictions is no number fails its seed."
+words = "xai-epf pass --set WITH_PRICE --lean --family floor --continue"
+
+[environment]
+STAND_IN = "<project>/tests/smoke/stand_ins/one_no_number.py"

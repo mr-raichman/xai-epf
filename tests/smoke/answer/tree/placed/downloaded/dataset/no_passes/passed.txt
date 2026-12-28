@@ -1,0 +1,10 @@
+output/lean/passes/with_price/notes.txt: is not a pass
+
+output/lean/passes/with_price/one/: 1 file, is not a pass
+
+output/lean/passes/with_price/two/: 2 files, is not a pass
+
+Elapsed time: <time>
+
+error: without a terminal, whether what is on disk is replaced cannot be asked
+exit 2

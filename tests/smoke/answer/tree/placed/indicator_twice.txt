@@ -1,0 +1,4 @@
+Elapsed time: <time>
+
+error: the indicator 9 is in two series of WITH_PRICE, gas_sched and coal_sched
+exit 2

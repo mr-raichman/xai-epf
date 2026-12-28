@@ -1,0 +1,46 @@
+pass: carries out the protocol of Trebbien et al. (2023) with one information set: searches the hyperparameters, trains the models and describes the price
+--set, -s <name>: the information set, what a model may read:
+    WITH_PRICE: the previous day's price, the forecasts of demand, solar and wind, and the previous day's schedule
+    WITHOUT_PRICE: the forecasts of demand, solar and wind, and the previous day's schedule, to predict how far the price is from the previous day's mean
+--lean, -l [variant]: a lean pass, with a variant's values in place of the measurement's:
+    with no number: SEEDS (3, 11), TRIALS 2, EXPLAINED_DAYS 7
+    1: SEEDS (2, 16, 18), TRIALS 6, BEST 3, EXPLAINED_DAYS 30
+    2: SEEDS (1, 4, 17), TRIALS 20, BEST 5
+--family, -f <name>: only this family or model, typed once for each:
+    dnn: the neural network, one for the 24 hours
+    elastic_net: the elastic net, a linear model for each hour
+    lightgbm: the tree, gradient boosting, one model for the 24 hours, and date_probe with it
+    date_probe: the tree with a day counter, to tell how much knowing the date gains
+    floor: the floor of the merit order, a cubic of the forecast demand less wind and solar
+    naive: the families naive_similar_day, naive_previous_week, naive_previous_day
+    naive_similar_day: the previous day's price, and from Saturday to Monday that of the week before
+    naive_previous_week: the price of the same hour a week before
+    naive_previous_day: the price of the same hour the day before
+--replace, -r: replaces what is on disk
+--continue, -c: continues the pass on disk if it can and, if not, stops
+--draw, -d: draws the figures and writes the tables of the pass on disk again, making no pass
+  --set, -s <name>: the information set, what a model may read:
+    WITH_PRICE: the previous day's price, the forecasts of demand, solar and wind, and the previous day's schedule
+    WITHOUT_PRICE: the forecasts of demand, solar and wind, and the previous day's schedule, to predict how far the price is from the previous day's mean
+  --lean, -l: the lean pass, in output/lean/, in place of the measurement
+--prepare, -p: downloads the data and creates the dataset, then makes the pass
+  --set, -s <name>: the information set, what a model may read:
+    WITH_PRICE: the previous day's price, the forecasts of demand, solar and wind, and the previous day's schedule
+    WITHOUT_PRICE: the forecasts of demand, solar and wind, and the previous day's schedule, to predict how far the price is from the previous day's mean
+  --lean, -l [variant]: a lean pass, with a variant's values in place of the measurement's:
+    with no number: SEEDS (3, 11), TRIALS 2, EXPLAINED_DAYS 7
+    1: SEEDS (2, 16, 18), TRIALS 6, BEST 3, EXPLAINED_DAYS 30
+    2: SEEDS (1, 4, 17), TRIALS 20, BEST 5
+  --family, -f <name>: only this family or model, typed once for each:
+    dnn: the neural network, one for the 24 hours
+    elastic_net: the elastic net, a linear model for each hour
+    lightgbm: the tree, gradient boosting, one model for the 24 hours, and date_probe with it
+    date_probe: the tree with a day counter, to tell how much knowing the date gains
+    floor: the floor of the merit order, a cubic of the forecast demand less wind and solar
+    naive: the families naive_similar_day, naive_previous_week, naive_previous_day
+    naive_similar_day: the previous day's price, and from Saturday to Monday that of the week before
+    naive_previous_week: the price of the same hour a week before
+    naive_previous_day: the price of the same hour the day before
+  --replace, -r: replaces what is on disk
+  --continue, -c: continues the pass on disk if it can and, if not, stops
+exit 0

@@ -1,0 +1,5 @@
+sentence = "A command the machine has no memory for ends refused, and not as a bug."
+words = "xai-epf dataset"
+
+[environment]
+STAND_IN = "<project>/tests/smoke/stand_ins/no_memory.py"

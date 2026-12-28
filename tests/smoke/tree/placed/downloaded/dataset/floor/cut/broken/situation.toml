@@ -1,0 +1,5 @@
+sentence = "A fit a bug ends fails its seed, and the pass ends with the traceback once the rest is done."
+words = "xai-epf pass --set WITH_PRICE --lean --family floor --continue"
+
+[environment]
+STAND_IN = "<project>/tests/smoke/stand_ins/fit_breaks.py"

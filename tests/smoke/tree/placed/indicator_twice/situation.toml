@@ -1,0 +1,5 @@
+sentence = "An indicator that two series of an information set sum is refused."
+words = "xai-epf pass --set WITH_PRICE --lean"
+
+[environment]
+STAND_IN = "<project>/tests/smoke/stand_ins/indicator_twice.py"

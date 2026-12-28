@@ -1,0 +1,4 @@
+Elapsed time: <time>
+
+error: the dataset is not consistent: the series solar_fcst has no value
+exit 2

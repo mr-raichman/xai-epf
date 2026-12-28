@@ -1,0 +1,5 @@
+sentence = "A family the information set gives no column to is told, and the others are fitted: the copies, which one word names."
+words = "xai-epf pass --set WITH_PRICE --lean --family floor --family naive --continue"
+
+[environment]
+STAND_IN = "<project>/tests/smoke/stand_ins/without_forecasts.py"

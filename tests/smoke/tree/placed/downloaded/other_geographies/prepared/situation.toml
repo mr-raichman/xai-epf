@@ -1,0 +1,5 @@
+sentence = "A program to notify that cannot be run is told, and stops nothing: the dataset is then refused by itself."
+words = "xai-epf pass --prepare --set WITH_PRICE --lean"
+
+[environment]
+XAI_EPF_NOTIFY = "nowhere"

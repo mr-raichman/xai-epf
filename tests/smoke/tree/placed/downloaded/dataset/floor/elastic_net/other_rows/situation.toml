@@ -1,0 +1,5 @@
+sentence = "Studies made on other rows are told, and none of it is gone on with."
+words = "xai-epf pass --set WITH_PRICE --lean --family elastic_net --continue"
+
+[environment]
+STAND_IN = "<project>/tests/smoke/stand_ins/other_lag.py"

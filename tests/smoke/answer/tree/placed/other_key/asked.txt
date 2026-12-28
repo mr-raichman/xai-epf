@@ -1,0 +1,4 @@
+Elapsed time: <time>
+
+error: api-keys has no line ESIOS_KEY=<key>
+exit 2

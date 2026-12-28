@@ -1,0 +1,5 @@
+sentence = "A pass gone on with over a study made on another space is refused."
+words = "xai-epf pass --set WITH_PRICE --lean --family elastic_net --continue"
+
+[environment]
+STAND_IN = "<project>/tests/smoke/stand_ins/other_space.py"

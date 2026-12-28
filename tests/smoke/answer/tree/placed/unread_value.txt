@@ -1,0 +1,4 @@
+Elapsed time: <time>
+
+error: LEAN changes THREADS, which no command reads from a variant; those read from one: SEEDS, TRIALS, BEST, EXPLAINED_DAYS
+exit 2

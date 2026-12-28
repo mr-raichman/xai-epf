@@ -1,0 +1,4 @@
+Elapsed time: <time>
+
+error: the dataset is not consistent: the series wind_fcst has 1 absent value, at 2020-01-05 04:00
+exit 2

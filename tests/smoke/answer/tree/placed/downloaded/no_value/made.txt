@@ -1,0 +1,4 @@
+Elapsed time: <time>
+
+error: the indicator coal_sched_8 has no value
+exit 2

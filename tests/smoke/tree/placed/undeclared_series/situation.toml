@@ -1,0 +1,5 @@
+sentence = "An information set that reads a series that is not declared is refused."
+words = "xai-epf pass --set WITH_PRICE --lean"
+
+[environment]
+STAND_IN = "<project>/tests/smoke/stand_ins/undeclared_series.py"

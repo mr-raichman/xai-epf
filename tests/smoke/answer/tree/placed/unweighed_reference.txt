@@ -1,0 +1,4 @@
+Elapsed time: <time>
+
+error: the reference is weighed with demand_fcst, which SERIES does not have
+exit 2

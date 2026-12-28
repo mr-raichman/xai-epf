@@ -1,0 +1,5 @@
+sentence = "A series read after the day delivered is refused."
+words = "xai-epf pass --set WITH_PRICE --lean"
+
+[environment]
+STAND_IN = "<project>/tests/smoke/stand_ins/negative_lag.py"

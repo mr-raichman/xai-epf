@@ -1,0 +1,5 @@
+sentence = "A fit that finds other libraries than those its pass began with fails its seed."
+words = "xai-epf pass --set WITH_PRICE --lean --family floor --continue"
+
+[environment]
+STAND_IN = "<project>/tests/smoke/stand_ins/libraries_change.py"

@@ -1,0 +1,4 @@
+Elapsed time: <time>
+
+error: the dataset is not consistent: the series hydro_sched has 2 absent values, the first at 2025-04-28 10:00
+exit 2

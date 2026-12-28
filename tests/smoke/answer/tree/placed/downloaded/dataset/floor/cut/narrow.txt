@@ -1,0 +1,6 @@
+floor  1/2 seeds    ...
+
+floor  2/2 seeds    ...
+
+floor  2/2 seeds    2/2 fits
+

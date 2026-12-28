@@ -1,0 +1,4 @@
+Elapsed time: <time>
+
+error: the series demand_fcst of WITH_PRICE has a negative lag, -1
+exit 2

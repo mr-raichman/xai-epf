@@ -144,3 +144,7 @@ optuna = "decision"  # the hyperparameter search and the study it keeps: another
 scipy = "decision"  # the statistical functions the measures use: another library could replace it with the project doing the same
 shap = "decision"  # how a model's attribution is computed: another could replace it with the project doing the same
 
+[tool.python-praxis.varying.values]
+time = '(?<=Elapsed time: )\d+:\d\d:\d\d'  # how long a command took, which the machine's own clock says
+frame = '(?<=", line )\d+(?=, in )'  # the line of the code a traceback names in a pass's log, which an edit above it moves
+figure = '(?<=\.svg:\n)(?:(?!made |changed |removed ).*\n)+'  # a drawn figure, which a person looks at and nothing compares

@@ -1,0 +1,534 @@
+output/lean/passes/with_price/lean_with_price_01-01/
+dnn                  0/2 seeds    0/4 fits
+elastic_net          0/2 seeds    0/4 fits
+lightgbm             0/2 seeds    0/4 fits
+date_probe           0/2 seeds    0/2 fits
+floor                2/2 seeds    2/2 fits
+naive_similar_day    0/2 seeds    0/2 fits
+naive_previous_week  0/2 seeds    0/2 fits
+naive_previous_day   0/2 seeds    0/2 fits
+
+Replace what is on disk? [y/n] y (--replace)
+
+14 deleted days of the period, 2 weeks of 404
+2019-01-01: without demand_fcst_lag1, solar_fcst_lag1, wind_fcst_lag1
+from 2019-01-02 to 2019-01-07: its week
+from 2025-04-29 to 2025-04-30: without hydro_sched_lag1, nuclear_sched_lag1, gas_sched_lag1, coal_sched_lag1
+from 2025-05-01 to 2025-05-05: its week
+
+Pass lean_with_price_01-01
+
+naive_previous_day: 1/2 seeds    1/2 fits
+naive_previous_day: 2/2 seeds    2/2 fits
+
+Elapsed time: <time>
+
+Finished
+exit 0
+changed output/lean/passes/with_price/lean_with_price_01-01/actual_against_forecast.svg:
+<figure>removed output/lean/passes/with_price/lean_with_price_01-01/autocorrelation.svg
+removed output/lean/passes/with_price/lean_with_price_01-01/floor/record.json
+removed output/lean/passes/with_price/lean_with_price_01-01/floor/seed_11_0.npz
+removed output/lean/passes/with_price/lean_with_price_01-01/floor/seed_3_0.npz
+made output/lean/passes/with_price/lean_with_price_01-01/naive_previous_day/record.json:
+{
+  "family": "naive_previous_day",
+  "lean": "LEAN",
+  "code": "e1c27f908e25af516c0907576fb0d1379d4289dcadab1874979c75cd8fd4999a",
+  "dataset": "0f4541947548f4680198debcbf48d955ee7eb335159695a8192c9d2a6ed315a4",
+  "matrices": "80cd32d4bc6afc4cd14dae4ef7bab99de938476ef5ac91e459c82049c982b131",
+  "environment": "dbab12665d98aef021ba64953c61b0ed8a908cfb56a1c01e2fcb4b052b71a2a1",
+  "fixed": {
+    "lag": 1
+  },
+  "ljung_box_tested": false,
+  "interpreted": false,
+  "benchmark": true,
+  "denominator": "secondary",
+  "configurations": {
+    "3": [
+      {
+        "rank": 0
+      }
+    ],
+    "11": [
+      {
+        "rank": 0
+      }
+    ]
+  },
+  "seconds": {
+    "3": {
+      "0": 0.0
+    },
+    "11": {
+      "0": 0.0
+    }
+  },
+  "codes": {
+    "3": {
+      "0": "e1c27f908e25af516c0907576fb0d1379d4289dcadab1874979c75cd8fd4999a"
+    },
+    "11": {
+      "0": "e1c27f908e25af516c0907576fb0d1379d4289dcadab1874979c75cd8fd4999a"
+    }
+  },
+  "started": {
+    "3": {
+      "0": "2037-01-01T13:00:00+01:00"
+    },
+    "11": {
+      "0": "2037-01-01T13:00:00+01:00"
+    }
+  },
+  "load": {
+    "3": {
+      "0": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "11": {
+      "0": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  },
+  "information": {
+    "name": "WITH_PRICE",
+    "series": {
+      "price": {
+        "ids": [
+          600
+        ],
+        "kind": "price",
+        "lags": [
+          1
+        ]
+      },
+      "demand_fcst": {
+        "ids": [
+          1775
+        ],
+        "kind": "forecast",
+        "lags": [
+          0,
+          1
+        ]
+      },
+      "solar_fcst": {
+        "ids": [
+          1779
+        ],
+        "kind": "forecast",
+        "lags": [
+          0,
+          1
+        ]
+      },
+      "wind_fcst": {
+        "ids": [
+          1777
+        ],
+        "kind": "forecast",
+        "lags": [
+          0,
+          1
+        ]
+      },
+      "hydro_sched": {
+        "ids": [
+          1,
+          2,
+          3,
+          25
+        ],
+        "kind": "schedule",
+        "lags": [
+          1
+        ]
+      },
+      "nuclear_sched": {
+        "ids": [
+          4
+        ],
+        "kind": "schedule",
+        "lags": [
+          1
+        ]
+      },
+      "gas_sched": {
+        "ids": [
+          9,
+          11,
+          17
+        ],
+        "kind": "schedule",
+        "lags": [
+          1
+        ]
+      },
+      "coal_sched": {
+        "ids": [
+          7,
+          8
+        ],
+        "kind": "schedule",
+        "lags": [
+          1
+        ]
+      }
+    },
+    "target": {
+      "id": 600,
+      "name": "price"
+    },
+    "reference": null
+  },
+  "gap": 1,
+  "deleted": {
+    "2019-01-01": [
+      "demand_fcst_lag1",
+      "solar_fcst_lag1",
+      "wind_fcst_lag1"
+    ],
+    "2019-01-02": "week",
+    "2019-01-03": "week",
+    "2019-01-04": "week",
+    "2019-01-05": "week",
+    "2019-01-06": "week",
+    "2019-01-07": "week",
+    "2025-04-29": [
+      "hydro_sched_lag1",
+      "nuclear_sched_lag1",
+      "gas_sched_lag1",
+      "coal_sched_lag1"
+    ],
+    "2025-04-30": [
+      "hydro_sched_lag1",
+      "nuclear_sched_lag1",
+      "gas_sched_lag1",
+      "coal_sched_lag1"
+    ],
+    "2025-05-01": "week",
+    "2025-05-02": "week",
+    "2025-05-03": "week",
+    "2025-05-04": "week",
+    "2025-05-05": "week"
+  },
+  "settings": {
+    "DEVELOPMENT": [
+      "2019-01-01",
+      "2026-09-28"
+    ],
+    "SHARES": [
+      48,
+      32,
+      20
+    ],
+    "SEEDS": [
+      3,
+      11
+    ],
+    "PROJECT_SEED": 0,
+    "BEST": 10,
+    "EXPLAINED_DAYS": 7,
+    "INTERACTION_ROWS": 2000,
+    "WORKERS": 4,
+    "THREADS": 4
+  }
+}
+made output/lean/passes/with_price/lean_with_price_01-01/naive_previous_day/seed_11_0.npz, no text: fc1f82441cec31fa
+made output/lean/passes/with_price/lean_with_price_01-01/naive_previous_day/seed_3_0.npz, no text: 4e18c4ef425ff84c
+changed output/lean/passes/with_price/lean_with_price_01-01/part_i_main.csv:
+@@ -2,8 +2,8 @@
+-r2,floor,,3,0,,,,0.9207997092525777,sense unitats
+-r2,floor,,11,0,,,,0.917245251811228,sense unitats
+-mae,floor,,3,0,,,,3.348285445678925,EUR/MWh
+-mae,floor,,11,0,,,,3.4301967043556507,EUR/MWh
+-r2_mean,floor,,,0,,,,0.9190224805319028,sense unitats
+-r2_std,floor,,,0,,,,0.00251338096021739,sense unitats
+-mae_mean,floor,,,0,,,,3.3892410750172877,EUR/MWh
+-mae_std,floor,,,0,,,,0.05792000646583814,EUR/MWh
++r2,naive_previous_day,,3,0,,,,-0.12920674779480334,sense unitats
++r2,naive_previous_day,,11,0,,,,-0.19460040808968926,sense unitats
++mae,naive_previous_day,,3,0,,,,12.076264880952381,EUR/MWh
++mae,naive_previous_day,,11,0,,,,12.362872023809524,EUR/MWh
++r2_mean,naive_previous_day,,,0,,,,-0.1619035779422463,sense unitats
++r2_std,naive_previous_day,,,0,,,,0.04624030064112331,sense unitats
++mae_mean,naive_previous_day,,,0,,,,12.219568452380953,EUR/MWh
++mae_std,naive_previous_day,,,0,,,,0.20266185425078742,EUR/MWh
+changed output/lean/passes/with_price/lean_with_price_01-01/part_i_secondary.csv:
+@@ -2,144 +2,123 @@
+-rmse,floor,,3,0,,,,3.9557542312787604,EUR/MWh
+-rmse,floor,,11,0,,,,4.034897148236194,EUR/MWh
+-mse,floor,,3,0,,,,15.647991538279816,(EUR/MWh)²
+-mse,floor,,11,0,,,,16.28039499684457,(EUR/MWh)²
+-mdae,floor,,3,0,,,,3.097280501702535,EUR/MWh
+-mdae,floor,,11,0,,,,3.215978323479348,EUR/MWh
+-mean_error,floor,,3,0,,,,-0.010022308624490982,EUR/MWh
+-mean_error,floor,,11,0,,,,-0.15391286579105454,EUR/MWh
+-wape,floor,,3,0,,,,0.094963469152669,sense unitats
+-wape,floor,,11,0,,,,0.09801770564087398,sense unitats
+-corr,floor,,3,0,,,,0.9597333835866221,sense unitats
+-corr,floor,,11,0,,,,0.9579090395049459,sense unitats
+-wmae,floor,,3,0,,,,0.09622221756421467,sense unitats
+-wmae,floor,,11,0,,,,0.09930177344468935,sense unitats
+-cov_e,floor,,3,0,,,,22.58010826614391,log (EUR/MWh)⁴⁸
+-cov_e,floor,,11,0,,,,22.381180190575634,log (EUR/MWh)⁴⁸
+-corr_f,floor,,3,0,,,,0.9813046868778608,sense unitats
+-corr_f,floor,,11,0,,,,0.9809389956583983,sense unitats
+-mhd,floor,,3,0,,,,1.1732142857142858,hores
+-mhd,floor,,11,0,,,,1.2017857142857142,hores
+-mpd,floor,,3,0,,,,0.6982142857142857,EUR/MWh
+-mpd,floor,,11,0,,,,0.7696428571428572,EUR/MWh
+-deviation_from_best,floor,,3,0,,,,0.0,sense unitats
+-deviation_from_best,floor,,11,0,,,,0.0,sense unitats
+-mae,floor,,3,0,0,,,3.362305056674808,EUR/MWh
+-mae,floor,,3,0,1,,,3.35477230550689,EUR/MWh
+-mae,floor,,3,0,2,,,3.318101289744091,EUR/MWh
+-mae,floor,,3,0,3,,,3.335996540714558,EUR/MWh
+-mae,floor,,3,0,4,,,3.3323739331373354,EUR/MWh
+-mae,floor,,3,0,5,,,3.4570646527862987,EUR/MWh
+-mae,floor,,3,0,6,,,3.3848260514874444,EUR/MWh
+-mae,floor,,3,0,7,,,3.2421709475764193,EUR/MWh
+-mae,floor,,3,0,8,,,3.41219258573291,EUR/MWh
+-mae,floor,,3,0,9,,,3.3491427956153355,EUR/MWh
+-mae,floor,,3,0,10,,,3.3510799230812878,EUR/MWh
+-mae,floor,,3,0,11,,,3.347293797838619,EUR/MWh
+-mae,floor,,3,0,12,,,3.3476379589580754,EUR/MWh
+-mae,floor,,3,0,13,,,3.332908411027014,EUR/MWh
+-mae,floor,,3,0,14,,,3.3523408885417196,EUR/MWh
+-mae,floor,,3,0,15,,,3.383576763226095,EUR/MWh
+-mae,floor,,3,0,16,,,3.3138566815405457,EUR/MWh
+-mae,floor,,3,0,17,,,3.24611369430206,EUR/MWh
+-mae,floor,,3,0,18,,,3.3611212457362165,EUR/MWh
+-mae,floor,,3,0,19,,,3.403755632049491,EUR/MWh
+-mae,floor,,3,0,20,,,3.3669099083554377,EUR/MWh
+-mae,floor,,3,0,21,,,3.345596922226996,EUR/MWh
+-mae,floor,,3,0,22,,,3.297681321597758,EUR/MWh
+-mae,floor,,3,0,23,,,3.3600313888367985,EUR/MWh
+-mae,floor,,11,0,0,,,3.4431294142230104,EUR/MWh
+-mae,floor,,11,0,1,,,3.464299389725679,EUR/MWh
+-mae,floor,,11,0,2,,,3.3695043919023013,EUR/MWh
+-mae,floor,,11,0,3,,,3.3473532047852204,EUR/MWh
+-mae,floor,,11,0,4,,,3.484255496191851,EUR/MWh
+-mae,floor,,11,0,5,,,3.4784644326402234,EUR/MWh
+-mae,floor,,11,0,6,,,3.5081583308772655,EUR/MWh
+-mae,floor,,11,0,7,,,3.4834503804192707,EUR/MWh
+-mae,floor,,11,0,8,,,3.472368475575868,EUR/MWh
+-mae,floor,,11,0,9,,,3.4361499243782254,EUR/MWh
+-mae,floor,,11,0,10,,,3.3942278194754487,EUR/MWh
+-mae,floor,,11,0,11,,,3.3771945750728247,EUR/MWh
+-mae,floor,,11,0,12,,,3.4097781518658485,EUR/MWh
+-mae,floor,,11,0,13,,,3.4680197655338207,EUR/MWh
+-mae,floor,,11,0,14,,,3.3437741180004577,EUR/MWh
+-mae,floor,,11,0,15,,,3.4625123163309115,EUR/MWh
+-mae,floor,,11,0,16,,,3.3706650119497326,EUR/MWh
+-mae,floor,,11,0,17,,,3.346243954643215,EUR/MWh
+-mae,floor,,11,0,18,,,3.4931470474014428,EUR/MWh
+-mae,floor,,11,0,19,,,3.4523878974457807,EUR/MWh
+-mae,floor,,11,0,20,,,3.3974258912295934,EUR/MWh
+-mae,floor,,11,0,21,,,3.4318950601355662,EUR/MWh
+-mae,floor,,11,0,22,,,3.473863045970724,EUR/MWh
+-mae,floor,,11,0,23,,,3.4164528087613455,EUR/MWh
+-r2,floor,,3,0,0,,,0.8741193422714606,sense unitats
+-r2,floor,,3,0,1,,,0.8772410810575872,sense unitats
+-r2,floor,,3,0,2,,,0.8698760854562747,sense unitats
+-r2,floor,,3,0,3,,,0.8705662101145671,sense unitats
+-r2,floor,,3,0,4,,,0.8687208710042618,sense unitats
+-r2,floor,,3,0,5,,,0.862393019404191,sense unitats
+-r2,floor,,3,0,6,,,0.8759497113592396,sense unitats
+-r2,floor,,3,0,7,,,0.8817302662811578,sense unitats
+-r2,floor,,3,0,8,,,0.8740198114248396,sense unitats
+-r2,floor,,3,0,9,,,0.8888598663701666,sense unitats
+-r2,floor,,3,0,10,,,0.8986966034352647,sense unitats
+-r2,floor,,3,0,11,,,0.9073265888288229,sense unitats
+-r2,floor,,3,0,12,,,0.9129052009783212,sense unitats
+-r2,floor,,3,0,13,,,0.9170986771813863,sense unitats
+-r2,floor,,3,0,14,,,0.9164653175780114,sense unitats
+-r2,floor,,3,0,15,,,0.9128130717468375,sense unitats
+-r2,floor,,3,0,16,,,0.9095881009378102,sense unitats
+-r2,floor,,3,0,17,,,0.9015589423617495,sense unitats
+-r2,floor,,3,0,18,,,0.885159662784359,sense unitats
+-r2,floor,,3,0,19,,,0.8685269875269633,sense unitats
+-r2,floor,,3,0,20,,,0.8765749423202199,sense unitats
+-r2,floor,,3,0,21,,,0.8800619616838313,sense unitats
+-r2,floor,,3,0,22,,,0.8740471719695897,sense unitats
+-r2,floor,,3,0,23,,,0.8680073502281792,sense unitats
+-r2,floor,,11,0,0,,,0.8642009730741957,sense unitats
+-r2,floor,,11,0,1,,,0.8642559048455287,sense unitats
+-r2,floor,,11,0,2,,,0.8776727292997389,sense unitats
+-r2,floor,,11,0,3,,,0.8754032127678547,sense unitats
+-r2,floor,,11,0,4,,,0.8716419108157365,sense unitats
+-r2,floor,,11,0,5,,,0.868823732839771,sense unitats
+-r2,floor,,11,0,6,,,0.8583827707271379,sense unitats
+-r2,floor,,11,0,7,,,0.8609529692702043,sense unitats
+-r2,floor,,11,0,8,,,0.8662925830345586,sense unitats
+-r2,floor,,11,0,9,,,0.8797385133766067,sense unitats
+-r2,floor,,11,0,10,,,0.9023452253715889,sense unitats
+-r2,floor,,11,0,11,,,0.9119404664184505,sense unitats
+-r2,floor,,11,0,12,,,0.9109010145175443,sense unitats
+-r2,floor,,11,0,13,,,0.9132826596258399,sense unitats
+-r2,floor,,11,0,14,,,0.9188238147445885,sense unitats
+-r2,floor,,11,0,15,,,0.9091275158126473,sense unitats
+-r2,floor,,11,0,16,,,0.9141570081460488,sense unitats
+-r2,floor,,11,0,17,,,0.9058817391936317,sense unitats
+-r2,floor,,11,0,18,,,0.8877649841828492,sense unitats
+-r2,floor,,11,0,19,,,0.8770004724359267,sense unitats
+-r2,floor,,11,0,20,,,0.8696249945156386,sense unitats
+-r2,floor,,11,0,21,,,0.864366574786277,sense unitats
+-r2,floor,,11,0,22,,,0.8724741674761116,sense unitats
+-r2,floor,,11,0,23,,,0.8736562425479144,sense unitats
+-deviation_from_best_mean,floor,,,0,,,,0.0,sense unitats
+-ljung_box_q,floor,,,0,,,,33.29911567922535,sense unitats
+-ljung_box_q,floor,,3,0,,,,29.723465665306882,sense unitats
+-ljung_box_q,floor,,11,0,,,,37.59768573983371,sense unitats
+-ljung_box_p,floor,,,0,,,,0.002608117922243279,sense unitats
+-ljung_box_p,floor,,3,0,,,,0.008329518455560741,sense unitats
+-ljung_box_p,floor,,11,0,,,,0.0005985978592695477,sense unitats
+-ljung_box_days,floor,,,0,,,,994,dies
+-ljung_box_days,floor,,3,0,,,,560,dies
+-ljung_box_days,floor,,11,0,,,,560,dies
+-autocorrelation,floor,,,0,,1,,-0.045929970260757305,sense unitats
+-autocorrelation,floor,,,0,,2,,0.013190560926680367,sense unitats
+-autocorrelation,floor,,,0,,3,,-0.03929319373849496,sense unitats
+-autocorrelation,floor,,,0,,4,,-0.0463598650538413,sense unitats
+-autocorrelation,floor,,,0,,5,,0.020807125370857806,sense unitats
+-autocorrelation,floor,,,0,,6,,0.04330407816669025,sense unitats
+-autocorrelation,floor,,,0,,7,,-0.0811178306642595,sense unitats
+-autocorrelation,floor,,,0,,8,,0.09021195778667518,sense unitats
+-autocorrelation,floor,,,0,,9,,0.062082843308064815,sense unitats
+-autocorrelation,floor,,,0,,10,,-0.03780129159833282,sense unitats
+-autocorrelation,floor,,,0,,11,,0.021119998870502876,sense unitats
+-autocorrelation,floor,,,0,,12,,0.011140182943511467,sense unitats
+-autocorrelation,floor,,,0,,13,,-0.04620115450615279,sense unitats
+-autocorrelation,floor,,,0,,14,,0.04673181301587291,sense unitats
++rmse,naive_previous_day,,3,0,,,,14.936630777658502,EUR/MWh
++rmse,naive_previous_day,,11,0,,,,15.330182938522665,EUR/MWh
++mse,naive_previous_day,,3,0,,,,223.10293898809525,(EUR/MWh)²
++mse,naive_previous_day,,11,0,,,,235.01450892857142,(EUR/MWh)²
++mdae,naive_previous_day,,3,0,,,,10.0,EUR/MWh
++mdae,naive_previous_day,,11,0,,,,11.0,EUR/MWh
++mean_error,naive_previous_day,,3,0,,,,-0.019419642857142858,EUR/MWh
++mean_error,naive_previous_day,,11,0,,,,-0.056398809523809525,EUR/MWh
++wape,naive_previous_day,,3,0,,,,0.3425048509474515,sense unitats
++wape,naive_previous_day,,11,0,,,,0.3532684727283551,sense unitats
++corr,naive_previous_day,,3,0,,,,0.43422747315157884,sense unitats
++corr,naive_previous_day,,11,0,,,,0.404960333981869,sense unitats
++wmae,naive_previous_day,,3,0,,,,0.347596298491877,sense unitats
++wmae,naive_previous_day,,11,0,,,,0.35695135360203833,sense unitats
++cov_e,naive_previous_day,,3,0,,,,48.95584125574412,log (EUR/MWh)⁴⁸
++cov_e,naive_previous_day,,11,0,,,,48.92876102857517,log (EUR/MWh)⁴⁸
++corr_f,naive_previous_day,,3,0,,,,0.8070915736854916,sense unitats
++corr_f,naive_previous_day,,11,0,,,,0.7979459349321912,sense unitats
++mhd,naive_previous_day,,3,0,,,,2.9178571428571427,hores
++mhd,naive_previous_day,,11,0,,,,2.9910714285714284,hores
++mpd,naive_previous_day,,3,0,,,,7.058928571428571,EUR/MWh
++mpd,naive_previous_day,,11,0,,,,6.917857142857143,EUR/MWh
++rmae,naive_previous_day,naive_previous_day,3,0,,,,1.0,sense unitats
++rmae,naive_previous_day,naive_previous_day,11,0,,,,1.0,sense unitats
++deviation_from_best,naive_previous_day,,3,0,,,,0.0,sense unitats
++deviation_from_best,naive_previous_day,,11,0,,,,0.0,sense unitats
++mae,naive_previous_day,,3,0,0,,,11.935714285714285,EUR/MWh
++mae,naive_previous_day,,3,0,1,,,11.994642857142857,EUR/MWh
++mae,naive_previous_day,,3,0,2,,,11.776785714285714,EUR/MWh
++mae,naive_previous_day,,3,0,3,,,11.864285714285714,EUR/MWh
++mae,naive_previous_day,,3,0,4,,,11.926785714285714,EUR/MWh
++mae,naive_previous_day,,3,0,5,,,11.98392857142857,EUR/MWh
++mae,naive_previous_day,,3,0,6,,,12.003571428571428,EUR/MWh
++mae,naive_previous_day,,3,0,7,,,11.894642857142857,EUR/MWh
++mae,naive_previous_day,,3,0,8,,,12.0375,EUR/MWh
++mae,naive_previous_day,,3,0,9,,,12.146428571428572,EUR/MWh
++mae,naive_previous_day,,3,0,10,,,12.0875,EUR/MWh
++mae,naive_previous_day,,3,0,11,,,12.276785714285714,EUR/MWh
++mae,naive_previous_day,,3,0,12,,,12.353571428571428,EUR/MWh
++mae,naive_previous_day,,3,0,13,,,12.353571428571428,EUR/MWh
++mae,naive_previous_day,,3,0,14,,,12.530357142857143,EUR/MWh
++mae,naive_previous_day,,3,0,15,,,12.501785714285715,EUR/MWh
++mae,naive_previous_day,,3,0,16,,,12.396428571428572,EUR/MWh
++mae,naive_previous_day,,3,0,17,,,12.17142857142857,EUR/MWh
++mae,naive_previous_day,,3,0,18,,,12.039285714285715,EUR/MWh
++mae,naive_previous_day,,3,0,19,,,11.85892857142857,EUR/MWh
++mae,naive_previous_day,,3,0,20,,,12.01607142857143,EUR/MWh
++mae,naive_previous_day,,3,0,21,,,11.889285714285714,EUR/MWh
++mae,naive_previous_day,,3,0,22,,,11.880357142857143,EUR/MWh
++mae,naive_previous_day,,3,0,23,,,11.910714285714286,EUR/MWh
++mae,naive_previous_day,,11,0,0,,,12.041071428571428,EUR/MWh
++mae,naive_previous_day,,11,0,1,,,12.105357142857143,EUR/MWh
++mae,naive_previous_day,,11,0,2,,,12.408928571428572,EUR/MWh
++mae,naive_previous_day,,11,0,3,,,12.251785714285715,EUR/MWh
++mae,naive_previous_day,,11,0,4,,,12.457142857142857,EUR/MWh
++mae,naive_previous_day,,11,0,5,,,12.371428571428572,EUR/MWh
++mae,naive_previous_day,,11,0,6,,,12.083928571428572,EUR/MWh
++mae,naive_previous_day,,11,0,7,,,12.117857142857142,EUR/MWh
++mae,naive_previous_day,,11,0,8,,,12.121428571428572,EUR/MWh
++mae,naive_previous_day,,11,0,9,,,12.275,EUR/MWh
++mae,naive_previous_day,,11,0,10,,,12.801785714285714,EUR/MWh
++mae,naive_previous_day,,11,0,11,,,12.598214285714286,EUR/MWh
++mae,naive_previous_day,,11,0,12,,,12.332142857142857,EUR/MWh
++mae,naive_previous_day,,11,0,13,,,12.398214285714285,EUR/MWh
++mae,naive_previous_day,,11,0,14,,,12.380357142857143,EUR/MWh
++mae,naive_previous_day,,11,0,15,,,12.433928571428572,EUR/MWh
++mae,naive_previous_day,,11,0,16,,,12.689285714285715,EUR/MWh
++mae,naive_previous_day,,11,0,17,,,12.735714285714286,EUR/MWh
++mae,naive_previous_day,,11,0,18,,,12.557142857142857,EUR/MWh
++mae,naive_previous_day,,11,0,19,,,12.508928571428571,EUR/MWh
++mae,naive_previous_day,,11,0,20,,,12.1375,EUR/MWh
++mae,naive_previous_day,,11,0,21,,,12.098214285714286,EUR/MWh
++mae,naive_previous_day,,11,0,22,,,12.4375,EUR/MWh
++mae,naive_previous_day,,11,0,23,,,12.366071428571429,EUR/MWh
++r2,naive_previous_day,,3,0,0,,,-0.7477326303758605,sense unitats
++r2,naive_previous_day,,3,0,1,,,-0.7507874175223253,sense unitats
++r2,naive_previous_day,,3,0,2,,,-0.7614796850830887,sense unitats
++r2,naive_previous_day,,3,0,3,,,-0.7793198474945444,sense unitats
++r2,naive_previous_day,,3,0,4,,,-0.7906016610110627,sense unitats
++r2,naive_previous_day,,3,0,5,,,-0.7866118848358572,sense unitats
++r2,naive_previous_day,,3,0,6,,,-0.753087319219655,sense unitats
++r2,naive_previous_day,,3,0,7,,,-0.7318695323978868,sense unitats
++r2,naive_previous_day,,3,0,8,,,-0.7494545257563598,sense unitats
++r2,naive_previous_day,,3,0,9,,,-0.6353164137365372,sense unitats
++r2,naive_previous_day,,3,0,10,,,-0.4551982862499555,sense unitats
++r2,naive_previous_day,,3,0,11,,,-0.3390208368530214,sense unitats
++r2,naive_previous_day,,3,0,12,,,-0.31459019940837973,sense unitats
++r2,naive_previous_day,,3,0,13,,,-0.25396857386141924,sense unitats
++r2,naive_previous_day,,3,0,14,,,-0.27663056798717967,sense unitats
++r2,naive_previous_day,,3,0,15,,,-0.3148188547372619,sense unitats
++r2,naive_previous_day,,3,0,16,,,-0.3359393047455155,sense unitats
++r2,naive_previous_day,,3,0,17,,,-0.45024080935817046,sense unitats
++r2,naive_previous_day,,3,0,18,,,-0.6232979327732411,sense unitats
++r2,naive_previous_day,,3,0,19,,,-0.7546486213530064,sense unitats
++r2,naive_previous_day,,3,0,20,,,-0.773263025193683,sense unitats
++r2,naive_previous_day,,3,0,21,,,-0.7327779452897332,sense unitats
++r2,naive_previous_day,,3,0,22,,,-0.770329006811403,sense unitats
++r2,naive_previous_day,,3,0,23,,,-0.7988397097116089,sense unitats
++r2,naive_previous_day,,11,0,0,,,-0.8850371082583721,sense unitats
++r2,naive_previous_day,,11,0,1,,,-0.918518562631254,sense unitats
++r2,naive_previous_day,,11,0,2,,,-0.8406174087741096,sense unitats
++r2,naive_previous_day,,11,0,3,,,-0.8458040058104479,sense unitats
++r2,naive_previous_day,,11,0,4,,,-0.8408694705526556,sense unitats
++r2,naive_previous_day,,11,0,5,,,-0.8418633720702984,sense unitats
++r2,naive_previous_day,,11,0,6,,,-0.907391086669612,sense unitats
++r2,naive_previous_day,,11,0,7,,,-0.8997869483281746,sense unitats
++r2,naive_previous_day,,11,0,8,,,-0.8417050928756398,sense unitats
++r2,naive_previous_day,,11,0,9,,,-0.6972357213774361,sense unitats
++r2,naive_previous_day,,11,0,10,,,-0.4712662806040935,sense unitats
++r2,naive_previous_day,,11,0,11,,,-0.34264360292239493,sense unitats
++r2,naive_previous_day,,11,0,12,,,-0.2988820607281417,sense unitats
++r2,naive_previous_day,,11,0,13,,,-0.24055876550625865,sense unitats
++r2,naive_previous_day,,11,0,14,,,-0.243788276313041,sense unitats
++r2,naive_previous_day,,11,0,15,,,-0.2771341571810464,sense unitats
++r2,naive_previous_day,,11,0,16,,,-0.32178858041875547,sense unitats
++r2,naive_previous_day,,11,0,17,,,-0.4657962103303408,sense unitats
++r2,naive_previous_day,,11,0,18,,,-0.6051777337209132,sense unitats
++r2,naive_previous_day,,11,0,19,,,-0.7608647673752622,sense unitats
++r2,naive_previous_day,,11,0,20,,,-0.8994728190998897,sense unitats
++r2,naive_previous_day,,11,0,21,,,-0.8770503090512416,sense unitats
++r2,naive_previous_day,,11,0,22,,,-0.8311603165726846,sense unitats
++r2,naive_previous_day,,11,0,23,,,-0.8376925729395774,sense unitats
++deviation_from_best_mean,naive_previous_day,,,0,,,,0.0,sense unitats
+changed output/lean/passes/with_price/lean_with_price_01-01/performance.svg:
+<figure>

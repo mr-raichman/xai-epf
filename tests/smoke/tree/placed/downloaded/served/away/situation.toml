@@ -1,0 +1,5 @@
+sentence = "A download with no connection to ESIOS is refused."
+words = "xai-epf dataset --download"
+
+[environment]
+ESIOS = "away"

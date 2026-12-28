@@ -1,0 +1,4 @@
+Elapsed time: <time>
+
+error: 1 year missing in downloads/fetched/price_600/, 2020; download with "uv run xai-epf dataset --download"
+exit 2

@@ -1,0 +1,5 @@
+sentence = "A pass that replaces another deletes with it the studies made otherwise, and searches again."
+words = "xai-epf pass --set WITH_PRICE --lean --family elastic_net --replace"
+
+[environment]
+STAND_IN = "<project>/tests/smoke/stand_ins/other_space.py"

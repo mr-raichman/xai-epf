@@ -1,0 +1,4 @@
+Elapsed time: <time>
+
+error: api-keys does not exist; create it with the line ESIOS_KEY=<key>
+exit 2

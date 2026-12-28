@@ -1,0 +1,4 @@
+Elapsed time: <time>
+
+error: no dataset in data/; create with "uv run xai-epf dataset"
+exit 2

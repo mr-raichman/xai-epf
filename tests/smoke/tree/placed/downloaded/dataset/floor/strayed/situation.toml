@@ -1,0 +1,5 @@
+sentence = "An explanation that does not give back its prediction fails its seed."
+words = "xai-epf pass --set WITH_PRICE --lean --family lightgbm --continue"
+
+[environment]
+STAND_IN = "<project>/tests/smoke/stand_ins/other_base.py"

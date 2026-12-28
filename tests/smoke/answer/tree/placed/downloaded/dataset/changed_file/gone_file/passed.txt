@@ -1,0 +1,4 @@
+Elapsed time: <time>
+
+error: the dataset is stale: 2 of the downloaded files it read have changed or are not there, the first downloads/fetched/price_600/2020.json; recreate with "uv run xai-epf dataset"
+exit 2

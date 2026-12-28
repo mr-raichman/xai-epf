@@ -1,0 +1,4 @@
+Elapsed time: <time>
+
+error: data/dataset.json cannot be read: it is cut short, or holds something else; recreate with "uv run xai-epf dataset"
+exit 2

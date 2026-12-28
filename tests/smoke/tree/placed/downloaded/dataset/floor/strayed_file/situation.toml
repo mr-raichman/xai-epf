@@ -1,0 +1,5 @@
+sentence = "An explanation that is not read back as it was written fails its seed."
+words = "xai-epf pass --set WITH_PRICE --lean --family elastic_net --continue"
+
+[environment]
+STAND_IN = "<project>/tests/smoke/stand_ins/other_file.py"

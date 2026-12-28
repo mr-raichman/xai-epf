@@ -1,0 +1,18 @@
+Downloading the data from ESIOS
+
+wind_sched_12: 0 files downloaded
+price_600: 0 files downloaded
+demand_fcst_1775: 0 files downloaded
+solar_fcst_1779: 0 files downloaded
+wind_fcst_1777: 0 files downloaded
+hydro_sched_1: 0 files downloaded
+hydro_sched_2: 0 files downloaded
+hydro_sched_3: 0 files downloaded
+hydro_sched_25: 0 files downloaded
+nuclear_sched_4: 0 files downloaded
+gas_sched_9: 0 files downloaded
+
+Elapsed time: <time>
+
+error: could not reach ESIOS: there is no connection, or it was dropped; check the network and type "uv run xai-epf dataset --download" again, which downloads only what is missing
+exit 2

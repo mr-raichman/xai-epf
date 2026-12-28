@@ -1,0 +1,5 @@
+sentence = "A series that weighs the reference and is not declared is refused."
+words = "xai-epf pass --set WITH_PRICE --lean"
+
+[environment]
+STAND_IN = "<project>/tests/smoke/stand_ins/unweighed_reference.py"

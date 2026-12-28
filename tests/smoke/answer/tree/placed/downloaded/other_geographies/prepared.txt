@@ -1,0 +1,7 @@
+The 15 indicators are already downloaded from 2018-12-25 to 2026-09-28
+error: could not notify the end of dataset --download: [Errno 2] No such file or directory: 'nowhere'
+
+Elapsed time: <time>
+
+error: the indicator demand_fcst_1775 has other geographies besides Península: Baleares, Canarias
+exit 2

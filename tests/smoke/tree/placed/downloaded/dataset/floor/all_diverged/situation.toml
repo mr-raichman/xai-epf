@@ -1,0 +1,5 @@
+sentence = "A search all of whose trials diverge fails its seed."
+words = "xai-epf pass --set WITH_PRICE --lean --family elastic_net --continue"
+
+[environment]
+STAND_IN = "<project>/tests/smoke/stand_ins/all_diverge.py"
