@@ -70,18 +70,23 @@ def make(
     )
     now = fingerprints.fingerprints(door, built.tables(), deleted, dataset)
     makings = _makings(planned.searched, values["SEEDS"], built, now["matrices"])
+    passes = on_disk.read(door, lean, set_name)
     found = on_disk.standing(
         door,
         lean,
         set_name,
+        passes,
         values["SEEDS"],
         most,
         now,
         makings,
     )
-    where = asked.where(door, lean, set_name, planned.chosen, found, now, answer)
-    if where is None:
+    place = asked.where(
+        door, lean, set_name, planned.chosen, passes, found, now, answer
+    )
+    if place is None:
         return False
+    where = place.where
     told = deleted_days.told(deleted) + [
         f"{family}: not fitted, without {', '.join(absent)}"
         for family, absent in lacking.items()
@@ -111,6 +116,8 @@ def make(
         deleted,
         information_set,
         search,
+        place.holds.records,
+        place.holds.files,
         continued=continued,
     )
     bugs = pool.done(

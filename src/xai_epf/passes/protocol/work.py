@@ -6,7 +6,7 @@ other seeds are still being searched.
 
 import datetime as dt
 import itertools
-from collections.abc import Iterator
+from collections.abc import Collection, Iterator, Mapping
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -14,7 +14,7 @@ from xai_epf.door import Door
 from xai_epf.information_sets import Resolved
 from xai_epf.lean import Lean
 from xai_epf.passes import folder
-from xai_epf.passes.family_record import Configuration
+from xai_epf.passes.family_record import Configuration, FamilyRecord
 from xai_epf.passes.models.families import FAMILIES
 from xai_epf.passes.models.family import Stop, Tried
 from xai_epf.passes.protocol.fit import Fit
@@ -29,8 +29,9 @@ class Work:
     """What a pass does, over what its folder and its searches hold as it begins.
 
     `values` are those the pass is made with, by their names, and `most` how many fits
-    of a seed each family can have. As it begins, each family with no record gets one,
-    and each seed with no plan whose search has ended, its plan.
+    of a seed each family can have; `records` and `files`, the fitted models by seed and
+    rank, are what the folder holds of each family. As it begins, each family with no
+    record gets one, and each seed with no plan whose search has ended, its plan.
     """
 
     def __init__(
@@ -45,10 +46,12 @@ class Work:
         deleted: dict[dt.date, str | list[str]],
         information_set: Resolved,
         search: "Search",
+        records: dict[str, FamilyRecord],
+        files: Mapping[str, Collection[tuple[int, int]]],
         *,
         continued: bool,
     ) -> None:
-        from xai_epf.passes import family_record, held
+        from xai_epf.passes import family_record
         from xai_epf.passes.models.families import in_order
         from xai_epf.passes.protocol.progress import Progress
 
@@ -57,8 +60,7 @@ class Work:
         self._seeds, self._explained_days = values["SEEDS"], values["EXPLAINED_DAYS"]
         self._chosen, self._kept, self._searched = plans
         self._busy = in_order({*self._chosen, *self._searched})
-        begun = held.read(door, where)
-        self._records = begun.records
+        self._records = records
         for family in self._chosen:
             if family not in self._records:
                 self._records[family] = family_record.begun(
@@ -74,7 +76,7 @@ class Work:
             if seed not in self._records[family].planned():
                 self._plan(family, seed)
         missing = {
-            family: self._records[family].missing(begun.files.get(family, {}))
+            family: self._records[family].missing(files.get(family, ()))
             for family in self._chosen
         }
         # The configurations planned and not fitted yet, in the order of their ranks.

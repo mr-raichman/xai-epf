@@ -2,11 +2,20 @@
 
 from collections.abc import Collection, Mapping
 from pathlib import Path
+from typing import NamedTuple
 
 from xai_epf import Refusal, terminal
 from xai_epf.door import Door
 from xai_epf.lean import Lean
+from xai_epf.passes.held import Held
 from xai_epf.passes.protocol import on_disk
+
+
+class Place(NamedTuple):
+    """The folder a pass is made in, and what it holds: nothing, of a new one."""
+
+    where: Path
+    holds: Held
 
 
 def where(
@@ -14,17 +23,20 @@ def where(
     lean: Lean,
     set_name: str,
     chosen: Collection[str],
+    passes: Mapping[Path, Held],
     found: list[on_disk.Standing],
     fingerprints: Mapping[str, str],
     answer: str | None,
-) -> Path | None:
-    """Return the folder the pass is made in, or `None` where the person said no.
+) -> Place | None:
+    """Return where the pass is made, or `None` where the person said no.
 
     A new one, once all of `found` is deleted if there is any and the person said yes;
-    or, said no, the last pass, if it can go on and the person says yes to that too.
-    `answer` is the option typed that answers both, `replace` or `continue`, `None`
-    where they are to be asked.
+    or, said no, the last of the `passes`, if it can go on and the person says yes to
+    that too. `answer` is the option typed that answers both, `replace` or `continue`,
+    `None` where they are to be asked.
     """
+    from xai_epf.passes import held
+
     if not found:
         return _new(lean, set_name)
     terminal.tell("\n\n".join(one.line for one in found) + "\n")
@@ -32,25 +44,30 @@ def where(
         raise Refusal(
             "without a terminal, whether what is on disk is replaced cannot be asked"
         )
+    # What is on disk may have changed while a person thought.
+    waited = answer is None
     if _agreed(door, "Replace what is on disk?", answer, "replace"):
-        on_disk.delete(door, found, lean, set_name)
+        on_disk.delete(door, found, lean, set_name, waited=waited)
         return _new(lean, set_name)
-    last, of_other_code = on_disk.continuable(
-        door, lean, set_name, chosen, fingerprints
-    )
+    if waited:
+        passes = on_disk.read(door, lean, set_name)
+    last, of_other_code = on_disk.continuable(passes, lean, chosen, fingerprints)
     if last is None:
         return None
     code = " with different code" if of_other_code else ""
     question = f"Continue the pass {last.name}{code}?"
-    return last if _agreed(door, question, answer, "continue") else None
+    if not _agreed(door, question, answer, "continue"):
+        return None
+    return Place(last, held.read(door, last) if waited else passes[last])
 
 
-def _new(lean: Lean, set_name: str) -> Path:
+def _new(lean: Lean, set_name: str) -> Place:
     import datetime as dt
 
     from xai_epf.passes import folder
 
-    return folder.new(lean, set_name, dt.datetime.now().astimezone())
+    where = folder.new(lean, set_name, dt.datetime.now().astimezone())
+    return Place(where, Held({}, {}, []))
 
 
 def _agreed(door: Door, question: str, answer: str | None, agreeing: str) -> bool:
@@ -61,7 +78,6 @@ def _agreed(door: Door, question: str, answer: str | None, agreeing: str) -> boo
     asked = f"{question} [y/n] "
     if answer is None:
         said = terminal.yes_or_no(asked)
-        # What is on disk may have changed while the person thought.
         door.end_moment()
         if said is None:
             raise Refusal("no answer, what is on disk is kept")
