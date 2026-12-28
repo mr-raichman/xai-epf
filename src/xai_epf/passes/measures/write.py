@@ -120,7 +120,10 @@ def _main(
 ) -> pd.DataFrame:
     from xai_epf.passes.measures.part_i import main
 
-    denominator = _main_copy({family: records[family] for family in scores})
+    # A family whose record was deleted has scores all the same.
+    denominator = _main_copy(
+        {family: records[family] for family in scores if family in records}
+    )
     return table.write(
         door, where / table.PART_I_MAIN, main.rows(scores, denominator, complete)
     )
