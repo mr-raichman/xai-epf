@@ -1,15 +1,12 @@
-"""What makes the dataset inconsistent: hours or days wrong, or values absent.
+"""What makes the dataset inconsistent: a value absent where none is declared to be.
 
-Each error it refuses would later give a plausible number instead of failing: a repeated
-day and hour would double its weight, rows out of order or a missing day would shift the
-lags towards a day that is not the right one, a day without its 24 hours would misalign
-the hours, and an absent value would propagate to the model.
+It would propagate to the model, and give a plausible number instead of failing.
 """
 
 import numpy as np
 import pandas as pd
 
-from xai_epf import Refusal, wording
+from xai_epf import Refusal
 
 # The hours of the blackout, which ESIOS publishes in no indicator of the schedule, the
 # anchor included. No other absence is declared, and it is not filled.
@@ -19,60 +16,14 @@ _BLACKOUT = pd.date_range("2025-04-28 12:00", "2025-04-29 23:00", freq="h")
 def check(table: pd.DataFrame) -> None:
     days = pd.to_datetime(table.index.get_level_values(0), format="%Y-%m-%d")
     hours = table.index.get_level_values(1)
-    _check_rows(table.index, days, hours)
     instants = days + pd.to_timedelta(hours, unit="h")
     for name in table.columns:
         _check_values(name, table[name].to_numpy(), instants)
 
 
-def _check_rows(rows: pd.Index, days: pd.DatetimeIndex, hours: pd.Index) -> None:
-    from xai_epf.days import HOURS_PER_DAY
-
-    repeated = int(rows.duplicated().sum())
-    if repeated:
-        raise _inconsistent(
-            wording.counted(
-                repeated,
-                "row repeats a day and an hour",
-                "rows repeat a day and an hour",
-            )
-        )
-    if not rows.is_monotonic_increasing:
-        raise _inconsistent("the rows are not in order")
-    present = days.unique()
-    missing = pd.date_range(present[0], present[-1], freq="D").difference(present)
-    if len(missing):
-        span = f"from {present[0].date()} to {present[-1].date()}"
-        raise _inconsistent(
-            wording.with_first(
-                len(missing),
-                f"day with no row {span}",
-                f"days with no row {span}",
-                missing[0].date(),
-            )
-        )
-    outside = int((~np.isin(hours, np.arange(HOURS_PER_DAY))).sum())
-    if outside:
-        wrong_hour = f"an hour outside 0 to {HOURS_PER_DAY - 1}"
-        raise _inconsistent(
-            wording.counted(
-                outside, f"row with {wrong_hour}", f"rows with {wrong_hour}"
-            )
-        )
-    counts = days.value_counts()
-    short = counts.index[counts != HOURS_PER_DAY].sort_values()
-    if len(short):
-        raise _inconsistent(
-            wording.with_first(
-                len(short),
-                f"day without {HOURS_PER_DAY} hours",
-                f"days without {HOURS_PER_DAY} hours",
-                short[0].date(),
-            )
-        )
-
-
 def _check_values(name: str, values: np.ndarray, instants: pd.DatetimeIndex) -> None:
+    from xai_epf import wording
+
     absent = np.isnan(values)
     if absent.all():
         raise _inconsistent(f"the series {name} has no value")
