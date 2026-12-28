@@ -1,18 +1,17 @@
-"""The hyperparameter search and the study it keeps in a file: Optuna.
+"""How hyperparameters are searched, and the study kept of it in a file: Optuna.
 
-A study is the trials of one family on one seed. Its answers are numbers, texts and
-trials as plain answers, never an object of Optuna.
+A study is the trials of one family on one seed. What it hands up is the project's own,
+never an object of Optuna.
 """
 
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, overload, override
+from typing import Any, NamedTuple, overload, override
 
 import optuna
 
 from xai_epf.door import Door
-from xai_epf.shared.ended_trial import EndedTrial
 
 
 def quiet() -> None:
@@ -35,7 +34,7 @@ def created(
     arguments of TPE are the defaults of Optuna 2.10.0, with which Marcjasz et al.
     (2023) searched; the rest of it is that of the Optuna of the day.
     """
-    from xai_epf.shared.seeded import seeded
+    from xai_epf.seeds import seeded
 
     door.mkdir(store.parent)
     study = optuna.create_study(
@@ -86,32 +85,34 @@ class _Grid(optuna.samplers.GridSampler):
 
 
 def _name(family: str, seed: int) -> str:
-    """Return the name of the study of a family on a seed."""
     return f"{family}_seed_{seed}"
 
 
 def _storage(store: Path) -> str:
-    """Return the address Optuna has of the file `store`."""
     # The path with `/`, which the URL of SQLite takes on Windows too.
     return f"sqlite:///{store.as_posix()}"
 
 
+class EndedTrial(NamedTuple):
+    """A trial that ended, its score none where it diverged."""
+
+    number: int
+    score: float | None
+    attributes: dict[str, Any]
+
+
 @dataclass(eq=False)
 class Study:
-    """The trials of a family on a seed, kept in a file: asked, told and read."""
-
     _study: optuna.Study
 
     def count(self) -> int:
-        """Return how many trials the study has, of every state."""
+        """Return how many trials the study has, those that failed among them."""
         return len(self._study.trials)
 
     def attributes(self) -> dict[str, Any]:
-        """Return what the study keeps of itself, `{name: value}`."""
         return dict(self._study.user_attrs)
 
     def keep(self, name: str, value: object) -> None:
-        """Keep `value` in the study as `name`."""
         self._study.set_user_attr(name, value)
 
     def completed(self) -> list[EndedTrial]:
@@ -123,7 +124,6 @@ class Study:
         ]
 
     def diverged(self) -> list[EndedTrial]:
-        """Return the trials that ended by `diverge`."""
         return [
             EndedTrial(one.number, one.value, dict(one.user_attrs))
             for one in self._study.trials
@@ -131,7 +131,6 @@ class Study:
         ]
 
     def ask(self) -> "Trial":
-        """Return a new trial of the study, to be ended by its `tell` or another way."""
         return Trial(self._study, self._study.ask())
 
     def requeue(self) -> None:
@@ -175,18 +174,13 @@ class Trial:
 
     @property
     def number(self) -> int:
-        """Return the number of the trial in its study."""
         return self._trial.number
 
     def integer(self, name: str, low: int, high: int) -> int:
-        """Return the whole number of `name` the trial takes, from `low` to `high`."""
         return self._trial.suggest_int(name, low, high)
 
     def real(self, name: str, low: float, high: float, *, log: bool) -> float:
-        """Return the number of `name` the trial takes, from `low` to `high`.
-
-        With `log`, it is drawn on the scale of its logarithm.
-        """
+        """Return a number, with `log` drawn on the scale of its logarithm."""
         return self._trial.suggest_float(name, low, high, log=log)
 
     @overload
@@ -198,16 +192,14 @@ class Trial:
     def categorical(
         self, name: str, choices: Sequence[float] | Sequence[str]
     ) -> float | str | None:
-        """Return the one of `choices` the trial takes as `name`."""
         return self._trial.suggest_categorical(name, choices)
 
     def tell(self, attributes: dict[str, Any], score: float) -> None:
-        """Keep `attributes` in the trial, `{name: value}`, and end it with `score`."""
         self._keep(attributes)
         self._study.tell(self._trial, score)
 
     def abandon(self) -> None:
-        """End the trial failed, its point asked again by the study's `requeue`."""
+        """End the trial failed, its point still to be asked again."""
         self._study.tell(self._trial, state=optuna.trial.TrialState.FAIL)
 
     def diverge(self, attributes: dict[str, Any]) -> None:

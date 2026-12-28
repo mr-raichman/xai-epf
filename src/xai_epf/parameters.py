@@ -1,15 +1,10 @@
 """The values chosen for the whole project, and the lean variants that replace some.
 
-They are a measurement's, and a lean pass changes those of its variant. Each is a name
-of this module in capitals with no underscore before it, which is how `chosen` finds
-them all for a pass to save in each family's record.
+They are a measurement's, and a lean pass changes those of its variant. Each name in
+capitals is found by that alone, and saved with every pass by that name.
 """
 
 import datetime as dt
-from collections.abc import Sequence
-from typing import Any, Literal
-
-from xai_epf import Refusal
 
 ### Period and partition ###
 
@@ -29,7 +24,7 @@ SEEDS = tuple(range(20))
 
 ### Fit and search ###
 
-# The seed that every random choice of the project comes from, by `seeded`.
+# The seed that every random choice of the project comes from.
 PROJECT_SEED = 0
 
 # Trials of the search of each family at each seed: with `None`, its own, the whole grid
@@ -67,71 +62,16 @@ THREADS = 4
 ### Lean variants ###
 
 # What a lean pass puts in place of the measurement's values, and nothing more, in
-# variants: each dictionary named `_LEAN`, or `_LEAN_` and a number, and listed in
-# `_LEANS` by its name without the underscore, is chosen by the option `--lean`, or
-# `--lean 1` with its number. The seeds of each are among those that make the neural
-# network's first trials cheap, as long as they do not change its space or the sampler's
-# seed, and the three sets share none, because a pass extends any lean study it finds.
+# variants: each dictionary named `LEAN`, or `LEAN_` and a number, is one, chosen by
+# that number. The seeds of each are among those that make the neural network's first
+# trials cheap, as long as they do not change its space or the sampler's seed, and the
+# three sets share none, because a pass extends any lean study it finds.
 
 # The fastest, to compare two passes byte by byte and see that the code does not fail:
 # two seeds of two configurations, the least that makes each number between seeds and
 # within one.
-_LEAN = {"SEEDS": (3, 11), "TRIALS": 2, "EXPLAINED_DAYS": 7}
+LEAN = {"SEEDS": (3, 11), "TRIALS": 2, "EXPLAINED_DAYS": 7}
 # Enough to judge whether a figure is worth it.
-_LEAN_1 = {"SEEDS": (2, 16, 18), "TRIALS": 6, "BEST": 3, "EXPLAINED_DAYS": 30}
+LEAN_1 = {"SEEDS": (2, 16, 18), "TRIALS": 6, "BEST": 3, "EXPLAINED_DAYS": 30}
 # Enough to see the direction and the evident relations, without being a measurement.
-_LEAN_2 = {"SEEDS": (1, 4, 17), "TRIALS": 20, "BEST": 5}
-
-# Each variant by its name, the one `--lean` chooses.
-_LEANS = {"LEAN": _LEAN, "LEAN_1": _LEAN_1, "LEAN_2": _LEAN_2}
-
-# Which kind a pass or a search is: the name of its lean variant, or false of a
-# measurement.
-type Lean = str | Literal[False]
-
-
-def flag(variant: str) -> str:
-    """Return what is typed to choose a lean variant: `--lean 1` for `LEAN_1`."""
-    return f"--lean {variant.removeprefix('LEAN').removeprefix('_')}".strip()
-
-
-def variant(number: str = "") -> str:
-    """Return the name of the lean variant a number chooses, `LEAN` with none.
-
-    Refuse what is not a number.
-    """
-    if not number:
-        return "LEAN"
-    if not number.isdigit():
-        raise Refusal(f"a lean variant is chosen by its number, and {number} is none")
-    return f"LEAN_{number}"
-
-
-def chosen(lean: Lean, read: Sequence[str]) -> dict[str, Any]:
-    """Return each value of this file by its name, those of the lean variant `lean`.
-
-    `read` are the names that whoever calls it reads of what it returns. It refuses a
-    variant that is not there, and one that changes another value: it would change
-    nothing, and the record of the pass would say it changed.
-    """
-    found = {
-        name: value
-        for name, value in globals().items()
-        if name.isupper() and not name.startswith("_")
-    }
-    if not lean:
-        return found
-    if lean not in _LEANS:
-        raise Refusal(f"{lean} does not exist")
-    unread = [name for name in _LEANS[lean] if name not in read]
-    if unread:
-        changed = (
-            f"{unread[0]}, which no command reads from a variant"
-            if len(unread) == 1
-            else f"{len(unread)} values no command reads from a variant, the first "
-            f"{unread[0]}"
-        )
-        raise Refusal(
-            f"{lean} changes {changed}; those read from one: {', '.join(read)}"
-        )
-    return found | _LEANS[lean]
+LEAN_2 = {"SEEDS": (1, 4, 17), "TRIALS": 20, "BEST": 5}

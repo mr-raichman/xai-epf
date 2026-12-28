@@ -1,0 +1,79 @@
+"""Each indicator in days by hours, read from its files and filled by its anchor."""
+
+import datetime as dt
+from collections.abc import Iterable
+from pathlib import Path
+
+import pandas as pd
+
+from xai_epf import Refusal
+from xai_epf.dataset.contents import Indicator
+from xai_epf.dataset.esios import answer
+from xai_epf.dataset.esios.answer import Published
+from xai_epf.door import Door
+
+
+def read(
+    door: Door, asked: dict[str, Indicator], span: tuple[dt.date, dt.date]
+) -> tuple[dict[str, pd.DataFrame], dict[Path, str]]:
+    """Read each indicator `asked`, by the name of its folder, of the years of `span`.
+
+    An anchor must precede in `asked` the indicators anchored to it. It also returns the
+    digest of each file read.
+    """
+    from xai_epf import paths
+    from xai_epf.dataset.esios.files import files
+    from xai_epf.dataset.esios.hourly import hourly
+
+    anchors = {indicator.anchor for indicator in asked.values()} - {None}
+    anchored, frames, digests = {}, {}, {}
+    for name, indicator in asked.items():
+        found, of_files = _published(door, files(door, paths.DOWNLOADS / name, span))
+        digests |= of_files
+        try:
+            values = _admissible(found, indicator.geography, only=indicator.only)
+            if name in anchors:
+                anchored[name] = set(answer.instants(values))
+            frames[name] = hourly(
+                values, anchored[indicator.anchor] if indicator.anchor else None
+            )
+        except Refusal as refusal:
+            raise Refusal(f"the indicator {name} has {refusal}") from None
+    return frames, digests
+
+
+def _published(
+    door: Door, files: Iterable[Path]
+) -> tuple[list[Published], dict[Path, str]]:
+    """Return all that the downloaded files of an indicator hold, and their digests."""
+    from xai_epf.fingerprint import fingerprint
+
+    found, digests = [], {}
+    for path in files:
+        with door.open(path, "rb") as file:
+            content = file.read()
+        found += answer.published(content)
+        digests[path] = fingerprint([content])
+    return found, digests
+
+
+def _admissible(
+    found: list[Published], geography: str, *, only: bool
+) -> list[Published]:
+    """Return the values of the indicator's `geography`, and refuse it with none.
+
+    With `only`, it refuses values that carry any other geography: it means that ESIOS
+    no longer serves the indicator as declared, and what would be chosen of it could be
+    another thing with the same name. Without `only`, it chooses the geography among
+    those that the values carry, like those of the price, which carry six.
+    """
+    if only:
+        others = {value.geography for value in found} - {geography}
+        if others:
+            raise Refusal(
+                f"other geographies besides {geography}: {', '.join(sorted(others))}"
+            )
+    values = [value for value in found if value.geography == geography]
+    if not values:
+        raise Refusal("no value")
+    return values

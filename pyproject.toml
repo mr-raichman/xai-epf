@@ -31,7 +31,6 @@ xai-epf = "xai_epf.cli:main"
 
 [dependency-groups]
 dev = [
-    "coverage==7.18.0",
     "deptry==0.25.1",
     "hypothesis==6.177.1",
     # What tells ty the names pandas gives its classes at run time.
@@ -62,7 +61,7 @@ ignore = [
     "D107", # they ask for the docstrings the comments criteria file leaves out
     "D203", # ruff drops them under ALL, incompatible with D211 and D212
     "D213", # ruff drops them under ALL, incompatible with D211 and D212
-    "CPY001", # the projects are not published, so no copyright notice is wanted
+    "CPY001", # I want no copyright notice in any file, published or not
     "COM812", # ruff's formatter conflicts with it
     "TRY003", # an error explains itself in its own message
     "EM101", # an error explains itself in its own message
@@ -81,7 +80,9 @@ ignore = [
     "S606", # one project reaches another by running its command, by its name
     "S607", # one project reaches another by running its command, by its name
     "C413", # it asks for one call to be replaced by another that behaves differently
+    "FURB116", # it asks for one call to be replaced by another that behaves differently
     "FURB162", # it asks for one call to be replaced by another that behaves differently
+    "FURB163", # it asks for one call to be replaced by another that behaves differently
     "FURB164", # it asks for one call to be replaced by another that behaves differently
     "FURB187", # it asks for one call to be replaced by another that behaves differently
     "FURB192", # it asks for one call to be replaced by another that behaves differently
@@ -101,12 +102,10 @@ ignore = [
     "RUF017", # it asks for one call to be replaced by another that behaves differently
     "RUF071", # it asks for one call to be replaced by another that behaves differently
     "PD011", # it judges a thing by its spelling, without knowing what it is
+    "S108", # it judges a thing by its spelling, without knowing what it is
     "PLC0415", # it asks for an import to move to the top level, which loads its module at another moment
 ]
 allowed-confusables = ["σ"]  # statistics writes the standard deviation with it
-
-[tool.ruff.lint.pep8-naming]
-extend-ignore-names = ["X", "X_*"]  # the sector writes the matrix a model reads `X`, and its part for a use `X_` and the use, as scikit-learn does
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = [
@@ -114,14 +113,12 @@ extend-ignore-names = ["X", "X_*"]  # the sector writes the matrix a model reads
     "PLR2004", # an expected answer is another kind of thing than a value of the code
     "SLF001", # a test reaching a private name is one of the two ways the praxis contemplates as correct
 ]
-"tests/*" = ["ANN001", "ANN002", "ANN003", "ANN201", "ANN202", "ANN204", "ARG001", "ARG005", "B905", "C420", "D100", "D403", "DTZ001", "FBT002", "FBT003", "I001", "ICN001", "INP001", "N802", "PT006", "PT011", "PT018", "RUF005", "RUF043", "RUF059"]  # Only the structure checks, the other ones for after them
+
+[tool.ruff.lint.pep8-naming]
+extend-ignore-names = ["X", "X_*"]  # the sector writes the matrix a model reads `X`, and its part for a use `X_` and the use, as scikit-learn does
 
 [tool.ty.environment]
 python-platform = "all"  # the project runs on Windows as on Linux, because a teacher runs it
-
-[[tool.ty.overrides]]
-include = ["tests/**"]
-rules = { missing-attribute = "ignore"}  # Only the structure checks, the other ones for after them
 
 [tool.pytest.ini_options]
 # Only the tests of tests/.
@@ -136,144 +133,14 @@ filterwarnings = [
     "ignore:unclosed database:ResourceWarning",  # The SQLite connections of Optuna's studies, which the collector closes.
 ]
 strict_xfail = true
-markers = ["audit: a test of the audit's, which no cycle runs", "operation(of): the function a property is at, run at a cycle that made or changed it", "formula(of): the function a worked case is of, its answer worked apart from it"]
-
-[tool.python-praxis.guide]
-declarations = [
-    "DEVELOPMENT",  # the period the study describes, every choice made inside it
-    "SHARES",  # the percentages of the weeks that train, validate and test, those of the article the partition follows
-    "SEEDS",  # one partition a seed, twice the ten of that article so that the test weeks cover nearly the whole period
-    "PROJECT_SEED",  # the seed every random choice of the project is drawn from
-    "TRIALS",  # the trials of each family's search at each seed, a lean pass's number limiting them all
-    "BEST",  # the best different configurations of each seed that are explained, the ten that article keeps
-    "EXPLAINED_DAYS",  # the test days of each seed that are explained, all of them in a measurement
-    "INTERACTION_ROWS",  # the explained rows of each seed the tree's interactions are computed on, enough for the strongest partners to hold
-    "WORKERS",  # how many processes run a pass's trials and fits at once
-    "THREADS",  # the threads of each process, always the same so that a fit gives the same numbers
-    "MOST_TREES",  # the ceiling of trees of a fit of the tree, chosen so high that only its patience stops it
-    "PATIENCE_TREES",  # how many trees a fit of the tree waits for a better validation before it stops
-    "SUBSAMPLE_FREQ",  # how often the tree samples its rows, the choice of the code its grid comes from
-    "MIN_CHILD_WEIGHT",  # the least weight a leaf of the tree asks, the choice of the code its grid comes from
-    "MAX_ITER",  # the ceiling of iterations of the elastic net's coordinate descent, the default of the tool its article fits with
-    "EPOCHS",  # the ceiling of epochs of a fit of the network, chosen so high that only its patience stops it
-    "PATIENCE_EPOCHS",  # how many epochs a fit of the network waits for a better validation, counted at its batch
-    "PATIENCE_BATCH",  # the batch the network's patience is counted at, the one of its article's code
+markers = [
+    "operation(of): the pure function, method or class a property is of, run at a cycle that made or changed it",
+    "formula(of): the function a worked case is of, its answer worked apart from it",
 ]
 
 [tool.python-praxis.guide.libraries]
-collections ="vocabulary"  # its containers and NamedTuples cross every interface
-contextlib = "vocabulary"  # the language's own type of what a `with` holds
-dataclasses = "vocabulary"  # the language's own way of writing a class by its fields
-datetime = "vocabulary"  # a date and a time of day cross the modules that read, hold and name the data
-itertools = "vocabulary"  # a language's own iteration, nothing could take its place
-math = "vocabulary"  # a language's own arithmetic, nothing could take its place
-numpy = "vocabulary"  # its arrays are what the data, the matrices and the models hand each other, in nearly every module
-pandas = "vocabulary"  # its frames are what the dataset, the matrices and the tables hand each other
-pathlib = "vocabulary"  # a Path crosses every interface, no module could be written without it
-types = "vocabulary"  # the language's own types, which an annotation names
-typing = "vocabulary"  # the language of every annotation
-concurrent = "decision"  # how a pool of processes runs a task: another could replace it with the project doing the same
-ctypes = "decision"  # how the terminal's size is asked of the system: one module alone asks it
-errno = "decision"  # how the system numbers a disk that takes no more: one module alone asks it
-hashlib = "decision"  # how a matrix and a parameter set are fingerprinted: another hash could replace it with the project doing the same
-io = "decision"  # how what a library writes to a file is taken as bytes: one module alone asks it
-json = "decision"  # the format the records and the parameters are kept in: another format could replace it with the project doing the same
-keras = "decision"  # the neural network's layers and its fitting: another library could replace it with the project doing the same
-lightgbm = "decision"  # the gradient boosting the model fits: another library could replace it with the project doing the same
-logging = "decision"  # how a library's own messages are silenced: one module alone asks it
 matplotlib = "decision"  # how a figure is drawn and saved: another library could draw it with the project doing the same
-multiprocessing = "decision"  # how a task starts in a process of its own: one module alone asks it
 optuna = "decision"  # the hyperparameter search and the study it keeps: another library could replace it with the project doing the same
-os = "decision"  # the operating system's environment, processes and counts: another way could reach them with the project doing the same
-requests = "decision"  # how the data is asked of the web service: another client could replace it with the project doing the same
 scipy = "decision"  # the statistical functions the measures use: another library could replace it with the project doing the same
 shap = "decision"  # how a model's attribution is computed: another could replace it with the project doing the same
-signal = "decision"  # how a running process is told to stop: another way could replace it with the project doing the same
-sklearn = "decision"  # the regression the model fits: another library could replace it with the project doing the same
-statistics = "decision"  # one module alone asks it
-sys = "decision"  # the interpreter's streams and exit: another way could reach them with the project doing the same
-tensorflow = "decision"  # what Keras computes on, and the error it gives without memory: another could compute it with the project doing the same
-threading = "decision"  # how a pool's threads wait: another could replace it with the project doing the same
-traceback = "decision"  # how a failure is told as text: another telling could replace it
-warnings = "decision"  # how a library's own warnings are silenced: one module alone asks it
-zoneinfo = "decision"  # how a time zone is named: one module alone asks it
 
-[tool.python-praxis.guide.programs]
-XAI_EPF_NOTIFY = "decision"  # the program whoever launches `xai-epf start` names to be called back as each of its commands ends: another could replace it
-sh = "decision"  # the shell's syntax, which the notifying program's words are split by: another quoting could replace it
-
-[tool.python-praxis.guide.classes]
-Block = "decision"  # how a pass is shown as it advances: the module that builds it hides it, the pass that plans it and the pool that counts in it use it
-Drawing = "decision"  # a figure's panels as matplotlib draws them: the module that builds it hides it, the modules that draw a figure use it
-ElasticNetFit = "vocabulary"  # a record of what an elastic net fitted on a matrix is, crossing the module that fits it and the one that reads the models of the hours
-Fitted = "vocabulary"  # a record of a fitted model as its file will hold it, crossing the modules that fit each family and the one that saves it
-Kind = "vocabulary"  # a record of what a series' kind decides, crossing the module that declares the series and the one that asks for them
-LinearAttribution ="vocabulary"  # a record of what the elastic net attributes to each column, crossing the module that computes it and the one that saves it
-Matrices = "vocabulary"  # a record of what the families read of an information set, crossing the module that makes the matrices and the ones that begin a pass or do a task of it
-NetworkAttribution = "decision"  # how the network's attribution is laid out by input: the module that builds it hides it, the fit that saves it uses it
-NetworkFit = "vocabulary" # a record of what a network fitted tells, crossing the module that fits it and the ones that search and train it
-Panel = "decision"  # a panel as matplotlib draws it: the module that builds it hides it, the modules that draw on one use it
-Partition = "vocabulary"  # a record of the days a seed splits into each part, crossing the module that splits them and the ones that fit and save by them
-Pool = "decision"  # how processes run tasks, several at once: the module that builds it hides it, the one that feeds it uses it
-Resolved = "vocabulary"  # a record of an information set resolved, crossing the modules that make the dataset, the matrices and a pass of it
-Searcher = "vocabulary" # a record of what a model's search says, crossing the modules of the models and the one that runs the search
-Study = "decision"  # the trials of a family on a seed as Optuna keeps them: the module that builds it hides it, the modules that run a search use it
-TreeFit = "vocabulary"  # a record of what a tree fitted tells, crossing the module that fits it and the ones that search and train it
-Trial = "decision"  # a trial as Optuna asks and ends it: the module that builds it hides it, the modules that run a search use it
-Declined = "vocabulary"  # the stop a person answers, crossing the module that asks and the one that tells it
-EndedTrial = "vocabulary"  # a record of what a study tells of a trial that ended, crossing the module that keeps the study and the one that records the search
-Stderr = "decision"  # the standard error as whoever takes it hears it: the module that builds it hides it, the clock that takes it uses it
-Ticker = "decision"  # how a function is called each second beside the main thread: the module that builds it hides it, the clock that beats by it uses it
-
-[tool.python-praxis.guide.modules]
-accuracy = ["mae", "mse", "squares", "r2"]
-rows = ["Row", "row", "over_seeds"]
-seed_models = ["by_seed", "seed_means"]
-counted = ["counted", "with_first"]
-dnn_search = ["SEARCH", "tried"]
-lightgbm_search = ["SEARCH", "tried"]
-explanation_sum = ["summed", "strayed"]
-families = ["MODEL_OF", "EVERY", "MODELS", "in_order"]
-hourly = ["hourly", "instants"]
-hourly_rows = ["written", "instants"]
-completion = ["recorded", "missing", "complete"]
-number_files = ["PART_I_MAIN", "PART_I_SECONDARY", "PART_II_MAIN", "PART_II_SECONDARY"]
-block = ["Block", "make_block", "aligned"]
-matrix = ["Matrices", "matrices"]
-pool = ["Task", "done"]
-split = ["Partition", "split"]
-regression = ["fit_rows", "iterations", "predict_rows", "attribute_rows"]
-figure = ["canvas", "save", "label_once", "catalan", "rows_height", "shade", "TEXT_COLOUR", "OTHER_COLOUR", "MARK_COLOUR", "REFERENCE_COLOUR", "REFERENCE_LINE", "VALUE_SCALE", "MARKER_SIZE", "POINT_OPACITY", "BAND_OPACITY", "BAR_WIDTH"]
-figure_labels = ["group", "CALENDAR_LABELS", "FAMILY_LABELS"]
-units = ["PRICE_UNITS", "TRANSFORMED_UNITS", "UNITLESS"]
-seriesless_groups = ["CALENDAR", "DATE"]
-additivity_tolerance = ["TOLERANCE", "TRANSFORMED_TOLERANCE"]
-deletion_reasons = ["WEEK", "NO_WHOLE_WEEK"]
-group_contributions = ["of_group", "by_group"]
-measure_rows = ["rows", "number", "having"]
-searches = ["opened", "made_otherwise", "told", "record"]
-pass_fingerprints = ["fingerprints", "DIFFERENT"]
-parameters = ["DEVELOPMENT", "SHARES", "SEEDS", "PROJECT_SEED", "TRIALS", "BEST", "EXPLAINED_DAYS", "INTERACTION_ROWS", "WORKERS", "THREADS", "Lean", "chosen", "variant", "flag"]
-paths = ["PACKAGE", "DATA", "DATASET", "DATASET_RECORD", "DATA_FIGURES"]
-family_files = ["MODEL", "FAMILY_RECORD"]
-family_record = ["write", "of_pass"]
-fitted_files = ["fitted_file", "fitted_files"]
-information = ["Kind", "Resolved", "KINDS", "SERIES", "REFERENCE_LAG", "kind_of"]
-terminal = ["UP", "ERASE_BELOW", "live"]
-calendar_columns = ["HOUR", "DAY_OF_WEEK", "DAY_OF_WEEK_COLUMNS"]
-
-[tool.python-praxis.guide.shared]
-additivity = ["additivity_tolerance", "explanation_sum", "explained_prediction"]
-calendar = ["calendar_columns", "days_per_week", "hours_per_day", "hour_columns", "row_hours"]
-dnn = ["network", "inputs"]
-family_folders = ["family_files", "family_record", "fitted_files", "completion", "pass_files"]
-groups = ["series_groups", "seriesless_groups", "column_group"]
-information_sets = ["information", "resolved_set", "series_column"]
-look = ["figure", "figure_labels", "unit_label"]
-saved_explanations = ["contributions", "contribution_unit", "group_contributions", "group_members", "contribution_pairs", "contribution_line", "interactions"]
-
-[tool.python-praxis.set-aside]
-"src/xai_epf/build/hourly.py" = ["body"]  # runs that share a shape and, obviously, nothing of what they mean
-"src/xai_epf/shared/tables/__init__.py" = ["body"]  # runs that share a shape and, obviously, nothing of what they mean
-"tests/**" = ["body", "expected", "inner", "loop", "undocumented"]  # Only the structure checks, the other ones for after them
-"tests/smoke" = ["absent"]  # Only the structure checks, the other ones for after them

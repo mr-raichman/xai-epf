@@ -1,39 +1,43 @@
 """The project's one door to what is outside the process: its files and its processes.
 
-Every file read, written or asked after and every process started goes through it. It
-holds each answer for a moment, the span in which nothing the project does or waits for
-could change what a trip outside gives: an asking made twice in a moment is one trip.
-What its moment is known to need once only passes through it: that it was asked is held,
-and nothing of what it gave. A runner builds one door for a moment and hands it down. A
-write ends the moment of what it changes.
+Every file read, written or asked after and every process started goes through it. The
+door is the project's own code: what has to be done even where that code cannot run uses
+none of it, and reaches by itself what it needs, until it is done. The door holds each
+answer for a moment, the span in which nothing the project does or waits for could
+change what a trip outside gives: an asking made twice in a moment is one trip. A runner
+builds one door for a moment and hands it down. A write ends the moment of what it
+changes.
 """
 
+import os
 import subprocess
-from collections.abc import Callable, Iterator, Mapping, Sequence
-from contextlib import contextmanager
+from collections.abc import Callable, Generator, Mapping, Sequence
+from contextlib import contextmanager, suppress
 from pathlib import Path
-from typing import TYPE_CHECKING
+from stat import S_ISDIR, S_ISLNK
+from typing import TYPE_CHECKING, BinaryIO, Literal, NoReturn
 
 if TYPE_CHECKING:
-    from concurrent.futures import ProcessPoolExecutor
-    from io import BytesIO
+    from multiprocessing.context import SpawnProcess
 
-    import numpy as np
-    import pandas as pd
-    from numpy.typing import ArrayLike
 
 # what start returns: the process, for the caller to wait on and end
 type Started = subprocess.Popen[str]
 
 # what a process that changes what it cannot name changes: every path
 _EVERYTHING = Path("/")
+# where the system shows a process each file it holds open, by its number
+_REACHED = "/proc/self/fd"
+# how many bytes of a file are copied at once at the most
+_PART = 1 << 30
 
 
 class Door:
     def __init__(self) -> None:
         # each answer, keyed by its asking: a kind, then what it asks of. A run of a
-        # project's tests replaces this dict with one that refuses a key looked up
-        # twice: each asking looks its key up in it before it stores one.
+        # project's tests replaces this dict with one that writes each key looked up
+        # down, and tells an asking made twice: each asking looks its key up in it
+        # before it stores one.
         self._held: dict[tuple[object, ...], object] = {}
 
     def read_text(self, path: Path) -> str:
@@ -41,19 +45,6 @@ class Door:
 
     def read_bytes(self, path: Path) -> bytes:
         return self._about("bytes", path, Path.read_bytes)
-
-    def read_once(self, path: Path) -> bytes:
-        """Return the bytes of a file its moment needs once, and hold none of them."""
-        return self._passing("once", path, Path.read_bytes)
-
-    def read_arrays(
-        self, path: Path, names: Sequence[str] | None = None
-    ) -> "dict[str, np.ndarray]":
-        """Return the arrays of a file its moment needs once, and hold none of them.
-
-        Each by its name; those of `names` alone, where it is handed.
-        """
-        return self._passing("arrays", path, lambda at: _arrays(at, names))
 
     def exists(self, path: Path) -> bool:
         return self._about("exists", path, Path.exists)
@@ -67,11 +58,21 @@ class Door:
     def is_symlink(self, path: Path) -> bool:
         return self._about("symlink", path, Path.is_symlink)
 
+    def read_link(self, path: Path) -> Path:
+        return self._about("link", path, Path.readlink)
+
     def size(self, path: Path) -> int:
         return self._about("size", path, lambda at: at.stat().st_size)
 
+    def changed(self, path: Path) -> int:
+        """Tell when the disk last changed what stands at a path, in nanoseconds.
+
+        A link's own, and a folder's where a name in it came or went.
+        """
+        return self._about("changed", path, lambda at: at.lstat().st_ctime_ns)
+
     def modified(self, path: Path) -> float:
-        """Return when a file last changed, in seconds since the epoch."""
+        """Return when what a file holds was written, in seconds since the epoch."""
         return self._about("modified", path, lambda at: at.stat().st_mtime)
 
     def which(self, program: str) -> str | None:
@@ -94,6 +95,14 @@ class Door:
         return self._about(
             f"glob {pattern}", path, lambda at: tuple(sorted(at.glob(pattern)))
         )
+
+    def look(self, path: Path) -> dict[str, os.stat_result]:
+        """Look at a file, or at a folder and all it holds, following no link.
+
+        What the disk says of each, by its path from the one asked, whose own is a dot.
+        A folder closed to the person who runs this is told, and nothing in it.
+        """
+        return self._about("look", path, _looked)
 
     def write(self, path: Path, content: str | bytes) -> None:
         """Write a file whole, its folders made first, the old one replaced at once."""
@@ -124,6 +133,40 @@ class Door:
         from shutil import rmtree
 
         self._change(path, rmtree)
+
+    @contextmanager
+    def open(self, path: Path, mode: Literal["rb", "r+b", "xb"]) -> Generator[BinaryIO]:
+        """Open a file for the block, to read or write it in parts, or to lock it.
+
+        Nothing read of it is held, however much it is, and its moment ends with the
+        block where it was opened to be written.
+        """
+        at = _at(path)
+        try:
+            with at.open(mode) as file:
+                yield file
+        finally:
+            if mode != "rb":
+                self._end(at)
+
+    def fill(self, path: Path, files: Mapping[str, str | Path]) -> None:
+        """Copy into a folder what each file holds, to its path in the folder.
+
+        One that is a link, a pipe or a folder is an OSError, and not followed.
+        """
+        self._change(path, lambda at: _filled(at, files))
+
+    def restore(self, path: Path, files: Mapping[str, tuple[int, int]]) -> None:
+        """Set the mode and the date of files of a folder, each by its path in it.
+
+        The date is when it was written, in nanoseconds. A link has its date alone set,
+        and not what it leads to.
+        """
+        self._change(path, lambda at: _restored(at, files))
+
+    def name_again(self, path: Path, target: Path) -> None:
+        """Give a file one name more, a hard link."""
+        self._change(path, lambda at: at.hardlink_to(_at(target)))
 
     def make_link(self, link: Path, target: Path) -> None:
         self._change(link, lambda at: _linked(at, target))
@@ -167,7 +210,7 @@ class Door:
         return made
 
     @contextmanager
-    def make_temporary(self) -> Iterator[Path]:
+    def make_temporary(self) -> Generator[Path]:
         from tempfile import TemporaryDirectory
 
         with TemporaryDirectory() as folder:
@@ -227,13 +270,16 @@ class Door:
         environment: Mapping[str, str] | None = None,
         detached: bool = False,
         caught: bool = False,
+        fed: bool = False,
+        handed: Sequence[int] = (),
     ) -> Started:
         """Start a process and leave it running, for the caller to wait on and end.
 
         Nothing of it is held, and every answer held ends: it may change what it cannot
         name. Detached, it has a session of its own and none of this process's streams;
         otherwise it shares them. Caught, its printed output and its errors are one
-        stream the caller reads.
+        stream the caller reads. Fed, its input is one the caller writes. Of the files
+        this process holds open, it is handed those whose numbers `handed` lists.
         """
         printed, errors = (
             (subprocess.PIPE, subprocess.STDOUT)
@@ -246,67 +292,54 @@ class Door:
             command,
             cwd=None if cwd is None else _at(cwd),
             env=None if environment is None else dict(environment),
-            stdin=subprocess.DEVNULL if detached else None,
+            stdin=subprocess.PIPE if fed else subprocess.DEVNULL if detached else None,
             stdout=printed,
             stderr=errors,
             start_new_session=detached,
+            pass_fds=handed,
             text=True,
         )
         self._end(_EVERYTHING)
         return started
 
-    @contextmanager
-    def make_pool(
-        self,
-        workers: int,
-        started: Callable[..., None],
-        handed: tuple[object, ...],
-    ) -> Iterator["ProcessPoolExecutor"]:
-        """Start each task given to a pool in a new process, up to `workers` at once.
+    def spawn(
+        self, function: Callable[..., None], handed: tuple[object, ...]
+    ) -> "SpawnProcess":
+        """Start a process that calls a function, and leave it running, to wait on.
 
-        Each process begins by calling `started` with what is `handed`. Every answer
-        held ends with the pool: its processes may change what they cannot name.
+        The process is a new interpreter, with this one's variables, which imports the
+        function by its name: it stands at the top of a module. Nothing of it is held,
+        and every answer held ends: it may change what it cannot name.
         """
-        from concurrent.futures import ProcessPoolExecutor
+        import multiprocessing
 
-        try:
-            # A new process for each task: for each training step it traces, TensorFlow
-            # registers a gradient that it never deletes and that keeps the network's
-            # variables. A pool with a limit of tasks per process starts them with
-            # `spawn`, each a new interpreter.
-            with ProcessPoolExecutor(
-                workers, initializer=started, initargs=handed, max_tasks_per_child=1
-            ) as pool:
-                yield pool
-        finally:
-            self.end_moment()
+        process = multiprocessing.get_context("spawn").Process(
+            target=function, args=handed
+        )
+        process.start()
+        self._end(_EVERYTHING)
+        return process
 
     def _about[Answer](
         self, kind: str, path: Path, ask: Callable[[Path], Answer]
     ) -> Answer:
         at = _at(path)
+        if str(at).startswith(f"{_REACHED}/"):
+            # its number is another file's once the block that reached it ends
+            return ask(at)
         return self._asked((kind, at), lambda: ask(at))
-
-    def _passing[Answer](
-        self, kind: str, path: Path, ask: Callable[[Path], Answer]
-    ) -> Answer:
-        """Ask what its moment needs once: that it was asked is held, never the answer.
-
-        So a run of a project's tests tells it asked twice, as it tells what is held.
-        """
-        at = _at(path)
-        if (kind, at) not in self._held:
-            self._held[kind, at] = None
-        return ask(at)
 
     def _asked[Answer](
         self, key: tuple[object, ...], ask: Callable[[], Answer]
     ) -> Answer:
-        from typing import cast
+        if key in self._held:
+            from typing import cast
 
-        if key not in self._held:
-            self._held[key] = ask()
-        return cast("Answer", self._held[key])
+            # another thread may have ended it since
+            with suppress(KeyError):
+                return cast("Answer", self._held[key])
+        answer = self._held[key] = ask()
+        return answer
 
     def _change(self, path: Path, change: Callable[[Path], object]) -> None:
         """Change what a path names, and end the moment of what that changes.
@@ -325,64 +358,142 @@ class Door:
         The answers about the path, about what it holds and about what holds it, and
         those of every process run and program looked up, which may have read any file.
         """
-        import contextlib
-
-        at = _at(path)
+        # compared by parts: as texts closed with `/`, no Windows path holds another
+        changed = _at(path)
         for key in list(self._held):
             about = key[1]
             if key[0] in ("run", "which") or (
                 isinstance(about, Path)
-                and (about == at or at in about.parents or about in at.parents)
+                and (about.is_relative_to(changed) or changed.is_relative_to(about))
             ):
                 # another thread may have ended it already
-                with contextlib.suppress(KeyError):
+                with suppress(KeyError):
                     del self._held[key]
 
 
-def packed(arrays: "Mapping[str, ArrayLike]") -> bytes:
-    """Return what a file of arrays holds, each by its name."""
-    from io import BytesIO
-
-    import numpy as np
-
-    file = BytesIO()
-    # `np.load` reads no pickled object, so none is written.
-    np.savez(file, allow_pickle=False, **arrays)
-    return file.getvalue()
+def replace_process(program: str, words: Sequence[str]) -> NoReturn:
+    """Replace this process by a program, which takes its place, handed the words."""
+    os.execvp(program, [program, *words])
 
 
-def unpacked(content: bytes) -> "dict[str, np.ndarray]":
-    """Return the arrays that what a file of them holds gives, each by its name."""
-    from io import BytesIO
+@contextmanager
+def reach(path: Path, below: str) -> Generator[Path]:
+    """Reach for the block what stands below a folder, following no link below it.
 
-    return _arrays(BytesIO(content), None)
+    For a folder whoever writes in is not trusted, a link there leading anywhere: one on
+    the way, or at its end, is an OSError, as nothing there is, and a name that climbs a
+    ValueError. The path given is of what was reached, whatever takes its place
+    meanwhile, and holds in the block alone: a door asked about it holds no answer.
+    """
+    from errno import ELOOP
 
-
-def tabled(content: bytes) -> "pd.DataFrame":
-    """Return the table that what a CSV file holds gives."""
-    from io import BytesIO
-
-    import pandas as pd
-
-    # `round_trip`, the only pandas reader that returns exactly what was written: the
-    # default one changes `0.1 + 0.2`.
-    return pd.read_csv(BytesIO(content), float_precision="round_trip", encoding="utf-8")
-
-
-def _arrays(
-    file: "Path | BytesIO", names: Sequence[str] | None
-) -> "dict[str, np.ndarray]":
-    import numpy as np
-
-    with np.load(file) as found:
-        return {name: found[name] for name in names or found.files}
+    names = Path(below).parts
+    if ".." in names or Path(below).is_absolute():
+        raise ValueError(f"{below} names nothing below {path}")
+    reached = os.open(_at(path), os.O_PATH | os.O_DIRECTORY)
+    try:
+        for name in names:
+            inside = os.open(f"{_REACHED}/{reached}/{name}", os.O_PATH | os.O_NOFOLLOW)
+            os.close(reached)
+            reached = inside
+            if S_ISLNK(os.fstat(reached).st_mode):
+                raise OSError(ELOOP, os.strerror(ELOOP), f"{path}/{below}")
+        yield Path(f"{_REACHED}/{reached}")
+    finally:
+        os.close(reached)
 
 
 def _at(path: Path) -> Path:
     """Return a path as the file it names, whatever directory the process is in."""
-    from os.path import abspath
+    return Path(os.path.abspath(path))
 
-    return Path(abspath(path))
+
+def _looked(at: Path) -> dict[str, os.stat_result]:
+    from collections import deque
+
+    # what was reached is itself shown as a link to it, and nothing in it is
+    found = {".": at.stat() if str(at.parent) == _REACHED else at.lstat()}
+    left = deque([""] if S_ISDIR(found["."].st_mode) else [])
+    while left:
+        inside = _looked_in(at, left.popleft())
+        found |= inside
+        left.extend(_folders(inside))
+    return found
+
+
+def _looked_in(at: Path, prefix: str) -> dict[str, os.stat_result]:
+    found = {}
+    # another process may take out a file, or this folder, since it was listed, and put
+    # a link in its place
+    with suppress(FileNotFoundError, NotADirectoryError, PermissionError):
+        kept = os.O_NOFOLLOW if prefix else 0
+        folder = os.open(at / prefix, os.O_RDONLY | os.O_DIRECTORY | kept)
+        try:
+            with os.scandir(folder) as inside:
+                for each in inside:
+                    with suppress(FileNotFoundError):
+                        found[prefix + each.name] = each.stat(follow_symlinks=False)
+        finally:
+            os.close(folder)
+    return found
+
+
+def _folders(found: Mapping[str, os.stat_result]) -> list[str]:
+    """List each folder of what was looked at, as what its files' paths open with."""
+    return [f"{path}/" for path, each in found.items() if S_ISDIR(each.st_mode)]
+
+
+def _filled(at: Path, files: Mapping[str, str | Path]) -> None:
+    from errno import EINVAL
+    from stat import S_ISREG
+
+    # whether the disk copies from the sources to the folder by itself, as one does that
+    # shares the bytes of two files: known by the first
+    shares = True
+    for name, source in files.items():
+        # opened without waiting for whoever would write to a pipe
+        file = os.open(source, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+        try:
+            if not S_ISREG(os.fstat(file).st_mode):
+                raise OSError(EINVAL, os.strerror(EINVAL), str(source))
+            # a path as text: one of a Path's own for each file takes as long as the
+            # copy
+            shares = _poured(file, f"{at}/{name}", shares=shares)
+        finally:
+            os.close(file)
+
+
+def _poured(file: int, target: str, *, shares: bool) -> bool:
+    """Copy a file open to be read to a path; tell whether the disk did it by itself.
+
+    By its number, and not by shutil, which opens and asks after each by its path anew:
+    a state is thousands of small files, and that takes a third of the copy.
+    """
+    copied = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o666)
+    try:
+        if shares:
+            try:
+                while os.copy_file_range(file, copied, _PART):
+                    pass
+            except OSError:
+                shares = False
+        # goes on from where the disk stopped, at its end where that copied it all
+        done = os.lseek(file, 0, os.SEEK_CUR)
+        while sent := os.sendfile(copied, file, done, _PART):
+            done += sent
+    finally:
+        os.close(copied)
+    return shares
+
+
+def _restored(at: Path, files: Mapping[str, tuple[int, int]]) -> None:
+    from stat import S_IMODE
+
+    for name, (mode, date) in files.items():
+        file = at / name
+        if not S_ISLNK(mode):
+            file.chmod(S_IMODE(mode))
+        os.utime(file, ns=(date, date), follow_symlinks=False)
 
 
 def _linked(at: Path, target: Path) -> None:
@@ -426,12 +537,18 @@ def _copied_database(at: Path, source: Path) -> None:
 
 def _whole(at: Path, content: str | bytes) -> None:
     at.parent.mkdir(parents=True, exist_ok=True)
-    part = at.with_name(f"{at.name}.part")
-    if isinstance(content, str):
-        part.write_text(content, encoding="utf-8")
-    else:
-        part.write_bytes(content)
-    part.replace(at)
+    # a part of each write's own, so that two writing the file at once, of one process
+    # or of two, each rename theirs whole
+    part = at.with_name(f"{at.name}.{int.from_bytes(os.urandom(8))}.part")
+    try:
+        if isinstance(content, str):
+            part.write_text(content, encoding="utf-8")
+        else:
+            part.write_bytes(content)
+        part.replace(at)
+    except BaseException:
+        part.unlink(missing_ok=True)
+        raise
 
 
 def _appended(at: Path, lines: Sequence[str]) -> None:
@@ -441,8 +558,6 @@ def _appended(at: Path, lines: Sequence[str]) -> None:
 
 
 def _taking_output(at: Path) -> None:
-    import os
-
     at.parent.mkdir(parents=True, exist_ok=True)
     with at.open("a", encoding="utf-8") as file:
         os.dup2(file.fileno(), 1)

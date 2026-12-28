@@ -8,9 +8,12 @@
 __pycache__/
 
 # Tool caches
+.hypothesis/
 .pytest_cache/
 .ruff_cache/
-.import_linter_cache/
+
+# What the smoke gave at its last run
+/tests/smoke/gave/
 
 # Generated outputs
 /output/

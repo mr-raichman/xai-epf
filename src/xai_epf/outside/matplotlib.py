@@ -1,8 +1,7 @@
-"""How a figure is drawn and saved: matplotlib, with no window.
+"""How a figure is drawn: Matplotlib.
 
-A drawing is the panels of one figure, drawn with the look `styled` sets. What it takes
-and hands up is the project's words alone: the drawing and its panels are `Drawing` and
-`Panel`, whose marks are told by what they are and how they look.
+A drawing is the panels of one figure, and it opens no window. What it takes and hands
+up is the project's words alone: its marks are told by what they are and how they look.
 
 A size is in points, unless it says inches, and a pattern is `"solid"` or `"dashed"`.
 """
@@ -16,7 +15,7 @@ import numpy as np
 from matplotlib.ticker import ScalarFormatter
 from numpy.typing import ArrayLike
 
-from xai_epf.shared.colour import Colour
+from xai_epf.look.style import Colour
 
 if TYPE_CHECKING:
     import datetime as dt
@@ -36,115 +35,67 @@ def _given(**words: object) -> dict[str, Any]:
 
 
 def _pattern(name: str | None) -> str | None:
-    """Return `name`, a pattern of a line, as the library writes it, or none."""
     return None if name is None else _PATTERNS[name]
 
 
-def styled(
-    *,
-    font: list[str],
-    text_colour: Colour,
-    axis_text_size: float,
-    panel_title_size: float,
-    panel_title_place: str,
-    drawing_title_size: float,
-    legend_text_size: float,
-    legend_frame: bool,
-    background: Colour,
-    image_resolution: float,
-    svg_text_as_paths: bool,
-    formula_font: str,
-    common_offset: bool,
-    scale: str,
-    line_width: float,
-    dot_size: float,
-    grid: bool,
-    grid_axis: str,
-    grid_below: bool,
-    grid_colour: Colour,
-    grid_width: float,
-    grid_pattern: str,
-    frame_sides: Sequence[str],
-    frame_colour: Colour,
-    frame_width: float,
-    tick_length: float,
-    tick_width: float,
-    tick_direction: str,
-    panel_gap: float,
-) -> None:
-    """Set the look of every figure drawn from now on.
+def set_look() -> None:
+    """Set the look of every figure drawn from now on, the values of `style`."""
+    from xai_epf.look import style
 
-    - `font`: the families of the text of a figure, the first it finds standing.
-    - `text_colour`: all text, the numbers of an axis among it.
-    - `axis_text_size`: the title and the numbers of an axis, in points.
-    - `panel_title_size`, `panel_title_place`, `drawing_title_size`: the title of a
-      panel and of the drawing; the place is `"left"`, `"center"` or `"right"`.
-    - `legend_text_size`, `legend_frame`: a legend's text, and whether it is framed.
-    - `background`: the colour behind all of a figure.
-    - `image_resolution`: dots per inch of whatever is saved as an image in the file.
-    - `svg_text_as_paths`: whether the text of a file is drawn as strokes and no more
-      text, or kept as text.
-    - `formula_font`: the font of formulas.
-    - `common_offset`: whether the numbers of an axis hide a part they share.
-    - `scale`: the name `scale` returned, which a mark painted by count or by value
-      takes where it names none.
-    - `line_width`, `dot_size`: of a line, and of a dot of a line, in points.
-    - `grid`, `grid_axis`, `grid_below`, `grid_colour`, `grid_width`, `grid_pattern`:
-      the grid, on the axes `"x"`, `"y"` or `"both"`, below what is drawn or not.
-    - `frame_sides`, `frame_colour`, `frame_width`: the sides of a panel that have a
-      line, among `"left"`, `"right"`, `"top"` and `"bottom"`, and that line.
-    - `tick_length`, `tick_width`, `tick_direction`: of the marks on an axis; the
-      direction is `"out"`, `"in"` or `"inout"`.
-    - `panel_gap`: the room around each panel, in inches; the panels are aligned.
-    """
+    _make_scale(style.COUNT_SCALE, _sampled(*style.COUNT_SAMPLED))
+    _make_scale(style.VALUE_SCALE, style.VALUE_COLOURS)
+    panel_gap = style.PANEL_GAP / style.MM_PER_INCH
     mpl.rcParams.update(
         {
-            "font.family": font,
-            "text.color": text_colour,
-            "axes.labelcolor": text_colour,
-            "xtick.color": text_colour,
-            "ytick.color": text_colour,
-            "axes.labelsize": axis_text_size,
-            "axes.titlesize": panel_title_size,
-            "axes.titlelocation": panel_title_place,
-            "figure.titlesize": drawing_title_size,
-            "xtick.labelsize": axis_text_size,
-            "ytick.labelsize": axis_text_size,
-            "legend.fontsize": legend_text_size,
-            "legend.title_fontsize": legend_text_size,
-            "legend.frameon": legend_frame,
-            "figure.facecolor": background,
-            "axes.facecolor": background,
-            "savefig.facecolor": background,
-            "savefig.dpi": image_resolution,
-            "svg.fonttype": "path" if svg_text_as_paths else "none",
+            "font.family": [style.FONT, style.FALLBACK_FONT],
+            "text.color": style.TEXT_COLOUR,
+            "axes.labelcolor": style.TEXT_COLOUR,
+            "xtick.color": style.TEXT_COLOUR,
+            "ytick.color": style.TEXT_COLOUR,
+            "axes.labelsize": style.AXIS_TEXT_SIZE,
+            "axes.titlesize": style.PANEL_TITLE_SIZE,
+            "axes.titlelocation": style.PANEL_TITLE_PLACE,
+            "figure.titlesize": style.PANEL_TITLE_SIZE,
+            "xtick.labelsize": style.AXIS_TEXT_SIZE,
+            "ytick.labelsize": style.AXIS_TEXT_SIZE,
+            "legend.fontsize": style.AXIS_TEXT_SIZE,
+            "legend.title_fontsize": style.AXIS_TEXT_SIZE,
+            "legend.frameon": style.LEGEND_FRAME,
+            "figure.facecolor": style.BACKGROUND,
+            "axes.facecolor": style.BACKGROUND,
+            "savefig.facecolor": style.BACKGROUND,
+            "savefig.dpi": style.DPI,
+            "svg.fonttype": "path" if style.SVG_TEXT_AS_PATHS else "none",
+            # The formulas, like R² or σ, in the text's font.
             "mathtext.fontset": "custom",
-            "mathtext.rm": formula_font,
-            "mathtext.it": f"{formula_font}:italic",
-            "mathtext.bf": f"{formula_font}:bold",
+            "mathtext.rm": style.FONT,
+            "mathtext.it": f"{style.FONT}:italic",
+            "mathtext.bf": f"{style.FONT}:bold",
             "mathtext.fallback": "stix",
-            "axes.formatter.useoffset": common_offset,
-            "image.cmap": scale,
-            "lines.linewidth": line_width,
-            "lines.markersize": dot_size,
-            "axes.grid": grid,
-            "axes.grid.axis": grid_axis,
-            "axes.axisbelow": grid_below,
-            "grid.color": grid_colour,
-            "grid.linewidth": grid_width,
-            "grid.linestyle": _pattern(grid_pattern),
-            "axes.edgecolor": frame_colour,
-            "axes.linewidth": frame_width,
-            "axes.spines.left": "left" in frame_sides,
-            "axes.spines.right": "right" in frame_sides,
-            "axes.spines.top": "top" in frame_sides,
-            "axes.spines.bottom": "bottom" in frame_sides,
-            "xtick.major.size": tick_length,
-            "ytick.major.size": tick_length,
-            "xtick.major.width": tick_width,
-            "ytick.major.width": tick_width,
-            "xtick.direction": tick_direction,
-            "ytick.direction": tick_direction,
+            # Each number in full, without a common offset at the end of the axis.
+            "axes.formatter.useoffset": False,
+            "image.cmap": style.COUNT_SCALE,
+            "lines.linewidth": style.LINE_WIDTH,
+            "lines.markersize": style.MARKER_SIZE,
+            "axes.grid": style.GRID_SHOWN,
+            "axes.grid.axis": style.GRID_AXIS,
+            "axes.axisbelow": True,
+            "grid.color": style.GRID_COLOUR,
+            "grid.linewidth": style.GRID_WIDTH,
+            "grid.linestyle": _pattern(style.GRID_PATTERN),
+            "axes.edgecolor": style.FRAME_COLOUR,
+            "axes.linewidth": style.FRAME_WIDTH,
+            "axes.spines.left": "left" in style.FRAME_SIDES,
+            "axes.spines.right": "right" in style.FRAME_SIDES,
+            "axes.spines.top": "top" in style.FRAME_SIDES,
+            "axes.spines.bottom": "bottom" in style.FRAME_SIDES,
+            "xtick.major.size": style.TICK_LENGTH,
+            "ytick.major.size": style.TICK_LENGTH,
+            "xtick.major.width": style.TICK_WIDTH,
+            "ytick.major.width": style.TICK_WIDTH,
+            "xtick.direction": style.TICK_DIRECTION,
+            "ytick.direction": style.TICK_DIRECTION,
+            # The panels aligned with one another.
             "figure.constrained_layout.use": True,
             "figure.constrained_layout.h_pad": panel_gap,
             "figure.constrained_layout.w_pad": panel_gap,
@@ -152,7 +103,7 @@ def styled(
     )
 
 
-def sampled(name: str, start: float, stop: float, steps: int) -> np.ndarray:
+def _sampled(name: str, start: float, stop: float, steps: int) -> np.ndarray:
     """Return `steps` colours of the scale `name`, from `start` to `stop`.
 
     The two are positions in the scale, from 0 to 1.
@@ -160,7 +111,7 @@ def sampled(name: str, start: float, stop: float, steps: int) -> np.ndarray:
     return mpl.colormaps[name](np.linspace(start, stop, steps))
 
 
-def scale(name: str, colours: np.ndarray | Sequence[Colour]) -> None:
+def _make_scale(name: str, colours: np.ndarray | Sequence[Colour]) -> None:
     """Make the scale of `colours`, from the first to the last, which a mark names.
 
     One already made with the same name stays as it is.
@@ -180,7 +131,7 @@ def drawing(
     shared_x: bool,
     shared_y: bool,
 ) -> "Drawing":
-    """Return a drawing of `rows` by `columns` panels, `size` inches wide and high.
+    """Return a drawing whose `size` is its width and its height, in inches.
 
     The panels after the first `count` are hidden. Each panel has the same range on the
     horizontal axis if `shared_x`, and on the vertical if `shared_y`, and the numbers
@@ -199,8 +150,6 @@ def drawing(
 
 
 class _Numbers(ScalarFormatter):
-    """The numbers of an axis, each written as `written` does."""
-
     def __init__(self, written: Callable[[str], str]) -> None:
         super().__init__()
         self._written = written
@@ -212,8 +161,6 @@ class _Numbers(ScalarFormatter):
 
 @dataclass(eq=False)
 class Drawing:
-    """The panels of a figure, in rows, and what is written on all of them."""
-
     _figure: "Figure"
     _grid: np.ndarray
 
@@ -225,15 +172,12 @@ class Drawing:
         ]
 
     def title(self, text: str) -> None:
-        """Write `text` over the panels."""
         self._figure.suptitle(text)
 
     def xlabel(self, text: str, size: float) -> None:
-        """Write `text`, `size` points high, under the panels."""
         self._figure.supxlabel(text, fontsize=size)
 
     def ylabel(self, text: str, size: float) -> None:
-        """Write `text`, `size` points high, beside the panels."""
         self._figure.supylabel(text, fontsize=size)
 
     def label_once(self, xlabel: str | None, ylabel: str | None, size: float) -> None:
@@ -290,7 +234,7 @@ class Drawing:
         bar.outline.set_edgecolor(colour)
 
     def legend(self, entries: list[tuple[Colour, str]], columns: int) -> None:
-        """Add over the panels a legend of `entries`, `(colour, text)`, in `columns`."""
+        """Add over the panels a legend of `entries`, `(colour, text)`."""
         from matplotlib.patches import Patch
 
         self._figure.legend(
@@ -305,19 +249,19 @@ class Drawing:
         The numbers of the axes of numbers are written as `written` does, as are those
         of a colour bar; an axis of dates or of names has its own format.
         """
-        from xai_epf.outside import io
+        import io
 
         every = self._figure.axes
         for axis in [axes.xaxis for axes in every] + [axes.yaxis for axes in every]:
             if type(axis.get_major_formatter()) is ScalarFormatter:
                 axis.set_major_formatter(_Numbers(written))
-        return io.written(lambda file: self._figure.savefig(file, format="svg"))
+        file = io.BytesIO()
+        self._figure.savefig(file, format="svg")
+        return file.getvalue()
 
 
 @dataclass(eq=False)
 class Panel:
-    """A panel of a drawing: what is drawn on it, and how it is written on."""
-
     _axes: "Axes"
     _images: "dict[int, ScalarMappable]"
     _place: int
@@ -380,7 +324,7 @@ class Panel:
         """Draw the points `x`, `y`, which `colorbar` of the drawing may explain.
 
         They are of one `colour`, or painted by their `by_value`, a number each, on the
-        scale named `scale`, which the function `scale` made. The `size` is the diameter
+        scale of the look named `scale`. The `size` is the diameter
         of each, in points; a `bordered` one has a border as wide as a line. With
         `on_top`, they are over the lines drawn in the panel. What is not given is the
         look's.
@@ -404,11 +348,9 @@ class Panel:
         colour: Colour,
         width: float,
     ) -> None:
-        """Draw a bar of each of `heights` at its position, of `width` and `colour`."""
         self._axes.bar(positions, heights, color=colour, width=width)
 
     def histogram(self, values: np.ndarray, bins: int, colour: Colour) -> None:
-        """Draw how many of `values` fall in each of `bins`, of `colour`."""
         self._axes.hist(values, bins=bins, color=colour)
 
     def density(
@@ -460,7 +402,6 @@ class Panel:
         self._axes.axhspan(low, high, **look)
 
     def segment(self, y: float, left: float, right: float, colour: Colour) -> None:
-        """Draw a line at `y`, from `left` to `right`, of `colour`."""
         self._axes.hlines(y, left, right, color=colour)
 
     def strokes(
@@ -472,7 +413,7 @@ class Panel:
         *,
         as_image: bool | None = None,
     ) -> None:
-        """Draw each of `lines`, each its points, as a collection of one `colour`."""
+        """Draw each of `lines`, each its points, all as one mark."""
         from matplotlib.collections import LineCollection
 
         look = _given(linewidth=width, alpha=opacity, rasterized=as_image)
@@ -485,21 +426,17 @@ class Panel:
         widths: float,
         colours: list[Colour],
     ) -> None:
-        """Draw the density of each of `datasets` at its position, in its colour."""
         self._axes.violinplot(
             datasets, positions, widths=widths, showextrema=False, facecolor=colours
         )
 
     def title(self, text: str) -> None:
-        """Write `text` over the panel."""
         self._axes.set_title(text)
 
     def xlabel(self, text: str) -> None:
-        """Write `text` under the panel."""
         self._axes.set_xlabel(text)
 
     def ylabel(self, text: str) -> None:
-        """Write `text` beside the panel."""
         self._axes.set_ylabel(text)
 
     def xticks(
@@ -519,11 +456,9 @@ class Panel:
         self._axes.set_yticks(positions, labels)
 
     def xlimits(self, low: "float | dt.datetime", high: "float | dt.datetime") -> None:
-        """Show the horizontal axis from `low` to `high`."""
         self._axes.set(xlim=(low, high))
 
     def ylimits(self, low: float, high: float) -> None:
-        """Show the vertical axis from `low` to `high`."""
         self._axes.set_ylim(low, high)
 
     def logarithmic(self, linear_up_to: float) -> None:
