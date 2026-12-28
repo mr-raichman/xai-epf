@@ -70,8 +70,9 @@ def highest(scores: np.ndarray) -> np.ndarray:
     """
     from xai_epf.dataset.parameters import HIGHEST
 
-    flat = np.nan_to_num(scores.ravel(), nan=-np.inf)
-    return np.argsort(flat)[-HIGHEST:]
+    flat = scores.ravel()
+    kept = np.argsort(np.nan_to_num(flat, nan=-np.inf))[-HIGHEST:]
+    return kept[~np.isnan(flat[kept])]
 
 
 def _window_median_mad(
