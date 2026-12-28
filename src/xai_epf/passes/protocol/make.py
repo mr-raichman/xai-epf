@@ -2,10 +2,11 @@
 
 from collections.abc import Collection, Sequence
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, NamedTuple
 
 from xai_epf import Refusal
 from xai_epf.door import Door
+from xai_epf.information_sets import Resolved
 from xai_epf.lean import Lean
 from xai_epf.passes import folder
 from xai_epf.passes.models.families import EVERY
@@ -19,25 +20,52 @@ if TYPE_CHECKING:
 _READ = ("SEEDS", "TRIALS", "BEST", "EXPLAINED_DAYS")
 
 
+class Wanted(NamedTuple):
+    """What a pass is asked to be: its `values` are its lean variant's among the rest.
+
+    `families` are those it is of, in the order of all of them.
+    """
+
+    information_set: Resolved
+    lean: Lean
+    values: dict[str, Any]
+    families: list[str]
+
+
+def wanted(set_name: str, lean: Lean, named: list[str] | None) -> Wanted:
+    """Return what is asked of a pass by its names, one that is none refused.
+
+    `named` are the families and the models it is of, `None` of every one.
+    """
+    import xai_epf.lean
+    from xai_epf.information_sets import resolved
+    from xai_epf.passes.models import families
+
+    values = xai_epf.lean.chosen(lean, _READ)
+    return Wanted(resolved(set_name), lean, values, families.named(named))
+
+
 def make(
-    door: Door, set_name: str, lean: Lean, named: list[str] | None, answer: str | None
+    door: Door,
+    information_set: Resolved,
+    lean: Lean,
+    values: dict[str, Any],
+    families: list[str],
+    answer: str | None,
 ) -> bool:
     """Make a pass, and say whether it was made: not where the person said no.
 
-    `named` are the families and the models it is of, and `answer` the option typed that
-    answers what is asked of what stands on disk, `None` where the person is asked.
+    It is handed what is `wanted` of it, and the option typed that answers what is asked
+    of what stands on disk, `None` where the person is asked.
 
     What cannot be done is refused before anything of the pass is written. A seed that
     fails stops no other, and the pass then ends with the first bug that failed one, or
     with a refusal: gone on with, it does what is missing alone.
     """
-    import xai_epf.lean
     from xai_epf import terminal
     from xai_epf.dataset import stored
-    from xai_epf.information_sets import resolved
     from xai_epf.passes import held, results
     from xai_epf.passes.measures.write import write_main
-    from xai_epf.passes.models import families
     from xai_epf.passes.protocol import (
         asked,
         deleted_days,
@@ -51,15 +79,13 @@ def make(
     from xai_epf.passes.protocol.search.trials import Search
     from xai_epf.passes.protocol.work import Work
 
-    values = xai_epf.lean.chosen(lean, _READ)
-    information_set = resolved(set_name)
+    set_name = information_set.name
     series, dataset = stored.series(door)
     built = matrices.matrices(series, information_set)
     daily, hourly, deleted = built.daily.X, built.hourly.X, built.deleted
-    wanted = families.named(named)
     lacking = plans.lacking(EVERY, hourly.columns)
     planned = plans.plans(
-        [family for family in wanted if family not in lacking], values["BEST"]
+        [family for family in families if family not in lacking], values["BEST"]
     )
     if not planned.chosen:
         raise Refusal(f"no chosen family can be fitted with {set_name}")
@@ -90,7 +116,7 @@ def make(
     told = deleted_days.told(deleted) + [
         f"{family}: not fitted, without {', '.join(absent)}"
         for family, absent in lacking.items()
-        if family in wanted
+        if family in families
     ]
     if told:
         terminal.tell("\n".join(told) + "\n")

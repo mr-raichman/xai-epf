@@ -11,6 +11,7 @@ from xai_epf.grammar import Action, Command, Option, Subject, Typed
 from xai_epf.information import SETS
 from xai_epf.lean import Lean
 from xai_epf.passes.models import families
+from xai_epf.passes.protocol.make import make, wanted
 
 
 class _Asked(NamedTuple):
@@ -61,9 +62,7 @@ def _do_build(door: Door, *, downloaded: bool = False) -> None:
 def _do_make(
     door: Door, set_name: str, lean: Lean, family: list[str] | None, answer: str | None
 ) -> bool:
-    from xai_epf.passes.protocol.make import make
-
-    return make(door, set_name, lean, family, answer)
+    return make(door, *wanted(set_name, lean, family), answer)
 
 
 def _do_draw(
@@ -81,11 +80,13 @@ def _do_draw(
 def _do_prepare(
     door: Door, set_name: str, lean: Lean, family: list[str] | None, answer: str | None
 ) -> bool:
+    """Do the whole chain, a name typed that is none refused before any of it."""
+    asked = wanted(set_name, lean, family)
     _do_download(door)
     _notify(door, f"{commands.DATASET} {commands.DOWNLOAD}")
     _do_build(door, downloaded=True)
     _notify(door, commands.DATASET)
-    return _do_make(door, set_name, lean, family, answer)
+    return make(door, *asked, answer)
 
 
 def _notify(door: Door, name: str) -> None:
