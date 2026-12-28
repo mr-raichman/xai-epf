@@ -13,6 +13,8 @@ from xai_epf.look.style import Colour
 if TYPE_CHECKING:
     from xai_epf.outside.matplotlib import Drawing, Panel
 
+_FILE = "{}.svg"
+
 
 def canvas(rows: int, columns: int, height: float, *, shared_y: bool) -> "Drawing":
     """`height` is in mm."""
@@ -139,7 +141,14 @@ def unit_label(label: str, unit: str) -> str:
     return label if unit == UNITLESS else f"{label} ({unit})"
 
 
-def save(door: Door, drawing: "Drawing", folder: Path, name: str) -> None:
+def save(door: Door, drawing: "Drawing", folder: Path, name: str) -> Path:
     from xai_epf.look.digits import catalan
 
-    door.write(folder / f"{name}.svg", drawing.svg(catalan))
+    path = folder / _FILE.format(name)
+    door.write(path, drawing.svg(catalan))
+    return path
+
+
+def saved(door: Door, folder: Path, pattern: str) -> tuple[Path, ...]:
+    """`pattern` is of the figures' names, of those in `folder` or below it."""
+    return door.glob(folder, _FILE.format(pattern))

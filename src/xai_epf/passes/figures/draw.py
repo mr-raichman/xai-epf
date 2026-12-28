@@ -11,6 +11,7 @@ import pandas as pd
 
 from xai_epf.door import Door
 from xai_epf.information_sets import Group
+from xai_epf.look import figure
 from xai_epf.look.style import Colour
 from xai_epf.passes.family_record import FamilyRecord
 from xai_epf.passes.fitted_model import Forecast
@@ -23,6 +24,20 @@ if TYPE_CHECKING:
 
     from xai_epf.outside.matplotlib import Drawing
 
+# The name of each figure a pass can have, of the whole and of a family.
+_FIGURES = (
+    "performance",
+    "rmae_by_*",
+    "actual_against_forecast",
+    "autocorrelation",
+    "groups",
+    "beeswarm",
+    "spearman",
+    "late_against_own",
+    "*/dependence",
+    "*/interactions_*",
+)
+
 
 def draw(
     door: Door,
@@ -32,10 +47,13 @@ def draw(
     groups: Mapping[str, Group],
     at_the_hour: Collection[str],
 ) -> None:
-    """`at_the_hour` are the groups of columns read at the hour of the row.
+    """Leave no figure of what the pass had and no longer has.
 
-    `groups` are those that come from a series.
+    `at_the_hour` are the groups of columns read at the hour of the row, and `groups`,
+    those that come from a series.
     """
+    import itertools
+
     from xai_epf.passes import folder
     from xai_epf.passes.figures import labels
     from xai_epf.passes.figures.colours import family_colours
@@ -47,8 +65,9 @@ def draw(
     explained = {
         family: one for family, one in results.first.items() if one is not None
     }
+    drawn: set[Path] = set()
     for family, first in explained.items():
-        _save(
+        drawn |= _save(
             door,
             folder.of_family(where, family),
             _of_family(
@@ -62,7 +81,7 @@ def draw(
                 at_the_hour,
             ),
         )
-    _save(
+    drawn |= _save(
         door,
         where,
         _part_i(
@@ -74,7 +93,7 @@ def draw(
         ),
     )
     if explained:
-        _save(
+        drawn |= _save(
             door,
             where,
             _part_ii(
@@ -86,13 +105,15 @@ def draw(
                 group_labels,
             ),
         )
+    saved = (figure.saved(door, where, pattern) for pattern in _FIGURES)
+    for path in set(itertools.chain.from_iterable(saved)) - drawn:
+        door.unlink(path)
 
 
-def _save(door: Door, folder: Path, drawings: "Iterator[tuple[str, Drawing]]") -> None:
-    from xai_epf.look import figure
-
-    for name, drawing in drawings:
-        figure.save(door, drawing, folder, name)
+def _save(
+    door: Door, folder: Path, drawings: "Iterator[tuple[str, Drawing]]"
+) -> set[Path]:
+    return {figure.save(door, drawing, folder, name) for name, drawing in drawings}
 
 
 def _of_family(
