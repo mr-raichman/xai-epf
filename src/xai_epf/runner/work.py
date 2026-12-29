@@ -10,7 +10,6 @@ from collections.abc import Collection, Iterator, Mapping
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from xai_epf.door import Door
 from xai_epf.inputs.information_sets import Resolved
 from xai_epf.lean import Lean
 from xai_epf.models.families import FAMILIES
@@ -20,6 +19,7 @@ from xai_epf.passes.family_record import Configuration, FamilyRecord
 from xai_epf.runner.plans import Plans
 from xai_epf.runner.pool import Label, Task
 from xai_epf.runner.tasks import Saved
+from xai_epf.system import System
 
 if TYPE_CHECKING:
     from xai_epf.protocol.search.trials import Search
@@ -33,7 +33,7 @@ class Work:
 
     def __init__(
         self,
-        door: Door,
+        system: System,
         where: Path,
         lean: Lean,
         values: dict[str, Any],
@@ -52,7 +52,7 @@ class Work:
         from xai_epf.passes import family_record
         from xai_epf.runner.progress import Progress
 
-        self._door, self._where, self._search = door, where, search
+        self._system, self._where, self._search = system, where, search
         self._fingerprints, self._set_name = fingerprints, information_set.name
         self._seeds, self._explained_days = values["SEEDS"], values["EXPLAINED_DAYS"]
         self._chosen, self._kept, self._searched = plans
@@ -95,7 +95,7 @@ class Work:
                 self._stop(family, seed, found.diverged)
 
     def _save(self, family: str) -> None:
-        self._records[family].write(self._door, folder.record(self._where, family))
+        self._records[family].write(self._system, folder.record(self._where, family))
 
     def _plan(self, family: str, seed: int) -> list[Configuration]:
         searched_as = FAMILIES[family].searched_as
@@ -117,8 +117,8 @@ class Work:
 
     def _keep_study(self, family: str, seed: int) -> None:
         copy = folder.study(self._where, family, seed)
-        if not self._door.exists(copy):
-            self._door.copy_database(self._search.store(family, seed), copy)
+        if not self._system.exists(copy):
+            self._system.copy_database(self._search.store(family, seed), copy)
 
     def _counts(
         self, family: str, seed: int, most: dict[str, int]
@@ -228,7 +228,7 @@ class Work:
                 self._queue[other, seed] = planned
 
     def _log(self, line: str) -> None:
-        self._door.append(folder.workers_log(self._where), [line])
+        self._system.append(folder.workers_log(self._where), [line])
 
     def failed(self, label: Label) -> None:
         """Undo nothing of a fit, which leaves nothing."""

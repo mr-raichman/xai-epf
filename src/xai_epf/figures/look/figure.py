@@ -6,8 +6,8 @@ from typing import TYPE_CHECKING
 import numpy as np
 from numpy.typing import ArrayLike
 
-from xai_epf.door import Door
 from xai_epf.figures.look import style
+from xai_epf.system import System
 
 if TYPE_CHECKING:
     from xai_epf.outside.matplotlib import Colour, Drawing, Panel
@@ -140,14 +140,14 @@ def unit_label(label: str, unit: str) -> str:
     return label if unit == UNITLESS else f"{label} ({unit})"
 
 
-def save(door: Door, drawing: "Drawing", folder: Path, name: str) -> Path:
+def save(system: System, drawing: "Drawing", folder: Path, name: str) -> Path:
     from xai_epf.figures.look.digits import catalan
 
     path = folder / _FILE.format(name)
-    door.write(path, drawing.svg(catalan))
+    system.write(path, drawing.svg(catalan))
     return path
 
 
-def saved(door: Door, folder: Path, pattern: str) -> tuple[Path, ...]:
+def saved(system: System, folder: Path, pattern: str) -> tuple[Path, ...]:
     """`pattern` is of the figures' names, of those in `folder` or below it."""
-    return door.glob(folder, _FILE.format(pattern))
+    return system.glob(folder, _FILE.format(pattern))

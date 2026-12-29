@@ -4,32 +4,34 @@ import datetime as dt
 from pathlib import Path
 
 from xai_epf.dataset.esios import service
-from xai_epf.door import Door
 from xai_epf.files import paths
+from xai_epf.system import System
 from xai_epf.terminal import stderr
 from xai_epf.utils import wording
 
 
-def download(door: Door) -> None:
+def download(system: System) -> None:
     """With nothing missing, no key is asked for; a file refused stops no other."""
     from xai_epf import Refusal
     from xai_epf.dataset.contents import contents
     from xai_epf.dataset.esios.files import missing
 
     span, _, indicators = contents()
-    lacking = {name: missing(door, paths.DOWNLOADS / name, span) for name in indicators}
+    lacking = {
+        name: missing(system, paths.DOWNLOADS / name, span) for name in indicators
+    }
     if not any(lacking.values()):
         stderr.tell(
             f"The {len(indicators)} indicators are already downloaded from {span[0]} "
             f"to {span[1]}"
         )
         return
-    key = service.key(door)
+    key = service.key(system)
     stderr.tell("Downloading the data from ESIOS\n")
     refused = []
     for name, indicator in indicators.items():
         refused += _download_indicator(
-            door, key, name, indicator.id, indicator.aggregation, lacking[name]
+            system, key, name, indicator.id, indicator.aggregation, lacking[name]
         )
     if refused:
         files = wording.with_first(
@@ -39,7 +41,7 @@ def download(door: Door) -> None:
 
 
 def _download_indicator(
-    door: Door,
+    system: System,
     key: str,
     name: str,
     number: int,
@@ -47,7 +49,7 @@ def _download_indicator(
     queries: list[tuple[dt.date, dt.date, Path]],
 ) -> list[Path]:
     """Return the files that could not be downloaded."""
-    refused = service.fetch(door, key, number, aggregation, queries)
+    refused = service.fetch(system, key, number, aggregation, queries)
     for path, status in refused:
         why = "the answer has no indicator" if status is None else f"HTTP {status}"
         stderr.tell_error(f"could not download {paths.relative(path)}: {why}")

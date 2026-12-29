@@ -7,12 +7,12 @@ from typing import NamedTuple
 import numpy as np
 import pandas as pd
 
-from xai_epf.door import Door
 from xai_epf.measures import table
 from xai_epf.measures.gathered import First
 from xai_epf.passes.family_record import FamilyRecord
 from xai_epf.passes.fitted_model import Forecast
 from xai_epf.passes.held import Held
+from xai_epf.system import System
 
 
 class Results(NamedTuple):
@@ -27,7 +27,9 @@ class Results(NamedTuple):
     pairs: dict[str, np.ndarray]
 
 
-def write(door: Door, where: Path, held: Held, at_the_hour: Collection[str]) -> Results:
+def write(
+    system: System, where: Path, held: Held, at_the_hour: Collection[str]
+) -> Results:
     """`at_the_hour` are the groups of columns read at the hour of the row."""
     from xai_epf.measures.explanations import main as explained_main
     from xai_epf.measures.explanations import secondary as explained_secondary
@@ -36,22 +38,22 @@ def write(door: Door, where: Path, held: Held, at_the_hour: Collection[str]) -> 
 
     records = {family: held.records[family] for family in held.complete}
     read = {
-        family: gathered(door, held.files[family], record, at_the_hour)
+        family: gathered(system, held.files[family], record, at_the_hour)
         for family, record in records.items()
     }
     forecasts_main = _main(
-        door,
+        system,
         where,
         held.records,
         held.complete,
         {
-            family: read[family].scores if family in read else _scores(door, files)
+            family: read[family].scores if family in read else _scores(system, files)
             for family, files in held.files.items()
         },
     )
     forecasts = {family: found.forecasts for family, found in read.items()}
     forecasts_secondary = table.write(
-        door,
+        system,
         where / table.FORECASTS_SECONDARY,
         secondary.rows(
             forecasts,
@@ -71,7 +73,7 @@ def write(door: Door, where: Path, held: Held, at_the_hour: Collection[str]) -> 
     }
     summaries = {family: found.summaries for family, found in interpreted.items()}
     explanations_main = table.write(
-        door, where / table.EXPLANATIONS_MAIN, explained_main.rows(summaries)
+        system, where / table.EXPLANATIONS_MAIN, explained_main.rows(summaries)
     )
     pairs = {
         family: explained_secondary.spearman_pairs(
@@ -80,7 +82,7 @@ def write(door: Door, where: Path, held: Held, at_the_hour: Collection[str]) -> 
         for family, found in summaries.items()
     }
     explanations_secondary = table.write(
-        door,
+        system,
         where / table.EXPLANATIONS_SECONDARY,
         explained_secondary.rows(
             summaries,
@@ -100,21 +102,21 @@ def write(door: Door, where: Path, held: Held, at_the_hour: Collection[str]) -> 
     )
 
 
-def write_main(door: Door, where: Path, held: Held) -> None:
-    scores = {family: _scores(door, files) for family, files in held.files.items()}
-    _main(door, where, held.records, held.complete, scores)
+def write_main(system: System, where: Path, held: Held) -> None:
+    scores = {family: _scores(system, files) for family, files in held.files.items()}
+    _main(system, where, held.records, held.complete, scores)
 
 
 def _scores(
-    door: Door, files: dict[tuple[int, int], Path]
+    system: System, files: dict[tuple[int, int], Path]
 ) -> dict[tuple[int, int], dict[str, float]]:
     from xai_epf.passes import fitted_model
 
-    return {key: fitted_model.scores(door, path) for key, path in files.items()}
+    return {key: fitted_model.scores(system, path) for key, path in files.items()}
 
 
 def _main(
-    door: Door,
+    system: System,
     where: Path,
     records: dict[str, FamilyRecord],
     complete: list[str],
@@ -127,7 +129,7 @@ def _main(
         {family: records[family] for family in scores if family in records}
     )
     return table.write(
-        door, where / table.FORECASTS_MAIN, main.rows(scores, denominator, complete)
+        system, where / table.FORECASTS_MAIN, main.rows(scores, denominator, complete)
     )
 
 

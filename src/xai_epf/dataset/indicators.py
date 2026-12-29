@@ -10,11 +10,11 @@ from xai_epf import Refusal
 from xai_epf.dataset.contents import Indicator
 from xai_epf.dataset.esios import files
 from xai_epf.dataset.esios.answer import Published
-from xai_epf.door import Door
+from xai_epf.system import System
 
 
 def read(
-    door: Door,
+    system: System,
     asked: dict[str, Indicator],
     span: tuple[dt.date, dt.date],
     *,
@@ -34,8 +34,8 @@ def read(
         folder = paths.DOWNLOADS / name
         of_years = files.files(folder, span)
         if not downloaded:
-            files.refuse_absent(door, folder, of_years)
-        found, of_files = _published(door, of_years.values())
+            files.refuse_absent(system, folder, of_years)
+        found, of_files = _published(system, of_years.values())
         digests |= of_files
         try:
             values = _admissible(found, indicator.geography, only=indicator.only)
@@ -51,13 +51,13 @@ def read(
 
 
 def _published(
-    door: Door, downloaded: Iterable[Path]
+    system: System, downloaded: Iterable[Path]
 ) -> tuple[list[Published], dict[Path, str]]:
     from xai_epf.utils.fingerprint import fingerprint
 
     found, digests = [], {}
     for path in downloaded:
-        content = files.content(door, path)
+        content = files.content(system, path)
         found += files.values(path, content)
         digests[path] = fingerprint([content])
     return found, digests

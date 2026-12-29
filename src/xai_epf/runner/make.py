@@ -5,11 +5,11 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, NamedTuple
 
 from xai_epf import Refusal
-from xai_epf.door import Door
 from xai_epf.inputs.information_sets import Resolved
 from xai_epf.lean import Lean
 from xai_epf.models.families import EVERY
 from xai_epf.passes import folder
+from xai_epf.system import System
 
 if TYPE_CHECKING:
     from xai_epf.protocol.matrices import Matrices
@@ -39,7 +39,7 @@ def wanted(set_name: str, lean: Lean, named: list[str] | None) -> Wanted:
 
 
 def make(
-    door: Door,
+    system: System,
     information_set: Resolved,
     lean: Lean,
     values: dict[str, Any],
@@ -63,7 +63,7 @@ def make(
     from xai_epf.terminal import stderr
 
     set_name = information_set.name
-    series, dataset = stored.series(door)
+    series, dataset = stored.series(system)
     built = matrices.matrices(series, information_set)
     daily, hourly, deleted = built.daily.X, built.hourly.X, built.deleted
     lacking = plans.lacking(EVERY, hourly.columns)
@@ -77,11 +77,11 @@ def make(
         values["BEST"],
         values["TRIALS"],
     )
-    now = fingerprints.fingerprints(door, built.tables(), deleted, dataset)
+    now = fingerprints.fingerprints(system, built.tables(), deleted, dataset)
     makings = _makings(planned.searched, values["SEEDS"], built, now["matrices"])
-    passes = on_disk.read(door, lean, set_name)
+    passes = on_disk.read(system, lean, set_name)
     found = on_disk.standing(
-        door,
+        system,
         lean,
         set_name,
         passes,
@@ -91,7 +91,7 @@ def make(
         makings,
     )
     place = asked.where(
-        door, lean, set_name, planned.chosen, passes, found, now, answer
+        system, lean, set_name, planned.chosen, passes, found, now, answer
     )
     if place is None:
         return False
@@ -113,16 +113,16 @@ def make(
     optuna.quiet()
     # The search refuses before anything of the pass is written.
     search = Search(
-        door,
+        system,
         lean,
         {family: plans.trials(family, values["TRIALS"]) for family in planned.searched},
         makings,
         now,
         set_name,
     )
-    matrix_files.write(door, daily, hourly, built.actual, built.reference, where)
+    matrix_files.write(system, daily, hourly, built.actual, built.reference, where)
     work = Work(
-        door,
+        system,
         where,
         lean,
         values,
@@ -137,19 +137,19 @@ def make(
         continued=place.continued,
     )
     bugs = pool.done(
-        door,
+        system,
         work.tasks(),
         folder.workers_log(where),
         work.progress,
         work.returned,
         work.failed,
     )
-    holds = held.read(door, where)
+    holds = held.read(system, where)
     undone = [family for family in planned.chosen if family not in holds.complete]
     if work.progress.failed or undone:
-        write_main(door, where, holds)
+        write_main(system, where, holds)
         raise _unfinished(where, work.progress.failed, bugs, undone)
-    results.write(door, where, holds)
+    results.write(system, where, holds)
     return True
 
 

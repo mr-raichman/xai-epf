@@ -5,10 +5,12 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
-from xai_epf.door import Door
+from xai_epf.system import System
 
 
-def read(door: Door, path: Path, kept: Mapping[str, type], mend: str) -> dict[str, Any]:
+def read(
+    system: System, path: Path, kept: Mapping[str, type], mend: str
+) -> dict[str, Any]:
     """`kept` is the type of each value the record is of no use without.
 
     `mend` is what the person can do about one that cannot be read.
@@ -16,7 +18,7 @@ def read(door: Door, path: Path, kept: Mapping[str, type], mend: str) -> dict[st
     from xai_epf.files import unreadable
 
     with unreadable.refused(path, mend):
-        record = json.loads(door.read_text(path))
+        record = json.loads(system.read_text(path))
         if not isinstance(record, dict) or not all(
             isinstance(record.get(name), kind) for name, kind in kept.items()
         ):
@@ -24,8 +26,8 @@ def read(door: Door, path: Path, kept: Mapping[str, type], mend: str) -> dict[st
     return record
 
 
-def write(door: Door, path: Path, record: dict[str, Any]) -> None:
-    door.write(path, json.dumps(plain(record), indent=2) + "\n")
+def write(system: System, path: Path, record: dict[str, Any]) -> None:
+    system.write(path, json.dumps(plain(record), indent=2) + "\n")
 
 
 def encoded(value: object) -> bytes:

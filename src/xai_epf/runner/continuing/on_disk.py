@@ -9,13 +9,13 @@ from collections.abc import Collection, Mapping, Sequence
 from pathlib import Path
 from typing import NamedTuple
 
-from xai_epf.door import Door
 from xai_epf.files import paths
 from xai_epf.lean import Lean
 from xai_epf.passes.family_record import FamilyRecord
 from xai_epf.passes.held import Held
 from xai_epf.protocol.search.study import Making
 from xai_epf.runner.progress import Count
+from xai_epf.system import System
 from xai_epf.utils import wording
 
 
@@ -32,14 +32,16 @@ class Standing(NamedTuple):
     made: str | None = None
 
 
-def read(door: Door, lean: Lean, set_name: str) -> dict[Path, Held]:
+def read(system: System, lean: Lean, set_name: str) -> dict[Path, Held]:
     from xai_epf.passes import folder, held
 
-    return {path: held.read(door, path) for path in folder.passes(door, lean, set_name)}
+    return {
+        path: held.read(system, path) for path in folder.passes(system, lean, set_name)
+    }
 
 
 def standing(
-    door: Door,
+    system: System,
     lean: Lean,
     set_name: str,
     passes: Mapping[Path, Held],
@@ -50,8 +52,8 @@ def standing(
 ) -> list[Standing]:
     where = paths.passes(lean, set_name)
     found = []
-    for path in door.iterdir(where) if door.exists(where) else ():
-        whole = door.is_dir(path)
+    for path in system.iterdir(where) if system.exists(where) else ():
+        whole = system.is_dir(path)
         line = (
             _told_pass(
                 path,
@@ -63,20 +65,20 @@ def standing(
                 fingerprints,
             )
             if path in passes
-            else _told_other(door, path, whole=whole)
+            else _told_other(system, path, whole=whole)
         )
         found.append(Standing([path], whole, line))
     studies = [
-        _outdated(door, lean, set_name, family, seed, making)
+        _outdated(system, lean, set_name, family, seed, making)
         for (family, seed), making in makings.items()
     ]
     return found + [study for study in studies if study is not None]
 
 
-def _told_other(door: Door, path: Path, *, whole: bool) -> str:
+def _told_other(system: System, path: Path, *, whole: bool) -> str:
     if not whole:
         return f"{paths.relative(path)}: is not a pass"
-    files = sum(door.is_file(one) for one in door.glob(path, "**/*"))
+    files = sum(system.is_file(one) for one in system.glob(path, "**/*"))
     count = wording.counted(files, "file", "files")
     return f"{paths.relative(path)}/: {count}, is not a pass"
 
@@ -168,7 +170,7 @@ def _counts(
 
 
 def _outdated(
-    door: Door, lean: Lean, set_name: str, family: str, seed: int, making: Making
+    system: System, lean: Lean, set_name: str, family: str, seed: int, making: Making
 ) -> Standing | None:
     from xai_epf.outside import optuna
     from xai_epf.protocol.search import files
@@ -176,22 +178,22 @@ def _outdated(
 
     store = files.study(lean, set_name, family, seed)
     record = files.record(lean, set_name, family, seed)
-    if not door.exists(store):
+    if not system.exists(store):
         return None
-    study = optuna.loaded(door, store, family, seed)
+    study = optuna.loaded(system, store, family, seed)
     why = made_otherwise(study, making)
     if why is None:
         return None
     trials = wording.counted(study.count(), "trial", "trials")
     return Standing(
-        [store, *([record] if door.exists(record) else [])],
+        [store, *([record] if system.exists(record) else [])],
         whole=False,
         line=f"{paths.relative(store)}: {trials}, made {why}",
         made=why,
     )
 
 
-def delete(door: Door, found: list[Standing], lean: Lean, set_name: str) -> None:
+def delete(system: System, found: list[Standing], lean: Lean, set_name: str) -> None:
     """Delete nothing where any of it is in no folder of the kind.
 
     What a person deleted while being asked is left as it is, gone.
@@ -206,12 +208,12 @@ def delete(door: Door, found: list[Standing], lean: Lean, set_name: str) -> None
         )
     for path, whole in every.items():
         if not whole:
-            door.unlink(path)
-        elif door.exists(path):
-            door.rmtree(path)
+            system.unlink(path)
+        elif system.exists(path):
+            system.rmtree(path)
 
 
-def refuse_studies(door: Door, found: list[Standing], *, waited: bool) -> None:
+def refuse_studies(system: System, found: list[Standing], *, waited: bool) -> None:
     """Refuse to go on over studies made otherwise.
 
     `waited` is whether a person was waited for, who may have deleted some meanwhile.
@@ -222,7 +224,7 @@ def refuse_studies(door: Door, found: list[Standing], *, waited: bool) -> None:
         {
             one.paths[0]: one.made
             for one in found
-            if one.made is not None and (not waited or door.exists(one.paths[0]))
+            if one.made is not None and (not waited or system.exists(one.paths[0]))
         }
     )
 

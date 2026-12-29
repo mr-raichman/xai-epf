@@ -10,10 +10,10 @@ from typing import NamedTuple
 
 import numpy as np
 
-from xai_epf.door import Door
 from xai_epf.measures.explanations.model import Summary
 from xai_epf.passes.family_record import FamilyRecord
 from xai_epf.passes.fitted_model import Explanation, Forecast
+from xai_epf.system import System
 
 
 class First(NamedTuple):
@@ -41,7 +41,7 @@ class Gathered(NamedTuple):
 
 
 def gathered(
-    door: Door,
+    system: System,
     files: dict[tuple[int, int], Path],
     record: FamilyRecord,
     at_the_hour: Collection[str],
@@ -51,7 +51,7 @@ def gathered(
     return functools.reduce(
         _joined,
         (
-            _of_seed(door, seed, dict(fits), record, at_the_hour)
+            _of_seed(system, seed, dict(fits), record, at_the_hour)
             # `files` comes in the order of the seeds: only what is together is grouped.
             for seed, fits in itertools.groupby(
                 files.items(), key=lambda fit: fit[0][0]
@@ -72,7 +72,7 @@ def _joined(one: Gathered, other: Gathered) -> Gathered:
 
 
 def _of_seed(
-    door: Door,
+    system: System,
     seed: int,
     files: dict[tuple[int, int], Path],
     record: FamilyRecord,
@@ -83,7 +83,7 @@ def _of_seed(
     found = functools.reduce(
         _joined,
         (
-            _of_model(door, seed, rank, path, record, at_the_hour)
+            _of_model(system, seed, rank, path, record, at_the_hour)
             for (_, rank), path in files.items()
         ),
     )
@@ -99,7 +99,7 @@ def _of_seed(
 
 
 def _of_model(
-    door: Door,
+    system: System,
     seed: int,
     rank: int,
     path: Path,
@@ -111,7 +111,7 @@ def _of_model(
     from xai_epf.passes import fitted_model
 
     explained = record.interpreted or record.counter is not None
-    model = fitted_model.read(door, path, explained=explained)
+    model = fitted_model.read(system, path, explained=explained)
     found = Gathered(
         scores={(seed, rank): model.scores},
         summaries={},

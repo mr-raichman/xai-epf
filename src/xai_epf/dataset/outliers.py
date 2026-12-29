@@ -6,10 +6,12 @@ It refuses nothing, and carries no threshold.
 import numpy as np
 import pandas as pd
 
-from xai_epf.door import Door
+from xai_epf.system import System
 
 
-def report(door: Door, name: str, frame: pd.DataFrame) -> tuple[np.ndarray, np.ndarray]:
+def report(
+    system: System, name: str, frame: pd.DataFrame
+) -> tuple[np.ndarray, np.ndarray]:
     """Save the highest scores, and return all: those among hours, then among days."""
     from xai_epf.dataset.parameters import DAY_HALF_WIDTH, HOUR_HALF_WIDTH
     from xai_epf.dataset.stored import written_hours
@@ -49,7 +51,7 @@ def report(door: Door, name: str, frame: pd.DataFrame) -> tuple[np.ndarray, np.n
                 }
             )
         )
-    door.write(
+    system.write(
         paths.series_figures(name) / f"outliers_{name}.csv",
         pd.concat(rows).to_csv(index=False, lineterminator="\n").encode(),
     )

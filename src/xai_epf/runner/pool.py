@@ -12,8 +12,8 @@ from pathlib import Path
 from typing import TYPE_CHECKING, NamedTuple
 
 from xai_epf import Refusal
-from xai_epf.door import Door
 from xai_epf.runner.progress import Progress
+from xai_epf.system import System
 
 if TYPE_CHECKING:
     from multiprocessing.connection import Connection, PipeConnection
@@ -40,7 +40,7 @@ type Task[Result] = tuple[Label, Callable[..., Result], tuple[object, ...]]
 
 
 def done[Result](
-    door: Door,
+    system: System,
     tasks: Iterable[Task[Result] | None],
     log: Path,
     progress: Progress,
@@ -55,7 +55,7 @@ def done[Result](
     tasks = iter(tasks)
     bugs: list[BaseException] = []
     os.environ.update(_environment())
-    processes = _Processes[Result](door, log)
+    processes = _Processes[Result](system, log)
     try:
         _feed(processes, tasks, progress)
         for label, outcome in processes.outcomes():
@@ -66,7 +66,7 @@ def done[Result](
                     told = f"{label} failed:\n{outcome.trace}"
                     outcome.add_note(told)
                     bugs.append(outcome)
-                door.append(log, [told])
+                system.append(log, [told])
                 on_failure(label)
                 progress.fail(family, seed, str(outcome))
             else:
@@ -133,11 +133,11 @@ class _Processes[Result]:
     that keeps the network's variables.
     """
 
-    def __init__(self, door: Door, log: Path) -> None:
+    def __init__(self, system: System, log: Path) -> None:
         if TYPE_CHECKING:
             from multiprocessing.context import SpawnProcess
 
-        self._door, self._log = door, log
+        self._system, self._log = system, log
         self._running: dict[_End, tuple[Label, SpawnProcess]] = {}
 
     def running(self) -> int:
@@ -148,7 +148,7 @@ class _Processes[Result]:
 
         label, function, arguments = task
         ours, theirs = multiprocessing.Pipe()
-        process = self._door.spawn(_do, (self._log, theirs))
+        process = self._system.spawn(_do, (self._log, theirs))
         self._running[ours] = label, process
         # The process alone holds it from here on, so that its death closes it.
         theirs.close()
@@ -166,7 +166,7 @@ class _Processes[Result]:
         """Tell a process that died, as one the system kills, as no bug of its task."""
         ready = wait(list(self._running))
         # What a task wrote is there from now on.
-        self._door.end_moment()
+        self._system.end_moment()
         for ours in [one for one in self._running if one in ready]:
             label, process = self._running.pop(ours)
             with ours:
@@ -195,8 +195,8 @@ def _do(log: Path, theirs: _End) -> None:
     # would fail, and be told so.
     signal.signal(signal.SIGINT, signal.SIG_IGN)
     threading.Thread(target=_orphaned, daemon=True).start()
-    # A door of its own, the pass's being in the parent.
-    Door().append_output(log)
+    # One of its own, the pass's being in the parent.
+    System().append_output(log)
     try:
         _answer(theirs)
     except (Refusal, _Failure) as error:

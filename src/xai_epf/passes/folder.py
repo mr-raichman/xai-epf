@@ -7,9 +7,9 @@ A pass is named by its information set and the local day and month on which it b
 import datetime as dt
 from pathlib import Path
 
-from xai_epf.door import Door
 from xai_epf.files import paths
 from xai_epf.lean import Lean
+from xai_epf.system import System
 
 _LEAN_PREFIX = "lean_"
 
@@ -19,10 +19,10 @@ _RECORD = "record.json"
 _FITTED_MODEL = "seed_{seed}_{rank}.npz"
 
 
-def passes(door: Door, lean: Lean, set_name: str) -> tuple[Path, ...]:
+def passes(system: System, lean: Lean, set_name: str) -> tuple[Path, ...]:
     """No folder there named otherwise is a pass that can be continued."""
     named = f"{_opening(lean, set_name)}??-??"
-    return door.glob(paths.passes(lean, set_name), named)
+    return system.glob(paths.passes(lean, set_name), named)
 
 
 def new(lean: Lean, set_name: str, day: dt.date) -> Path:
@@ -49,9 +49,9 @@ def record(where: Path, family: str) -> Path:
     return of_family(where, family) / _RECORD
 
 
-def records(door: Door, where: Path) -> dict[str, Path]:
+def records(system: System, where: Path) -> dict[str, Path]:
     """Families the code no longer has are there too, of a pass begun by other code."""
-    return {path.parent.name: path for path in door.glob(where, f"*/{_RECORD}")}
+    return {path.parent.name: path for path in system.glob(where, f"*/{_RECORD}")}
 
 
 def study(where: Path, family: str, seed: int) -> Path:
@@ -63,9 +63,11 @@ def fitted_model(where: Path, family: str, seed: int, rank: int) -> Path:
     return of_family(where, family) / _FITTED_MODEL.format(seed=seed, rank=rank)
 
 
-def fitted_models(door: Door, where: Path, family: str) -> dict[tuple[int, int], Path]:
+def fitted_models(
+    system: System, where: Path, family: str
+) -> dict[tuple[int, int], Path]:
     named = _FITTED_MODEL.format(seed="*", rank="*")
-    found = {_key(path): path for path in door.glob(of_family(where, family), named)}
+    found = {_key(path): path for path in system.glob(of_family(where, family), named)}
     return dict(sorted(found.items()))
 
 

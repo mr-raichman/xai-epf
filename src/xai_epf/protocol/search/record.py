@@ -6,9 +6,9 @@ It holds the trials that have a score, their numbers as a fit takes them.
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, NamedTuple
 
-from xai_epf.door import Door
 from xai_epf.lean import Lean
 from xai_epf.passes.family_record import Configuration
+from xai_epf.system import System
 
 if TYPE_CHECKING:
     from xai_epf.outside.optuna import EndedTrial, Study
@@ -29,7 +29,7 @@ def found(study: "Study") -> Found:
 
 
 def write(
-    door: Door,
+    system: System,
     path: Path,
     kept: dict[str, Any],
     trials: int,
@@ -42,7 +42,7 @@ def write(
     from xai_epf.files import records
 
     records.write(
-        door,
+        system,
         path,
         {
             "family": family,

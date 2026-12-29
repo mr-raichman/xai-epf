@@ -9,10 +9,10 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, NamedTuple
 
-from xai_epf.door import Door
 from xai_epf.files import records
 from xai_epf.inputs.information_sets import Resolved
 from xai_epf.lean import Lean
+from xai_epf.system import System
 
 # What a pass is told apart by, each by its name in the record.
 _FINGERPRINTS = ("code", "dataset", "matrices", "environment")
@@ -136,8 +136,8 @@ class FamilyRecord:
         seeds = set(self._record["settings"]["SEEDS"])
         return planned >= seeds and not self.missing(files)
 
-    def write(self, door: Door, path: Path) -> None:
-        records.write(door, path, self._record)
+    def write(self, system: System, path: Path) -> None:
+        records.write(system, path, self._record)
 
 
 def begun(
@@ -186,14 +186,14 @@ def begun(
     )
 
 
-def read(door: Door, path: Path) -> FamilyRecord:
+def read(system: System, path: Path) -> FamilyRecord:
     from xai_epf.terminal.commands import CONTINUE
 
     kept = {"configurations": dict, "seconds": dict}
     mend = (
         f"delete it and continue the pass with {CONTINUE}, which fits the family again"
     )
-    return FamilyRecord(records.read(door, path, kept, mend))
+    return FamilyRecord(records.read(system, path, kept, mend))
 
 
 def _configuration(written: dict[str, Any]) -> Configuration:

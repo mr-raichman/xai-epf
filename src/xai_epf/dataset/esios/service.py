@@ -7,7 +7,7 @@ from pathlib import Path
 import requests
 
 from xai_epf import Refusal
-from xai_epf.door import Door
+from xai_epf.system import System
 
 _URL = "https://api.esios.ree.es/indicators/"
 _ACCEPT = "application/json; application/vnd.esios-api-v1+json"
@@ -18,15 +18,15 @@ _TIMEOUT = 600
 _KEY = "ESIOS_KEY"
 
 
-def key(door: Door) -> str:
+def key(system: System) -> str:
     from xai_epf.files import paths, unreadable
 
     file = paths.relative(paths.KEYS)
-    if not door.exists(paths.KEYS):
+    if not system.exists(paths.KEYS):
         raise Refusal(f"{file} does not exist; create it with the line {_KEY}=<key>")
     mend = f"delete it and create it again, in UTF-8, with the line {_KEY}=<key>"
     with unreadable.refused(paths.KEYS, mend):
-        lines = door.read_text(paths.KEYS).splitlines()
+        lines = system.read_text(paths.KEYS).splitlines()
     for line in lines:
         name, _, value = line.partition("=")
         if name.strip() == _KEY and value.strip():
@@ -35,7 +35,7 @@ def key(door: Door) -> str:
 
 
 def fetch(
-    door: Door,
+    system: System,
     key: str,
     indicator: int,
     aggregation: str,
@@ -57,7 +57,7 @@ def fetch(
             if response.status_code != requests.codes.ok:
                 refused.append((path, response.status_code))
             elif is_answer(content):
-                door.write(path, content)
+                system.write(path, content)
             else:
                 refused.append((path, None))
     return refused

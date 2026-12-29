@@ -62,7 +62,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from xai_epf.door import Door
+from xai_epf.system import System
 
 # A value with the keys that apply to it alone.
 type Row = dict[str, str | float | None]
@@ -97,7 +97,7 @@ def row(
     return {"measure": measure, "family": family, **keys, "value": value, "unit": unit}
 
 
-def write(door: Door, path: Path, rows: list[Row]) -> pd.DataFrame:
+def write(system: System, path: Path, rows: list[Row]) -> pd.DataFrame:
     # The measures, and what is measured in each, keep the order they come in.
     measures = list(dict.fromkeys(row["measure"] for row in rows))
     rows = sorted(rows, key=lambda row: (measures.index(row["measure"]), *_place(row)))
@@ -106,7 +106,7 @@ def write(door: Door, path: Path, rows: list[Row]) -> pd.DataFrame:
         frame[name] = frame[name].astype("Int64")
     # As objects: among decimals, pandas would write a count as one of them, `3.0`.
     frame["value"] = pd.Series([row["value"] for row in rows], dtype=object)
-    door.write(path, frame.to_csv(index=False, lineterminator="\n"))
+    system.write(path, frame.to_csv(index=False, lineterminator="\n"))
     return frame
 
 

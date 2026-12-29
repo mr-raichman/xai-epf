@@ -9,7 +9,6 @@ from typing import TYPE_CHECKING
 
 import pandas as pd
 
-from xai_epf.door import Door
 from xai_epf.figures.look import figure
 from xai_epf.inputs.information_sets import Group
 from xai_epf.measures import table
@@ -17,6 +16,7 @@ from xai_epf.measures.gathered import First
 from xai_epf.measures.write import Results
 from xai_epf.passes.family_record import FamilyRecord
 from xai_epf.passes.fitted_model import Forecast
+from xai_epf.system import System
 
 if TYPE_CHECKING:
     import numpy as np
@@ -39,7 +39,7 @@ _FIGURES = (
 
 
 def draw(
-    door: Door,
+    system: System,
     where: Path,
     records: dict[str, FamilyRecord],
     results: Results,
@@ -67,7 +67,7 @@ def draw(
     drawn: set[Path] = set()
     for family, first in explained.items():
         drawn |= _save(
-            door,
+            system,
             folder.of_family(where, family),
             _of_family(
                 family,
@@ -81,7 +81,7 @@ def draw(
             ),
         )
     drawn |= _save(
-        door,
+        system,
         where,
         _of_forecasts(
             results.forecasts_main,
@@ -93,7 +93,7 @@ def draw(
     )
     if explained:
         drawn |= _save(
-            door,
+            system,
             where,
             _of_explanations(
                 results.explanations_main,
@@ -104,15 +104,15 @@ def draw(
                 group_labels,
             ),
         )
-    saved = (figure.saved(door, where, pattern) for pattern in _FIGURES)
+    saved = (figure.saved(system, where, pattern) for pattern in _FIGURES)
     for path in set(itertools.chain.from_iterable(saved)) - drawn:
-        door.unlink(path)
+        system.unlink(path)
 
 
 def _save(
-    door: Door, folder: Path, drawings: "Iterator[tuple[str, Drawing]]"
+    system: System, folder: Path, drawings: "Iterator[tuple[str, Drawing]]"
 ) -> set[Path]:
-    return {figure.save(door, drawing, folder, name) for name, drawing in drawings}
+    return {figure.save(system, drawing, folder, name) for name, drawing in drawings}
 
 
 def _of_family(

@@ -5,10 +5,10 @@ from pathlib import Path
 from typing import NamedTuple
 
 from xai_epf import Refusal
-from xai_epf.door import Door
 from xai_epf.lean import Lean
 from xai_epf.passes.held import Held
 from xai_epf.runner.continuing import on_disk
+from xai_epf.system import System
 from xai_epf.terminal import stderr
 
 
@@ -19,7 +19,7 @@ class Place(NamedTuple):
 
 
 def where(
-    door: Door,
+    system: System,
     lean: Lean,
     set_name: str,
     chosen: Collection[str],
@@ -44,22 +44,22 @@ def where(
         )
     # What is on disk may have changed while a person thought.
     waited = answer is None
-    if _agreed(door, "Replace what is on disk?", answer, "replace"):
-        on_disk.delete(door, found, lean, set_name)
+    if _agreed(system, "Replace what is on disk?", answer, "replace"):
+        on_disk.delete(system, found, lean, set_name)
         return _new(lean, set_name)
     if waited:
-        passes = on_disk.read(door, lean, set_name)
+        passes = on_disk.read(system, lean, set_name)
     last, of_other_code = on_disk.continuable(passes, lean, fingerprints)
     if last is None:
         return None
     if set(chosen) <= set(passes[last].complete):
         return None if waited else Place(last, passes[last], continued=True)
-    on_disk.refuse_studies(door, found, waited=waited)
+    on_disk.refuse_studies(system, found, waited=waited)
     code = " with different code" if of_other_code else ""
     question = f"Continue the pass {last.name}{code}?"
-    if not _agreed(door, question, answer, "continue"):
+    if not _agreed(system, question, answer, "continue"):
         return None
-    holds = held.read(door, last) if waited else passes[last]
+    holds = held.read(system, last) if waited else passes[last]
     return Place(last, holds, continued=True)
 
 
@@ -72,11 +72,11 @@ def _new(lean: Lean, set_name: str) -> Place:
     return Place(where, Held({}, {}, []), continued=False)
 
 
-def _agreed(door: Door, question: str, answer: str | None, agreeing: str) -> bool:
+def _agreed(system: System, question: str, answer: str | None, agreeing: str) -> bool:
     asked = f"{question} [y/n] "
     if answer is None:
         said = stderr.yes_or_no(asked)
-        door.end_moment()
+        system.end_moment()
         if said is None:
             raise Refusal("no answer, what is on disk is kept")
     else:

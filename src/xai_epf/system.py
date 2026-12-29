@@ -1,12 +1,11 @@
-"""The project's one door to what is outside the process: its files and its processes.
+"""The system outside the process, as the whole project reaches it: files and processes.
 
-Every file read, written or asked after and every process started goes through it. The
-door is the project's own code: what has to be done even where that code cannot run uses
-none of it, and reaches by itself what it needs, until it is done. The door holds each
-answer for a moment, the span in which nothing the project does or waits for could
-change what a trip outside gives: an asking made twice in a moment is one trip. A runner
-builds one door for a moment and hands it down. A write ends the moment of what it
-changes.
+Every file read, written or asked after and every process started goes through it. It is
+the project's own code: what has to be done even where that code cannot run uses none of
+it, and reaches by itself what it needs, until it is done. It holds each answer for a
+moment, the span in which nothing the project does or waits for could change what a trip
+outside gives: an asking made twice in a moment is one trip. A runner builds one for a
+moment and hands it down. A write ends the moment of what it changes.
 """
 
 import os
@@ -33,7 +32,7 @@ _REACHED = "/proc/self/fd"
 _PART = 1 << 30
 
 
-class Door:
+class System:
     def __init__(self) -> None:
         # each answer, keyed by its asking: a kind, then what it asks of. A run of a
         # project's tests replaces this dict with one that writes each key looked up
@@ -230,7 +229,7 @@ class Door:
         """End the moment of every answer held, for a wait: each is asked anew after.
 
         What is waited for, a person's answer among it, changes what is outside by no
-        write of this door's that would end it.
+        write of this one's that would end it.
         """
         self._held.clear()
 
@@ -390,7 +389,7 @@ def reach(path: Path, below: str) -> Generator[Path]:
     For a folder whoever writes in is not trusted, a link there leading anywhere: one on
     the way, or at its end, is an OSError, as nothing there is, and a name that climbs a
     ValueError. The path given is of what was reached, whatever takes its place
-    meanwhile, and holds in the block alone: a door asked about it holds no answer.
+    meanwhile, and holds in the block alone: one asked about it holds no answer.
     """
     from errno import ELOOP
 

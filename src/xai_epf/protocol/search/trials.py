@@ -4,7 +4,6 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, NamedTuple
 
-from xai_epf.door import Door
 from xai_epf.lean import Lean
 from xai_epf.models.families import SEARCHERS
 from xai_epf.models.family import Tried
@@ -12,6 +11,7 @@ from xai_epf.outside.optuna import Study, Trial
 from xai_epf.protocol.search import files, study
 from xai_epf.protocol.search.record import Found
 from xai_epf.protocol.search.study import Making
+from xai_epf.system import System
 
 
 class Asked(NamedTuple):
@@ -37,14 +37,14 @@ class Search:
 
     def __init__(
         self,
-        door: Door,
+        system: System,
         lean: Lean,
         trials: dict[str, int],
         makings: dict[tuple[str, int], Making],
         fingerprints: dict[str, str],
         set_name: str,
     ) -> None:
-        self._door, self._lean, self._trials = door, lean, trials
+        self._system, self._lean, self._trials = system, lean, trials
         self._fingerprints, self._set_name = fingerprints, set_name
         self._searches = {
             (family, seed): self._opened(family, seed, making)
@@ -55,7 +55,7 @@ class Search:
 
     def _opened(self, family: str, seed: int, making: Making) -> _SeedSearch:
         opened = study.opened(
-            self._door,
+            self._system,
             self.store(family, seed),
             family,
             seed,
@@ -75,7 +75,7 @@ class Search:
             return
         found = search.found = record.found(search.study)
         record.write(
-            self._door,
+            self._system,
             files.record(self._lean, self._set_name, family, seed),
             search.study.attributes(),
             found.trials,

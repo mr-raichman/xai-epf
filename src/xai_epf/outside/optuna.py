@@ -11,7 +11,7 @@ from typing import Any, NamedTuple, overload, override
 
 import optuna
 
-from xai_epf.door import Door
+from xai_epf.system import System
 
 
 def quiet() -> None:
@@ -20,7 +20,7 @@ def quiet() -> None:
 
 
 def created(
-    door: Door,
+    system: System,
     store: Path,
     family: str,
     seed: int,
@@ -29,15 +29,15 @@ def created(
     """Give each point of `grid` once, shuffled; without it, draw them by TPE."""
     from xai_epf.seeds import seeded
 
-    door.mkdir(store.parent)
+    system.mkdir(store.parent)
     study = optuna.create_study(
         study_name=_name(family, seed),
         direction="minimize",
         storage=_storage(store),
         load_if_exists=True,
     )
-    # Optuna writes the file by itself, and not through the door.
-    door.end_moment()
+    # Optuna writes the file by itself, and not through the system handed.
+    system.end_moment()
     if grid is not None:
         study.sampler = _Grid(
             {name: list(values) for name, values in grid.items()},
@@ -56,13 +56,13 @@ def created(
     return Study(study)
 
 
-def loaded(door: Door, store: Path, family: str, seed: int) -> "Study":
+def loaded(system: System, store: Path, family: str, seed: int) -> "Study":
     from xai_epf.files import unreadable
 
     with unreadable.refused(store, "delete it, and the next pass searches again"):
         # Optuna reads a page as it needs it, and a damaged one would fail a pass
         # halfway.
-        if not door.is_whole_database(store):
+        if not system.is_whole_database(store):
             raise ValueError("a damaged file")
         try:
             study = optuna.load_study(

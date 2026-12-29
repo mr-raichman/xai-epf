@@ -6,9 +6,9 @@ from pathlib import Path
 
 import pandas as pd
 
-from xai_epf.door import Door
 from xai_epf.files import paths
 from xai_epf.files.records import encoded
+from xai_epf.system import System
 from xai_epf.utils.fingerprint import fingerprint
 
 # The dataset's is kept and not compared: a new dataset with a series of another
@@ -21,16 +21,16 @@ _DIFFERENT = {
 
 
 def fingerprints(
-    door: Door,
+    system: System,
     tables: Iterable[pd.DataFrame | pd.Series | None],
     deleted: dict[dt.date, str | list[str]],
     dataset: str,
 ) -> dict[str, str]:
     return {
-        "code": _code(door),
+        "code": _code(system),
         "dataset": dataset,
         "matrices": fingerprint(_matrices_bytes(tables, deleted)),
-        "environment": fingerprint([_content(door, paths.LOCK)]),
+        "environment": fingerprint([_content(system, paths.LOCK)]),
     }
 
 
@@ -47,24 +47,24 @@ def told_apart(
     return f"was begun with {' and '.join(then)}" if then else None
 
 
-def _code(door: Door) -> str:
+def _code(system: System) -> str:
     """Give the same copy the same one on Windows and on Linux.
 
     Any change gives another, one in a comment too.
     """
     found = {
         path.relative_to(paths.PACKAGE).as_posix(): path
-        for path in door.glob(paths.PACKAGE, "**/*.py")
+        for path in system.glob(paths.PACKAGE, "**/*.py")
     }
     return fingerprint(
         chunk
         for name in sorted(found)
-        for chunk in (name.encode() + b"\n", _content(door, found[name]) + b"\n")
+        for chunk in (name.encode() + b"\n", _content(system, found[name]) + b"\n")
     )
 
 
-def _content(door: Door, path: Path) -> bytes:
-    with door.open(path, "rb") as file:
+def _content(system: System, path: Path) -> bytes:
+    with system.open(path, "rb") as file:
         return file.read().replace(b"\r\n", b"\n")
 
 

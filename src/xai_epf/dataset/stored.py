@@ -5,8 +5,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from xai_epf.door import Door
 from xai_epf.files import paths, records
+from xai_epf.system import System
 from xai_epf.utils.fingerprint import fingerprint
 
 _DATASET = paths.DATA / "dataset.csv"
@@ -51,8 +51,8 @@ def table(content: bytes) -> pd.DataFrame:
     ).set_index([_DAY, _HOUR])
 
 
-def save(door: Door, content: bytes, read: dict[Path, str]) -> None:
-    door.write(_DATASET, content)
+def save(system: System, content: bytes, read: dict[Path, str]) -> None:
+    system.write(_DATASET, content)
     record = {
         "files": {
             path.relative_to(paths.DOWNLOADS).as_posix(): digest
@@ -60,13 +60,13 @@ def save(door: Door, content: bytes, read: dict[Path, str]) -> None:
         },
         "dataset": fingerprint([content]),
     }
-    records.write(door, _RECORD, record)
+    records.write(system, _RECORD, record)
 
 
-def series(door: Door) -> tuple[dict[str, pd.DataFrame], str]:
+def series(system: System) -> tuple[dict[str, pd.DataFrame], str]:
     from xai_epf.inputs.days import HOUR_COLUMNS
 
-    content, digest = _current(door)
+    content, digest = _current(system)
     rows = table(content)
     wide = rows.unstack(_HOUR)
     days = pd.DatetimeIndex(pd.to_datetime(wide.index, format="%Y-%m-%d"), name=_DAY)
@@ -80,7 +80,7 @@ def series(door: Door) -> tuple[dict[str, pd.DataFrame], str]:
     return found, digest
 
 
-def _current(door: Door) -> tuple[bytes, str]:
+def _current(system: System) -> tuple[bytes, str]:
     """Refuse one whose files changed, as a download does those of incomplete years."""
     from xai_epf import Refusal
     from xai_epf.dataset.esios import files
@@ -89,17 +89,17 @@ def _current(door: Door) -> tuple[bytes, str]:
     from xai_epf.utils.wording import with_first
 
     again = f'recreate with "{typed(DATASET)}"'
-    if not (door.is_file(_DATASET) and door.is_file(_RECORD)):
+    if not (system.is_file(_DATASET) and system.is_file(_RECORD)):
         raise Refusal(
             f"no dataset in {paths.relative(paths.DATA)}/; create with "
             f'"{typed(DATASET)}"'
         )
-    record = records.read(door, _RECORD, {"files": dict, "dataset": str}, again)
+    record = records.read(system, _RECORD, {"files": dict, "dataset": str}, again)
     changed = [
         name
         for name, digest in record["files"].items()
-        if not door.is_file(paths.DOWNLOADS / name)
-        or fingerprint([files.content(door, paths.DOWNLOADS / name)]) != digest
+        if not system.is_file(paths.DOWNLOADS / name)
+        or fingerprint([files.content(system, paths.DOWNLOADS / name)]) != digest
     ]
     if changed:
         found = with_first(
@@ -109,7 +109,7 @@ def _current(door: Door) -> tuple[bytes, str]:
             paths.relative(paths.DOWNLOADS / changed[0]),
         )
         raise Refusal(f"the dataset is stale: {found}; {again}")
-    with unreadable.refused(_DATASET, again), door.open(_DATASET, "rb") as file:
+    with unreadable.refused(_DATASET, again), system.open(_DATASET, "rb") as file:
         content = file.read()
     digest = fingerprint([content])
     if digest != record["dataset"]:

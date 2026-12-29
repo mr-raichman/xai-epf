@@ -10,10 +10,10 @@ from collections.abc import Collection, Iterable, Mapping, Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING, NamedTuple
 
-from xai_epf.door import Door
 from xai_epf.files.records import plain
 from xai_epf.inputs.information_sets import Resolved
 from xai_epf.models.family import Tried
+from xai_epf.system import System
 
 if TYPE_CHECKING:
     from xai_epf.outside.optuna import Study, Trial
@@ -107,7 +107,7 @@ def _kept(made_on: object, space: object, fixed: object) -> dict[str, object]:
 
 
 def opened(
-    door: Door,
+    system: System,
     store: Path,
     family: str,
     seed: int,
@@ -117,7 +117,7 @@ def opened(
     """Ask again, of a `grid`, the point of each trial that failed without diverging."""
     from xai_epf.outside import optuna
 
-    study = optuna.created(door, store, family, seed, grid)
+    study = optuna.created(system, store, family, seed, grid)
     if not study.count():
         kept = _kept(making.made_on, making.space, making.fixed)
         for name, value in kept.items():

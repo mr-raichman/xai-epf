@@ -3,16 +3,16 @@
 Whoever launches a chain of commands names it, to know how far the chain has got.
 """
 
-from xai_epf.door import Door
+from xai_epf.system import System
 
 _NOTIFY = "XAI_EPF_NOTIFY"
 
 
-def call(door: Door, name: str) -> None:
+def call(system: System, name: str) -> None:
     """Nothing the program writes reaches the terminal, nor that it ended in failure."""
     import os
     import shlex
 
     line = os.environ.get(_NOTIFY)
     if line is not None:
-        door.start([*shlex.split(line), name], detached=True).wait()
+        system.start([*shlex.split(line), name], detached=True).wait()

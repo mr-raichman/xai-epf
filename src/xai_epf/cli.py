@@ -6,12 +6,12 @@ from types import FunctionType
 from typing import NamedTuple, Never
 
 from xai_epf import Refusal, lean
-from xai_epf.door import Door
 from xai_epf.grammar import Action, Command, Option, Subject, Typed
 from xai_epf.inputs.information import SETS
 from xai_epf.lean import Lean
 from xai_epf.models import families
 from xai_epf.runner.make import make, wanted
+from xai_epf.system import System
 from xai_epf.terminal import commands, stderr
 
 
@@ -41,26 +41,30 @@ def _timed(step: Callable[..., bool | None], *handed: object) -> bool:
     return stopped
 
 
-def _do_download(door: Door) -> None:
+def _do_download(system: System) -> None:
     from xai_epf.dataset.download import download
 
-    download(door)
+    download(system)
 
 
-def _do_build(door: Door, *, downloaded: bool = False) -> None:
+def _do_build(system: System, *, downloaded: bool = False) -> None:
     from xai_epf.runner.build import build
 
-    build(door, downloaded=downloaded)
+    build(system, downloaded=downloaded)
 
 
 def _do_make(
-    door: Door, set_name: str, lean: Lean, family: list[str] | None, answer: str | None
+    system: System,
+    set_name: str,
+    lean: Lean,
+    family: list[str] | None,
+    answer: str | None,
 ) -> bool:
-    return make(door, *wanted(set_name, lean, family), answer)
+    return make(system, *wanted(set_name, lean, family), answer)
 
 
 def _do_draw(
-    door: Door,
+    system: System,
     set_name: str,
     lean: Lean,
     _family: list[str] | None,
@@ -68,45 +72,49 @@ def _do_draw(
 ) -> None:
     from xai_epf.runner.results import redraw
 
-    redraw(door, set_name, lean)
+    redraw(system, set_name, lean)
 
 
 def _do_prepare(
-    door: Door, set_name: str, lean: Lean, family: list[str] | None, answer: str | None
+    system: System,
+    set_name: str,
+    lean: Lean,
+    family: list[str] | None,
+    answer: str | None,
 ) -> bool:
     # First, so that a name that is none is refused before anything is downloaded.
     asked = wanted(set_name, lean, family)
-    _do_download(door)
-    _notify(door, f"{commands.DATASET} {commands.DOWNLOAD}")
-    _do_build(door, downloaded=True)
-    _notify(door, commands.DATASET)
-    return make(door, *asked, answer)
+    _do_download(system)
+    _notify(system, f"{commands.DATASET} {commands.DOWNLOAD}")
+    _do_build(system, downloaded=True)
+    _notify(system, commands.DATASET)
+    return make(system, *asked, answer)
 
 
-def _notify(door: Door, name: str) -> None:
+def _notify(system: System, name: str) -> None:
     from xai_epf import notifier
 
     try:
-        notifier.call(door, name)
+        notifier.call(system, name)
     except OSError as error:
         stderr.tell_error(f"could not notify the end of {name}: {error}")
 
 
 # The grammar runs an action by its function's name: one named otherwise never runs, and
 # nothing says so.
-def _dataset(door: Door, typed: Typed) -> bool:
-    return typed.run(_build, door) or typed.run(_download, door)
+def _dataset(system: System, typed: Typed) -> bool:
+    return typed.run(_build, system) or typed.run(_download, system)
 
 
-def _build(door: Door) -> bool:
-    return _timed(_do_build, door)
+def _build(system: System) -> bool:
+    return _timed(_do_build, system)
 
 
-def _download(door: Door) -> bool:
-    return _timed(_do_download, door)
+def _download(system: System) -> bool:
+    return _timed(_do_download, system)
 
 
-def _pass(door: Door, typed: Typed) -> bool:
+def _pass(system: System, typed: Typed) -> bool:
     chosen: list[_Chosen] = []
     typed.run(_make, chosen)
     typed.run(_draw, chosen)
@@ -115,7 +123,7 @@ def _pass(door: Door, typed: Typed) -> bool:
     if len(chosen) > 1:
         raise Refusal("--draw and --prepare are typed together")
     action, do = chosen[0]
-    return _timed(do, door, *_read(typed, action))
+    return _timed(do, system, *_read(typed, action))
 
 
 def _make(chosen: list[_Chosen]) -> None:
@@ -256,7 +264,7 @@ def main() -> int:
 
     signal.signal(signal.SIGINT, _interrupted)
     try:
-        return _STOPPED if run(_COMMAND, sys.argv[1:], Door()) else 0
+        return _STOPPED if run(_COMMAND, sys.argv[1:], System()) else 0
     except Refusal as refusal:
         stderr.tell_error(str(refusal))
         return 2

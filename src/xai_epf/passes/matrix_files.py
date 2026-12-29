@@ -4,11 +4,11 @@ from pathlib import Path
 
 import pandas as pd
 
-from xai_epf.door import Door
+from xai_epf.system import System
 
 
 def write(
-    door: Door,
+    system: System,
     daily: pd.DataFrame,
     hourly: pd.DataFrame,
     actual: pd.DataFrame,
@@ -32,5 +32,5 @@ def write(
         )
     for name, frame in (("daily", of_days), ("hourly", of_hours)):
         path = folder.matrix(where, name)
-        if not door.exists(path):
-            door.write(path, frame.to_csv(index_label="day", lineterminator="\n"))
+        if not system.exists(path):
+            system.write(path, frame.to_csv(index_label="day", lineterminator="\n"))

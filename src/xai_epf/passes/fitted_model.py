@@ -12,7 +12,7 @@ from typing import NamedTuple
 import numpy as np
 from numpy.typing import ArrayLike
 
-from xai_epf.door import Door
+from xai_epf.system import System
 
 _SCORES = ("r2", "mae")
 
@@ -151,28 +151,28 @@ def unpacked(content: bytes) -> FittedModel:
         return _read(found)
 
 
-def read(door: Door, path: Path, *, explained: bool) -> FittedModel:
-    with _stored(door, path) as found:
+def read(system: System, path: Path, *, explained: bool) -> FittedModel:
+    with _stored(system, path) as found:
         model = _read(found)
         if explained and model.explanation is None:
             raise ValueError("it holds no explanation")
         return model
 
 
-def scores(door: Door, path: Path) -> dict[str, float]:
+def scores(system: System, path: Path) -> dict[str, float]:
     """None of the file's other arrays is made."""
-    with _stored(door, path) as found:
+    with _stored(system, path) as found:
         return _scores(found)
 
 
 @contextmanager
-def _stored(door: Door, path: Path) -> Generator[Mapping[str, np.ndarray]]:
+def _stored(system: System, path: Path) -> Generator[Mapping[str, np.ndarray]]:
     from xai_epf.files import unreadable
     from xai_epf.terminal.commands import CONTINUE
 
     mend = f"delete it and continue the pass with {CONTINUE}, which fits it again"
     with unreadable.refused(path, mend):
-        with door.open(path, "rb") as file:
+        with system.open(path, "rb") as file:
             content = file.read()
         with _arrays(content) as found:
             yield found

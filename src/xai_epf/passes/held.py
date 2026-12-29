@@ -3,8 +3,8 @@
 from pathlib import Path
 from typing import NamedTuple
 
-from xai_epf.door import Door
 from xai_epf.passes.family_record import FamilyRecord
+from xai_epf.system import System
 
 
 class Held(NamedTuple):
@@ -18,16 +18,16 @@ class Held(NamedTuple):
     complete: list[str]
 
 
-def read(door: Door, where: Path) -> Held:
+def read(system: System, where: Path) -> Held:
     from xai_epf.models import families
     from xai_epf.passes import family_record, folder
 
     records = {
-        family: family_record.read(door, path)
-        for family, path in folder.records(door, where).items()
+        family: family_record.read(system, path)
+        for family, path in folder.records(system, where).items()
     }
     files = {
-        family: folder.fitted_models(door, where, family) for family in families.EVERY
+        family: folder.fitted_models(system, where, family) for family in families.EVERY
     }
     return Held(
         records,

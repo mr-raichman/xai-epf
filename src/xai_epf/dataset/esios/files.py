@@ -5,7 +5,7 @@ from contextlib import AbstractContextManager
 from pathlib import Path
 
 from xai_epf.dataset.esios.answer import Published
-from xai_epf.door import Door
+from xai_epf.system import System
 from xai_epf.terminal.commands import DATASET, DOWNLOAD, typed
 
 # The time after a year's last day read from which on its file is taken as complete.
@@ -23,7 +23,7 @@ def files(folder: Path, span: tuple[dt.date, dt.date]) -> dict[int, Path]:
 
 
 def missing(
-    door: Door, folder: Path, span: tuple[dt.date, dt.date]
+    system: System, folder: Path, span: tuple[dt.date, dt.date]
 ) -> list[tuple[dt.date, dt.date, Path]]:
     """Give each year whole, from its first day to its last, beyond `span` too."""
     whole = [
@@ -33,17 +33,17 @@ def missing(
     return [
         (first, last, path)
         for first, last, path in whole
-        if not _is_complete(door, path, min(last, span[1]))
+        if not _is_complete(system, path, min(last, span[1]))
     ]
 
 
-def refuse_absent(door: Door, folder: Path, found: dict[int, Path]) -> None:
+def refuse_absent(system: System, folder: Path, found: dict[int, Path]) -> None:
     """Stop an absent year of an anchored indicator from being read as zeros."""
     from xai_epf import Refusal
     from xai_epf.files.paths import relative
     from xai_epf.utils.wording import with_first
 
-    absent = [year for year, path in found.items() if not door.exists(path)]
+    absent = [year for year, path in found.items() if not system.exists(path)]
     if absent:
         where = f"{relative(folder)}/"
         said = with_first(
@@ -55,8 +55,8 @@ def refuse_absent(door: Door, folder: Path, found: dict[int, Path]) -> None:
         raise Refusal(f"{said}; {_MEND}")
 
 
-def content(door: Door, path: Path) -> bytes:
-    with _refused(path), door.open(path, "rb") as file:
+def content(system: System, path: Path) -> bytes:
+    with _refused(path), system.open(path, "rb") as file:
         return file.read()
 
 
@@ -73,10 +73,10 @@ def _refused(path: Path) -> AbstractContextManager[None]:
     return unreadable.refused(path, f"delete it and {_MEND}")
 
 
-def _is_complete(door: Door, path: Path, last: dt.date) -> bool:
+def _is_complete(system: System, path: Path, last: dt.date) -> bool:
     from xai_epf.dataset.esios import clock
 
-    if not door.exists(path):
+    if not system.exists(path):
         return False
     closed = clock.midnight(last + dt.timedelta(days=1)) + _PUBLICATION_MARGIN
-    return clock.local(door.modified(path)) >= closed
+    return clock.local(system.modified(path)) >= closed

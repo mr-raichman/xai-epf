@@ -8,8 +8,8 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, NamedTuple
 
-from xai_epf.door import Door
 from xai_epf.models.family import Stop, Tried
+from xai_epf.system import System
 
 if TYPE_CHECKING:
     from xai_epf.passes.fitted_model import FittedModel
@@ -36,8 +36,8 @@ def do_trial(
 ) -> Tried:
     from xai_epf.protocol.search.trial import trial
 
-    # The process of the task has a door of its own: the pass's is in the parent.
-    return trial(family, seed, drawn, _rebuilt(Door(), set_name, fingerprints))
+    # The process of the task has one of its own: the pass's is in the parent.
+    return trial(family, seed, drawn, _rebuilt(System(), set_name, fingerprints))
 
 
 def do_fit(
@@ -57,20 +57,20 @@ def do_fit(
     from xai_epf.passes import folder
     from xai_epf.protocol.fit import fit
 
-    # The process of the task has a door of its own: the pass's is in the parent.
-    door = Door()
-    matrices = _rebuilt(door, set_name, fingerprints)
+    # The process of the task has one of its own: the pass's is in the parent.
+    system = System()
+    matrices = _rebuilt(system, set_name, fingerprints)
     # With the difference from UTC, because local time alone repeats when the clock goes
     # back in October.
     started = dt.datetime.now().astimezone().isoformat(timespec="seconds")
     # After the matrices are made and before the fit loads its libraries, to count that.
     clock = time.time()
     model, stopped = fit(family, seed, rank, numbers, explained_days, matrices)
-    door.write(folder.fitted_model(where, family, seed, rank), _content(model))
+    system.write(folder.fitted_model(where, family, seed, rank), _content(model))
     return Saved(time.time() - clock, stopped, started)
 
 
-def _rebuilt(door: Door, set_name: str, started: Mapping[str, str]) -> "Matrices":
+def _rebuilt(system: System, set_name: str, started: Mapping[str, str]) -> "Matrices":
     """Refuse where `started`, what the pass began or went on with, no longer holds."""
     from xai_epf import Refusal
     from xai_epf.dataset import stored
@@ -78,9 +78,9 @@ def _rebuilt(door: Door, set_name: str, started: Mapping[str, str]) -> "Matrices
     from xai_epf.protocol import matrices
     from xai_epf.runner import fingerprints
 
-    series, dataset = stored.series(door)
+    series, dataset = stored.series(system)
     built = matrices.matrices(series, resolved(set_name))
-    now = fingerprints.fingerprints(door, built.tables(), built.deleted, dataset)
+    now = fingerprints.fingerprints(system, built.tables(), built.deleted, dataset)
     otherwise = fingerprints.told_apart([started], now, but=())
     if otherwise:
         raise Refusal(f"the pass {otherwise}")
