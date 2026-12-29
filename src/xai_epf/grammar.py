@@ -9,9 +9,6 @@ as its flag, `--for-now` being `for_now`, or as it is declared where it has no f
 and a name opening with an underscore where only its own module calls it. `run`
 reads the words typed against the declaration and calls the function of the subject
 typed, with a `Typed` that tells it what was typed.
-
-A copy of the Python praxis's own, in each package that holds it; the copy imports the
-`Refusal` of its own package.
 """
 
 from collections.abc import Callable, Sequence
