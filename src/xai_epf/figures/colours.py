@@ -4,7 +4,10 @@ The greys are of a legend that crosses families, like that of a weighting, where
 family's colour would be read as that family.
 """
 
-from xai_epf.figures.look.style import Colour
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from xai_epf.outside.matplotlib import Colour
 
 # The colour of the comparison benchmarks, the floor and the copies: a grey, dark enough
 # for the shades of the copies still to show.
@@ -26,7 +29,7 @@ _SHADE = 0.32
 _LEGEND_GREY = (91 / 255, 91 / 255, 91 / 255)
 
 
-def family_colours() -> dict[str, Colour]:
+def family_colours() -> "dict[str, Colour]":
     import collections
 
     from xai_epf.models.families import MODEL_OF
@@ -39,15 +42,15 @@ def family_colours() -> dict[str, Colour]:
     return found
 
 
-def shade(model: str, number: int) -> Colour:
+def shade(model: str, number: int) -> "Colour":
     return _lighter(_MODEL_COLOURS[model], number)
 
 
-def grey(number: int) -> Colour:
+def grey(number: int) -> "Colour":
     return _lighter(_LEGEND_GREY, number)
 
 
-def _lighter(colour: Colour, number: int) -> Colour:
+def _lighter(colour: "Colour", number: int) -> "Colour":
     import numpy as np
 
     red, green, blue = 1 - (1 - np.array(colour)) * (1 - _SHADE) ** number

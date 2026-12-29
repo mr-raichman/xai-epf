@@ -6,18 +6,17 @@ import numpy as np
 import pandas as pd
 
 from xai_epf.figures.look import style
-from xai_epf.figures.look.style import Colour
 from xai_epf.measures import table
 
 if TYPE_CHECKING:
-    from xai_epf.outside.matplotlib import Drawing, Panel
+    from xai_epf.outside.matplotlib import Colour, Drawing, Panel
 
 
 def drawing(
     main: pd.DataFrame,
     secondary: pd.DataFrame,
     interpreted: list[str],
-    colours: dict[str, Colour],
+    colours: "dict[str, Colour]",
     group_labels: dict[str, str],
 ) -> "Drawing":
     from xai_epf.figures import labels

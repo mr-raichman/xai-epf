@@ -5,17 +5,15 @@ from typing import TYPE_CHECKING
 import numpy as np
 import pandas as pd
 
-from xai_epf.figures.look.style import Colour
-
 if TYPE_CHECKING:
-    from xai_epf.outside.matplotlib import Drawing
+    from xai_epf.outside.matplotlib import Colour, Drawing
 
 # In mm.
 _HEIGHT = 70
 
 
 def drawing(
-    secondary: pd.DataFrame, pairs: dict[str, np.ndarray], colours: dict[str, Colour]
+    secondary: pd.DataFrame, pairs: dict[str, np.ndarray], colours: "dict[str, Colour]"
 ) -> "Drawing":
     from xai_epf.figures.labels import of_families
     from xai_epf.figures.look import figure, style

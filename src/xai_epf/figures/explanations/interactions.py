@@ -7,11 +7,10 @@ import numpy as np
 import pandas as pd
 
 from xai_epf.figures.look import figure
-from xai_epf.figures.look.style import Colour
 from xai_epf.measures.gathered import First
 
 if TYPE_CHECKING:
-    from xai_epf.outside.matplotlib import Drawing, Panel
+    from xai_epf.outside.matplotlib import Colour, Drawing, Panel
 
 _PER_ROW = 2
 # The height of a panel over its width.
@@ -22,7 +21,7 @@ def drawings(
     family: str,
     first: First,
     main: pd.DataFrame,
-    colour: Colour,
+    colour: "Colour",
     groups: dict[str, tuple[str, str]],
     at_the_hour: Collection[str],
 ) -> "Iterator[tuple[str, Drawing]]":
@@ -76,7 +75,7 @@ def _drawing(
     by_group: dict[str, np.ndarray],
     partners: list[str],
     values: dict[str, np.ndarray],
-    colour: Colour,
+    colour: "Colour",
     groups: dict[str, tuple[str, str]],
     unit: str,
 ) -> "Drawing":

@@ -5,12 +5,11 @@ from typing import TYPE_CHECKING, NamedTuple
 import pandas as pd
 
 from xai_epf.figures.look import style
-from xai_epf.figures.look.style import Colour
 from xai_epf.inputs.units import PRICE_UNITS, UNITLESS
 from xai_epf.measures import table
 
 if TYPE_CHECKING:
-    from xai_epf.outside.matplotlib import Drawing, Panel
+    from xai_epf.outside.matplotlib import Colour, Drawing, Panel
 
 
 class _Metric(NamedTuple):
@@ -30,7 +29,7 @@ _METRICS = (
 
 
 def drawing(
-    main: pd.DataFrame, complete: list[str], colours: dict[str, Colour]
+    main: pd.DataFrame, complete: list[str], colours: "dict[str, Colour]"
 ) -> "Drawing":
     from xai_epf.figures.labels import of_families
     from xai_epf.figures.look import figure
@@ -56,7 +55,7 @@ def _scores(
     main: pd.DataFrame,
     measure: str,
     placed: list[tuple[int, str]],
-    colours: dict[str, Colour],
+    colours: "dict[str, Colour]",
 ) -> None:
     for position, family in placed:
         best = table.rows(main, measure, family, rank=0)

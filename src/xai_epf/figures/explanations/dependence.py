@@ -6,11 +6,10 @@ import numpy as np
 import pandas as pd
 
 from xai_epf.figures.look import figure
-from xai_epf.figures.look.style import Colour
 from xai_epf.measures.gathered import First
 
 if TYPE_CHECKING:
-    from xai_epf.outside.matplotlib import Drawing, Panel
+    from xai_epf.outside.matplotlib import Colour, Drawing, Panel
 
 _PER_ROW = 2
 # The height of a panel over its width.
@@ -23,7 +22,7 @@ def drawing(
     names: list[str],
     main: pd.DataFrame,
     secondary: pd.DataFrame,
-    colour: Colour,
+    colour: "Colour",
     group_labels: dict[str, str],
 ) -> "Drawing":
     from xai_epf.figures.look.style import AXIS_TEXT_SIZE
@@ -50,7 +49,7 @@ def drawing(
 
 
 def _against_value(
-    panel: "Panel", x: np.ndarray, y: np.ndarray, colour: Colour
+    panel: "Panel", x: np.ndarray, y: np.ndarray, colour: "Colour"
 ) -> None:
     from xai_epf.figures.look.style import GUIDE_LINE
     from xai_epf.measures.explanations.contributions import PER_GW, line

@@ -4,10 +4,8 @@ from typing import TYPE_CHECKING
 
 import pandas as pd
 
-from xai_epf.figures.look.style import Colour
-
 if TYPE_CHECKING:
-    from xai_epf.outside.matplotlib import Drawing, Panel
+    from xai_epf.outside.matplotlib import Colour, Drawing, Panel
 
 # Where 95 % of the autocorrelations of a white noise fall: within ±1.96/√T, with T the
 # length of the series, here the days with an error (Hyndman and Athanasopoulos, 2021).
@@ -21,7 +19,7 @@ _SMALLEST_P = 0.001
 
 
 def drawing(
-    secondary: pd.DataFrame, tested: list[str], gap: int, colours: dict[str, Colour]
+    secondary: pd.DataFrame, tested: list[str], gap: int, colours: "dict[str, Colour]"
 ) -> "Drawing":
     from xai_epf.figures.look import figure
     from xai_epf.inputs.units import UNITLESS
@@ -36,7 +34,7 @@ def drawing(
 
 
 def _correlogram(
-    panel: "Panel", secondary: pd.DataFrame, family: str, gap: int, colour: Colour
+    panel: "Panel", secondary: pd.DataFrame, family: str, gap: int, colour: "Colour"
 ) -> None:
     import numpy as np
 

@@ -6,13 +6,12 @@ from typing import TYPE_CHECKING, NamedTuple
 import pandas as pd
 
 from xai_epf.figures.look import style
-from xai_epf.figures.look.style import Colour
 from xai_epf.figures.parameters import HOUR_STEP
 from xai_epf.inputs.units import PRICE_UNITS, UNITLESS
 from xai_epf.measures import table
 
 if TYPE_CHECKING:
-    from xai_epf.outside.matplotlib import Drawing, Panel
+    from xai_epf.outside.matplotlib import Colour, Drawing, Panel
 
 _PER_ROW = 3
 # The height of a panel over its width.
@@ -82,7 +81,7 @@ _BREAKDOWNS = (
 
 
 def drawings(
-    secondary: pd.DataFrame, complete: list[str], colours: dict[str, Colour]
+    secondary: pd.DataFrame, complete: list[str], colours: "dict[str, Colour]"
 ) -> "Iterator[tuple[str, Drawing]]":
     import functools
 
@@ -115,7 +114,7 @@ def _drawing(
     places: list[int],
     texts: list[str],
     axis: tuple[str, str],
-    colours: dict[str, Colour],
+    colours: "dict[str, Colour]",
 ) -> "Drawing":
     from xai_epf.figures import labels
     from xai_epf.figures.look import figure
@@ -137,7 +136,9 @@ def _drawing(
     return drawing
 
 
-def _seeds(panel: "Panel", total: "Panel", found: pd.DataFrame, colour: Colour) -> None:
+def _seeds(
+    panel: "Panel", total: "Panel", found: pd.DataFrame, colour: "Colour"
+) -> None:
     seeds = found[found["seed"].notna()].sort_values("place")
     for _, one in seeds.groupby("seed"):
         panel.line(

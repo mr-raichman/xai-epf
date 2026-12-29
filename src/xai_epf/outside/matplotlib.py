@@ -8,14 +8,12 @@ A size is in points, unless it says inches, and a pattern is `"solid"` or `"dash
 
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any, override
+from typing import TYPE_CHECKING, Any, Protocol, override
 
 import matplotlib as mpl
 import numpy as np
 from matplotlib.ticker import ScalarFormatter
 from numpy.typing import ArrayLike
-
-from xai_epf.figures.look.style import Colour
 
 if TYPE_CHECKING:
     import datetime as dt
@@ -23,6 +21,49 @@ if TYPE_CHECKING:
     from matplotlib.axes import Axes
     from matplotlib.cm import ScalarMappable
     from matplotlib.figure import Figure
+
+# A colour's red, green and blue, from 0 to 1, and with a fourth number, its opacity.
+type Colour = tuple[float, float, float] | tuple[float, float, float, float]
+
+
+class Look(Protocol):
+    """What every drawing looks like where a mark of it does not say otherwise.
+
+    A scale is made by its name: `COUNT_SAMPLED` is one of Matplotlib's, from where to
+    where it is taken and in how many steps, and `VALUE_COLOURS` are joined into one.
+    `PANEL_GAP` is in mm.
+    """
+
+    FONT: str
+    FALLBACK_FONT: str
+    PANEL_TITLE_SIZE: float
+    AXIS_TEXT_SIZE: float
+    PANEL_TITLE_PLACE: str
+    PANEL_GAP: float
+    MM_PER_INCH: float
+    DPI: int
+    TEXT_COLOUR: Colour
+    BACKGROUND: Colour
+    COUNT_SCALE: str
+    COUNT_SAMPLED: tuple[str, float, float, int]
+    VALUE_SCALE: str
+    VALUE_COLOURS: list[Colour]
+    LINE_WIDTH: float
+    MARKER_SIZE: float
+    GRID_SHOWN: bool
+    GRID_AXIS: str
+    GRID_COLOUR: Colour
+    GRID_WIDTH: float
+    GRID_PATTERN: str
+    FRAME_SIDES: tuple[str, ...]
+    FRAME_COLOUR: Colour
+    FRAME_WIDTH: float
+    TICK_LENGTH: float
+    TICK_WIDTH: float
+    TICK_DIRECTION: str
+    LEGEND_FRAME: bool
+    SVG_TEXT_AS_PATHS: bool
+
 
 _PATTERNS = {"solid": "-", "dashed": "--"}
 # Over Matplotlib's own place of points, 1, and of lines, 2.
@@ -38,62 +79,60 @@ def _pattern(name: str | None) -> str | None:
     return None if name is None else _PATTERNS[name]
 
 
-def set_look() -> None:
-    from xai_epf.figures.look import style
-
-    _make_scale(style.COUNT_SCALE, _sampled(*style.COUNT_SAMPLED))
-    _make_scale(style.VALUE_SCALE, style.VALUE_COLOURS)
-    panel_gap = style.PANEL_GAP / style.MM_PER_INCH
+def set_look(look: Look) -> None:
+    _make_scale(look.COUNT_SCALE, _sampled(*look.COUNT_SAMPLED))
+    _make_scale(look.VALUE_SCALE, look.VALUE_COLOURS)
+    panel_gap = look.PANEL_GAP / look.MM_PER_INCH
     mpl.rcParams.update(
         {
-            "font.family": [style.FONT, style.FALLBACK_FONT],
-            "text.color": style.TEXT_COLOUR,
-            "axes.labelcolor": style.TEXT_COLOUR,
-            "xtick.color": style.TEXT_COLOUR,
-            "ytick.color": style.TEXT_COLOUR,
-            "axes.labelsize": style.AXIS_TEXT_SIZE,
-            "axes.titlesize": style.PANEL_TITLE_SIZE,
-            "axes.titlelocation": style.PANEL_TITLE_PLACE,
-            "figure.titlesize": style.PANEL_TITLE_SIZE,
-            "xtick.labelsize": style.AXIS_TEXT_SIZE,
-            "ytick.labelsize": style.AXIS_TEXT_SIZE,
-            "legend.fontsize": style.AXIS_TEXT_SIZE,
-            "legend.title_fontsize": style.AXIS_TEXT_SIZE,
-            "legend.frameon": style.LEGEND_FRAME,
-            "figure.facecolor": style.BACKGROUND,
-            "axes.facecolor": style.BACKGROUND,
-            "savefig.facecolor": style.BACKGROUND,
-            "savefig.dpi": style.DPI,
-            "svg.fonttype": "path" if style.SVG_TEXT_AS_PATHS else "none",
+            "font.family": [look.FONT, look.FALLBACK_FONT],
+            "text.color": look.TEXT_COLOUR,
+            "axes.labelcolor": look.TEXT_COLOUR,
+            "xtick.color": look.TEXT_COLOUR,
+            "ytick.color": look.TEXT_COLOUR,
+            "axes.labelsize": look.AXIS_TEXT_SIZE,
+            "axes.titlesize": look.PANEL_TITLE_SIZE,
+            "axes.titlelocation": look.PANEL_TITLE_PLACE,
+            "figure.titlesize": look.PANEL_TITLE_SIZE,
+            "xtick.labelsize": look.AXIS_TEXT_SIZE,
+            "ytick.labelsize": look.AXIS_TEXT_SIZE,
+            "legend.fontsize": look.AXIS_TEXT_SIZE,
+            "legend.title_fontsize": look.AXIS_TEXT_SIZE,
+            "legend.frameon": look.LEGEND_FRAME,
+            "figure.facecolor": look.BACKGROUND,
+            "axes.facecolor": look.BACKGROUND,
+            "savefig.facecolor": look.BACKGROUND,
+            "savefig.dpi": look.DPI,
+            "svg.fonttype": "path" if look.SVG_TEXT_AS_PATHS else "none",
             # The formulas, like R² or σ, in the text's font.
             "mathtext.fontset": "custom",
-            "mathtext.rm": style.FONT,
-            "mathtext.it": f"{style.FONT}:italic",
-            "mathtext.bf": f"{style.FONT}:bold",
+            "mathtext.rm": look.FONT,
+            "mathtext.it": f"{look.FONT}:italic",
+            "mathtext.bf": f"{look.FONT}:bold",
             "mathtext.fallback": "stix",
             # Each number in full, without a common offset at the end of the axis.
             "axes.formatter.useoffset": False,
-            "image.cmap": style.COUNT_SCALE,
-            "lines.linewidth": style.LINE_WIDTH,
-            "lines.markersize": style.MARKER_SIZE,
-            "axes.grid": style.GRID_SHOWN,
-            "axes.grid.axis": style.GRID_AXIS,
+            "image.cmap": look.COUNT_SCALE,
+            "lines.linewidth": look.LINE_WIDTH,
+            "lines.markersize": look.MARKER_SIZE,
+            "axes.grid": look.GRID_SHOWN,
+            "axes.grid.axis": look.GRID_AXIS,
             "axes.axisbelow": True,
-            "grid.color": style.GRID_COLOUR,
-            "grid.linewidth": style.GRID_WIDTH,
-            "grid.linestyle": _pattern(style.GRID_PATTERN),
-            "axes.edgecolor": style.FRAME_COLOUR,
-            "axes.linewidth": style.FRAME_WIDTH,
-            "axes.spines.left": "left" in style.FRAME_SIDES,
-            "axes.spines.right": "right" in style.FRAME_SIDES,
-            "axes.spines.top": "top" in style.FRAME_SIDES,
-            "axes.spines.bottom": "bottom" in style.FRAME_SIDES,
-            "xtick.major.size": style.TICK_LENGTH,
-            "ytick.major.size": style.TICK_LENGTH,
-            "xtick.major.width": style.TICK_WIDTH,
-            "ytick.major.width": style.TICK_WIDTH,
-            "xtick.direction": style.TICK_DIRECTION,
-            "ytick.direction": style.TICK_DIRECTION,
+            "grid.color": look.GRID_COLOUR,
+            "grid.linewidth": look.GRID_WIDTH,
+            "grid.linestyle": _pattern(look.GRID_PATTERN),
+            "axes.edgecolor": look.FRAME_COLOUR,
+            "axes.linewidth": look.FRAME_WIDTH,
+            "axes.spines.left": "left" in look.FRAME_SIDES,
+            "axes.spines.right": "right" in look.FRAME_SIDES,
+            "axes.spines.top": "top" in look.FRAME_SIDES,
+            "axes.spines.bottom": "bottom" in look.FRAME_SIDES,
+            "xtick.major.size": look.TICK_LENGTH,
+            "ytick.major.size": look.TICK_LENGTH,
+            "xtick.major.width": look.TICK_WIDTH,
+            "ytick.major.width": look.TICK_WIDTH,
+            "xtick.direction": look.TICK_DIRECTION,
+            "ytick.direction": look.TICK_DIRECTION,
             # The panels aligned with one another.
             "figure.constrained_layout.use": True,
             "figure.constrained_layout.h_pad": panel_gap,

@@ -8,10 +8,9 @@ from numpy.typing import ArrayLike
 
 from xai_epf.door import Door
 from xai_epf.figures.look import style
-from xai_epf.figures.look.style import Colour
 
 if TYPE_CHECKING:
-    from xai_epf.outside.matplotlib import Drawing, Panel
+    from xai_epf.outside.matplotlib import Colour, Drawing, Panel
 
 _FILE = "{}.svg"
 
@@ -45,7 +44,7 @@ def _drawing(
 ) -> "Drawing":
     from xai_epf.outside import matplotlib
 
-    matplotlib.set_look()
+    matplotlib.set_look(style)
     return matplotlib.drawing(
         rows,
         columns,
@@ -61,13 +60,13 @@ def rows_height(count: int) -> float:
     return count * style.ROW_PITCH + style.ROW_PANEL_FRAME
 
 
-def draw_line(panel: "Panel", x: ArrayLike, y: np.ndarray, colour: Colour) -> None:
+def draw_line(panel: "Panel", x: ArrayLike, y: np.ndarray, colour: "Colour") -> None:
     dense = y.size > style.DENSE_POINTS
     width = style.DENSE_LINE_WIDTH if dense else style.LINE_WIDTH
     panel.line(x, y, colour=colour, width=width, as_image=dense)
 
 
-def draw_strokes(panel: "Panel", lines: list[np.ndarray], colour: Colour) -> None:
+def draw_strokes(panel: "Panel", lines: list[np.ndarray], colour: "Colour") -> None:
     """Each line is its points, `(points, 2)`."""
     dense = sum(map(len, lines)) > style.DENSE_POINTS
     panel.strokes(
@@ -79,7 +78,7 @@ def draw_strokes(panel: "Panel", lines: list[np.ndarray], colour: Colour) -> Non
     )
 
 
-def draw_points(panel: "Panel", x: ArrayLike, y: np.ndarray, colour: Colour) -> None:
+def draw_points(panel: "Panel", x: ArrayLike, y: np.ndarray, colour: "Colour") -> None:
     dense = y.size > style.DENSE_POINTS
     panel.points(
         x,

@@ -11,7 +11,6 @@ import pandas as pd
 
 from xai_epf.door import Door
 from xai_epf.figures.look import figure
-from xai_epf.figures.look.style import Colour
 from xai_epf.inputs.information_sets import Group
 from xai_epf.measures import table
 from xai_epf.measures.gathered import First
@@ -22,7 +21,7 @@ from xai_epf.passes.fitted_model import Forecast
 if TYPE_CHECKING:
     import numpy as np
 
-    from xai_epf.outside.matplotlib import Drawing
+    from xai_epf.outside.matplotlib import Colour, Drawing
 
 # The name of each figure a pass can have, of the whole and of a family.
 _FIGURES = (
@@ -121,7 +120,7 @@ def _of_family(
     first: First,
     main: pd.DataFrame,
     secondary: pd.DataFrame,
-    colour: Colour,
+    colour: "Colour",
     groups: dict[str, tuple[str, str]],
     group_labels: dict[str, str],
     at_the_hour: Collection[str],
@@ -148,7 +147,7 @@ def _part_i(
     secondary: pd.DataFrame,
     forecasts: dict[str, dict[int, Forecast]],
     records: dict[str, FamilyRecord],
-    colours: dict[str, Colour],
+    colours: "dict[str, Colour]",
 ) -> "Iterator[tuple[str, Drawing]]":
     from xai_epf.figures.forecasts import breakdowns, correlograms, density, performance
 
@@ -168,7 +167,7 @@ def _part_ii(
     secondary: pd.DataFrame,
     explained: dict[str, First],
     pairs: "dict[str, np.ndarray]",
-    colours: dict[str, Colour],
+    colours: "dict[str, Colour]",
     group_labels: dict[str, str],
 ) -> "Iterator[tuple[str, Drawing]]":
     from xai_epf.figures.explanations import beeswarm, evening, groups, spearman
