@@ -6,22 +6,13 @@ It is given no other row.
 from typing import Any
 
 from xai_epf.models.family import Tried
+from xai_epf.protocol.matrices import Matrices
 
 
-def trial(
-    family: str,
-    seed: int,
-    drawn: dict[str, Any],
-    fingerprints: dict[str, str],
-    set_name: str,
-) -> Tried:
-    from xai_epf.door import Door
+def trial(family: str, seed: int, drawn: dict[str, Any], matrices: Matrices) -> Tried:
     from xai_epf.models.families import FAMILIES, SEARCHERS
     from xai_epf.protocol import split
-    from xai_epf.runner.rebuilt import rebuilt
 
-    # The process of the task has a door of its own: the pass's is in the parent.
-    matrices = rebuilt(Door(), set_name, fingerprints)
     parts = split.split(seed, matrices.deleted, matrices.information.gap)
     rows = matrices.rows(FAMILIES[family].matrix, in_price=False)
     return SEARCHERS[family].tried(

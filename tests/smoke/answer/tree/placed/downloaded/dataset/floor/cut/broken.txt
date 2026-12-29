@@ -43,13 +43,16 @@ changed output/lean/passes/with_price/lean_with_price_01-01/part_i_main.csv:
 -mae_mean,floor,,,0,,,,3.3892410750172877,EUR/MWh
 -mae_std,floor,,,0,,,,0.05792000646583814,EUR/MWh
 changed output/lean/passes/with_price/lean_with_price_01-01/workers.log:
-@@ -0,0 +1,17 @@
+@@ -0,0 +1,20 @@
 +floor seed 11 fit 0 failed:
 +Traceback (most recent call last):
 +  File "<project>/src/xai_epf/runner/pool.py", line <frame>, in _answer
 +    theirs.send(function(*arguments))
 +                ~~~~~~~~^^^^^^^^^^^^
-+  File "<project>/src/xai_epf/runner/fit.py", line <frame>, in fit
++  File "<project>/src/xai_epf/runner/tasks.py", line <frame>, in do_fit
++    model, stopped = fit(family, seed, rank, numbers, explained_days, matrices)
++                     ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++  File "<project>/src/xai_epf/protocol/fit.py", line <frame>, in fit
 +    fitted = declared.fitted(
 +        rows.on(parts.training),
 +    ...<6 lines>...

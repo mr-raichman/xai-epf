@@ -159,7 +159,7 @@ def told(trial: "Trial", result: Tried, fingerprints: dict[str, str]) -> bool:
     if math.isfinite(result.score):
         trial.tell(attributes, result.score)
         return False
-    # Optuna also fails a trial that receives a NaN, but warns of it above the block and
+    # Optuna also fails a trial that receives a NaN, but warns of it on the terminal and
     # leaves it the same as an abandoned one.
     trial.diverge(attributes)
     return True

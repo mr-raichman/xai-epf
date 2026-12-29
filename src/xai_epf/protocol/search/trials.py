@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
 
 from xai_epf.door import Door
 from xai_epf.lean import Lean
@@ -12,12 +12,18 @@ from xai_epf.outside.optuna import Study, Trial
 from xai_epf.protocol.search import files, study
 from xai_epf.protocol.search.record import Found
 from xai_epf.protocol.search.study import Making
-from xai_epf.runner.pool import Task
+
+
+class Asked(NamedTuple):
+    """`drawn` are the numbers the trial of that `number` is made with."""
+
+    number: int
+    drawn: dict[str, Any]
 
 
 @dataclass(eq=False)
 class _SeedSearch:
-    """`running` are the trials a task has, by number; `asked`, those none has yet."""
+    """`running` are the trials given, by number; `asked`, those not given yet."""
 
     study: Study
     ended: int
@@ -38,11 +44,6 @@ class Search:
         fingerprints: dict[str, str],
         set_name: str,
     ) -> None:
-        from xai_epf.outside import optuna
-
-        # In the parent, each study it creates would be a line of Optuna's above the
-        # block.
-        optuna.quiet()
         self._door, self._lean, self._trials = door, lean, trials
         self._fingerprints, self._set_name = fingerprints, set_name
         self._searches = {
@@ -84,11 +85,8 @@ class Search:
             self._lean,
         )
 
-    def ask(self, family: str, seed: int) -> Task[Tried] | None:
+    def ask(self, family: str, seed: int) -> Asked | None:
         """Ask a wave whole, once the one before has returned whole."""
-        from xai_epf.runner.pool import Label
-        from xai_epf.runner.trial import trial
-
         searcher, search = SEARCHERS[family], self._searches[family, seed]
         if not search.asked:
             left = self._trials[family] - search.ended - len(search.running)
@@ -99,16 +97,12 @@ class Search:
                 search.asked.append((asked, searcher.drawn(asked)))
         given, drawn = search.asked.pop(0)
         search.running[given.number] = given
-        return (
-            Label(family, seed, "trial", given.number),
-            trial,
-            (family, seed, drawn, self._fingerprints, self._set_name),
-        )
+        return Asked(given.number, drawn)
 
     def in_flight(self) -> bool:
-        """Leave out a trial asked and not given to a task yet.
+        """Leave out a trial asked and not given yet.
 
-        That of a seed that failed is never given, and the pass would not end.
+        That of a seed that failed is never given, and the wait for it would not end.
         """
         return any(search.running for search in self._searches.values())
 

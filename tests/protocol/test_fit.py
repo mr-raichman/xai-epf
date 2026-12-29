@@ -8,7 +8,7 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from xai_epf.runner import fit
+from xai_epf.protocol import fit
 
 
 @pytest.mark.formula(of=fit._priced)

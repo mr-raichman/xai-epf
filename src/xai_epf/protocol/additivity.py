@@ -66,6 +66,17 @@ def read_back(
     return max(found, key=lambda pair: np.nan_to_num(pair[0] - pair[1], nan=np.inf))
 
 
+def refuse_past(said: str, rank: int, distance: float, margin: float) -> None:
+    from xai_epf import Refusal
+
+    # `not ... <=` and not `>`, so that a NaN is refused too.
+    if not distance <= margin:
+        raise Refusal(
+            f"the {said} of the configuration {rank} does not return the prediction: "
+            f"it strays {distance:.2g} from it, more than the margin of {margin:.2g}"
+        )
+
+
 def _worst(
     base: ArrayLike, values: ArrayLike, axis: int, expected: ArrayLike, allowed: float
 ) -> tuple[float, float]:

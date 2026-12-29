@@ -17,12 +17,12 @@ from xai_epf.models.families import FAMILIES
 from xai_epf.models.family import Stop, Tried
 from xai_epf.passes import folder
 from xai_epf.passes.family_record import Configuration, FamilyRecord
-from xai_epf.runner.fit import Fit
 from xai_epf.runner.plans import Plans
 from xai_epf.runner.pool import Label, Task
+from xai_epf.runner.tasks import Saved
 
 if TYPE_CHECKING:
-    from xai_epf.runner.trials import Search
+    from xai_epf.protocol.search.trials import Search
 
 
 class Work:
@@ -139,7 +139,7 @@ class Work:
     def _stop(self, family: str, seed: int, diverged: int) -> None:
         self.progress.stop(family, seed, f"{_its(diverged)} diverged")
 
-    def tasks(self) -> Iterator[Task[Fit | Tried] | None]:
+    def tasks(self) -> Iterator[Task[Saved | Tried] | None]:
         """Yield `None` where none is ready and a trial running may still give one."""
         while True:
             task = self._next()
@@ -147,29 +147,33 @@ class Work:
                 return
             yield task
 
-    def _next(self) -> Task[Fit | Tried] | None:
+    def _next(self) -> Task[Saved | Tried] | None:
         for family, seed in itertools.product(self._busy, self._seeds):
             task = self._ready(family, seed)
             if task is not None:
                 return task
         return None
 
-    def _ready(self, family: str, seed: int) -> Task[Fit | Tried] | None:
-        from xai_epf.runner.fit import fit
+    def _ready(self, family: str, seed: int) -> Task[Saved | Tried] | None:
+        from xai_epf.runner.tasks import do_fit, do_trial
 
         if self.progress.stopped(family, seed):
             return None
         if family in self._searched:
-            task = self._search.ask(family, seed)
-            if task is not None:
-                return task
+            asked = self._search.ask(family, seed)
+            if asked is not None:
+                return (
+                    Label(family, seed, "trial", asked.number),
+                    do_trial,
+                    (family, seed, asked.drawn, self._fingerprints, self._set_name),
+                )
         queued = self._queue.get((family, seed))
         if not queued:
             return None
         configuration = queued.pop(0)
         return (
             Label(family, seed, "fit", configuration.rank),
-            fit,
+            do_fit,
             (
                 family,
                 self._where,
@@ -182,13 +186,13 @@ class Work:
             ),
         )
 
-    def returned(self, label: Label, result: Fit | Tried) -> None:
-        if isinstance(result, Fit):
+    def returned(self, label: Label, result: Saved | Tried) -> None:
+        if isinstance(result, Saved):
             self._fitted(label, result)
         else:
             self._tried(label, result)
 
-    def _fitted(self, label: Label, result: Fit) -> None:
+    def _fitted(self, label: Label, result: Saved) -> None:
         from xai_epf.utils import machine
 
         self._records[label.family].time(

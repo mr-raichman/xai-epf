@@ -53,11 +53,12 @@ def make(
     """
     from xai_epf.dataset import stored
     from xai_epf.measures.write import write_main
+    from xai_epf.outside import optuna
     from xai_epf.passes import held, matrix_files
     from xai_epf.protocol import matrices
+    from xai_epf.protocol.search.trials import Search
     from xai_epf.runner import deleted_days, fingerprints, plans, pool, results
     from xai_epf.runner.continuing import asked, on_disk
-    from xai_epf.runner.trials import Search
     from xai_epf.runner.work import Work
     from xai_epf.terminal import stderr
 
@@ -108,6 +109,8 @@ def make(
     ]
     if told:
         stderr.tell("\n".join(told) + "\n")
+    # Each study created would be a line of Optuna's above the block.
+    optuna.quiet()
     # The search refuses before anything of the pass is written.
     search = Search(
         door,
