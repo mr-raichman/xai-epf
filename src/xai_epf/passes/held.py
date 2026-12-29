@@ -19,8 +19,8 @@ class Held(NamedTuple):
 
 
 def read(door: Door, where: Path) -> Held:
+    from xai_epf.models import families
     from xai_epf.passes import family_record, folder
-    from xai_epf.passes.models import families
 
     records = {
         family: family_record.read(door, path)

@@ -31,7 +31,7 @@ made output/lean/passes/with_price/lean_with_price_01-01/elastic_net/record.json
 {
   "family": "elastic_net",
   "lean": "LEAN",
-  "code": "e1c27f908e25af516c0907576fb0d1379d4289dcadab1874979c75cd8fd4999a",
+  "code": "3fb33d9a26d72dfefbd879b789413d53b74b41fe396e599a30c344264b9ada81",
   "dataset": "0f4541947548f4680198debcbf48d955ee7eb335159695a8192c9d2a6ed315a4",
   "matrices": "80cd32d4bc6afc4cd14dae4ef7bab99de938476ef5ac91e459c82049c982b131",
   "environment": "dbab12665d98aef021ba64953c61b0ed8a908cfb56a1c01e2fcb4b052b71a2a1",
@@ -201,7 +201,7 @@ changed output/lean/passes/with_price/lean_with_price_01-01/workers.log:
 +elastic_net seed 11 trial 0 diverged: inf
 +elastic_net seed 11 trial 1 diverged: inf
 +elastic_net seed 11: search finished with its 2 trials
-made output/lean/searches/with_price/elastic_net/seed_11.db, no text: a3e778f2ac16aadd
+made output/lean/searches/with_price/elastic_net/seed_11.db, no text: fc1cf72a74997b24
 made output/lean/searches/with_price/elastic_net/seed_11.json:
 {
   "family": "elastic_net",
@@ -389,7 +389,7 @@ made output/lean/searches/with_price/elastic_net/seed_11.json:
   "PROJECT_SEED": 0,
   "ranked": []
 }
-made output/lean/searches/with_price/elastic_net/seed_3.db, no text: d294020237a8539c
+made output/lean/searches/with_price/elastic_net/seed_3.db, no text: 30429b7331e61fb7
 made output/lean/searches/with_price/elastic_net/seed_3.json:
 {
   "family": "elastic_net",

@@ -1,4 +1,5 @@
-"""A pass: the models of an information set, and what is told of them.
+"""What a pass leaves on disk: its folder, its records and its fitted models.
 
-They are searched, fitted and explained over many partitions of the period.
+A pass is the models of an information set, searched, fitted and explained over many
+partitions of the period.
 """

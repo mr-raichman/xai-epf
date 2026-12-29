@@ -7,8 +7,8 @@ A pass is named by its information set and the local day and month on which it b
 import datetime as dt
 from pathlib import Path
 
-from xai_epf import paths
 from xai_epf.door import Door
+from xai_epf.files import paths
 from xai_epf.lean import Lean
 
 _LEAN_PREFIX = "lean_"

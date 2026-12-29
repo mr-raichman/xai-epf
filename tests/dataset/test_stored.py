@@ -7,7 +7,7 @@ from hypothesis import given
 from hypothesis import strategies as st
 
 from xai_epf.dataset import stored
-from xai_epf.days import HOURS_PER_DAY
+from xai_epf.inputs.days import HOURS_PER_DAY
 
 _FIRST = pd.Timestamp("2019-12-30")
 _CELLS = st.one_of(st.floats(-1e6, 1e6), st.just(float("nan")), st.just(0.1 + 0.2))
@@ -16,7 +16,7 @@ _CELLS = st.one_of(st.floats(-1e6, 1e6), st.just(float("nan")), st.just(0.1 + 0.
 @st.composite
 def _series(draw: st.DrawFn) -> pd.DataFrame:
     """Draw a series of its own stretch of days."""
-    from xai_epf.days import HOUR_COLUMNS
+    from xai_epf.inputs.days import HOUR_COLUMNS
 
     start, count = draw(st.integers(0, 3)), draw(st.integers(1, 2))
     cells = HOURS_PER_DAY * count

@@ -5,9 +5,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from xai_epf import paths, records
 from xai_epf.door import Door
-from xai_epf.fingerprint import fingerprint
+from xai_epf.files import paths, records
+from xai_epf.utils.fingerprint import fingerprint
 
 _DATASET = paths.DATA / "dataset.csv"
 
@@ -36,7 +36,7 @@ def _rows(found: dict[str, pd.DataFrame]) -> pd.DataFrame:
 
 
 def written_hours(days: pd.Index) -> tuple[pd.Index, np.ndarray]:
-    from xai_epf.days import instants, row_hours
+    from xai_epf.inputs.days import instants, row_hours
 
     return instants(days).strftime("%Y-%m-%d"), row_hours(len(days))
 
@@ -64,7 +64,7 @@ def save(door: Door, content: bytes, read: dict[Path, str]) -> None:
 
 
 def series(door: Door) -> tuple[dict[str, pd.DataFrame], str]:
-    from xai_epf.days import HOUR_COLUMNS
+    from xai_epf.inputs.days import HOUR_COLUMNS
 
     content, digest = _current(door)
     rows = table(content)
@@ -82,10 +82,11 @@ def series(door: Door) -> tuple[dict[str, pd.DataFrame], str]:
 
 def _current(door: Door) -> tuple[bytes, str]:
     """Refuse one whose files changed, as a download does those of incomplete years."""
-    from xai_epf import Refusal, unreadable
-    from xai_epf.commands import DATASET, typed
+    from xai_epf import Refusal
     from xai_epf.dataset.esios import files
-    from xai_epf.wording import with_first
+    from xai_epf.files import unreadable
+    from xai_epf.terminal.commands import DATASET, typed
+    from xai_epf.utils.wording import with_first
 
     again = f'recreate with "{typed(DATASET)}"'
     if not (door.is_file(_DATASET) and door.is_file(_RECORD)):

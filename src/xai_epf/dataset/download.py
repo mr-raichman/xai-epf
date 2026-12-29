@@ -3,9 +3,11 @@
 import datetime as dt
 from pathlib import Path
 
-from xai_epf import paths, terminal, wording
 from xai_epf.dataset.esios import service
 from xai_epf.door import Door
+from xai_epf.files import paths
+from xai_epf.terminal import stderr
+from xai_epf.utils import wording
 
 
 def download(door: Door) -> None:
@@ -17,13 +19,13 @@ def download(door: Door) -> None:
     span, _, indicators = contents()
     lacking = {name: missing(door, paths.DOWNLOADS / name, span) for name in indicators}
     if not any(lacking.values()):
-        terminal.tell(
+        stderr.tell(
             f"The {len(indicators)} indicators are already downloaded from {span[0]} "
             f"to {span[1]}"
         )
         return
     key = service.key(door)
-    terminal.tell("Downloading the data from ESIOS\n")
+    stderr.tell("Downloading the data from ESIOS\n")
     refused = []
     for name, indicator in indicators.items():
         refused += _download_indicator(
@@ -48,9 +50,9 @@ def _download_indicator(
     refused = service.fetch(door, key, number, aggregation, queries)
     for path, status in refused:
         why = "the answer has no indicator" if status is None else f"HTTP {status}"
-        terminal.tell_error(f"could not download {paths.relative(path)}: {why}")
+        stderr.tell_error(f"could not download {paths.relative(path)}: {why}")
     files = wording.counted(
         len(queries) - len(refused), "file downloaded", "files downloaded"
     )
-    terminal.tell(f"{name}: {files}")
+    stderr.tell(f"{name}: {files}")
     return [path for path, _ in refused]

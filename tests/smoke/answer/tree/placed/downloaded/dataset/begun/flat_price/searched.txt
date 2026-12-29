@@ -31,7 +31,7 @@ made output/lean/passes/with_price/lean_with_price_01-01/elastic_net/record.json
 {
   "family": "elastic_net",
   "lean": "LEAN",
-  "code": "e1c27f908e25af516c0907576fb0d1379d4289dcadab1874979c75cd8fd4999a",
+  "code": "3fb33d9a26d72dfefbd879b789413d53b74b41fe396e599a30c344264b9ada81",
   "dataset": "cd87e1c98b94d0b3f55c763be93cc2e9545ea1557291fe803308acd1dc60f80f",
   "matrices": "fad9e1612ef8e6b5e19084bd31b077aa3f2564f251ec35e0f097b51b5d10f7e5",
   "environment": "dbab12665d98aef021ba64953c61b0ed8a908cfb56a1c01e2fcb4b052b71a2a1",

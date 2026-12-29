@@ -58,10 +58,10 @@ changed output/lean/passes/with_price/lean_with_price_01-01/actual_against_forec
 @@ -57 +57 @@
 -        "score": 5.769218605069025,
 +        "score": 6.815847934262234,
-changed output/lean/passes/with_price/lean_with_price_01-01/elastic_net/seed_11.db, no text: 0a65833e2600b149
+changed output/lean/passes/with_price/lean_with_price_01-01/elastic_net/seed_11.db, no text: 81a4057779e726c9
 changed output/lean/passes/with_price/lean_with_price_01-01/elastic_net/seed_11_0.npz, no text: 9ba7406f5ad23a7c
 changed output/lean/passes/with_price/lean_with_price_01-01/elastic_net/seed_11_1.npz, no text: 1f56bdb99872142f
-changed output/lean/passes/with_price/lean_with_price_01-01/elastic_net/seed_3.db, no text: b8762e71f5c458dc
+changed output/lean/passes/with_price/lean_with_price_01-01/elastic_net/seed_3.db, no text: 428c6452b48b73a9
 changed output/lean/passes/with_price/lean_with_price_01-01/elastic_net/seed_3_0.npz, no text: 4dffdf5899c6f55b
 changed output/lean/passes/with_price/lean_with_price_01-01/elastic_net/seed_3_1.npz, no text: 7f402a03289f9783
 removed output/lean/passes/with_price/lean_with_price_01-01/floor/record.json
@@ -2449,7 +2449,7 @@ changed output/lean/passes/with_price/lean_with_price_01-01/performance.svg:
 +elastic_net seed 3 fit 1: at most 9 iterations in one of the hours; stopped by the tolerance
 +elastic_net seed 11 fit 0: at most 56 iterations in one of the hours; stopped by the tolerance
 +elastic_net seed 11 fit 1: at most 14 iterations in one of the hours; stopped by the tolerance
-changed output/lean/searches/with_price/elastic_net/seed_11.db, no text: c492776e6039480a
+changed output/lean/searches/with_price/elastic_net/seed_11.db, no text: 265c0402b2bf646a
 changed output/lean/searches/with_price/elastic_net/seed_11.json:
 @@ -177 +177 @@
 -    "ratio": 0.0001
@@ -2466,7 +2466,7 @@ changed output/lean/searches/with_price/elastic_net/seed_11.json:
 @@ -203 +203 @@
 -      "score": 5.769218605069025,
 +      "score": 6.815847934262234,
-changed output/lean/searches/with_price/elastic_net/seed_3.db, no text: c4ea58711f3b9993
+changed output/lean/searches/with_price/elastic_net/seed_3.db, no text: d7ea9fcd5bd285ed
 changed output/lean/searches/with_price/elastic_net/seed_3.json:
 @@ -177 +177 @@
 -    "ratio": 0.0001

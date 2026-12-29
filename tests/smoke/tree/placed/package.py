@@ -3,8 +3,9 @@
 It stands in the state as `src/xai_epf/__init__.py`, before the project's on the path.
 Each module is the project's file and not a copy or a link of it, so that python-praxis
 sees which of them a step ran, and runs it again only where one of those changed. Only
-`xai_epf.paths`, which finds where a command writes by the place of its own file, is
-told that it stands here. A module laid beside this file is found before the project's.
+`xai_epf.files.paths`, which finds where a command writes by the place of its own file,
+is told that it stands here. A module laid beside this file is found before the
+project's.
 
 What says which code made a pass is then of what stands here alone, whatever the
 project's is: another file laid here is other code.
@@ -38,13 +39,14 @@ def _run_own() -> None:
 
 
 def _place_paths() -> None:
-    """Import `xai_epf.paths` as a file of this folder."""
-    from importlib import util
+    """Import `xai_epf.files.paths` as a file below this folder."""
+    from importlib import import_module, util
 
-    found, loader = _find(f"{__name__}.paths", globals()["__path__"])
+    folder = import_module(f"{__name__}.files")
+    found, loader = _find(f"{folder.__name__}.paths", folder.__path__)
     module = util.module_from_spec(found)
-    module.__file__ = str(_HERE / "paths.py")
-    sys.modules[found.name] = globals()["paths"] = module
+    module.__file__ = str(_HERE / "files" / "paths.py")
+    sys.modules[found.name] = vars(folder)["paths"] = module
     loader.exec_module(module)
 
 

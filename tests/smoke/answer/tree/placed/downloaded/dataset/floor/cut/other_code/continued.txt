@@ -28,6 +28,6 @@ Finished
 exit 0
 changed output/lean/passes/with_price/lean_with_price_01-01/floor/record.json:
 @@ -39 +39 @@
--      "0": "e1c27f908e25af516c0907576fb0d1379d4289dcadab1874979c75cd8fd4999a"
-+      "0": "0063a5bd72dfceda38c12ea6832d5fa1515015025ad9a842932cbb6249207398"
+-      "0": "3fb33d9a26d72dfefbd879b789413d53b74b41fe396e599a30c344264b9ada81"
++      "0": "592bc3fd758ae04813ca43e8a1cfe86c4c346c004716aaf59968f28aea3c7b7b"
 made output/lean/passes/with_price/lean_with_price_01-01/floor/seed_11_0.npz, no text: 2fdeb294a76e5b81

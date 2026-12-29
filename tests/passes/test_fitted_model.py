@@ -6,7 +6,7 @@ from hypothesis import given
 from hypothesis import strategies as st
 
 from tests.tables import numbered
-from xai_epf.days import HOURS_PER_DAY
+from xai_epf.inputs.days import HOURS_PER_DAY
 from xai_epf.passes import fitted_model
 from xai_epf.passes.fitted_model import Explanation, FittedModel
 
@@ -110,7 +110,7 @@ def test_an_explanation_must_give_its_own_rows_less_their_reference(
     test: int, explained: int, *, referred: bool, transformed: bool
 ) -> None:
     """What an explanation must give is, its reference put back, its rows' forecast."""
-    from xai_epf.units import PRICE_UNITS
+    from xai_epf.inputs.units import PRICE_UNITS
 
     count = min(test, explained)
     predicted = numbered(test, HOURS_PER_DAY)

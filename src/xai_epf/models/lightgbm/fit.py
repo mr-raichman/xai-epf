@@ -1,0 +1,97 @@
+"""A configuration of the tree fitted, with its attribution and its interactions."""
+
+from typing import Any
+
+import numpy as np
+import pandas as pd
+
+from xai_epf.models.family import Fitted, Rows, Stop
+
+
+def fitted(
+    training: Rows,
+    validation: Rows,
+    test: pd.DataFrame,
+    explained: pd.DataFrame,
+    _price: pd.DataFrame,
+    seed: int,
+    numbers: dict[str, Any],
+    rank: int,
+) -> Fitted:
+    return fitted_and_explained(
+        training,
+        validation,
+        test,
+        explained,
+        seed,
+        numbers,
+        with_interactions=rank == 0,
+    )
+
+
+def fitted_and_explained(
+    training: Rows,
+    validation: Rows,
+    test: pd.DataFrame,
+    explained: pd.DataFrame,
+    seed: int,
+    numbers: dict[str, Any],
+    *,
+    with_interactions: bool,
+) -> Fitted:
+    from xai_epf.inputs.units import PRICE_UNITS
+    from xai_epf.models.family import Attribution, Interactions
+    from xai_epf.models.lightgbm.tree import fit_rows
+
+    samples = [_sample(len(explained), seed)] if with_interactions else []
+    fit = fit_rows(
+        training,
+        validation,
+        numbers,
+        seed,
+        predicting=(explained, test),
+        explaining=(explained,),
+        interacting=[explained.iloc[sample] for sample in samples],
+    )
+    ((values, base),) = fit.attributions
+    shown, predicted = fit.predictions
+    interactions = list(map(Interactions, samples, fit.interactions))
+    return Fitted(
+        predicted,
+        {"trees": fit.trees},
+        _stopped(fit.trees),
+        Attribution(
+            np.array(explained.columns, dtype=str),
+            explained.to_numpy(),
+            PRICE_UNITS,
+            values,
+            base,
+            shown,
+            interactions=interactions[0] if interactions else None,
+        ),
+    )
+
+
+def _sample(count: int, seed: int) -> np.ndarray:
+    from xai_epf.parameters import INTERACTION_ROWS
+    from xai_epf.seeds import seeded
+
+    # Another label would take other rows.
+    return np.sort(
+        np.random.default_rng(seeded("interactions", seed)).choice(
+            count, min(INTERACTION_ROWS, count), replace=False
+        )
+    )
+
+
+def _stopped(trees: int) -> Stop:
+    """LightGBM does not say why a fit stopped.
+
+    The patience's trees come after the one the fit keeps, unless they pass the ceiling.
+    """
+    from xai_epf.models.lightgbm.hyperparameters import MOST_TREES, PATIENCE
+
+    made = trees + PATIENCE
+    if made > MOST_TREES:
+        return Stop("ceiling", MOST_TREES, "tree", trees)
+    return Stop("patience", made, "tree", trees)

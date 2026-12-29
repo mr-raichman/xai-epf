@@ -19,7 +19,7 @@ _KEY = "ESIOS_KEY"
 
 
 def key(door: Door) -> str:
-    from xai_epf import paths, unreadable
+    from xai_epf.files import paths, unreadable
 
     file = paths.relative(paths.KEYS)
     if not door.exists(paths.KEYS):
@@ -70,7 +70,7 @@ def _response(
     first: dt.date,
     last: dt.date,
 ) -> requests.Response:
-    from xai_epf.commands import DATASET, DOWNLOAD, typed
+    from xai_epf.terminal.commands import DATASET, DOWNLOAD, typed
 
     try:
         return session.get(

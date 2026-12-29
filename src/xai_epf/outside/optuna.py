@@ -57,7 +57,7 @@ def created(
 
 
 def loaded(door: Door, store: Path, family: str, seed: int) -> "Study":
-    from xai_epf import unreadable
+    from xai_epf.files import unreadable
 
     with unreadable.refused(store, "delete it, and the next pass searches again"):
         # Optuna reads a page as it needs it, and a damaged one would fail a pass

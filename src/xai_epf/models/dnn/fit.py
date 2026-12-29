@@ -1,0 +1,54 @@
+"""A configuration of the network fitted, with its attribution."""
+
+from typing import Any
+
+import pandas as pd
+
+from xai_epf.models.family import Fitted, Rows
+
+
+def fitted(
+    training: Rows,
+    validation: Rows,
+    test: pd.DataFrame,
+    explained: pd.DataFrame,
+    _price: pd.DataFrame,
+    seed: int,
+    numbers: dict[str, Any],
+    _rank: int,
+) -> Fitted:
+    import numpy as np
+
+    from xai_epf.inputs.units import PRICE_UNITS
+    from xai_epf.models.dnn import network
+    from xai_epf.models.family import Attribution
+
+    fit = network.fit_rows(
+        training,
+        validation,
+        numbers,
+        seed,
+        scoring=(),
+        predicting=(explained, training.X, test),
+        explaining=((training.X, explained),),
+    )
+    explained_predicted, training_predicted, test_predicted = fit.predictions
+    ((values, base),) = fit.attributions
+    inputs = network.inputs(explained)
+    return Fitted(
+        test_predicted.ravel(),
+        {"epochs": fit.epoch},
+        network.stopped(fit.epoch, numbers["batch"]),
+        Attribution(
+            np.array(list(inputs.columns)),
+            inputs.to_numpy(),
+            # The network does not scale what it predicts.
+            PRICE_UNITS,
+            values,
+            base,
+            explained_predicted,
+            # In `float64`: in `float32`, the mean of a thousand days strays further
+            # than the margin.
+            training_predicted.mean(axis=0, dtype=np.float64),
+        ),
+    )

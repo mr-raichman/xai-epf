@@ -40,7 +40,7 @@ changed output/lean/passes/with_price/lean_with_price_01-01/actual_against_forec
 {
   "family": "date_probe",
   "lean": "LEAN",
-  "code": "e1c27f908e25af516c0907576fb0d1379d4289dcadab1874979c75cd8fd4999a",
+  "code": "3fb33d9a26d72dfefbd879b789413d53b74b41fe396e599a30c344264b9ada81",
   "dataset": "0f4541947548f4680198debcbf48d955ee7eb335159695a8192c9d2a6ed315a4",
   "matrices": "80cd32d4bc6afc4cd14dae4ef7bab99de938476ef5ac91e459c82049c982b131",
   "environment": "dbab12665d98aef021ba64953c61b0ed8a908cfb56a1c01e2fcb4b052b71a2a1",
@@ -97,10 +97,10 @@ changed output/lean/passes/with_price/lean_with_price_01-01/actual_against_forec
   },
   "codes": {
     "3": {
-      "0": "e1c27f908e25af516c0907576fb0d1379d4289dcadab1874979c75cd8fd4999a"
+      "0": "3fb33d9a26d72dfefbd879b789413d53b74b41fe396e599a30c344264b9ada81"
     },
     "11": {
-      "0": "e1c27f908e25af516c0907576fb0d1379d4289dcadab1874979c75cd8fd4999a"
+      "0": "3fb33d9a26d72dfefbd879b789413d53b74b41fe396e599a30c344264b9ada81"
     }
   },
   "started": {
@@ -278,7 +278,7 @@ made output/lean/passes/with_price/lean_with_price_01-01/dnn/dependence.svg:
 {
   "family": "dnn",
   "lean": "LEAN",
-  "code": "e1c27f908e25af516c0907576fb0d1379d4289dcadab1874979c75cd8fd4999a",
+  "code": "3fb33d9a26d72dfefbd879b789413d53b74b41fe396e599a30c344264b9ada81",
   "dataset": "0f4541947548f4680198debcbf48d955ee7eb335159695a8192c9d2a6ed315a4",
   "matrices": "80cd32d4bc6afc4cd14dae4ef7bab99de938476ef5ac91e459c82049c982b131",
   "environment": "dbab12665d98aef021ba64953c61b0ed8a908cfb56a1c01e2fcb4b052b71a2a1",
@@ -381,12 +381,12 @@ made output/lean/passes/with_price/lean_with_price_01-01/dnn/dependence.svg:
   },
   "codes": {
     "3": {
-      "0": "e1c27f908e25af516c0907576fb0d1379d4289dcadab1874979c75cd8fd4999a",
-      "1": "e1c27f908e25af516c0907576fb0d1379d4289dcadab1874979c75cd8fd4999a"
+      "0": "3fb33d9a26d72dfefbd879b789413d53b74b41fe396e599a30c344264b9ada81",
+      "1": "3fb33d9a26d72dfefbd879b789413d53b74b41fe396e599a30c344264b9ada81"
     },
     "11": {
-      "0": "e1c27f908e25af516c0907576fb0d1379d4289dcadab1874979c75cd8fd4999a",
-      "1": "e1c27f908e25af516c0907576fb0d1379d4289dcadab1874979c75cd8fd4999a"
+      "0": "3fb33d9a26d72dfefbd879b789413d53b74b41fe396e599a30c344264b9ada81",
+      "1": "3fb33d9a26d72dfefbd879b789413d53b74b41fe396e599a30c344264b9ada81"
     }
   },
   "started": {
@@ -569,10 +569,10 @@ made output/lean/passes/with_price/lean_with_price_01-01/dnn/dependence.svg:
     "THREADS": 4
   }
 }
-made output/lean/passes/with_price/lean_with_price_01-01/dnn/seed_11.db, no text: 1c3d1ccc461a1cbf
+made output/lean/passes/with_price/lean_with_price_01-01/dnn/seed_11.db, no text: c858dddd1fe05aa8
 made output/lean/passes/with_price/lean_with_price_01-01/dnn/seed_11_0.npz, no text: 0df8319f5c352980
 made output/lean/passes/with_price/lean_with_price_01-01/dnn/seed_11_1.npz, no text: 1de7654abeea7291
-made output/lean/passes/with_price/lean_with_price_01-01/dnn/seed_3.db, no text: d0798dc677e410ea
+made output/lean/passes/with_price/lean_with_price_01-01/dnn/seed_3.db, no text: 0703a8c226429120
 made output/lean/passes/with_price/lean_with_price_01-01/dnn/seed_3_0.npz, no text: b49bb533fbe8ef6a
 made output/lean/passes/with_price/lean_with_price_01-01/dnn/seed_3_1.npz, no text: f05f39acbe6d4135
 made output/lean/passes/with_price/lean_with_price_01-01/elastic_net/dependence.svg:
@@ -580,7 +580,7 @@ made output/lean/passes/with_price/lean_with_price_01-01/elastic_net/dependence.
 {
   "family": "elastic_net",
   "lean": "LEAN",
-  "code": "e1c27f908e25af516c0907576fb0d1379d4289dcadab1874979c75cd8fd4999a",
+  "code": "3fb33d9a26d72dfefbd879b789413d53b74b41fe396e599a30c344264b9ada81",
   "dataset": "0f4541947548f4680198debcbf48d955ee7eb335159695a8192c9d2a6ed315a4",
   "matrices": "80cd32d4bc6afc4cd14dae4ef7bab99de938476ef5ac91e459c82049c982b131",
   "environment": "dbab12665d98aef021ba64953c61b0ed8a908cfb56a1c01e2fcb4b052b71a2a1",
@@ -651,12 +651,12 @@ made output/lean/passes/with_price/lean_with_price_01-01/elastic_net/dependence.
   },
   "codes": {
     "3": {
-      "0": "e1c27f908e25af516c0907576fb0d1379d4289dcadab1874979c75cd8fd4999a",
-      "1": "e1c27f908e25af516c0907576fb0d1379d4289dcadab1874979c75cd8fd4999a"
+      "0": "3fb33d9a26d72dfefbd879b789413d53b74b41fe396e599a30c344264b9ada81",
+      "1": "3fb33d9a26d72dfefbd879b789413d53b74b41fe396e599a30c344264b9ada81"
     },
     "11": {
-      "0": "e1c27f908e25af516c0907576fb0d1379d4289dcadab1874979c75cd8fd4999a",
-      "1": "e1c27f908e25af516c0907576fb0d1379d4289dcadab1874979c75cd8fd4999a"
+      "0": "3fb33d9a26d72dfefbd879b789413d53b74b41fe396e599a30c344264b9ada81",
+      "1": "3fb33d9a26d72dfefbd879b789413d53b74b41fe396e599a30c344264b9ada81"
     }
   },
   "started": {
@@ -839,10 +839,10 @@ made output/lean/passes/with_price/lean_with_price_01-01/elastic_net/dependence.
     "THREADS": 4
   }
 }
-made output/lean/passes/with_price/lean_with_price_01-01/elastic_net/seed_11.db, no text: dd0525cfd5776882
+made output/lean/passes/with_price/lean_with_price_01-01/elastic_net/seed_11.db, no text: 8bfcbb8b0dc59f06
 made output/lean/passes/with_price/lean_with_price_01-01/elastic_net/seed_11_0.npz, no text: cffebfceff582339
 made output/lean/passes/with_price/lean_with_price_01-01/elastic_net/seed_11_1.npz, no text: 1be051b209f95fb7
-made output/lean/passes/with_price/lean_with_price_01-01/elastic_net/seed_3.db, no text: 743e2f82bf15b2f7
+made output/lean/passes/with_price/lean_with_price_01-01/elastic_net/seed_3.db, no text: 8f90777ca54187cc
 made output/lean/passes/with_price/lean_with_price_01-01/elastic_net/seed_3_0.npz, no text: 976d6612d7330d24
 made output/lean/passes/with_price/lean_with_price_01-01/elastic_net/seed_3_1.npz, no text: 948613b89224ef3a
 made output/lean/passes/with_price/lean_with_price_01-01/groups.svg:
@@ -862,7 +862,7 @@ made output/lean/passes/with_price/lean_with_price_01-01/groups.svg:
 {
   "family": "lightgbm",
   "lean": "LEAN",
-  "code": "e1c27f908e25af516c0907576fb0d1379d4289dcadab1874979c75cd8fd4999a",
+  "code": "3fb33d9a26d72dfefbd879b789413d53b74b41fe396e599a30c344264b9ada81",
   "dataset": "0f4541947548f4680198debcbf48d955ee7eb335159695a8192c9d2a6ed315a4",
   "matrices": "80cd32d4bc6afc4cd14dae4ef7bab99de938476ef5ac91e459c82049c982b131",
   "environment": "dbab12665d98aef021ba64953c61b0ed8a908cfb56a1c01e2fcb4b052b71a2a1",
@@ -946,12 +946,12 @@ made output/lean/passes/with_price/lean_with_price_01-01/groups.svg:
   },
   "codes": {
     "3": {
-      "0": "e1c27f908e25af516c0907576fb0d1379d4289dcadab1874979c75cd8fd4999a",
-      "1": "e1c27f908e25af516c0907576fb0d1379d4289dcadab1874979c75cd8fd4999a"
+      "0": "3fb33d9a26d72dfefbd879b789413d53b74b41fe396e599a30c344264b9ada81",
+      "1": "3fb33d9a26d72dfefbd879b789413d53b74b41fe396e599a30c344264b9ada81"
     },
     "11": {
-      "0": "e1c27f908e25af516c0907576fb0d1379d4289dcadab1874979c75cd8fd4999a",
-      "1": "e1c27f908e25af516c0907576fb0d1379d4289dcadab1874979c75cd8fd4999a"
+      "0": "3fb33d9a26d72dfefbd879b789413d53b74b41fe396e599a30c344264b9ada81",
+      "1": "3fb33d9a26d72dfefbd879b789413d53b74b41fe396e599a30c344264b9ada81"
     }
   },
   "started": {
@@ -1134,10 +1134,10 @@ made output/lean/passes/with_price/lean_with_price_01-01/groups.svg:
     "THREADS": 4
   }
 }
-made output/lean/passes/with_price/lean_with_price_01-01/lightgbm/seed_11.db, no text: f08b578c5853868f
+made output/lean/passes/with_price/lean_with_price_01-01/lightgbm/seed_11.db, no text: e125e362708f9c88
 made output/lean/passes/with_price/lean_with_price_01-01/lightgbm/seed_11_0.npz, no text: 1c816b57a49c57cd
 made output/lean/passes/with_price/lean_with_price_01-01/lightgbm/seed_11_1.npz, no text: 1ad64eaf0c4011a9
-made output/lean/passes/with_price/lean_with_price_01-01/lightgbm/seed_3.db, no text: ffd0c7b78c87ef95
+made output/lean/passes/with_price/lean_with_price_01-01/lightgbm/seed_3.db, no text: 74d6e75387069b4b
 made output/lean/passes/with_price/lean_with_price_01-01/lightgbm/seed_3_0.npz, no text: f8a95e60552033dc
 made output/lean/passes/with_price/lean_with_price_01-01/lightgbm/seed_3_1.npz, no text: bb5e8c01bc6f9bab
 changed output/lean/passes/with_price/lean_with_price_01-01/part_i_main.csv:
@@ -5957,7 +5957,7 @@ changed output/lean/passes/with_price/lean_with_price_01-01/performance.svg:
 +lightgbm seed 11 fit 0: 40 trees, the best at 40; stopped by the ceiling
 +lightgbm seed 11 fit 1: 40 trees, the best at 40; stopped by the ceiling
 +date_probe seed 11 fit 0: 40 trees, the best at 40; stopped by the ceiling
-made output/lean/searches/with_price/dnn/seed_11.db, no text: 6909c539e2c32874
+made output/lean/searches/with_price/dnn/seed_11.db, no text: 2e0c299d001b418d
 made output/lean/searches/with_price/dnn/seed_11.json:
 {
   "family": "dnn",
@@ -6408,7 +6408,7 @@ made output/lean/searches/with_price/dnn/seed_11.json:
       },
       "score": 20.048847198486328,
       "trial": 1,
-      "code": "e1c27f908e25af516c0907576fb0d1379d4289dcadab1874979c75cd8fd4999a",
+      "code": "3fb33d9a26d72dfefbd879b789413d53b74b41fe396e599a30c344264b9ada81",
       "dataset": "0f4541947548f4680198debcbf48d955ee7eb335159695a8192c9d2a6ed315a4",
       "matrices": "80cd32d4bc6afc4cd14dae4ef7bab99de938476ef5ac91e459c82049c982b131",
       "environment": "dbab12665d98aef021ba64953c61b0ed8a908cfb56a1c01e2fcb4b052b71a2a1"
@@ -6428,14 +6428,14 @@ made output/lean/searches/with_price/dnn/seed_11.json:
       },
       "score": 586.2525024414062,
       "trial": 0,
-      "code": "e1c27f908e25af516c0907576fb0d1379d4289dcadab1874979c75cd8fd4999a",
+      "code": "3fb33d9a26d72dfefbd879b789413d53b74b41fe396e599a30c344264b9ada81",
       "dataset": "0f4541947548f4680198debcbf48d955ee7eb335159695a8192c9d2a6ed315a4",
       "matrices": "80cd32d4bc6afc4cd14dae4ef7bab99de938476ef5ac91e459c82049c982b131",
       "environment": "dbab12665d98aef021ba64953c61b0ed8a908cfb56a1c01e2fcb4b052b71a2a1"
     }
   ]
 }
-made output/lean/searches/with_price/dnn/seed_3.db, no text: fa20a46b0df77f51
+made output/lean/searches/with_price/dnn/seed_3.db, no text: 49b7c39720395079
 made output/lean/searches/with_price/dnn/seed_3.json:
 {
   "family": "dnn",
@@ -6886,7 +6886,7 @@ made output/lean/searches/with_price/dnn/seed_3.json:
       },
       "score": 27.895231246948242,
       "trial": 1,
-      "code": "e1c27f908e25af516c0907576fb0d1379d4289dcadab1874979c75cd8fd4999a",
+      "code": "3fb33d9a26d72dfefbd879b789413d53b74b41fe396e599a30c344264b9ada81",
       "dataset": "0f4541947548f4680198debcbf48d955ee7eb335159695a8192c9d2a6ed315a4",
       "matrices": "80cd32d4bc6afc4cd14dae4ef7bab99de938476ef5ac91e459c82049c982b131",
       "environment": "dbab12665d98aef021ba64953c61b0ed8a908cfb56a1c01e2fcb4b052b71a2a1"
@@ -6906,14 +6906,14 @@ made output/lean/searches/with_price/dnn/seed_3.json:
       },
       "score": 402.1182556152344,
       "trial": 0,
-      "code": "e1c27f908e25af516c0907576fb0d1379d4289dcadab1874979c75cd8fd4999a",
+      "code": "3fb33d9a26d72dfefbd879b789413d53b74b41fe396e599a30c344264b9ada81",
       "dataset": "0f4541947548f4680198debcbf48d955ee7eb335159695a8192c9d2a6ed315a4",
       "matrices": "80cd32d4bc6afc4cd14dae4ef7bab99de938476ef5ac91e459c82049c982b131",
       "environment": "dbab12665d98aef021ba64953c61b0ed8a908cfb56a1c01e2fcb4b052b71a2a1"
     }
   ]
 }
-made output/lean/searches/with_price/elastic_net/seed_11.db, no text: a7390ec0ad839fb3
+made output/lean/searches/with_price/elastic_net/seed_11.db, no text: 46930cd03f1e2a65
 made output/lean/searches/with_price/elastic_net/seed_11.json:
 {
   "family": "elastic_net",
@@ -7107,7 +7107,7 @@ made output/lean/searches/with_price/elastic_net/seed_11.json:
       },
       "score": 3.4957260765692797,
       "trial": 1,
-      "code": "e1c27f908e25af516c0907576fb0d1379d4289dcadab1874979c75cd8fd4999a",
+      "code": "3fb33d9a26d72dfefbd879b789413d53b74b41fe396e599a30c344264b9ada81",
       "dataset": "0f4541947548f4680198debcbf48d955ee7eb335159695a8192c9d2a6ed315a4",
       "matrices": "80cd32d4bc6afc4cd14dae4ef7bab99de938476ef5ac91e459c82049c982b131",
       "environment": "dbab12665d98aef021ba64953c61b0ed8a908cfb56a1c01e2fcb4b052b71a2a1"
@@ -7119,14 +7119,14 @@ made output/lean/searches/with_price/elastic_net/seed_11.json:
       },
       "score": 5.769218605069025,
       "trial": 0,
-      "code": "e1c27f908e25af516c0907576fb0d1379d4289dcadab1874979c75cd8fd4999a",
+      "code": "3fb33d9a26d72dfefbd879b789413d53b74b41fe396e599a30c344264b9ada81",
       "dataset": "0f4541947548f4680198debcbf48d955ee7eb335159695a8192c9d2a6ed315a4",
       "matrices": "80cd32d4bc6afc4cd14dae4ef7bab99de938476ef5ac91e459c82049c982b131",
       "environment": "dbab12665d98aef021ba64953c61b0ed8a908cfb56a1c01e2fcb4b052b71a2a1"
     }
   ]
 }
-made output/lean/searches/with_price/elastic_net/seed_3.db, no text: a457aca8fcfc4020
+made output/lean/searches/with_price/elastic_net/seed_3.db, no text: e33178d9cc03efa9
 made output/lean/searches/with_price/elastic_net/seed_3.json:
 {
   "family": "elastic_net",
@@ -7320,7 +7320,7 @@ made output/lean/searches/with_price/elastic_net/seed_3.json:
       },
       "score": 3.5257207674211974,
       "trial": 1,
-      "code": "e1c27f908e25af516c0907576fb0d1379d4289dcadab1874979c75cd8fd4999a",
+      "code": "3fb33d9a26d72dfefbd879b789413d53b74b41fe396e599a30c344264b9ada81",
       "dataset": "0f4541947548f4680198debcbf48d955ee7eb335159695a8192c9d2a6ed315a4",
       "matrices": "80cd32d4bc6afc4cd14dae4ef7bab99de938476ef5ac91e459c82049c982b131",
       "environment": "dbab12665d98aef021ba64953c61b0ed8a908cfb56a1c01e2fcb4b052b71a2a1"
@@ -7332,14 +7332,14 @@ made output/lean/searches/with_price/elastic_net/seed_3.json:
       },
       "score": 6.678494120121506,
       "trial": 0,
-      "code": "e1c27f908e25af516c0907576fb0d1379d4289dcadab1874979c75cd8fd4999a",
+      "code": "3fb33d9a26d72dfefbd879b789413d53b74b41fe396e599a30c344264b9ada81",
       "dataset": "0f4541947548f4680198debcbf48d955ee7eb335159695a8192c9d2a6ed315a4",
       "matrices": "80cd32d4bc6afc4cd14dae4ef7bab99de938476ef5ac91e459c82049c982b131",
       "environment": "dbab12665d98aef021ba64953c61b0ed8a908cfb56a1c01e2fcb4b052b71a2a1"
     }
   ]
 }
-made output/lean/searches/with_price/lightgbm/seed_11.db, no text: 7c4603d2f48759d7
+made output/lean/searches/with_price/lightgbm/seed_11.db, no text: f6eb7303486dccae
 made output/lean/searches/with_price/lightgbm/seed_11.json:
 {
   "family": "lightgbm",
@@ -7557,7 +7557,7 @@ made output/lean/searches/with_price/lightgbm/seed_11.json:
       },
       "score": 3.5351202631243757,
       "trial": 0,
-      "code": "e1c27f908e25af516c0907576fb0d1379d4289dcadab1874979c75cd8fd4999a",
+      "code": "3fb33d9a26d72dfefbd879b789413d53b74b41fe396e599a30c344264b9ada81",
       "dataset": "0f4541947548f4680198debcbf48d955ee7eb335159695a8192c9d2a6ed315a4",
       "matrices": "80cd32d4bc6afc4cd14dae4ef7bab99de938476ef5ac91e459c82049c982b131",
       "environment": "dbab12665d98aef021ba64953c61b0ed8a908cfb56a1c01e2fcb4b052b71a2a1"
@@ -7572,14 +7572,14 @@ made output/lean/searches/with_price/lightgbm/seed_11.json:
       },
       "score": 3.5910156508217583,
       "trial": 1,
-      "code": "e1c27f908e25af516c0907576fb0d1379d4289dcadab1874979c75cd8fd4999a",
+      "code": "3fb33d9a26d72dfefbd879b789413d53b74b41fe396e599a30c344264b9ada81",
       "dataset": "0f4541947548f4680198debcbf48d955ee7eb335159695a8192c9d2a6ed315a4",
       "matrices": "80cd32d4bc6afc4cd14dae4ef7bab99de938476ef5ac91e459c82049c982b131",
       "environment": "dbab12665d98aef021ba64953c61b0ed8a908cfb56a1c01e2fcb4b052b71a2a1"
     }
   ]
 }
-made output/lean/searches/with_price/lightgbm/seed_3.db, no text: 41febe6c256b6f29
+made output/lean/searches/with_price/lightgbm/seed_3.db, no text: 344ecaedee4d89a0
 made output/lean/searches/with_price/lightgbm/seed_3.json:
 {
   "family": "lightgbm",
@@ -7797,7 +7797,7 @@ made output/lean/searches/with_price/lightgbm/seed_3.json:
       },
       "score": 3.7961412472965708,
       "trial": 1,
-      "code": "e1c27f908e25af516c0907576fb0d1379d4289dcadab1874979c75cd8fd4999a",
+      "code": "3fb33d9a26d72dfefbd879b789413d53b74b41fe396e599a30c344264b9ada81",
       "dataset": "0f4541947548f4680198debcbf48d955ee7eb335159695a8192c9d2a6ed315a4",
       "matrices": "80cd32d4bc6afc4cd14dae4ef7bab99de938476ef5ac91e459c82049c982b131",
       "environment": "dbab12665d98aef021ba64953c61b0ed8a908cfb56a1c01e2fcb4b052b71a2a1"
@@ -7812,7 +7812,7 @@ made output/lean/searches/with_price/lightgbm/seed_3.json:
       },
       "score": 4.066510935282283,
       "trial": 0,
-      "code": "e1c27f908e25af516c0907576fb0d1379d4289dcadab1874979c75cd8fd4999a",
+      "code": "3fb33d9a26d72dfefbd879b789413d53b74b41fe396e599a30c344264b9ada81",
       "dataset": "0f4541947548f4680198debcbf48d955ee7eb335159695a8192c9d2a6ed315a4",
       "matrices": "80cd32d4bc6afc4cd14dae4ef7bab99de938476ef5ac91e459c82049c982b131",
       "environment": "dbab12665d98aef021ba64953c61b0ed8a908cfb56a1c01e2fcb4b052b71a2a1"

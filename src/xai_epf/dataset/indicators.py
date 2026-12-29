@@ -24,9 +24,9 @@ def read(
 
     An anchor stands in `asked` before the indicators anchored to it.
     """
-    from xai_epf import paths
     from xai_epf.dataset.esios.answer import instants
     from xai_epf.dataset.esios.hourly import hourly
+    from xai_epf.files import paths
 
     anchors = {indicator.anchor for indicator in asked.values()} - {None}
     anchored, frames, digests = {}, {}, {}
@@ -53,7 +53,7 @@ def read(
 def _published(
     door: Door, downloaded: Iterable[Path]
 ) -> tuple[list[Published], dict[Path, str]]:
-    from xai_epf.fingerprint import fingerprint
+    from xai_epf.utils.fingerprint import fingerprint
 
     found, digests = [], {}
     for path in downloaded:

@@ -33,7 +33,7 @@ changed output/lean/passes/with_price/lean_with_price_01-01/actual_against_forec
 {
   "family": "elastic_net",
   "lean": "LEAN",
-  "code": "e1c27f908e25af516c0907576fb0d1379d4289dcadab1874979c75cd8fd4999a",
+  "code": "3fb33d9a26d72dfefbd879b789413d53b74b41fe396e599a30c344264b9ada81",
   "dataset": "0f4541947548f4680198debcbf48d955ee7eb335159695a8192c9d2a6ed315a4",
   "matrices": "80cd32d4bc6afc4cd14dae4ef7bab99de938476ef5ac91e459c82049c982b131",
   "environment": "dbab12665d98aef021ba64953c61b0ed8a908cfb56a1c01e2fcb4b052b71a2a1",
@@ -82,10 +82,10 @@ changed output/lean/passes/with_price/lean_with_price_01-01/actual_against_forec
   },
   "codes": {
     "3": {
-      "0": "e1c27f908e25af516c0907576fb0d1379d4289dcadab1874979c75cd8fd4999a"
+      "0": "3fb33d9a26d72dfefbd879b789413d53b74b41fe396e599a30c344264b9ada81"
     },
     "11": {
-      "0": "e1c27f908e25af516c0907576fb0d1379d4289dcadab1874979c75cd8fd4999a"
+      "0": "3fb33d9a26d72dfefbd879b789413d53b74b41fe396e599a30c344264b9ada81"
     }
   },
   "started": {
@@ -256,9 +256,9 @@ changed output/lean/passes/with_price/lean_with_price_01-01/actual_against_forec
     "THREADS": 4
   }
 }
-made output/lean/passes/with_price/lean_with_price_01-01/elastic_net/seed_11.db, no text: 502e096812123617
+made output/lean/passes/with_price/lean_with_price_01-01/elastic_net/seed_11.db, no text: e61a4c28cee09d99
 made output/lean/passes/with_price/lean_with_price_01-01/elastic_net/seed_11_0.npz, no text: a2bbb03e070b9740
-made output/lean/passes/with_price/lean_with_price_01-01/elastic_net/seed_3.db, no text: d25a24fe0969673e
+made output/lean/passes/with_price/lean_with_price_01-01/elastic_net/seed_3.db, no text: 684fdf0acd64937e
 made output/lean/passes/with_price/lean_with_price_01-01/elastic_net/seed_3_0.npz, no text: 6236d6fa6d5b2b72
 changed output/lean/passes/with_price/lean_with_price_01-01/part_i_main.csv:
 @@ -1,0 +2,2 @@
@@ -558,7 +558,7 @@ changed output/lean/passes/with_price/lean_with_price_01-01/performance.svg:
 +elastic_net seed 11: search finished with its 2 trials
 +elastic_net seed 3 fit 0: at most 11 iterations in one of the hours; stopped by the tolerance
 +elastic_net seed 11 fit 0: at most 17 iterations in one of the hours; stopped by the tolerance
-made output/lean/searches/with_price/elastic_net/seed_11.db, no text: 93ae8ed7b47d532d
+made output/lean/searches/with_price/elastic_net/seed_11.db, no text: 7237e33b65d478f3
 made output/lean/searches/with_price/elastic_net/seed_11.json:
 {
   "family": "elastic_net",
@@ -752,7 +752,7 @@ made output/lean/searches/with_price/elastic_net/seed_11.json:
       },
       "score": 9.857074920868854,
       "trial": 0,
-      "code": "e1c27f908e25af516c0907576fb0d1379d4289dcadab1874979c75cd8fd4999a",
+      "code": "3fb33d9a26d72dfefbd879b789413d53b74b41fe396e599a30c344264b9ada81",
       "dataset": "0f4541947548f4680198debcbf48d955ee7eb335159695a8192c9d2a6ed315a4",
       "matrices": "80cd32d4bc6afc4cd14dae4ef7bab99de938476ef5ac91e459c82049c982b131",
       "environment": "dbab12665d98aef021ba64953c61b0ed8a908cfb56a1c01e2fcb4b052b71a2a1"
@@ -764,14 +764,14 @@ made output/lean/searches/with_price/elastic_net/seed_11.json:
       },
       "score": 9.857074920868854,
       "trial": 1,
-      "code": "e1c27f908e25af516c0907576fb0d1379d4289dcadab1874979c75cd8fd4999a",
+      "code": "3fb33d9a26d72dfefbd879b789413d53b74b41fe396e599a30c344264b9ada81",
       "dataset": "0f4541947548f4680198debcbf48d955ee7eb335159695a8192c9d2a6ed315a4",
       "matrices": "80cd32d4bc6afc4cd14dae4ef7bab99de938476ef5ac91e459c82049c982b131",
       "environment": "dbab12665d98aef021ba64953c61b0ed8a908cfb56a1c01e2fcb4b052b71a2a1"
     }
   ]
 }
-made output/lean/searches/with_price/elastic_net/seed_3.db, no text: be4d6d2f6d663476
+made output/lean/searches/with_price/elastic_net/seed_3.db, no text: 49ad3cdc25311843
 made output/lean/searches/with_price/elastic_net/seed_3.json:
 {
   "family": "elastic_net",
@@ -965,7 +965,7 @@ made output/lean/searches/with_price/elastic_net/seed_3.json:
       },
       "score": 9.873285671739318,
       "trial": 0,
-      "code": "e1c27f908e25af516c0907576fb0d1379d4289dcadab1874979c75cd8fd4999a",
+      "code": "3fb33d9a26d72dfefbd879b789413d53b74b41fe396e599a30c344264b9ada81",
       "dataset": "0f4541947548f4680198debcbf48d955ee7eb335159695a8192c9d2a6ed315a4",
       "matrices": "80cd32d4bc6afc4cd14dae4ef7bab99de938476ef5ac91e459c82049c982b131",
       "environment": "dbab12665d98aef021ba64953c61b0ed8a908cfb56a1c01e2fcb4b052b71a2a1"
@@ -977,7 +977,7 @@ made output/lean/searches/with_price/elastic_net/seed_3.json:
       },
       "score": 9.873285671739318,
       "trial": 1,
-      "code": "e1c27f908e25af516c0907576fb0d1379d4289dcadab1874979c75cd8fd4999a",
+      "code": "3fb33d9a26d72dfefbd879b789413d53b74b41fe396e599a30c344264b9ada81",
       "dataset": "0f4541947548f4680198debcbf48d955ee7eb335159695a8192c9d2a6ed315a4",
       "matrices": "80cd32d4bc6afc4cd14dae4ef7bab99de938476ef5ac91e459c82049c982b131",
       "environment": "dbab12665d98aef021ba64953c61b0ed8a908cfb56a1c01e2fcb4b052b71a2a1"

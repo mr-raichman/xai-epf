@@ -11,9 +11,9 @@ from xai_epf.door import Door
 
 def report(door: Door, name: str, frame: pd.DataFrame) -> tuple[np.ndarray, np.ndarray]:
     """Save the highest scores, and return all: those among hours, then among days."""
-    from xai_epf import paths
     from xai_epf.dataset.parameters import DAY_HALF_WIDTH, HOUR_HALF_WIDTH
     from xai_epf.dataset.stored import written_hours
+    from xai_epf.files import paths
 
     values = frame.to_numpy().ravel()
     same_hour = [

@@ -1,1 +1,1 @@
-"""The tests of what a pass splits, fits, explains and tells."""
+"""The tests of what a pass leaves on disk."""

@@ -22,7 +22,7 @@ def check(table: pd.DataFrame) -> None:
 
 
 def _check_values(name: str, values: np.ndarray, instants: pd.DatetimeIndex) -> None:
-    from xai_epf import wording
+    from xai_epf.utils import wording
 
     absent = np.isnan(values)
     if absent.all():
@@ -43,7 +43,7 @@ def _check_values(name: str, values: np.ndarray, instants: pd.DatetimeIndex) -> 
 
 
 def _unpublished(name: str) -> pd.DatetimeIndex:
-    from xai_epf.information_sets import kind_of
+    from xai_epf.inputs.information_sets import kind_of
 
     return _BLACKOUT if kind_of(name).anchored else pd.DatetimeIndex([])
 

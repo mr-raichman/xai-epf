@@ -167,8 +167,8 @@ def scores(door: Door, path: Path) -> dict[str, float]:
 
 @contextmanager
 def _stored(door: Door, path: Path) -> Generator[Mapping[str, np.ndarray]]:
-    from xai_epf import unreadable
-    from xai_epf.commands import CONTINUE
+    from xai_epf.files import unreadable
+    from xai_epf.terminal.commands import CONTINUE
 
     mend = f"delete it and continue the pass with {CONTINUE}, which fits it again"
     with unreadable.refused(path, mend):
@@ -220,7 +220,7 @@ def _scores(found: Mapping[str, np.ndarray]) -> dict[str, float]:
 
 
 def _forecast(found: Mapping[str, np.ndarray]) -> Forecast:
-    from xai_epf.days import HOURS_PER_DAY
+    from xai_epf.inputs.days import HOURS_PER_DAY
 
     days, predicted = found["days_test"], found["predicted"]
     if predicted.size != len(days) * HOURS_PER_DAY:

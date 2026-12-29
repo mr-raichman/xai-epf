@@ -26,7 +26,7 @@ Elapsed time: <time>
 
 Traceback (most recent call last):
 <frames>
-xai_epf.passes.protocol.pool._Failure: ValueError: no polynomial
+xai_epf.runner.pool._Failure: ValueError: no polynomial
 floor seed 11 fit 0 failed:
 Traceback (most recent call last):
 <frames>
@@ -46,16 +46,16 @@ changed output/lean/passes/with_price/lean_with_price_01-01/workers.log:
 @@ -0,0 +1,17 @@
 +floor seed 11 fit 0 failed:
 +Traceback (most recent call last):
-+  File "<project>/src/xai_epf/passes/protocol/pool.py", line <frame>, in _answer
++  File "<project>/src/xai_epf/runner/pool.py", line <frame>, in _answer
 +    theirs.send(function(*arguments))
 +                ~~~~~~~~^^^^^^^^^^^^
-+  File "<project>/src/xai_epf/passes/protocol/fit.py", line <frame>, in fit
++  File "<project>/src/xai_epf/runner/fit.py", line <frame>, in fit
 +    fitted = declared.fitted(
 +        rows.on(parts.training),
 +    ...<6 lines>...
 +        rank,
 +    )
-+  File "<project>/src/xai_epf/passes/models/floor/cubic.py", line <frame>, in fitted
++  File "<project>/src/xai_epf/models/floor/cubic.py", line <frame>, in fitted
 +    np.polyval(coefficients, _residual_load(test)),
 +    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 +  File "<project>/tests/smoke/stand_ins/fit_breaks.py", line <frame>, in _polyval

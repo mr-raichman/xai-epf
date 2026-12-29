@@ -9,9 +9,9 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, NamedTuple
 
-from xai_epf import records
 from xai_epf.door import Door
-from xai_epf.information_sets import Resolved
+from xai_epf.files import records
+from xai_epf.inputs.information_sets import Resolved
 from xai_epf.lean import Lean
 
 # What a pass is told apart by, each by its name in the record.
@@ -148,8 +148,8 @@ def begun(
     information_set: Resolved,
     deleted: dict[dt.date, str | list[str]],
 ) -> FamilyRecord:
-    from xai_epf.information_sets import described
-    from xai_epf.passes.models.families import FAMILIES
+    from xai_epf.inputs.information_sets import described
+    from xai_epf.models.families import FAMILIES
 
     declared = FAMILIES[family]
     of_some = {
@@ -187,7 +187,7 @@ def begun(
 
 
 def read(door: Door, path: Path) -> FamilyRecord:
-    from xai_epf.commands import CONTINUE
+    from xai_epf.terminal.commands import CONTINUE
 
     kept = {"configurations": dict, "seconds": dict}
     mend = (

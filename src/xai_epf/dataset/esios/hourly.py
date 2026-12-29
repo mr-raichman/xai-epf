@@ -17,7 +17,7 @@ def hourly(values: list[Published], anchor: set[pd.Timestamp] | None) -> pd.Data
     from xai_epf import Refusal
     from xai_epf.dataset.esios import clock
     from xai_epf.dataset.esios.answer import instants
-    from xai_epf.days import HOUR_COLUMNS
+    from xai_epf.inputs.days import HOUR_COLUMNS
 
     served = instants(values)
     off = served[served != served.floor("h")]
@@ -64,7 +64,7 @@ def hourly(values: list[Published], anchor: set[pd.Timestamp] | None) -> pd.Data
 
 
 def _counted(found: pd.DatetimeIndex, one: str, many: str) -> str:
-    from xai_epf.wording import with_first
+    from xai_epf.utils.wording import with_first
 
     return with_first(len(found), one, many, f"at {found[0]:%Y-%m-%d %H:%M} UTC")
 
@@ -73,7 +73,7 @@ def _repair_dst(hours: list[float]) -> list[float]:
     """Give a missing hour its two neighbours' mean, and a repeated one that of both."""
     import statistics
 
-    from xai_epf.days import HOURS_PER_DAY
+    from xai_epf.inputs.days import HOURS_PER_DAY
 
     match len(hours) - HOURS_PER_DAY:
         case 0:

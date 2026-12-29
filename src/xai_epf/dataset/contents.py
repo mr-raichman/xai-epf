@@ -3,8 +3,8 @@
 import datetime as dt
 from typing import NamedTuple
 
-from xai_epf.information import SERIES
-from xai_epf.information_sets import Resolved
+from xai_epf.inputs.information import SERIES
+from xai_epf.inputs.information_sets import Resolved
 
 # The scheduled wind, which is never zero, is the schedule's anchor: an hour that the
 # anchor publishes and an indicator of the schedule does not is zero in it, also before
@@ -38,7 +38,7 @@ class Contents(NamedTuple):
 
 
 def contents() -> Contents:
-    from xai_epf.information_sets import every
+    from xai_epf.inputs.information_sets import every
 
     sets = every()
     series = _in_dataset(sets)
@@ -50,8 +50,8 @@ def folder(series: str, number: int) -> str:
 
 
 def _span(sets: dict[str, Resolved]) -> tuple[dt.date, dt.date]:
-    from xai_epf.days import DAYS_PER_WEEK
-    from xai_epf.information import REFERENCE_LAG
+    from xai_epf.inputs.days import DAYS_PER_WEEK
+    from xai_epf.inputs.information import REFERENCE_LAG
     from xai_epf.parameters import DEVELOPMENT
 
     lags = [
@@ -64,7 +64,7 @@ def _span(sets: dict[str, Resolved]) -> tuple[dt.date, dt.date]:
 
 
 def _in_dataset(sets: dict[str, Resolved]) -> dict[str, list[int]]:
-    from xai_epf.information import PRICE
+    from xai_epf.inputs.information import PRICE
 
     read = {PRICE} | {name for one in sets.values() for name in one.series}
     read |= {one.reference for one in sets.values() if one.reference}
@@ -72,7 +72,7 @@ def _in_dataset(sets: dict[str, Resolved]) -> dict[str, list[int]]:
 
 
 def _asked(series: dict[str, list[int]]) -> dict[str, Indicator]:
-    from xai_epf.information_sets import kind_of
+    from xai_epf.inputs.information_sets import kind_of
 
     anchor = folder("wind_sched", _ANCHOR_ID)
     return {
@@ -88,7 +88,7 @@ def _asked(series: dict[str, list[int]]) -> dict[str, Indicator]:
 
 
 def _served(number: int, kind_name: str, anchor: str | None) -> Indicator:
-    from xai_epf.information import KINDS
+    from xai_epf.inputs.information import KINDS
 
     kind = KINDS[kind_name]
     return Indicator(number, kind.aggregation, kind.geography, kind.only, anchor)

@@ -4,9 +4,9 @@ import datetime as dt
 from contextlib import AbstractContextManager
 from pathlib import Path
 
-from xai_epf.commands import DATASET, DOWNLOAD, typed
 from xai_epf.dataset.esios.answer import Published
 from xai_epf.door import Door
+from xai_epf.terminal.commands import DATASET, DOWNLOAD, typed
 
 # The time after a year's last day read from which on its file is taken as complete.
 _PUBLICATION_MARGIN = dt.timedelta(days=2)
@@ -40,8 +40,8 @@ def missing(
 def refuse_absent(door: Door, folder: Path, found: dict[int, Path]) -> None:
     """Stop an absent year of an anchored indicator from being read as zeros."""
     from xai_epf import Refusal
-    from xai_epf.paths import relative
-    from xai_epf.wording import with_first
+    from xai_epf.files.paths import relative
+    from xai_epf.utils.wording import with_first
 
     absent = [year for year, path in found.items() if not door.exists(path)]
     if absent:
@@ -68,7 +68,7 @@ def values(path: Path, content: bytes) -> list[Published]:
 
 
 def _refused(path: Path) -> AbstractContextManager[None]:
-    from xai_epf import unreadable
+    from xai_epf.files import unreadable
 
     return unreadable.refused(path, f"delete it and {_MEND}")
 

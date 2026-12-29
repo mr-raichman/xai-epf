@@ -15,7 +15,7 @@ import numpy as np
 from matplotlib.ticker import ScalarFormatter
 from numpy.typing import ArrayLike
 
-from xai_epf.look.style import Colour
+from xai_epf.figures.look.style import Colour
 
 if TYPE_CHECKING:
     import datetime as dt
@@ -39,7 +39,7 @@ def _pattern(name: str | None) -> str | None:
 
 
 def set_look() -> None:
-    from xai_epf.look import style
+    from xai_epf.figures.look import style
 
     _make_scale(style.COUNT_SCALE, _sampled(*style.COUNT_SAMPLED))
     _make_scale(style.VALUE_SCALE, style.VALUE_COLOURS)

@@ -7,7 +7,7 @@ _REAL = SpawnProcess.start
 
 
 def _start(process: SpawnProcess) -> None:
-    from xai_epf import paths
+    from xai_epf.files import paths
 
     (paths.DATA / "dataset.csv").chmod(0)
     _REAL(process)

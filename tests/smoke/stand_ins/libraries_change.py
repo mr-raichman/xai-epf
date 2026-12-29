@@ -7,7 +7,7 @@ _REAL = SpawnProcess.start
 
 
 def _start(process: SpawnProcess) -> None:
-    from xai_epf import paths
+    from xai_epf.files import paths
 
     paths.LOCK.write_text("version = 2\n", encoding="utf-8")
     _REAL(process)

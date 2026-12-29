@@ -35,7 +35,7 @@ changed output/lean/passes/with_price/lean_with_price_01-01/actual_against_forec
 {
   "family": "elastic_net",
   "lean": "LEAN",
-  "code": "e1c27f908e25af516c0907576fb0d1379d4289dcadab1874979c75cd8fd4999a",
+  "code": "3fb33d9a26d72dfefbd879b789413d53b74b41fe396e599a30c344264b9ada81",
   "dataset": "0f4541947548f4680198debcbf48d955ee7eb335159695a8192c9d2a6ed315a4",
   "matrices": "80cd32d4bc6afc4cd14dae4ef7bab99de938476ef5ac91e459c82049c982b131",
   "environment": "dbab12665d98aef021ba64953c61b0ed8a908cfb56a1c01e2fcb4b052b71a2a1",
@@ -84,10 +84,10 @@ changed output/lean/passes/with_price/lean_with_price_01-01/actual_against_forec
   },
   "codes": {
     "3": {
-      "0": "e1c27f908e25af516c0907576fb0d1379d4289dcadab1874979c75cd8fd4999a"
+      "0": "3fb33d9a26d72dfefbd879b789413d53b74b41fe396e599a30c344264b9ada81"
     },
     "11": {
-      "0": "e1c27f908e25af516c0907576fb0d1379d4289dcadab1874979c75cd8fd4999a"
+      "0": "3fb33d9a26d72dfefbd879b789413d53b74b41fe396e599a30c344264b9ada81"
     }
   },
   "started": {
@@ -258,9 +258,9 @@ changed output/lean/passes/with_price/lean_with_price_01-01/actual_against_forec
     "THREADS": 4
   }
 }
-made output/lean/passes/with_price/lean_with_price_01-01/elastic_net/seed_11.db, no text: d6c2d03afc99c1d6
+made output/lean/passes/with_price/lean_with_price_01-01/elastic_net/seed_11.db, no text: ad26bd30d64a05f4
 made output/lean/passes/with_price/lean_with_price_01-01/elastic_net/seed_11_0.npz, no text: 0a5d83eeec0dc99f
-made output/lean/passes/with_price/lean_with_price_01-01/elastic_net/seed_3.db, no text: bf868b2cf902ef00
+made output/lean/passes/with_price/lean_with_price_01-01/elastic_net/seed_3.db, no text: 592120df45220b77
 made output/lean/passes/with_price/lean_with_price_01-01/elastic_net/seed_3_0.npz, no text: 976d6612d7330d24
 made output/lean/passes/with_price/lean_with_price_01-01/groups.svg:
 <figure>made output/lean/passes/with_price/lean_with_price_01-01/late_against_own.svg:
@@ -2069,7 +2069,7 @@ changed output/lean/passes/with_price/lean_with_price_01-01/performance.svg:
 +elastic_net seed 11: search finished with its 2 trials
 +elastic_net seed 3 fit 0: at most 57 iterations in one of the hours; stopped by the tolerance
 +elastic_net seed 11 fit 0: at most 17 iterations in one of the hours; stopped by the tolerance
-made output/lean/searches/with_price/elastic_net/seed_11.db, no text: e075a3d6f6f1c7f0
+made output/lean/searches/with_price/elastic_net/seed_11.db, no text: 3acd6434e987938b
 made output/lean/searches/with_price/elastic_net/seed_11.json:
 {
   "family": "elastic_net",
@@ -2263,14 +2263,14 @@ made output/lean/searches/with_price/elastic_net/seed_11.json:
       },
       "score": 5.769218605069025,
       "trial": 0,
-      "code": "e1c27f908e25af516c0907576fb0d1379d4289dcadab1874979c75cd8fd4999a",
+      "code": "3fb33d9a26d72dfefbd879b789413d53b74b41fe396e599a30c344264b9ada81",
       "dataset": "0f4541947548f4680198debcbf48d955ee7eb335159695a8192c9d2a6ed315a4",
       "matrices": "80cd32d4bc6afc4cd14dae4ef7bab99de938476ef5ac91e459c82049c982b131",
       "environment": "dbab12665d98aef021ba64953c61b0ed8a908cfb56a1c01e2fcb4b052b71a2a1"
     }
   ]
 }
-made output/lean/searches/with_price/elastic_net/seed_3.db, no text: 2696e945d33756c9
+made output/lean/searches/with_price/elastic_net/seed_3.db, no text: 700b317b09b7d34d
 made output/lean/searches/with_price/elastic_net/seed_3.json:
 {
   "family": "elastic_net",
@@ -2464,7 +2464,7 @@ made output/lean/searches/with_price/elastic_net/seed_3.json:
       },
       "score": 3.5257207674211974,
       "trial": 1,
-      "code": "e1c27f908e25af516c0907576fb0d1379d4289dcadab1874979c75cd8fd4999a",
+      "code": "3fb33d9a26d72dfefbd879b789413d53b74b41fe396e599a30c344264b9ada81",
       "dataset": "0f4541947548f4680198debcbf48d955ee7eb335159695a8192c9d2a6ed315a4",
       "matrices": "80cd32d4bc6afc4cd14dae4ef7bab99de938476ef5ac91e459c82049c982b131",
       "environment": "dbab12665d98aef021ba64953c61b0ed8a908cfb56a1c01e2fcb4b052b71a2a1"

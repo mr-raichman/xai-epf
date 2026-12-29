@@ -5,13 +5,14 @@ from collections.abc import Callable, Mapping, Sequence
 from types import FunctionType
 from typing import NamedTuple, Never
 
-from xai_epf import Refusal, commands, lean, terminal
+from xai_epf import Refusal, lean
 from xai_epf.door import Door
 from xai_epf.grammar import Action, Command, Option, Subject, Typed
-from xai_epf.information import SETS
+from xai_epf.inputs.information import SETS
 from xai_epf.lean import Lean
-from xai_epf.passes.models import families
-from xai_epf.passes.protocol.make import make, wanted
+from xai_epf.models import families
+from xai_epf.runner.make import make, wanted
+from xai_epf.terminal import commands, stderr
 
 
 class _Asked(NamedTuple):
@@ -32,11 +33,11 @@ type _Chosen = tuple[FunctionType, Callable[..., bool | None]]
 
 def _timed(step: Callable[..., bool | None], *handed: object) -> bool:
     """Say whether the person stopped the step, which gives false where told no."""
-    from xai_epf.elapsed import Elapsed
+    from xai_epf.terminal.elapsed import Elapsed
 
     with Elapsed():
         stopped = step(*handed) is False
-    terminal.tell("Stopped" if stopped else "Finished")
+    stderr.tell("Stopped" if stopped else "Finished")
     return stopped
 
 
@@ -47,7 +48,7 @@ def _do_download(door: Door) -> None:
 
 
 def _do_build(door: Door, *, downloaded: bool = False) -> None:
-    from xai_epf.dataset.build import build
+    from xai_epf.runner.build import build
 
     build(door, downloaded=downloaded)
 
@@ -65,7 +66,7 @@ def _do_draw(
     _family: list[str] | None,
     _answer: str | None,
 ) -> None:
-    from xai_epf.passes.results import redraw
+    from xai_epf.runner.results import redraw
 
     redraw(door, set_name, lean)
 
@@ -88,7 +89,7 @@ def _notify(door: Door, name: str) -> None:
     try:
         notifier.call(door, name)
     except OSError as error:
-        terminal.tell_error(f"could not notify the end of {name}: {error}")
+        stderr.tell_error(f"could not notify the end of {name}: {error}")
 
 
 # The grammar runs an action by its function's name: one named otherwise never runs, and
@@ -250,23 +251,23 @@ _COMMAND = Command(
 def main() -> int:
     import sys
 
-    from xai_epf import machine
     from xai_epf.grammar import run
+    from xai_epf.utils import machine
 
     signal.signal(signal.SIGINT, _interrupted)
     try:
         return _STOPPED if run(_COMMAND, sys.argv[1:], Door()) else 0
     except Refusal as refusal:
-        terminal.tell_error(str(refusal))
+        stderr.tell_error(str(refusal))
         return 2
     except (MemoryError, OSError) as error:
         spent = machine.exhausted(error)
         if spent is None:
             raise
-        terminal.tell_error(spent)
+        stderr.tell_error(spent)
         return 2
     except KeyboardInterrupt:
-        terminal.tell("Stopped")
+        stderr.tell("Stopped")
         return _STOPPED
 
 
