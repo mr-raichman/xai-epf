@@ -11,12 +11,12 @@ cannot exist, like the deviation of a single seed, stays empty in a row that is 
 all the same. pandas reads the exact values with `float_precision="round_trip"`, and not
 with its default reader, which moves their last digits.
 
-`part_i_main.csv`, the main metrics of Part I: `r2`, `mae` and `rmae` of each fitted
-model there is, `rmae` over the main copy, `other_family`; and, of each complete family,
-`r2_mean`, `r2_std`, `mae_mean`, `mae_std`, `rmae_mean` and `rmae_std`, over the best
-configuration of each seed, `seed` empty.
+`forecasts_main.csv`, the main metrics of the forecasts: `r2`, `mae` and `rmae` of each
+fitted model there is, `rmae` over the main copy, `other_family`; and, of each complete
+family, `r2_mean`, `r2_std`, `mae_mean`, `mae_std`, `rmae_mean` and `rmae_std`, over the
+best configuration of each seed, `seed` empty.
 
-`part_i_secondary.csv`, the secondary ones, of the best configuration of each seed of
+`forecasts_secondary.csv`, the secondary ones, of the best configuration of each seed of
 each complete family: `rmse`, `mse`, `mdae`, `mean_error`, `wape`, `corr`, `wmae`,
 `cov_e`, `corr_f`, `mhd` and `mpd`; `rmae` over each copy that gives a secondary one;
 `deviation_from_best`, and `deviation_from_best_mean`, `seed` empty; `mae` and `r2` of
@@ -32,19 +32,20 @@ accurate than `family`; at each seed and pair in the families' order,
 `t_test`, `t_statistic`, `t_left`, `t_rope` and `t_right`, over the MAE of `family`
 minus that of `other_family`, `t_left` for `family` more accurate.
 
-`part_ii_main.csv`, the main measures of Part II, of each complete interpreted family,
-each seed the mean of its models with some contribution, `rank` empty: `share` of each
-group and `slope` per GW of each series with a dependence panel, in `subject`, and their
-`share_mean`, `share_std`, `slope_mean` and `slope_std`, `seed` empty; `sign` of each
-`slope_mean` and `sign_against`, the seeds that do not show it; `order_against` of each
-pair of groups, `subject` the one the mean puts above `other_subject`; of the family
-with interactions, `partner_strength` of each series, `subject`, with each group,
-`other_subject`, at the best configuration of each seed, and `partner_strength_mean` and
-`partner_seeds`, the seeds where the group is among the strongest partners, `seed`
-empty; of the family that selects its columns, `selection` of each one, in `subject`, at
-each hour and, `hour` empty, at all; and `models_without_contribution` of each seed.
+`explanations_main.csv`, the main measures of the explanations, of each complete
+interpreted family, each seed the mean of its models with some contribution, `rank`
+empty: `share` of each group and `slope` per GW of each series with a dependence panel,
+in `subject`, and their `share_mean`, `share_std`, `slope_mean` and `slope_std`, `seed`
+empty; `sign` of each `slope_mean` and `sign_against`, the seeds that do not show it;
+`order_against` of each pair of groups, `subject` the one the mean puts above
+`other_subject`; of the family with interactions, `partner_strength` of each series,
+`subject`, with each group, `other_subject`, at the best configuration of each seed, and
+`partner_strength_mean` and `partner_seeds`, the seeds where the group is among the
+strongest partners, `seed` empty; of the family that selects its columns, `selection` of
+each one, in `subject`, at each hour and, `hour` empty, at all; and
+`models_without_contribution` of each seed.
 
-`part_ii_secondary.csv`, the secondary ones, of the models with some contribution:
+`explanations_secondary.csv`, the secondary ones, of the models with some contribution:
 `model_share` and `model_slope` of each fitted model; of each family, `spearman_mean`,
 the mean of the Spearman correlation of the shares of each pair of models;
 `group_order`, each order of the groups by their share, in `subject`, and how many
@@ -66,10 +67,10 @@ from xai_epf.door import Door
 # A value with the keys that apply to it alone.
 type Row = dict[str, str | float | None]
 
-PART_I_MAIN = "part_i_main.csv"
-PART_I_SECONDARY = "part_i_secondary.csv"
-PART_II_MAIN = "part_ii_main.csv"
-PART_II_SECONDARY = "part_ii_secondary.csv"
+FORECASTS_MAIN = "forecasts_main.csv"
+FORECASTS_SECONDARY = "forecasts_secondary.csv"
+EXPLANATIONS_MAIN = "explanations_main.csv"
+EXPLANATIONS_SECONDARY = "explanations_secondary.csv"
 
 # With an empty cell among them, pandas would write these as decimals, `3.0`.
 _INTEGERS = ("seed", "rank", "hour")

@@ -130,7 +130,7 @@ class Family(NamedTuple):
     `kept`, how many of the best of each seed it takes, None as many as the pass does.
 
     A `benchmark` predicts the price itself and explains nothing. `interpreted` is
-    whether its explanations are read in Part II. `denominator` is the rMAE it divides;
+    whether what its explanations say is measured. `denominator` is the rMAE it divides;
     `selection`, whether the columns it selects are counted, as Uniejewski et al. (2016)
     do; and `counter`, the column of its day counter.
     """

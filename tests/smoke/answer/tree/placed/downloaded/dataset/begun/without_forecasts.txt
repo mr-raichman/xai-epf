@@ -30,530 +30,11 @@ Elapsed time: <time>
 Finished
 exit 0
 made output/lean/passes/with_price/lean_with_price_01-01/actual_against_forecast.svg:
-<figure>made output/lean/passes/with_price/lean_with_price_01-01/naive_previous_day/record.json:
-{
-  "family": "naive_previous_day",
-  "lean": "LEAN",
-  "code": "3fb33d9a26d72dfefbd879b789413d53b74b41fe396e599a30c344264b9ada81",
-  "dataset": "0f4541947548f4680198debcbf48d955ee7eb335159695a8192c9d2a6ed315a4",
-  "matrices": "79178745e85722239c14cc855bb942da96b285e07761769ab14adf5e695ba4e4",
-  "environment": "dbab12665d98aef021ba64953c61b0ed8a908cfb56a1c01e2fcb4b052b71a2a1",
-  "fixed": {
-    "lag": 1
-  },
-  "ljung_box_tested": false,
-  "interpreted": false,
-  "benchmark": true,
-  "denominator": "secondary",
-  "configurations": {
-    "3": [
-      {
-        "rank": 0
-      }
-    ],
-    "11": [
-      {
-        "rank": 0
-      }
-    ]
-  },
-  "seconds": {
-    "3": {
-      "0": 0.0
-    },
-    "11": {
-      "0": 0.0
-    }
-  },
-  "codes": {
-    "3": {
-      "0": "3fb33d9a26d72dfefbd879b789413d53b74b41fe396e599a30c344264b9ada81"
-    },
-    "11": {
-      "0": "3fb33d9a26d72dfefbd879b789413d53b74b41fe396e599a30c344264b9ada81"
-    }
-  },
-  "started": {
-    "3": {
-      "0": "2037-01-01T13:00:00+01:00"
-    },
-    "11": {
-      "0": "2037-01-01T13:00:00+01:00"
-    }
-  },
-  "load": {
-    "3": {
-      "0": [
-        1.0,
-        1.0,
-        1.0
-      ]
-    },
-    "11": {
-      "0": [
-        1.0,
-        1.0,
-        1.0
-      ]
-    }
-  },
-  "information": {
-    "name": "WITH_PRICE",
-    "series": {
-      "price": {
-        "ids": [
-          600
-        ],
-        "kind": "price",
-        "lags": [
-          1
-        ]
-      },
-      "hydro_sched": {
-        "ids": [
-          1,
-          2,
-          3,
-          25
-        ],
-        "kind": "schedule",
-        "lags": [
-          1
-        ]
-      },
-      "nuclear_sched": {
-        "ids": [
-          4
-        ],
-        "kind": "schedule",
-        "lags": [
-          1
-        ]
-      },
-      "gas_sched": {
-        "ids": [
-          9,
-          11,
-          17
-        ],
-        "kind": "schedule",
-        "lags": [
-          1
-        ]
-      },
-      "coal_sched": {
-        "ids": [
-          7,
-          8
-        ],
-        "kind": "schedule",
-        "lags": [
-          1
-        ]
-      }
-    },
-    "target": {
-      "id": 600,
-      "name": "price"
-    },
-    "reference": null
-  },
-  "gap": 1,
-  "deleted": {
-    "2025-04-29": [
-      "hydro_sched_lag1",
-      "nuclear_sched_lag1",
-      "gas_sched_lag1",
-      "coal_sched_lag1"
-    ],
-    "2025-04-30": [
-      "hydro_sched_lag1",
-      "nuclear_sched_lag1",
-      "gas_sched_lag1",
-      "coal_sched_lag1"
-    ],
-    "2025-05-01": "week",
-    "2025-05-02": "week",
-    "2025-05-03": "week",
-    "2025-05-04": "week",
-    "2025-05-05": "week"
-  },
-  "settings": {
-    "DEVELOPMENT": [
-      "2019-01-01",
-      "2026-09-28"
-    ],
-    "SHARES": [
-      48,
-      32,
-      20
-    ],
-    "SEEDS": [
-      3,
-      11
-    ],
-    "PROJECT_SEED": 0,
-    "BEST": 10,
-    "EXPLAINED_DAYS": 7,
-    "INTERACTION_ROWS": 2000,
-    "WORKERS": 4,
-    "THREADS": 4
-  }
-}
-made output/lean/passes/with_price/lean_with_price_01-01/naive_previous_day/seed_11_0.npz, no text: 728ea80144042c1e
-made output/lean/passes/with_price/lean_with_price_01-01/naive_previous_day/seed_3_0.npz, no text: a84c29160986a2ad
-made output/lean/passes/with_price/lean_with_price_01-01/naive_previous_week/record.json:
-{
-  "family": "naive_previous_week",
-  "lean": "LEAN",
-  "code": "3fb33d9a26d72dfefbd879b789413d53b74b41fe396e599a30c344264b9ada81",
-  "dataset": "0f4541947548f4680198debcbf48d955ee7eb335159695a8192c9d2a6ed315a4",
-  "matrices": "79178745e85722239c14cc855bb942da96b285e07761769ab14adf5e695ba4e4",
-  "environment": "dbab12665d98aef021ba64953c61b0ed8a908cfb56a1c01e2fcb4b052b71a2a1",
-  "fixed": {
-    "lag": 7
-  },
-  "ljung_box_tested": false,
-  "interpreted": false,
-  "benchmark": true,
-  "denominator": "main",
-  "configurations": {
-    "3": [
-      {
-        "rank": 0
-      }
-    ],
-    "11": [
-      {
-        "rank": 0
-      }
-    ]
-  },
-  "seconds": {
-    "3": {
-      "0": 0.0
-    },
-    "11": {
-      "0": 0.0
-    }
-  },
-  "codes": {
-    "3": {
-      "0": "3fb33d9a26d72dfefbd879b789413d53b74b41fe396e599a30c344264b9ada81"
-    },
-    "11": {
-      "0": "3fb33d9a26d72dfefbd879b789413d53b74b41fe396e599a30c344264b9ada81"
-    }
-  },
-  "started": {
-    "3": {
-      "0": "2037-01-01T13:00:00+01:00"
-    },
-    "11": {
-      "0": "2037-01-01T13:00:00+01:00"
-    }
-  },
-  "load": {
-    "3": {
-      "0": [
-        1.0,
-        1.0,
-        1.0
-      ]
-    },
-    "11": {
-      "0": [
-        1.0,
-        1.0,
-        1.0
-      ]
-    }
-  },
-  "information": {
-    "name": "WITH_PRICE",
-    "series": {
-      "price": {
-        "ids": [
-          600
-        ],
-        "kind": "price",
-        "lags": [
-          1
-        ]
-      },
-      "hydro_sched": {
-        "ids": [
-          1,
-          2,
-          3,
-          25
-        ],
-        "kind": "schedule",
-        "lags": [
-          1
-        ]
-      },
-      "nuclear_sched": {
-        "ids": [
-          4
-        ],
-        "kind": "schedule",
-        "lags": [
-          1
-        ]
-      },
-      "gas_sched": {
-        "ids": [
-          9,
-          11,
-          17
-        ],
-        "kind": "schedule",
-        "lags": [
-          1
-        ]
-      },
-      "coal_sched": {
-        "ids": [
-          7,
-          8
-        ],
-        "kind": "schedule",
-        "lags": [
-          1
-        ]
-      }
-    },
-    "target": {
-      "id": 600,
-      "name": "price"
-    },
-    "reference": null
-  },
-  "gap": 1,
-  "deleted": {
-    "2025-04-29": [
-      "hydro_sched_lag1",
-      "nuclear_sched_lag1",
-      "gas_sched_lag1",
-      "coal_sched_lag1"
-    ],
-    "2025-04-30": [
-      "hydro_sched_lag1",
-      "nuclear_sched_lag1",
-      "gas_sched_lag1",
-      "coal_sched_lag1"
-    ],
-    "2025-05-01": "week",
-    "2025-05-02": "week",
-    "2025-05-03": "week",
-    "2025-05-04": "week",
-    "2025-05-05": "week"
-  },
-  "settings": {
-    "DEVELOPMENT": [
-      "2019-01-01",
-      "2026-09-28"
-    ],
-    "SHARES": [
-      48,
-      32,
-      20
-    ],
-    "SEEDS": [
-      3,
-      11
-    ],
-    "PROJECT_SEED": 0,
-    "BEST": 10,
-    "EXPLAINED_DAYS": 7,
-    "INTERACTION_ROWS": 2000,
-    "WORKERS": 4,
-    "THREADS": 4
-  }
-}
-made output/lean/passes/with_price/lean_with_price_01-01/naive_previous_week/seed_11_0.npz, no text: cc57ab3b0732c47c
-made output/lean/passes/with_price/lean_with_price_01-01/naive_previous_week/seed_3_0.npz, no text: c4def3b440c9597e
-made output/lean/passes/with_price/lean_with_price_01-01/naive_similar_day/record.json:
-{
-  "family": "naive_similar_day",
-  "lean": "LEAN",
-  "code": "3fb33d9a26d72dfefbd879b789413d53b74b41fe396e599a30c344264b9ada81",
-  "dataset": "0f4541947548f4680198debcbf48d955ee7eb335159695a8192c9d2a6ed315a4",
-  "matrices": "79178745e85722239c14cc855bb942da96b285e07761769ab14adf5e695ba4e4",
-  "environment": "dbab12665d98aef021ba64953c61b0ed8a908cfb56a1c01e2fcb4b052b71a2a1",
-  "fixed": {
-    "lag": 1,
-    "weekdays_from_yesterday": [
-      1,
-      2,
-      3,
-      4
-    ],
-    "lag_otherwise": 7
-  },
-  "ljung_box_tested": false,
-  "interpreted": false,
-  "benchmark": true,
-  "denominator": "secondary",
-  "configurations": {
-    "3": [
-      {
-        "rank": 0
-      }
-    ],
-    "11": [
-      {
-        "rank": 0
-      }
-    ]
-  },
-  "seconds": {
-    "3": {
-      "0": 0.0
-    },
-    "11": {
-      "0": 0.0
-    }
-  },
-  "codes": {
-    "3": {
-      "0": "3fb33d9a26d72dfefbd879b789413d53b74b41fe396e599a30c344264b9ada81"
-    },
-    "11": {
-      "0": "3fb33d9a26d72dfefbd879b789413d53b74b41fe396e599a30c344264b9ada81"
-    }
-  },
-  "started": {
-    "3": {
-      "0": "2037-01-01T13:00:00+01:00"
-    },
-    "11": {
-      "0": "2037-01-01T13:00:00+01:00"
-    }
-  },
-  "load": {
-    "3": {
-      "0": [
-        1.0,
-        1.0,
-        1.0
-      ]
-    },
-    "11": {
-      "0": [
-        1.0,
-        1.0,
-        1.0
-      ]
-    }
-  },
-  "information": {
-    "name": "WITH_PRICE",
-    "series": {
-      "price": {
-        "ids": [
-          600
-        ],
-        "kind": "price",
-        "lags": [
-          1
-        ]
-      },
-      "hydro_sched": {
-        "ids": [
-          1,
-          2,
-          3,
-          25
-        ],
-        "kind": "schedule",
-        "lags": [
-          1
-        ]
-      },
-      "nuclear_sched": {
-        "ids": [
-          4
-        ],
-        "kind": "schedule",
-        "lags": [
-          1
-        ]
-      },
-      "gas_sched": {
-        "ids": [
-          9,
-          11,
-          17
-        ],
-        "kind": "schedule",
-        "lags": [
-          1
-        ]
-      },
-      "coal_sched": {
-        "ids": [
-          7,
-          8
-        ],
-        "kind": "schedule",
-        "lags": [
-          1
-        ]
-      }
-    },
-    "target": {
-      "id": 600,
-      "name": "price"
-    },
-    "reference": null
-  },
-  "gap": 1,
-  "deleted": {
-    "2025-04-29": [
-      "hydro_sched_lag1",
-      "nuclear_sched_lag1",
-      "gas_sched_lag1",
-      "coal_sched_lag1"
-    ],
-    "2025-04-30": [
-      "hydro_sched_lag1",
-      "nuclear_sched_lag1",
-      "gas_sched_lag1",
-      "coal_sched_lag1"
-    ],
-    "2025-05-01": "week",
-    "2025-05-02": "week",
-    "2025-05-03": "week",
-    "2025-05-04": "week",
-    "2025-05-05": "week"
-  },
-  "settings": {
-    "DEVELOPMENT": [
-      "2019-01-01",
-      "2026-09-28"
-    ],
-    "SHARES": [
-      48,
-      32,
-      20
-    ],
-    "SEEDS": [
-      3,
-      11
-    ],
-    "PROJECT_SEED": 0,
-    "BEST": 10,
-    "EXPLAINED_DAYS": 7,
-    "INTERACTION_ROWS": 2000,
-    "WORKERS": 4,
-    "THREADS": 4
-  }
-}
-made output/lean/passes/with_price/lean_with_price_01-01/naive_similar_day/seed_11_0.npz, no text: 4a7c429a2fa473a1
-made output/lean/passes/with_price/lean_with_price_01-01/naive_similar_day/seed_3_0.npz, no text: 96c8fd25991f0dde
-made output/lean/passes/with_price/lean_with_price_01-01/part_i_main.csv:
+<figure>made output/lean/passes/with_price/lean_with_price_01-01/explanations_main.csv:
+measure,family,other_family,seed,rank,hour,subject,other_subject,value,unit
+made output/lean/passes/with_price/lean_with_price_01-01/explanations_secondary.csv:
+measure,family,other_family,seed,rank,hour,subject,other_subject,value,unit
+made output/lean/passes/with_price/lean_with_price_01-01/forecasts_main.csv:
 measure,family,other_family,seed,rank,hour,subject,other_subject,value,unit
 r2,naive_similar_day,,3,0,,,,-0.06944537434403264,sense unitats
 r2,naive_similar_day,,11,0,,,,0.004510083908468299,sense unitats
@@ -591,7 +72,7 @@ rmae_mean,naive_previous_day,naive_previous_week,,0,,,,1.0709543950413247,sense 
 rmae_std,naive_similar_day,naive_previous_week,,0,,,,0.022229607065577327,sense unitats
 rmae_std,naive_previous_week,naive_previous_week,,0,,,,0.0,sense unitats
 rmae_std,naive_previous_day,naive_previous_week,,0,,,,0.03830516049673842,sense unitats
-made output/lean/passes/with_price/lean_with_price_01-01/part_i_secondary.csv:
+made output/lean/passes/with_price/lean_with_price_01-01/forecasts_secondary.csv:
 measure,family,other_family,seed,rank,hour,subject,other_subject,value,unit
 rmse,naive_similar_day,,3,0,,,,14.38848158807408,EUR/MWh
 rmse,naive_similar_day,,11,0,,,,14.075966917061356,EUR/MWh
@@ -1689,10 +1170,529 @@ t_rope,naive_previous_week,naive_previous_day,,0,,,,0.03533750737056507,sense un
 t_right,naive_similar_day,naive_previous_week,,0,,,,0.26096456622009045,sense unitats
 t_right,naive_similar_day,naive_previous_day,,0,,,,0.04253618694742345,sense unitats
 t_right,naive_previous_week,naive_previous_day,,0,,,,0.11812936969406881,sense unitats
-made output/lean/passes/with_price/lean_with_price_01-01/part_ii_main.csv:
-measure,family,other_family,seed,rank,hour,subject,other_subject,value,unit
-made output/lean/passes/with_price/lean_with_price_01-01/part_ii_secondary.csv:
-measure,family,other_family,seed,rank,hour,subject,other_subject,value,unit
+made output/lean/passes/with_price/lean_with_price_01-01/naive_previous_day/record.json:
+{
+  "family": "naive_previous_day",
+  "lean": "LEAN",
+  "code": "3fb33d9a26d72dfefbd879b789413d53b74b41fe396e599a30c344264b9ada81",
+  "dataset": "0f4541947548f4680198debcbf48d955ee7eb335159695a8192c9d2a6ed315a4",
+  "matrices": "79178745e85722239c14cc855bb942da96b285e07761769ab14adf5e695ba4e4",
+  "environment": "dbab12665d98aef021ba64953c61b0ed8a908cfb56a1c01e2fcb4b052b71a2a1",
+  "fixed": {
+    "lag": 1
+  },
+  "ljung_box_tested": false,
+  "interpreted": false,
+  "benchmark": true,
+  "denominator": "secondary",
+  "configurations": {
+    "3": [
+      {
+        "rank": 0
+      }
+    ],
+    "11": [
+      {
+        "rank": 0
+      }
+    ]
+  },
+  "seconds": {
+    "3": {
+      "0": 0.0
+    },
+    "11": {
+      "0": 0.0
+    }
+  },
+  "codes": {
+    "3": {
+      "0": "3fb33d9a26d72dfefbd879b789413d53b74b41fe396e599a30c344264b9ada81"
+    },
+    "11": {
+      "0": "3fb33d9a26d72dfefbd879b789413d53b74b41fe396e599a30c344264b9ada81"
+    }
+  },
+  "started": {
+    "3": {
+      "0": "2037-01-01T13:00:00+01:00"
+    },
+    "11": {
+      "0": "2037-01-01T13:00:00+01:00"
+    }
+  },
+  "load": {
+    "3": {
+      "0": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "11": {
+      "0": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  },
+  "information": {
+    "name": "WITH_PRICE",
+    "series": {
+      "price": {
+        "ids": [
+          600
+        ],
+        "kind": "price",
+        "lags": [
+          1
+        ]
+      },
+      "hydro_sched": {
+        "ids": [
+          1,
+          2,
+          3,
+          25
+        ],
+        "kind": "schedule",
+        "lags": [
+          1
+        ]
+      },
+      "nuclear_sched": {
+        "ids": [
+          4
+        ],
+        "kind": "schedule",
+        "lags": [
+          1
+        ]
+      },
+      "gas_sched": {
+        "ids": [
+          9,
+          11,
+          17
+        ],
+        "kind": "schedule",
+        "lags": [
+          1
+        ]
+      },
+      "coal_sched": {
+        "ids": [
+          7,
+          8
+        ],
+        "kind": "schedule",
+        "lags": [
+          1
+        ]
+      }
+    },
+    "target": {
+      "id": 600,
+      "name": "price"
+    },
+    "reference": null
+  },
+  "gap": 1,
+  "deleted": {
+    "2025-04-29": [
+      "hydro_sched_lag1",
+      "nuclear_sched_lag1",
+      "gas_sched_lag1",
+      "coal_sched_lag1"
+    ],
+    "2025-04-30": [
+      "hydro_sched_lag1",
+      "nuclear_sched_lag1",
+      "gas_sched_lag1",
+      "coal_sched_lag1"
+    ],
+    "2025-05-01": "week",
+    "2025-05-02": "week",
+    "2025-05-03": "week",
+    "2025-05-04": "week",
+    "2025-05-05": "week"
+  },
+  "settings": {
+    "DEVELOPMENT": [
+      "2019-01-01",
+      "2026-09-28"
+    ],
+    "SHARES": [
+      48,
+      32,
+      20
+    ],
+    "SEEDS": [
+      3,
+      11
+    ],
+    "PROJECT_SEED": 0,
+    "BEST": 10,
+    "EXPLAINED_DAYS": 7,
+    "INTERACTION_ROWS": 2000,
+    "WORKERS": 4,
+    "THREADS": 4
+  }
+}
+made output/lean/passes/with_price/lean_with_price_01-01/naive_previous_day/seed_11_0.npz, no text: 728ea80144042c1e
+made output/lean/passes/with_price/lean_with_price_01-01/naive_previous_day/seed_3_0.npz, no text: a84c29160986a2ad
+made output/lean/passes/with_price/lean_with_price_01-01/naive_previous_week/record.json:
+{
+  "family": "naive_previous_week",
+  "lean": "LEAN",
+  "code": "3fb33d9a26d72dfefbd879b789413d53b74b41fe396e599a30c344264b9ada81",
+  "dataset": "0f4541947548f4680198debcbf48d955ee7eb335159695a8192c9d2a6ed315a4",
+  "matrices": "79178745e85722239c14cc855bb942da96b285e07761769ab14adf5e695ba4e4",
+  "environment": "dbab12665d98aef021ba64953c61b0ed8a908cfb56a1c01e2fcb4b052b71a2a1",
+  "fixed": {
+    "lag": 7
+  },
+  "ljung_box_tested": false,
+  "interpreted": false,
+  "benchmark": true,
+  "denominator": "main",
+  "configurations": {
+    "3": [
+      {
+        "rank": 0
+      }
+    ],
+    "11": [
+      {
+        "rank": 0
+      }
+    ]
+  },
+  "seconds": {
+    "3": {
+      "0": 0.0
+    },
+    "11": {
+      "0": 0.0
+    }
+  },
+  "codes": {
+    "3": {
+      "0": "3fb33d9a26d72dfefbd879b789413d53b74b41fe396e599a30c344264b9ada81"
+    },
+    "11": {
+      "0": "3fb33d9a26d72dfefbd879b789413d53b74b41fe396e599a30c344264b9ada81"
+    }
+  },
+  "started": {
+    "3": {
+      "0": "2037-01-01T13:00:00+01:00"
+    },
+    "11": {
+      "0": "2037-01-01T13:00:00+01:00"
+    }
+  },
+  "load": {
+    "3": {
+      "0": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "11": {
+      "0": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  },
+  "information": {
+    "name": "WITH_PRICE",
+    "series": {
+      "price": {
+        "ids": [
+          600
+        ],
+        "kind": "price",
+        "lags": [
+          1
+        ]
+      },
+      "hydro_sched": {
+        "ids": [
+          1,
+          2,
+          3,
+          25
+        ],
+        "kind": "schedule",
+        "lags": [
+          1
+        ]
+      },
+      "nuclear_sched": {
+        "ids": [
+          4
+        ],
+        "kind": "schedule",
+        "lags": [
+          1
+        ]
+      },
+      "gas_sched": {
+        "ids": [
+          9,
+          11,
+          17
+        ],
+        "kind": "schedule",
+        "lags": [
+          1
+        ]
+      },
+      "coal_sched": {
+        "ids": [
+          7,
+          8
+        ],
+        "kind": "schedule",
+        "lags": [
+          1
+        ]
+      }
+    },
+    "target": {
+      "id": 600,
+      "name": "price"
+    },
+    "reference": null
+  },
+  "gap": 1,
+  "deleted": {
+    "2025-04-29": [
+      "hydro_sched_lag1",
+      "nuclear_sched_lag1",
+      "gas_sched_lag1",
+      "coal_sched_lag1"
+    ],
+    "2025-04-30": [
+      "hydro_sched_lag1",
+      "nuclear_sched_lag1",
+      "gas_sched_lag1",
+      "coal_sched_lag1"
+    ],
+    "2025-05-01": "week",
+    "2025-05-02": "week",
+    "2025-05-03": "week",
+    "2025-05-04": "week",
+    "2025-05-05": "week"
+  },
+  "settings": {
+    "DEVELOPMENT": [
+      "2019-01-01",
+      "2026-09-28"
+    ],
+    "SHARES": [
+      48,
+      32,
+      20
+    ],
+    "SEEDS": [
+      3,
+      11
+    ],
+    "PROJECT_SEED": 0,
+    "BEST": 10,
+    "EXPLAINED_DAYS": 7,
+    "INTERACTION_ROWS": 2000,
+    "WORKERS": 4,
+    "THREADS": 4
+  }
+}
+made output/lean/passes/with_price/lean_with_price_01-01/naive_previous_week/seed_11_0.npz, no text: cc57ab3b0732c47c
+made output/lean/passes/with_price/lean_with_price_01-01/naive_previous_week/seed_3_0.npz, no text: c4def3b440c9597e
+made output/lean/passes/with_price/lean_with_price_01-01/naive_similar_day/record.json:
+{
+  "family": "naive_similar_day",
+  "lean": "LEAN",
+  "code": "3fb33d9a26d72dfefbd879b789413d53b74b41fe396e599a30c344264b9ada81",
+  "dataset": "0f4541947548f4680198debcbf48d955ee7eb335159695a8192c9d2a6ed315a4",
+  "matrices": "79178745e85722239c14cc855bb942da96b285e07761769ab14adf5e695ba4e4",
+  "environment": "dbab12665d98aef021ba64953c61b0ed8a908cfb56a1c01e2fcb4b052b71a2a1",
+  "fixed": {
+    "lag": 1,
+    "weekdays_from_yesterday": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "lag_otherwise": 7
+  },
+  "ljung_box_tested": false,
+  "interpreted": false,
+  "benchmark": true,
+  "denominator": "secondary",
+  "configurations": {
+    "3": [
+      {
+        "rank": 0
+      }
+    ],
+    "11": [
+      {
+        "rank": 0
+      }
+    ]
+  },
+  "seconds": {
+    "3": {
+      "0": 0.0
+    },
+    "11": {
+      "0": 0.0
+    }
+  },
+  "codes": {
+    "3": {
+      "0": "3fb33d9a26d72dfefbd879b789413d53b74b41fe396e599a30c344264b9ada81"
+    },
+    "11": {
+      "0": "3fb33d9a26d72dfefbd879b789413d53b74b41fe396e599a30c344264b9ada81"
+    }
+  },
+  "started": {
+    "3": {
+      "0": "2037-01-01T13:00:00+01:00"
+    },
+    "11": {
+      "0": "2037-01-01T13:00:00+01:00"
+    }
+  },
+  "load": {
+    "3": {
+      "0": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "11": {
+      "0": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  },
+  "information": {
+    "name": "WITH_PRICE",
+    "series": {
+      "price": {
+        "ids": [
+          600
+        ],
+        "kind": "price",
+        "lags": [
+          1
+        ]
+      },
+      "hydro_sched": {
+        "ids": [
+          1,
+          2,
+          3,
+          25
+        ],
+        "kind": "schedule",
+        "lags": [
+          1
+        ]
+      },
+      "nuclear_sched": {
+        "ids": [
+          4
+        ],
+        "kind": "schedule",
+        "lags": [
+          1
+        ]
+      },
+      "gas_sched": {
+        "ids": [
+          9,
+          11,
+          17
+        ],
+        "kind": "schedule",
+        "lags": [
+          1
+        ]
+      },
+      "coal_sched": {
+        "ids": [
+          7,
+          8
+        ],
+        "kind": "schedule",
+        "lags": [
+          1
+        ]
+      }
+    },
+    "target": {
+      "id": 600,
+      "name": "price"
+    },
+    "reference": null
+  },
+  "gap": 1,
+  "deleted": {
+    "2025-04-29": [
+      "hydro_sched_lag1",
+      "nuclear_sched_lag1",
+      "gas_sched_lag1",
+      "coal_sched_lag1"
+    ],
+    "2025-04-30": [
+      "hydro_sched_lag1",
+      "nuclear_sched_lag1",
+      "gas_sched_lag1",
+      "coal_sched_lag1"
+    ],
+    "2025-05-01": "week",
+    "2025-05-02": "week",
+    "2025-05-03": "week",
+    "2025-05-04": "week",
+    "2025-05-05": "week"
+  },
+  "settings": {
+    "DEVELOPMENT": [
+      "2019-01-01",
+      "2026-09-28"
+    ],
+    "SHARES": [
+      48,
+      32,
+      20
+    ],
+    "SEEDS": [
+      3,
+      11
+    ],
+    "PROJECT_SEED": 0,
+    "BEST": 10,
+    "EXPLAINED_DAYS": 7,
+    "INTERACTION_ROWS": 2000,
+    "WORKERS": 4,
+    "THREADS": 4
+  }
+}
+made output/lean/passes/with_price/lean_with_price_01-01/naive_similar_day/seed_11_0.npz, no text: 4a7c429a2fa473a1
+made output/lean/passes/with_price/lean_with_price_01-01/naive_similar_day/seed_3_0.npz, no text: 96c8fd25991f0dde
 made output/lean/passes/with_price/lean_with_price_01-01/performance.svg:
 <figure>made output/lean/passes/with_price/lean_with_price_01-01/rmae_by_decile.svg:
 <figure>made output/lean/passes/with_price/lean_with_price_01-01/rmae_by_hour.svg:

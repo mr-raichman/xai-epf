@@ -193,7 +193,7 @@ made output/lean/passes/with_price/lean_with_price_01-01/elastic_net/record.json
     "THREADS": 4
   }
 }
-made output/lean/passes/with_price/lean_with_price_01-01/part_i_main.csv:
+made output/lean/passes/with_price/lean_with_price_01-01/forecasts_main.csv:
 measure,family,other_family,seed,rank,hour,subject,other_subject,value,unit
 made output/lean/passes/with_price/lean_with_price_01-01/workers.log:
 elastic_net seed 3 trial 0 failed: 1 column has no dispersion in the fitting rows, price

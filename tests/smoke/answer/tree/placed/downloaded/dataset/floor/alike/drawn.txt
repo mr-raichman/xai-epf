@@ -6,7 +6,7 @@ Finished
 exit 0
 changed output/lean/passes/with_price/lean_with_price_01-01/actual_against_forecast.svg:
 <figure>changed output/lean/passes/with_price/lean_with_price_01-01/autocorrelation.svg:
-<figure>changed output/lean/passes/with_price/lean_with_price_01-01/part_i_main.csv:
+<figure>changed output/lean/passes/with_price/lean_with_price_01-01/forecasts_main.csv:
 @@ -3,0 +4,2 @@
 +r2,naive_previous_day,,3,0,,,,0.9207997092525777,sense unitats
 +r2,naive_previous_day,,11,0,,,,0.917245251811228,sense unitats
@@ -21,7 +21,7 @@ changed output/lean/passes/with_price/lean_with_price_01-01/actual_against_forec
 +mae_mean,naive_previous_day,,,0,,,,3.3892410750172877,EUR/MWh
 @@ -9,0 +17 @@
 +mae_std,naive_previous_day,,,0,,,,0.05792000646583814,EUR/MWh
-changed output/lean/passes/with_price/lean_with_price_01-01/part_i_secondary.csv:
+changed output/lean/passes/with_price/lean_with_price_01-01/forecasts_secondary.csv:
 @@ -3,0 +4,2 @@
 +rmse,naive_previous_day,,3,0,,,,3.9557542312787604,EUR/MWh
 +rmse,naive_previous_day,,11,0,,,,4.034897148236194,EUR/MWh

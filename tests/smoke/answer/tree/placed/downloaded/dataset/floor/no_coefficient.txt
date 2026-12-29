@@ -260,7 +260,11 @@ made output/lean/passes/with_price/lean_with_price_01-01/elastic_net/seed_11.db,
 made output/lean/passes/with_price/lean_with_price_01-01/elastic_net/seed_11_0.npz, no text: a2bbb03e070b9740
 made output/lean/passes/with_price/lean_with_price_01-01/elastic_net/seed_3.db, no text: 684fdf0acd64937e
 made output/lean/passes/with_price/lean_with_price_01-01/elastic_net/seed_3_0.npz, no text: 6236d6fa6d5b2b72
-changed output/lean/passes/with_price/lean_with_price_01-01/part_i_main.csv:
+changed output/lean/passes/with_price/lean_with_price_01-01/explanations_main.csv:
+@@ -1,0 +2,2 @@
++models_without_contribution,elastic_net,,3,,,,,1,sense unitats
++models_without_contribution,elastic_net,,11,,,,,1,sense unitats
+changed output/lean/passes/with_price/lean_with_price_01-01/forecasts_main.csv:
 @@ -1,0 +2,2 @@
 +r2,elastic_net,,3,0,,,,0.28165713951862725,sense unitats
 +r2,elastic_net,,11,0,,,,0.26143599963303354,sense unitats
@@ -275,7 +279,7 @@ changed output/lean/passes/with_price/lean_with_price_01-01/part_i_main.csv:
 +mae_mean,elastic_net,,,0,,,,9.733069860657398,EUR/MWh
 @@ -8,0 +16 @@
 +mae_std,elastic_net,,,0,,,,0.028428202583625894,EUR/MWh
-changed output/lean/passes/with_price/lean_with_price_01-01/part_i_secondary.csv:
+changed output/lean/passes/with_price/lean_with_price_01-01/forecasts_secondary.csv:
 @@ -1,0 +2,2 @@
 +rmse,elastic_net,,3,0,,,,11.913292453859246,EUR/MWh
 +rmse,elastic_net,,11,0,,,,12.053969148998215,EUR/MWh
@@ -547,10 +551,6 @@ changed output/lean/passes/with_price/lean_with_price_01-01/part_i_secondary.csv
 +t_left,elastic_net,floor,,0,,,,0.0012670963695257161,sense unitats
 +t_rope,elastic_net,floor,,0,,,,2.648371462817792e-05,sense unitats
 +t_right,elastic_net,floor,,0,,,,0.9987064199158461,sense unitats
-changed output/lean/passes/with_price/lean_with_price_01-01/part_ii_main.csv:
-@@ -1,0 +2,2 @@
-+models_without_contribution,elastic_net,,3,,,,,1,sense unitats
-+models_without_contribution,elastic_net,,11,,,,,1,sense unitats
 changed output/lean/passes/with_price/lean_with_price_01-01/performance.svg:
 <figure>changed output/lean/passes/with_price/lean_with_price_01-01/workers.log:
 @@ -0,0 +1,4 @@

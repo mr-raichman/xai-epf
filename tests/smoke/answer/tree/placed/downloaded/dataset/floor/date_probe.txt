@@ -268,9 +268,11 @@ changed output/lean/passes/with_price/lean_with_price_01-01/actual_against_forec
 }
 made output/lean/passes/with_price/lean_with_price_01-01/date_probe/seed_11_0.npz, no text: 64820373dc0ac2a6
 made output/lean/passes/with_price/lean_with_price_01-01/date_probe/seed_3_0.npz, no text: eb456151a639b043
-made output/lean/passes/with_price/lean_with_price_01-01/lightgbm/seed_11.db, no text: dab123578ddcdb1c
-made output/lean/passes/with_price/lean_with_price_01-01/lightgbm/seed_3.db, no text: 395beaaa2f680a07
-changed output/lean/passes/with_price/lean_with_price_01-01/part_i_main.csv:
+changed output/lean/passes/with_price/lean_with_price_01-01/explanations_secondary.csv:
+@@ -1,0 +2,2 @@
++counter_share,date_probe,,3,0,,,,0.011571270913725487,sense unitats
++counter_share,date_probe,,11,0,,,,0.0037220980582031594,sense unitats
+changed output/lean/passes/with_price/lean_with_price_01-01/forecasts_main.csv:
 @@ -1,0 +2,2 @@
 +r2,date_probe,,3,0,,,,0.915115549069589,sense unitats
 +r2,date_probe,,11,0,,,,0.9110262775082935,sense unitats
@@ -285,7 +287,7 @@ changed output/lean/passes/with_price/lean_with_price_01-01/part_i_main.csv:
 +mae_mean,date_probe,,,0,,,,3.468366234172695,EUR/MWh
 @@ -8,0 +16 @@
 +mae_std,date_probe,,,0,,,,0.05604192743575007,EUR/MWh
-changed output/lean/passes/with_price/lean_with_price_01-01/part_i_secondary.csv:
+changed output/lean/passes/with_price/lean_with_price_01-01/forecasts_secondary.csv:
 @@ -1,0 +2,2 @@
 +rmse,date_probe,,3,0,,,,4.09524590990008,EUR/MWh
 +rmse,date_probe,,11,0,,,,4.183761205346778,EUR/MWh
@@ -557,10 +559,8 @@ changed output/lean/passes/with_price/lean_with_price_01-01/part_i_secondary.csv
 +t_left,date_probe,floor,,0,,,,0.00455985759155868,sense unitats
 +t_rope,date_probe,floor,,0,,,,0.0069698117549740245,sense unitats
 +t_right,date_probe,floor,,0,,,,0.9884703306534673,sense unitats
-changed output/lean/passes/with_price/lean_with_price_01-01/part_ii_secondary.csv:
-@@ -1,0 +2,2 @@
-+counter_share,date_probe,,3,0,,,,0.011571270913725487,sense unitats
-+counter_share,date_probe,,11,0,,,,0.0037220980582031594,sense unitats
+made output/lean/passes/with_price/lean_with_price_01-01/lightgbm/seed_11.db, no text: dab123578ddcdb1c
+made output/lean/passes/with_price/lean_with_price_01-01/lightgbm/seed_3.db, no text: 395beaaa2f680a07
 changed output/lean/passes/with_price/lean_with_price_01-01/performance.svg:
 <figure>changed output/lean/passes/with_price/lean_with_price_01-01/workers.log:
 @@ -0,0 +1,4 @@

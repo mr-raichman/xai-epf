@@ -72,8 +72,8 @@ def draw(
             _of_family(
                 family,
                 first,
-                results.part_ii_main,
-                results.part_ii_secondary,
+                results.explanations_main,
+                results.explanations_secondary,
                 colours[family],
                 labelled,
                 group_labels,
@@ -83,9 +83,9 @@ def draw(
     drawn |= _save(
         door,
         where,
-        _part_i(
-            results.part_i_main,
-            results.part_i_secondary,
+        _of_forecasts(
+            results.forecasts_main,
+            results.forecasts_secondary,
             results.forecasts,
             records,
             colours,
@@ -95,9 +95,9 @@ def draw(
         drawn |= _save(
             door,
             where,
-            _part_ii(
-                results.part_ii_main,
-                results.part_ii_secondary,
+            _of_explanations(
+                results.explanations_main,
+                results.explanations_secondary,
                 explained,
                 {family: results.pairs[family] for family in explained},
                 colours,
@@ -142,7 +142,7 @@ def _of_family(
         yield f"interactions_{name}", drawing
 
 
-def _part_i(
+def _of_forecasts(
     main: pd.DataFrame,
     secondary: pd.DataFrame,
     forecasts: dict[str, dict[int, Forecast]],
@@ -162,7 +162,7 @@ def _part_i(
         yield "autocorrelation", correlograms.drawing(secondary, tested, gap, colours)
 
 
-def _part_ii(
+def _of_explanations(
     main: pd.DataFrame,
     secondary: pd.DataFrame,
     explained: dict[str, First],

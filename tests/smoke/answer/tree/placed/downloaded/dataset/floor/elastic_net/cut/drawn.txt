@@ -8,294 +8,7 @@ changed output/lean/passes/with_price/lean_with_price_01-01/actual_against_forec
 <figure>changed output/lean/passes/with_price/lean_with_price_01-01/autocorrelation.svg:
 <figure>removed output/lean/passes/with_price/lean_with_price_01-01/beeswarm.svg
 removed output/lean/passes/with_price/lean_with_price_01-01/elastic_net/dependence.svg
-removed output/lean/passes/with_price/lean_with_price_01-01/groups.svg
-removed output/lean/passes/with_price/lean_with_price_01-01/late_against_own.svg
-changed output/lean/passes/with_price/lean_with_price_01-01/part_i_main.csv:
-@@ -5 +4,0 @@
--r2,elastic_net,,11,1,,,,0.741802389189524,sense unitats
-@@ -11 +9,0 @@
--mae,elastic_net,,11,1,,,,5.71087085378338,EUR/MWh
-@@ -14 +11,0 @@
--r2_mean,elastic_net,,,0,,,,0.9082286932336262,sense unitats
-@@ -16 +12,0 @@
--r2_std,elastic_net,,,0,,,,0.004259459366187647,sense unitats
-@@ -18 +13,0 @@
--mae_mean,elastic_net,,,0,,,,3.538006407622987,EUR/MWh
-@@ -20 +14,0 @@
--mae_std,elastic_net,,,0,,,,0.07764151312469242,EUR/MWh
-changed output/lean/passes/with_price/lean_with_price_01-01/part_i_secondary.csv:
-@@ -2,2 +1,0 @@
--rmse,elastic_net,,3,0,,,,4.187676519806057,EUR/MWh
--rmse,elastic_net,,11,0,,,,4.318189430426784,EUR/MWh
-@@ -6,2 +3,0 @@
--mse,elastic_net,,3,0,,,,17.536634634534966,(EUR/MWh)²
--mse,elastic_net,,11,0,,,,18.646759957049596,(EUR/MWh)²
-@@ -10,2 +5,0 @@
--mdae,elastic_net,,3,0,,,,3.212061886575036,EUR/MWh
--mdae,elastic_net,,11,0,,,,3.302548185649421,EUR/MWh
-@@ -14,2 +7,0 @@
--mean_error,elastic_net,,3,0,,,,0.08750586429194963,EUR/MWh
--mean_error,elastic_net,,11,0,,,,-0.149035005123717,EUR/MWh
-@@ -18,2 +9,0 @@
--wape,elastic_net,,3,0,,,,0.09878721317272778,sense unitats
--wape,elastic_net,,11,0,,,,0.10266715159152225,sense unitats
-@@ -22,2 +11,0 @@
--corr,elastic_net,,3,0,,,,0.9546814407660337,sense unitats
--corr,elastic_net,,11,0,,,,0.9519073589123211,sense unitats
-@@ -26,2 +13,0 @@
--wmae,elastic_net,,3,0,,,,0.1003358988596241,sense unitats
--wmae,elastic_net,,11,0,,,,0.10421822360820002,sense unitats
-@@ -30,2 +15,0 @@
--cov_e,elastic_net,,3,0,,,,28.16782264834195,log (EUR/MWh)⁴⁸
--cov_e,elastic_net,,11,0,,,,28.79820147576804,log (EUR/MWh)⁴⁸
-@@ -34,2 +17,0 @@
--corr_f,elastic_net,,3,0,,,,0.9707873176507125,sense unitats
--corr_f,elastic_net,,11,0,,,,0.9704581072747442,sense unitats
-@@ -38,2 +19,0 @@
--mhd,elastic_net,,3,0,,,,1.2035714285714285,hores
--mhd,elastic_net,,11,0,,,,1.0214285714285714,hores
-@@ -42,2 +21,0 @@
--mpd,elastic_net,,3,0,,,,0.9482142857142857,EUR/MWh
--mpd,elastic_net,,11,0,,,,0.7767857142857143,EUR/MWh
-@@ -46,2 +23,0 @@
--deviation_from_best,elastic_net,,3,0,,,,0.04026542052619719,sense unitats
--deviation_from_best,elastic_net,,11,0,,,,0.047434755998914335,sense unitats
-@@ -50,48 +25,0 @@
--mae,elastic_net,,3,0,0,,,3.4269984954654604,EUR/MWh
--mae,elastic_net,,3,0,1,,,3.4367152389862397,EUR/MWh
--mae,elastic_net,,3,0,2,,,3.38974058696239,EUR/MWh
--mae,elastic_net,,3,0,3,,,3.366306298364495,EUR/MWh
--mae,elastic_net,,3,0,4,,,3.3989918258383445,EUR/MWh
--mae,elastic_net,,3,0,5,,,3.530687340451141,EUR/MWh
--mae,elastic_net,,3,0,6,,,3.429537971065608,EUR/MWh
--mae,elastic_net,,3,0,7,,,3.333211684462289,EUR/MWh
--mae,elastic_net,,3,0,8,,,3.441096505658593,EUR/MWh
--mae,elastic_net,,3,0,9,,,3.4259606933432574,EUR/MWh
--mae,elastic_net,,3,0,10,,,3.5788675054752215,EUR/MWh
--mae,elastic_net,,3,0,11,,,3.594255483472992,EUR/MWh
--mae,elastic_net,,3,0,12,,,3.6025695187425697,EUR/MWh
--mae,elastic_net,,3,0,13,,,3.6647452042746207,EUR/MWh
--mae,elastic_net,,3,0,14,,,3.61866437323785,EUR/MWh
--mae,elastic_net,,3,0,15,,,3.64237788842655,EUR/MWh
--mae,elastic_net,,3,0,16,,,3.585445787764461,EUR/MWh
--mae,elastic_net,,3,0,17,,,3.4509627140569976,EUR/MWh
--mae,elastic_net,,3,0,18,,,3.4564671614431033,EUR/MWh
--mae,elastic_net,,3,0,19,,,3.4847572064428385,EUR/MWh
--mae,elastic_net,,3,0,20,,,3.4359744838558983,EUR/MWh
--mae,elastic_net,,3,0,21,,,3.464061741428336,EUR/MWh
--mae,elastic_net,,3,0,22,,,3.3824319450927627,EUR/MWh
--mae,elastic_net,,3,0,23,,,3.4537059582703584,EUR/MWh
--mae,elastic_net,,11,0,0,,,3.598934945743025,EUR/MWh
--mae,elastic_net,,11,0,1,,,3.591921901739204,EUR/MWh
--mae,elastic_net,,11,0,2,,,3.383397291774657,EUR/MWh
--mae,elastic_net,,11,0,3,,,3.37242504177437,EUR/MWh
--mae,elastic_net,,11,0,4,,,3.5079279398755765,EUR/MWh
--mae,elastic_net,,11,0,5,,,3.5007582366574064,EUR/MWh
--mae,elastic_net,,11,0,6,,,3.592796922227565,EUR/MWh
--mae,elastic_net,,11,0,7,,,3.5618609956117315,EUR/MWh
--mae,elastic_net,,11,0,8,,,3.574772530062898,EUR/MWh
--mae,elastic_net,,11,0,9,,,3.6082076260684914,EUR/MWh
--mae,elastic_net,,11,0,10,,,3.7262556708512804,EUR/MWh
--mae,elastic_net,,11,0,11,,,3.6513123257964444,EUR/MWh
--mae,elastic_net,,11,0,12,,,3.7149548454382,EUR/MWh
--mae,elastic_net,,11,0,13,,,3.8454964954868087,EUR/MWh
--mae,elastic_net,,11,0,14,,,3.7704884828842298,EUR/MWh
--mae,elastic_net,,11,0,15,,,3.7459783825686577,EUR/MWh
--mae,elastic_net,,11,0,16,,,3.650816202321623,EUR/MWh
--mae,elastic_net,,11,0,17,,,3.61373658063133,EUR/MWh
--mae,elastic_net,,11,0,18,,,3.549447203576731,EUR/MWh
--mae,elastic_net,,11,0,19,,,3.491396925089089,EUR/MWh
--mae,elastic_net,,11,0,20,,,3.5574684860965724,EUR/MWh
--mae,elastic_net,,11,0,21,,,3.5842927117165493,EUR/MWh
--mae,elastic_net,,11,0,22,,,3.5556081998423257,EUR/MWh
--mae,elastic_net,,11,0,23,,,3.479518009486224,EUR/MWh
-@@ -146,48 +73,0 @@
--r2,elastic_net,,3,0,0,,,0.8645833200077668,sense unitats
--r2,elastic_net,,3,0,1,,,0.87102420175388,sense unitats
--r2,elastic_net,,3,0,2,,,0.8621979264901418,sense unitats
--r2,elastic_net,,3,0,3,,,0.8660895560091743,sense unitats
--r2,elastic_net,,3,0,4,,,0.8636007793038973,sense unitats
--r2,elastic_net,,3,0,5,,,0.8559807567578326,sense unitats
--r2,elastic_net,,3,0,6,,,0.8679748033905511,sense unitats
--r2,elastic_net,,3,0,7,,,0.8717939067203198,sense unitats
--r2,elastic_net,,3,0,8,,,0.8670912883166597,sense unitats
--r2,elastic_net,,3,0,9,,,0.8798870505789038,sense unitats
--r2,elastic_net,,3,0,10,,,0.879766720271808,sense unitats
--r2,elastic_net,,3,0,11,,,0.8856121680620564,sense unitats
--r2,elastic_net,,3,0,12,,,0.8896819112463263,sense unitats
--r2,elastic_net,,3,0,13,,,0.8922642121166777,sense unitats
--r2,elastic_net,,3,0,14,,,0.8933503955919214,sense unitats
--r2,elastic_net,,3,0,15,,,0.8918089210462509,sense unitats
--r2,elastic_net,,3,0,16,,,0.8920093715624585,sense unitats
--r2,elastic_net,,3,0,17,,,0.885211499226183,sense unitats
--r2,elastic_net,,3,0,18,,,0.8729517839612972,sense unitats
--r2,elastic_net,,3,0,19,,,0.8610567679865845,sense unitats
--r2,elastic_net,,3,0,20,,,0.8684319282084619,sense unitats
--r2,elastic_net,,3,0,21,,,0.8698502518947022,sense unitats
--r2,elastic_net,,3,0,22,,,0.8666738179337822,sense unitats
--r2,elastic_net,,3,0,23,,,0.8580462928850178,sense unitats
--r2,elastic_net,,11,0,0,,,0.8513843030358376,sense unitats
--r2,elastic_net,,11,0,1,,,0.8517010421981493,sense unitats
--r2,elastic_net,,11,0,2,,,0.8713198671094043,sense unitats
--r2,elastic_net,,11,0,3,,,0.8702083224937509,sense unitats
--r2,elastic_net,,11,0,4,,,0.8662411893983974,sense unitats
--r2,elastic_net,,11,0,5,,,0.8620291189354047,sense unitats
--r2,elastic_net,,11,0,6,,,0.8486125884605531,sense unitats
--r2,elastic_net,,11,0,7,,,0.8526836423820272,sense unitats
--r2,elastic_net,,11,0,8,,,0.8553218365518569,sense unitats
--r2,elastic_net,,11,0,9,,,0.8659982003988405,sense unitats
--r2,elastic_net,,11,0,10,,,0.8772351145934237,sense unitats
--r2,elastic_net,,11,0,11,,,0.8854115472941301,sense unitats
--r2,elastic_net,,11,0,12,,,0.8815494161192892,sense unitats
--r2,elastic_net,,11,0,13,,,0.8829028389223035,sense unitats
--r2,elastic_net,,11,0,14,,,0.8875259388765524,sense unitats
--r2,elastic_net,,11,0,15,,,0.8852910220626071,sense unitats
--r2,elastic_net,,11,0,16,,,0.8919305609461605,sense unitats
--r2,elastic_net,,11,0,17,,,0.8862307370491974,sense unitats
--r2,elastic_net,,11,0,18,,,0.8793546935866148,sense unitats
--r2,elastic_net,,11,0,19,,,0.8703790982550955,sense unitats
--r2,elastic_net,,11,0,20,,,0.8554019032027808,sense unitats
--r2,elastic_net,,11,0,21,,,0.8525650489518021,sense unitats
--r2,elastic_net,,11,0,22,,,0.862776557865253,sense unitats
--r2,elastic_net,,11,0,23,,,0.8645364672849367,sense unitats
-@@ -242 +121,0 @@
--deviation_from_best_mean,elastic_net,,,0,,,,0.043850088262555764,sense unitats
-@@ -244,3 +122,0 @@
--ljung_box_q,elastic_net,,,0,,,,31.27384144696979,sense unitats
--ljung_box_q,elastic_net,,3,0,,,,36.03414153396305,sense unitats
--ljung_box_q,elastic_net,,11,0,,,,34.63767320538165,sense unitats
-@@ -250,3 +125,0 @@
--ljung_box_p,elastic_net,,,0,,,,0.005074227272661892,sense unitats
--ljung_box_p,elastic_net,,3,0,,,,0.0010312335438256198,sense unitats
--ljung_box_p,elastic_net,,11,0,,,,0.0016627156881789443,sense unitats
-@@ -256,3 +128,0 @@
--ljung_box_days,elastic_net,,,0,,,,994,dies
--ljung_box_days,elastic_net,,3,0,,,,560,dies
--ljung_box_days,elastic_net,,11,0,,,,560,dies
-@@ -262,14 +131,0 @@
--autocorrelation,elastic_net,,,0,,1,,-0.027336281064836064,sense unitats
--autocorrelation,elastic_net,,,0,,2,,4.28452873046599e-06,sense unitats
--autocorrelation,elastic_net,,,0,,3,,-0.04150234003342054,sense unitats
--autocorrelation,elastic_net,,,0,,4,,-0.05022788557434127,sense unitats
--autocorrelation,elastic_net,,,0,,5,,0.01959111719758608,sense unitats
--autocorrelation,elastic_net,,,0,,6,,0.035980314602734854,sense unitats
--autocorrelation,elastic_net,,,0,,7,,-0.06008048046139701,sense unitats
--autocorrelation,elastic_net,,,0,,8,,0.09982994574265149,sense unitats
--autocorrelation,elastic_net,,,0,,9,,0.0624943490431093,sense unitats
--autocorrelation,elastic_net,,,0,,10,,-0.02564057293929042,sense unitats
--autocorrelation,elastic_net,,,0,,11,,0.05560099831203257,sense unitats
--autocorrelation,elastic_net,,,0,,12,,-0.007106590988900029,sense unitats
--autocorrelation,elastic_net,,,0,,13,,-0.050714443042329575,sense unitats
--autocorrelation,elastic_net,,,0,,14,,0.024958174618343116,sense unitats
-@@ -300,107 +155,0 @@
--dm_day,elastic_net,floor,3,0,,,,2.7114322965759996e-06,sense unitats
--dm_day,elastic_net,floor,11,0,,,,5.141618830695194e-07,sense unitats
--dm_day,floor,elastic_net,3,0,,,,0.9999972885677034,sense unitats
--dm_day,floor,elastic_net,11,0,,,,0.9999994858381169,sense unitats
--dm_hour,elastic_net,floor,3,0,0,,,0.08446919486931947,sense unitats
--dm_hour,elastic_net,floor,3,0,1,,,0.029267907611185473,sense unitats
--dm_hour,elastic_net,floor,3,0,2,,,0.048804472264505905,sense unitats
--dm_hour,elastic_net,floor,3,0,3,,,0.2474523824359014,sense unitats
--dm_hour,elastic_net,floor,3,0,4,,,0.064826193774697,sense unitats
--dm_hour,elastic_net,floor,3,0,5,,,0.046255160432723263,sense unitats
--dm_hour,elastic_net,floor,3,0,6,,,0.1600746250241587,sense unitats
--dm_hour,elastic_net,floor,3,0,7,,,0.030024115669266105,sense unitats
--dm_hour,elastic_net,floor,3,0,8,,,0.2853104436124958,sense unitats
--dm_hour,elastic_net,floor,3,0,9,,,0.07907967125432258,sense unitats
--dm_hour,elastic_net,floor,3,0,10,,,0.00058416353677615,sense unitats
--dm_hour,elastic_net,floor,3,0,11,,,0.0001584780324903612,sense unitats
--dm_hour,elastic_net,floor,3,0,12,,,0.00020693513112124418,sense unitats
--dm_hour,elastic_net,floor,3,0,13,,,4.071284417150878e-06,sense unitats
--dm_hour,elastic_net,floor,3,0,14,,,0.00021574705358484714,sense unitats
--dm_hour,elastic_net,floor,3,0,15,,,0.0001606494956344351,sense unitats
--dm_hour,elastic_net,floor,3,0,16,,,1.3753905652391651e-05,sense unitats
--dm_hour,elastic_net,floor,3,0,17,,,0.0007716596679469001,sense unitats
--dm_hour,elastic_net,floor,3,0,18,,,0.0366480408530786,sense unitats
--dm_hour,elastic_net,floor,3,0,19,,,0.041534930187848706,sense unitats
--dm_hour,elastic_net,floor,3,0,20,,,0.05412450097437893,sense unitats
--dm_hour,elastic_net,floor,3,0,21,,,0.007580811609151916,sense unitats
--dm_hour,elastic_net,floor,3,0,22,,,0.02601369150246735,sense unitats
--dm_hour,elastic_net,floor,3,0,23,,,0.016373981119417347,sense unitats
--dm_hour,elastic_net,floor,11,0,0,,,0.0007203454234349094,sense unitats
--dm_hour,elastic_net,floor,11,0,1,,,0.0033315785221034178,sense unitats
--dm_hour,elastic_net,floor,11,0,2,,,0.3857751307734333,sense unitats
--dm_hour,elastic_net,floor,11,0,3,,,0.2960437026741044,sense unitats
--dm_hour,elastic_net,floor,11,0,4,,,0.3080717747503323,sense unitats
--dm_hour,elastic_net,floor,11,0,5,,,0.31993330773729234,sense unitats
--dm_hour,elastic_net,floor,11,0,6,,,0.04099140568476689,sense unitats
--dm_hour,elastic_net,floor,11,0,7,,,0.051527455248805865,sense unitats
--dm_hour,elastic_net,floor,11,0,8,,,0.029041475506333847,sense unitats
--dm_hour,elastic_net,floor,11,0,9,,,0.0021562026203534312,sense unitats
--dm_hour,elastic_net,floor,11,0,10,,,8.000598342272625e-06,sense unitats
--dm_hour,elastic_net,floor,11,0,11,,,0.00027757514311577136,sense unitats
--dm_hour,elastic_net,floor,11,0,12,,,8.204032609271383e-05,sense unitats
--dm_hour,elastic_net,floor,11,0,13,,,3.015482641699485e-06,sense unitats
--dm_hour,elastic_net,floor,11,0,14,,,1.6093278421003276e-07,sense unitats
--dm_hour,elastic_net,floor,11,0,15,,,0.0002081402262175125,sense unitats
--dm_hour,elastic_net,floor,11,0,16,,,0.00011519941347348794,sense unitats
--dm_hour,elastic_net,floor,11,0,17,,,9.71292472556895e-05,sense unitats
--dm_hour,elastic_net,floor,11,0,18,,,0.16513540010506444,sense unitats
--dm_hour,elastic_net,floor,11,0,19,,,0.23875184901258995,sense unitats
--dm_hour,elastic_net,floor,11,0,20,,,0.0003218019720678811,sense unitats
--dm_hour,elastic_net,floor,11,0,21,,,0.0008506642197051439,sense unitats
--dm_hour,elastic_net,floor,11,0,22,,,0.044457817505397346,sense unitats
--dm_hour,elastic_net,floor,11,0,23,,,0.0826967991340638,sense unitats
--dm_hour,floor,elastic_net,3,0,0,,,0.9155308051306805,sense unitats
--dm_hour,floor,elastic_net,3,0,1,,,0.9707320923888145,sense unitats
--dm_hour,floor,elastic_net,3,0,2,,,0.9511955277354941,sense unitats
--dm_hour,floor,elastic_net,3,0,3,,,0.7525476175640986,sense unitats
--dm_hour,floor,elastic_net,3,0,4,,,0.935173806225303,sense unitats
--dm_hour,floor,elastic_net,3,0,5,,,0.9537448395672767,sense unitats
--dm_hour,floor,elastic_net,3,0,6,,,0.8399253749758413,sense unitats
--dm_hour,floor,elastic_net,3,0,7,,,0.9699758843307339,sense unitats
--dm_hour,floor,elastic_net,3,0,8,,,0.7146895563875042,sense unitats
--dm_hour,floor,elastic_net,3,0,9,,,0.9209203287456774,sense unitats
--dm_hour,floor,elastic_net,3,0,10,,,0.9994158364632239,sense unitats
--dm_hour,floor,elastic_net,3,0,11,,,0.9998415219675096,sense unitats
--dm_hour,floor,elastic_net,3,0,12,,,0.9997930648688788,sense unitats
--dm_hour,floor,elastic_net,3,0,13,,,0.9999959287155828,sense unitats
--dm_hour,floor,elastic_net,3,0,14,,,0.9997842529464152,sense unitats
--dm_hour,floor,elastic_net,3,0,15,,,0.9998393505043656,sense unitats
--dm_hour,floor,elastic_net,3,0,16,,,0.9999862460943476,sense unitats
--dm_hour,floor,elastic_net,3,0,17,,,0.9992283403320531,sense unitats
--dm_hour,floor,elastic_net,3,0,18,,,0.9633519591469214,sense unitats
--dm_hour,floor,elastic_net,3,0,19,,,0.9584650698121513,sense unitats
--dm_hour,floor,elastic_net,3,0,20,,,0.9458754990256211,sense unitats
--dm_hour,floor,elastic_net,3,0,21,,,0.9924191883908481,sense unitats
--dm_hour,floor,elastic_net,3,0,22,,,0.9739863084975326,sense unitats
--dm_hour,floor,elastic_net,3,0,23,,,0.9836260188805827,sense unitats
--dm_hour,floor,elastic_net,11,0,0,,,0.9992796545765651,sense unitats
--dm_hour,floor,elastic_net,11,0,1,,,0.9966684214778966,sense unitats
--dm_hour,floor,elastic_net,11,0,2,,,0.6142248692265666,sense unitats
--dm_hour,floor,elastic_net,11,0,3,,,0.7039562973258956,sense unitats
--dm_hour,floor,elastic_net,11,0,4,,,0.6919282252496677,sense unitats
--dm_hour,floor,elastic_net,11,0,5,,,0.6800666922627077,sense unitats
--dm_hour,floor,elastic_net,11,0,6,,,0.9590085943152331,sense unitats
--dm_hour,floor,elastic_net,11,0,7,,,0.9484725447511941,sense unitats
--dm_hour,floor,elastic_net,11,0,8,,,0.9709585244936662,sense unitats
--dm_hour,floor,elastic_net,11,0,9,,,0.9978437973796466,sense unitats
--dm_hour,floor,elastic_net,11,0,10,,,0.9999919994016577,sense unitats
--dm_hour,floor,elastic_net,11,0,11,,,0.9997224248568842,sense unitats
--dm_hour,floor,elastic_net,11,0,12,,,0.9999179596739073,sense unitats
--dm_hour,floor,elastic_net,11,0,13,,,0.9999969845173583,sense unitats
--dm_hour,floor,elastic_net,11,0,14,,,0.9999998390672158,sense unitats
--dm_hour,floor,elastic_net,11,0,15,,,0.9997918597737825,sense unitats
--dm_hour,floor,elastic_net,11,0,16,,,0.9998848005865265,sense unitats
--dm_hour,floor,elastic_net,11,0,17,,,0.9999028707527443,sense unitats
--dm_hour,floor,elastic_net,11,0,18,,,0.8348645998949356,sense unitats
--dm_hour,floor,elastic_net,11,0,19,,,0.76124815098741,sense unitats
--dm_hour,floor,elastic_net,11,0,20,,,0.9996781980279321,sense unitats
--dm_hour,floor,elastic_net,11,0,21,,,0.9991493357802949,sense unitats
--dm_hour,floor,elastic_net,11,0,22,,,0.9555421824946027,sense unitats
--dm_hour,floor,elastic_net,11,0,23,,,0.9173032008659362,sense unitats
--error_correlation,elastic_net,floor,3,0,,,,0.9731211607923166,sense unitats
--error_correlation,elastic_net,floor,11,0,,,,0.9665445911327496,sense unitats
--t_test,elastic_net,floor,,0,,,,0.07269519049645909,sense unitats
--t_statistic,elastic_net,floor,,0,,,,8.719288779814647,sense unitats
--t_left,elastic_net,floor,,0,,,,0.029527017405106586,sense unitats
--t_rope,elastic_net,floor,,0,,,,0.017708650405960914,sense unitats
--t_right,elastic_net,floor,,0,,,,0.9527643321889325,sense unitats
-changed output/lean/passes/with_price/lean_with_price_01-01/part_ii_main.csv:
+changed output/lean/passes/with_price/lean_with_price_01-01/explanations_main.csv:
 @@ -2,1201 +1,0 @@
 -share,elastic_net,,3,,,price_lag1,,0.001852357021152199,sense unitats
 -share,elastic_net,,3,,,demand_fcst,,0.23087582833394704,sense unitats
@@ -1498,7 +1211,7 @@ changed output/lean/passes/with_price/lean_with_price_01-01/part_ii_main.csv:
 -selection,elastic_net,,,,23,coal_sched_lag1,,0.5,sense unitats
 -models_without_contribution,elastic_net,,3,,,,,0,sense unitats
 -models_without_contribution,elastic_net,,11,,,,,0,sense unitats
-changed output/lean/passes/with_price/lean_with_price_01-01/part_ii_secondary.csv:
+changed output/lean/passes/with_price/lean_with_price_01-01/explanations_secondary.csv:
 @@ -2,348 +1,0 @@
 -model_share,elastic_net,,3,0,,price_lag1,,0.003704714042304398,sense unitats
 -model_share,elastic_net,,3,0,,demand_fcst,,0.2541885404179203,sense unitats
@@ -1848,5 +1561,292 @@ changed output/lean/passes/with_price/lean_with_price_01-01/part_ii_secondary.cs
 -late_evening,elastic_net,,11,,21,,,0.0011218285646810685,espai transformat
 -late_evening,elastic_net,,11,,22,,,0.0,espai transformat
 -late_evening,elastic_net,,11,,23,,,0.0,espai transformat
+changed output/lean/passes/with_price/lean_with_price_01-01/forecasts_main.csv:
+@@ -5 +4,0 @@
+-r2,elastic_net,,11,1,,,,0.741802389189524,sense unitats
+@@ -11 +9,0 @@
+-mae,elastic_net,,11,1,,,,5.71087085378338,EUR/MWh
+@@ -14 +11,0 @@
+-r2_mean,elastic_net,,,0,,,,0.9082286932336262,sense unitats
+@@ -16 +12,0 @@
+-r2_std,elastic_net,,,0,,,,0.004259459366187647,sense unitats
+@@ -18 +13,0 @@
+-mae_mean,elastic_net,,,0,,,,3.538006407622987,EUR/MWh
+@@ -20 +14,0 @@
+-mae_std,elastic_net,,,0,,,,0.07764151312469242,EUR/MWh
+changed output/lean/passes/with_price/lean_with_price_01-01/forecasts_secondary.csv:
+@@ -2,2 +1,0 @@
+-rmse,elastic_net,,3,0,,,,4.187676519806057,EUR/MWh
+-rmse,elastic_net,,11,0,,,,4.318189430426784,EUR/MWh
+@@ -6,2 +3,0 @@
+-mse,elastic_net,,3,0,,,,17.536634634534966,(EUR/MWh)²
+-mse,elastic_net,,11,0,,,,18.646759957049596,(EUR/MWh)²
+@@ -10,2 +5,0 @@
+-mdae,elastic_net,,3,0,,,,3.212061886575036,EUR/MWh
+-mdae,elastic_net,,11,0,,,,3.302548185649421,EUR/MWh
+@@ -14,2 +7,0 @@
+-mean_error,elastic_net,,3,0,,,,0.08750586429194963,EUR/MWh
+-mean_error,elastic_net,,11,0,,,,-0.149035005123717,EUR/MWh
+@@ -18,2 +9,0 @@
+-wape,elastic_net,,3,0,,,,0.09878721317272778,sense unitats
+-wape,elastic_net,,11,0,,,,0.10266715159152225,sense unitats
+@@ -22,2 +11,0 @@
+-corr,elastic_net,,3,0,,,,0.9546814407660337,sense unitats
+-corr,elastic_net,,11,0,,,,0.9519073589123211,sense unitats
+@@ -26,2 +13,0 @@
+-wmae,elastic_net,,3,0,,,,0.1003358988596241,sense unitats
+-wmae,elastic_net,,11,0,,,,0.10421822360820002,sense unitats
+@@ -30,2 +15,0 @@
+-cov_e,elastic_net,,3,0,,,,28.16782264834195,log (EUR/MWh)⁴⁸
+-cov_e,elastic_net,,11,0,,,,28.79820147576804,log (EUR/MWh)⁴⁸
+@@ -34,2 +17,0 @@
+-corr_f,elastic_net,,3,0,,,,0.9707873176507125,sense unitats
+-corr_f,elastic_net,,11,0,,,,0.9704581072747442,sense unitats
+@@ -38,2 +19,0 @@
+-mhd,elastic_net,,3,0,,,,1.2035714285714285,hores
+-mhd,elastic_net,,11,0,,,,1.0214285714285714,hores
+@@ -42,2 +21,0 @@
+-mpd,elastic_net,,3,0,,,,0.9482142857142857,EUR/MWh
+-mpd,elastic_net,,11,0,,,,0.7767857142857143,EUR/MWh
+@@ -46,2 +23,0 @@
+-deviation_from_best,elastic_net,,3,0,,,,0.04026542052619719,sense unitats
+-deviation_from_best,elastic_net,,11,0,,,,0.047434755998914335,sense unitats
+@@ -50,48 +25,0 @@
+-mae,elastic_net,,3,0,0,,,3.4269984954654604,EUR/MWh
+-mae,elastic_net,,3,0,1,,,3.4367152389862397,EUR/MWh
+-mae,elastic_net,,3,0,2,,,3.38974058696239,EUR/MWh
+-mae,elastic_net,,3,0,3,,,3.366306298364495,EUR/MWh
+-mae,elastic_net,,3,0,4,,,3.3989918258383445,EUR/MWh
+-mae,elastic_net,,3,0,5,,,3.530687340451141,EUR/MWh
+-mae,elastic_net,,3,0,6,,,3.429537971065608,EUR/MWh
+-mae,elastic_net,,3,0,7,,,3.333211684462289,EUR/MWh
+-mae,elastic_net,,3,0,8,,,3.441096505658593,EUR/MWh
+-mae,elastic_net,,3,0,9,,,3.4259606933432574,EUR/MWh
+-mae,elastic_net,,3,0,10,,,3.5788675054752215,EUR/MWh
+-mae,elastic_net,,3,0,11,,,3.594255483472992,EUR/MWh
+-mae,elastic_net,,3,0,12,,,3.6025695187425697,EUR/MWh
+-mae,elastic_net,,3,0,13,,,3.6647452042746207,EUR/MWh
+-mae,elastic_net,,3,0,14,,,3.61866437323785,EUR/MWh
+-mae,elastic_net,,3,0,15,,,3.64237788842655,EUR/MWh
+-mae,elastic_net,,3,0,16,,,3.585445787764461,EUR/MWh
+-mae,elastic_net,,3,0,17,,,3.4509627140569976,EUR/MWh
+-mae,elastic_net,,3,0,18,,,3.4564671614431033,EUR/MWh
+-mae,elastic_net,,3,0,19,,,3.4847572064428385,EUR/MWh
+-mae,elastic_net,,3,0,20,,,3.4359744838558983,EUR/MWh
+-mae,elastic_net,,3,0,21,,,3.464061741428336,EUR/MWh
+-mae,elastic_net,,3,0,22,,,3.3824319450927627,EUR/MWh
+-mae,elastic_net,,3,0,23,,,3.4537059582703584,EUR/MWh
+-mae,elastic_net,,11,0,0,,,3.598934945743025,EUR/MWh
+-mae,elastic_net,,11,0,1,,,3.591921901739204,EUR/MWh
+-mae,elastic_net,,11,0,2,,,3.383397291774657,EUR/MWh
+-mae,elastic_net,,11,0,3,,,3.37242504177437,EUR/MWh
+-mae,elastic_net,,11,0,4,,,3.5079279398755765,EUR/MWh
+-mae,elastic_net,,11,0,5,,,3.5007582366574064,EUR/MWh
+-mae,elastic_net,,11,0,6,,,3.592796922227565,EUR/MWh
+-mae,elastic_net,,11,0,7,,,3.5618609956117315,EUR/MWh
+-mae,elastic_net,,11,0,8,,,3.574772530062898,EUR/MWh
+-mae,elastic_net,,11,0,9,,,3.6082076260684914,EUR/MWh
+-mae,elastic_net,,11,0,10,,,3.7262556708512804,EUR/MWh
+-mae,elastic_net,,11,0,11,,,3.6513123257964444,EUR/MWh
+-mae,elastic_net,,11,0,12,,,3.7149548454382,EUR/MWh
+-mae,elastic_net,,11,0,13,,,3.8454964954868087,EUR/MWh
+-mae,elastic_net,,11,0,14,,,3.7704884828842298,EUR/MWh
+-mae,elastic_net,,11,0,15,,,3.7459783825686577,EUR/MWh
+-mae,elastic_net,,11,0,16,,,3.650816202321623,EUR/MWh
+-mae,elastic_net,,11,0,17,,,3.61373658063133,EUR/MWh
+-mae,elastic_net,,11,0,18,,,3.549447203576731,EUR/MWh
+-mae,elastic_net,,11,0,19,,,3.491396925089089,EUR/MWh
+-mae,elastic_net,,11,0,20,,,3.5574684860965724,EUR/MWh
+-mae,elastic_net,,11,0,21,,,3.5842927117165493,EUR/MWh
+-mae,elastic_net,,11,0,22,,,3.5556081998423257,EUR/MWh
+-mae,elastic_net,,11,0,23,,,3.479518009486224,EUR/MWh
+@@ -146,48 +73,0 @@
+-r2,elastic_net,,3,0,0,,,0.8645833200077668,sense unitats
+-r2,elastic_net,,3,0,1,,,0.87102420175388,sense unitats
+-r2,elastic_net,,3,0,2,,,0.8621979264901418,sense unitats
+-r2,elastic_net,,3,0,3,,,0.8660895560091743,sense unitats
+-r2,elastic_net,,3,0,4,,,0.8636007793038973,sense unitats
+-r2,elastic_net,,3,0,5,,,0.8559807567578326,sense unitats
+-r2,elastic_net,,3,0,6,,,0.8679748033905511,sense unitats
+-r2,elastic_net,,3,0,7,,,0.8717939067203198,sense unitats
+-r2,elastic_net,,3,0,8,,,0.8670912883166597,sense unitats
+-r2,elastic_net,,3,0,9,,,0.8798870505789038,sense unitats
+-r2,elastic_net,,3,0,10,,,0.879766720271808,sense unitats
+-r2,elastic_net,,3,0,11,,,0.8856121680620564,sense unitats
+-r2,elastic_net,,3,0,12,,,0.8896819112463263,sense unitats
+-r2,elastic_net,,3,0,13,,,0.8922642121166777,sense unitats
+-r2,elastic_net,,3,0,14,,,0.8933503955919214,sense unitats
+-r2,elastic_net,,3,0,15,,,0.8918089210462509,sense unitats
+-r2,elastic_net,,3,0,16,,,0.8920093715624585,sense unitats
+-r2,elastic_net,,3,0,17,,,0.885211499226183,sense unitats
+-r2,elastic_net,,3,0,18,,,0.8729517839612972,sense unitats
+-r2,elastic_net,,3,0,19,,,0.8610567679865845,sense unitats
+-r2,elastic_net,,3,0,20,,,0.8684319282084619,sense unitats
+-r2,elastic_net,,3,0,21,,,0.8698502518947022,sense unitats
+-r2,elastic_net,,3,0,22,,,0.8666738179337822,sense unitats
+-r2,elastic_net,,3,0,23,,,0.8580462928850178,sense unitats
+-r2,elastic_net,,11,0,0,,,0.8513843030358376,sense unitats
+-r2,elastic_net,,11,0,1,,,0.8517010421981493,sense unitats
+-r2,elastic_net,,11,0,2,,,0.8713198671094043,sense unitats
+-r2,elastic_net,,11,0,3,,,0.8702083224937509,sense unitats
+-r2,elastic_net,,11,0,4,,,0.8662411893983974,sense unitats
+-r2,elastic_net,,11,0,5,,,0.8620291189354047,sense unitats
+-r2,elastic_net,,11,0,6,,,0.8486125884605531,sense unitats
+-r2,elastic_net,,11,0,7,,,0.8526836423820272,sense unitats
+-r2,elastic_net,,11,0,8,,,0.8553218365518569,sense unitats
+-r2,elastic_net,,11,0,9,,,0.8659982003988405,sense unitats
+-r2,elastic_net,,11,0,10,,,0.8772351145934237,sense unitats
+-r2,elastic_net,,11,0,11,,,0.8854115472941301,sense unitats
+-r2,elastic_net,,11,0,12,,,0.8815494161192892,sense unitats
+-r2,elastic_net,,11,0,13,,,0.8829028389223035,sense unitats
+-r2,elastic_net,,11,0,14,,,0.8875259388765524,sense unitats
+-r2,elastic_net,,11,0,15,,,0.8852910220626071,sense unitats
+-r2,elastic_net,,11,0,16,,,0.8919305609461605,sense unitats
+-r2,elastic_net,,11,0,17,,,0.8862307370491974,sense unitats
+-r2,elastic_net,,11,0,18,,,0.8793546935866148,sense unitats
+-r2,elastic_net,,11,0,19,,,0.8703790982550955,sense unitats
+-r2,elastic_net,,11,0,20,,,0.8554019032027808,sense unitats
+-r2,elastic_net,,11,0,21,,,0.8525650489518021,sense unitats
+-r2,elastic_net,,11,0,22,,,0.862776557865253,sense unitats
+-r2,elastic_net,,11,0,23,,,0.8645364672849367,sense unitats
+@@ -242 +121,0 @@
+-deviation_from_best_mean,elastic_net,,,0,,,,0.043850088262555764,sense unitats
+@@ -244,3 +122,0 @@
+-ljung_box_q,elastic_net,,,0,,,,31.27384144696979,sense unitats
+-ljung_box_q,elastic_net,,3,0,,,,36.03414153396305,sense unitats
+-ljung_box_q,elastic_net,,11,0,,,,34.63767320538165,sense unitats
+@@ -250,3 +125,0 @@
+-ljung_box_p,elastic_net,,,0,,,,0.005074227272661892,sense unitats
+-ljung_box_p,elastic_net,,3,0,,,,0.0010312335438256198,sense unitats
+-ljung_box_p,elastic_net,,11,0,,,,0.0016627156881789443,sense unitats
+@@ -256,3 +128,0 @@
+-ljung_box_days,elastic_net,,,0,,,,994,dies
+-ljung_box_days,elastic_net,,3,0,,,,560,dies
+-ljung_box_days,elastic_net,,11,0,,,,560,dies
+@@ -262,14 +131,0 @@
+-autocorrelation,elastic_net,,,0,,1,,-0.027336281064836064,sense unitats
+-autocorrelation,elastic_net,,,0,,2,,4.28452873046599e-06,sense unitats
+-autocorrelation,elastic_net,,,0,,3,,-0.04150234003342054,sense unitats
+-autocorrelation,elastic_net,,,0,,4,,-0.05022788557434127,sense unitats
+-autocorrelation,elastic_net,,,0,,5,,0.01959111719758608,sense unitats
+-autocorrelation,elastic_net,,,0,,6,,0.035980314602734854,sense unitats
+-autocorrelation,elastic_net,,,0,,7,,-0.06008048046139701,sense unitats
+-autocorrelation,elastic_net,,,0,,8,,0.09982994574265149,sense unitats
+-autocorrelation,elastic_net,,,0,,9,,0.0624943490431093,sense unitats
+-autocorrelation,elastic_net,,,0,,10,,-0.02564057293929042,sense unitats
+-autocorrelation,elastic_net,,,0,,11,,0.05560099831203257,sense unitats
+-autocorrelation,elastic_net,,,0,,12,,-0.007106590988900029,sense unitats
+-autocorrelation,elastic_net,,,0,,13,,-0.050714443042329575,sense unitats
+-autocorrelation,elastic_net,,,0,,14,,0.024958174618343116,sense unitats
+@@ -300,107 +155,0 @@
+-dm_day,elastic_net,floor,3,0,,,,2.7114322965759996e-06,sense unitats
+-dm_day,elastic_net,floor,11,0,,,,5.141618830695194e-07,sense unitats
+-dm_day,floor,elastic_net,3,0,,,,0.9999972885677034,sense unitats
+-dm_day,floor,elastic_net,11,0,,,,0.9999994858381169,sense unitats
+-dm_hour,elastic_net,floor,3,0,0,,,0.08446919486931947,sense unitats
+-dm_hour,elastic_net,floor,3,0,1,,,0.029267907611185473,sense unitats
+-dm_hour,elastic_net,floor,3,0,2,,,0.048804472264505905,sense unitats
+-dm_hour,elastic_net,floor,3,0,3,,,0.2474523824359014,sense unitats
+-dm_hour,elastic_net,floor,3,0,4,,,0.064826193774697,sense unitats
+-dm_hour,elastic_net,floor,3,0,5,,,0.046255160432723263,sense unitats
+-dm_hour,elastic_net,floor,3,0,6,,,0.1600746250241587,sense unitats
+-dm_hour,elastic_net,floor,3,0,7,,,0.030024115669266105,sense unitats
+-dm_hour,elastic_net,floor,3,0,8,,,0.2853104436124958,sense unitats
+-dm_hour,elastic_net,floor,3,0,9,,,0.07907967125432258,sense unitats
+-dm_hour,elastic_net,floor,3,0,10,,,0.00058416353677615,sense unitats
+-dm_hour,elastic_net,floor,3,0,11,,,0.0001584780324903612,sense unitats
+-dm_hour,elastic_net,floor,3,0,12,,,0.00020693513112124418,sense unitats
+-dm_hour,elastic_net,floor,3,0,13,,,4.071284417150878e-06,sense unitats
+-dm_hour,elastic_net,floor,3,0,14,,,0.00021574705358484714,sense unitats
+-dm_hour,elastic_net,floor,3,0,15,,,0.0001606494956344351,sense unitats
+-dm_hour,elastic_net,floor,3,0,16,,,1.3753905652391651e-05,sense unitats
+-dm_hour,elastic_net,floor,3,0,17,,,0.0007716596679469001,sense unitats
+-dm_hour,elastic_net,floor,3,0,18,,,0.0366480408530786,sense unitats
+-dm_hour,elastic_net,floor,3,0,19,,,0.041534930187848706,sense unitats
+-dm_hour,elastic_net,floor,3,0,20,,,0.05412450097437893,sense unitats
+-dm_hour,elastic_net,floor,3,0,21,,,0.007580811609151916,sense unitats
+-dm_hour,elastic_net,floor,3,0,22,,,0.02601369150246735,sense unitats
+-dm_hour,elastic_net,floor,3,0,23,,,0.016373981119417347,sense unitats
+-dm_hour,elastic_net,floor,11,0,0,,,0.0007203454234349094,sense unitats
+-dm_hour,elastic_net,floor,11,0,1,,,0.0033315785221034178,sense unitats
+-dm_hour,elastic_net,floor,11,0,2,,,0.3857751307734333,sense unitats
+-dm_hour,elastic_net,floor,11,0,3,,,0.2960437026741044,sense unitats
+-dm_hour,elastic_net,floor,11,0,4,,,0.3080717747503323,sense unitats
+-dm_hour,elastic_net,floor,11,0,5,,,0.31993330773729234,sense unitats
+-dm_hour,elastic_net,floor,11,0,6,,,0.04099140568476689,sense unitats
+-dm_hour,elastic_net,floor,11,0,7,,,0.051527455248805865,sense unitats
+-dm_hour,elastic_net,floor,11,0,8,,,0.029041475506333847,sense unitats
+-dm_hour,elastic_net,floor,11,0,9,,,0.0021562026203534312,sense unitats
+-dm_hour,elastic_net,floor,11,0,10,,,8.000598342272625e-06,sense unitats
+-dm_hour,elastic_net,floor,11,0,11,,,0.00027757514311577136,sense unitats
+-dm_hour,elastic_net,floor,11,0,12,,,8.204032609271383e-05,sense unitats
+-dm_hour,elastic_net,floor,11,0,13,,,3.015482641699485e-06,sense unitats
+-dm_hour,elastic_net,floor,11,0,14,,,1.6093278421003276e-07,sense unitats
+-dm_hour,elastic_net,floor,11,0,15,,,0.0002081402262175125,sense unitats
+-dm_hour,elastic_net,floor,11,0,16,,,0.00011519941347348794,sense unitats
+-dm_hour,elastic_net,floor,11,0,17,,,9.71292472556895e-05,sense unitats
+-dm_hour,elastic_net,floor,11,0,18,,,0.16513540010506444,sense unitats
+-dm_hour,elastic_net,floor,11,0,19,,,0.23875184901258995,sense unitats
+-dm_hour,elastic_net,floor,11,0,20,,,0.0003218019720678811,sense unitats
+-dm_hour,elastic_net,floor,11,0,21,,,0.0008506642197051439,sense unitats
+-dm_hour,elastic_net,floor,11,0,22,,,0.044457817505397346,sense unitats
+-dm_hour,elastic_net,floor,11,0,23,,,0.0826967991340638,sense unitats
+-dm_hour,floor,elastic_net,3,0,0,,,0.9155308051306805,sense unitats
+-dm_hour,floor,elastic_net,3,0,1,,,0.9707320923888145,sense unitats
+-dm_hour,floor,elastic_net,3,0,2,,,0.9511955277354941,sense unitats
+-dm_hour,floor,elastic_net,3,0,3,,,0.7525476175640986,sense unitats
+-dm_hour,floor,elastic_net,3,0,4,,,0.935173806225303,sense unitats
+-dm_hour,floor,elastic_net,3,0,5,,,0.9537448395672767,sense unitats
+-dm_hour,floor,elastic_net,3,0,6,,,0.8399253749758413,sense unitats
+-dm_hour,floor,elastic_net,3,0,7,,,0.9699758843307339,sense unitats
+-dm_hour,floor,elastic_net,3,0,8,,,0.7146895563875042,sense unitats
+-dm_hour,floor,elastic_net,3,0,9,,,0.9209203287456774,sense unitats
+-dm_hour,floor,elastic_net,3,0,10,,,0.9994158364632239,sense unitats
+-dm_hour,floor,elastic_net,3,0,11,,,0.9998415219675096,sense unitats
+-dm_hour,floor,elastic_net,3,0,12,,,0.9997930648688788,sense unitats
+-dm_hour,floor,elastic_net,3,0,13,,,0.9999959287155828,sense unitats
+-dm_hour,floor,elastic_net,3,0,14,,,0.9997842529464152,sense unitats
+-dm_hour,floor,elastic_net,3,0,15,,,0.9998393505043656,sense unitats
+-dm_hour,floor,elastic_net,3,0,16,,,0.9999862460943476,sense unitats
+-dm_hour,floor,elastic_net,3,0,17,,,0.9992283403320531,sense unitats
+-dm_hour,floor,elastic_net,3,0,18,,,0.9633519591469214,sense unitats
+-dm_hour,floor,elastic_net,3,0,19,,,0.9584650698121513,sense unitats
+-dm_hour,floor,elastic_net,3,0,20,,,0.9458754990256211,sense unitats
+-dm_hour,floor,elastic_net,3,0,21,,,0.9924191883908481,sense unitats
+-dm_hour,floor,elastic_net,3,0,22,,,0.9739863084975326,sense unitats
+-dm_hour,floor,elastic_net,3,0,23,,,0.9836260188805827,sense unitats
+-dm_hour,floor,elastic_net,11,0,0,,,0.9992796545765651,sense unitats
+-dm_hour,floor,elastic_net,11,0,1,,,0.9966684214778966,sense unitats
+-dm_hour,floor,elastic_net,11,0,2,,,0.6142248692265666,sense unitats
+-dm_hour,floor,elastic_net,11,0,3,,,0.7039562973258956,sense unitats
+-dm_hour,floor,elastic_net,11,0,4,,,0.6919282252496677,sense unitats
+-dm_hour,floor,elastic_net,11,0,5,,,0.6800666922627077,sense unitats
+-dm_hour,floor,elastic_net,11,0,6,,,0.9590085943152331,sense unitats
+-dm_hour,floor,elastic_net,11,0,7,,,0.9484725447511941,sense unitats
+-dm_hour,floor,elastic_net,11,0,8,,,0.9709585244936662,sense unitats
+-dm_hour,floor,elastic_net,11,0,9,,,0.9978437973796466,sense unitats
+-dm_hour,floor,elastic_net,11,0,10,,,0.9999919994016577,sense unitats
+-dm_hour,floor,elastic_net,11,0,11,,,0.9997224248568842,sense unitats
+-dm_hour,floor,elastic_net,11,0,12,,,0.9999179596739073,sense unitats
+-dm_hour,floor,elastic_net,11,0,13,,,0.9999969845173583,sense unitats
+-dm_hour,floor,elastic_net,11,0,14,,,0.9999998390672158,sense unitats
+-dm_hour,floor,elastic_net,11,0,15,,,0.9997918597737825,sense unitats
+-dm_hour,floor,elastic_net,11,0,16,,,0.9998848005865265,sense unitats
+-dm_hour,floor,elastic_net,11,0,17,,,0.9999028707527443,sense unitats
+-dm_hour,floor,elastic_net,11,0,18,,,0.8348645998949356,sense unitats
+-dm_hour,floor,elastic_net,11,0,19,,,0.76124815098741,sense unitats
+-dm_hour,floor,elastic_net,11,0,20,,,0.9996781980279321,sense unitats
+-dm_hour,floor,elastic_net,11,0,21,,,0.9991493357802949,sense unitats
+-dm_hour,floor,elastic_net,11,0,22,,,0.9555421824946027,sense unitats
+-dm_hour,floor,elastic_net,11,0,23,,,0.9173032008659362,sense unitats
+-error_correlation,elastic_net,floor,3,0,,,,0.9731211607923166,sense unitats
+-error_correlation,elastic_net,floor,11,0,,,,0.9665445911327496,sense unitats
+-t_test,elastic_net,floor,,0,,,,0.07269519049645909,sense unitats
+-t_statistic,elastic_net,floor,,0,,,,8.719288779814647,sense unitats
+-t_left,elastic_net,floor,,0,,,,0.029527017405106586,sense unitats
+-t_rope,elastic_net,floor,,0,,,,0.017708650405960914,sense unitats
+-t_right,elastic_net,floor,,0,,,,0.9527643321889325,sense unitats
+removed output/lean/passes/with_price/lean_with_price_01-01/groups.svg
+removed output/lean/passes/with_price/lean_with_price_01-01/late_against_own.svg
 changed output/lean/passes/with_price/lean_with_price_01-01/performance.svg:
 <figure>removed output/lean/passes/with_price/lean_with_price_01-01/spearman.svg

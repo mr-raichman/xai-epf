@@ -16,10 +16,10 @@ from xai_epf.passes.held import Held
 
 
 class Results(NamedTuple):
-    part_i_main: pd.DataFrame
-    part_i_secondary: pd.DataFrame
-    part_ii_main: pd.DataFrame
-    part_ii_secondary: pd.DataFrame
+    forecasts_main: pd.DataFrame
+    forecasts_secondary: pd.DataFrame
+    explanations_main: pd.DataFrame
+    explanations_secondary: pd.DataFrame
     # Of the best configuration of each seed.
     forecasts: dict[str, dict[int, Forecast]]
     first: dict[str, First | None]
@@ -29,8 +29,8 @@ class Results(NamedTuple):
 
 def write(door: Door, where: Path, held: Held, at_the_hour: Collection[str]) -> Results:
     """`at_the_hour` are the groups of columns read at the hour of the row."""
-    from xai_epf.measures.explanations import main as main_ii
-    from xai_epf.measures.explanations import secondary as secondary_ii
+    from xai_epf.measures.explanations import main as explained_main
+    from xai_epf.measures.explanations import secondary as explained_secondary
     from xai_epf.measures.forecasts import comparisons, secondary
     from xai_epf.measures.gathered import gathered
 
@@ -39,7 +39,7 @@ def write(door: Door, where: Path, held: Held, at_the_hour: Collection[str]) -> 
         family: gathered(door, held.files[family], record, at_the_hour)
         for family, record in records.items()
     }
-    part_i_main = _main(
+    forecasts_main = _main(
         door,
         where,
         held.records,
@@ -50,9 +50,9 @@ def write(door: Door, where: Path, held: Held, at_the_hour: Collection[str]) -> 
         },
     )
     forecasts = {family: found.forecasts for family, found in read.items()}
-    part_i_secondary = table.write(
+    forecasts_secondary = table.write(
         door,
-        where / table.PART_I_SECONDARY,
+        where / table.FORECASTS_SECONDARY,
         secondary.rows(
             forecasts,
             _main_copy(records),
@@ -70,17 +70,19 @@ def write(door: Door, where: Path, held: Held, at_the_hour: Collection[str]) -> 
         family: found for family, found in read.items() if records[family].interpreted
     }
     summaries = {family: found.summaries for family, found in interpreted.items()}
-    part_ii_main = table.write(
-        door, where / table.PART_II_MAIN, main_ii.rows(summaries)
+    explanations_main = table.write(
+        door, where / table.EXPLANATIONS_MAIN, explained_main.rows(summaries)
     )
     pairs = {
-        family: secondary_ii.spearman_pairs([one for one in found.values() if one])
+        family: explained_secondary.spearman_pairs(
+            [one for one in found.values() if one]
+        )
         for family, found in summaries.items()
     }
-    part_ii_secondary = table.write(
+    explanations_secondary = table.write(
         door,
-        where / table.PART_II_SECONDARY,
-        secondary_ii.rows(
+        where / table.EXPLANATIONS_SECONDARY,
+        explained_secondary.rows(
             summaries,
             {family: found.stabilities for family, found in interpreted.items()},
             {family: found.counters for family, found in read.items()},
@@ -88,10 +90,10 @@ def write(door: Door, where: Path, held: Held, at_the_hour: Collection[str]) -> 
         ),
     )
     return Results(
-        part_i_main,
-        part_i_secondary,
-        part_ii_main,
-        part_ii_secondary,
+        forecasts_main,
+        forecasts_secondary,
+        explanations_main,
+        explanations_secondary,
         forecasts,
         {family: found.first for family, found in interpreted.items()},
         pairs,
@@ -125,7 +127,7 @@ def _main(
         {family: records[family] for family in scores if family in records}
     )
     return table.write(
-        door, where / table.PART_I_MAIN, main.rows(scores, denominator, complete)
+        door, where / table.FORECASTS_MAIN, main.rows(scores, denominator, complete)
     )
 
 
