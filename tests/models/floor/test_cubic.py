@@ -17,7 +17,7 @@ def _rows(loads: list[float]) -> pd.DataFrame:
     )
 
 
-@pytest.mark.formula(of=cubic.fitted)
+@pytest.mark.formula(of=cubic._fitted)
 def test_the_floor_is_the_cubic_of_the_residual_load() -> None:
     """The floor predicts by the cubic of the demand less the wind and the solar."""
     from xai_epf.models.family import Rows
@@ -28,7 +28,7 @@ def test_the_floor_is_the_cubic_of_the_residual_load() -> None:
     prices = [2 + 3 * x - x**2 + 0.5 * x**3 for x in loads]
     training = Rows(_rows(loads), pd.Series(prices))
     test = _rows([2.0, 4.0])
-    found = cubic.fitted(training, training, test, test, test, 0, {}, 0)
+    found = cubic._fitted(training, training, test, test, test, 0, {}, 0)
     assert found.predicted == pytest.approx(
         [2 + 3 * 2 - 2**2 + 0.5 * 2**3, 2 + 3 * 4 - 4**2 + 0.5 * 4**3]
     )

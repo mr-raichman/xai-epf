@@ -55,7 +55,7 @@ changed output/lean/passes/with_price/lean_with_price_01-01/workers.log:
 +    ...<6 lines>...
 +        rank,
 +    )
-+  File "<project>/src/xai_epf/models/floor/cubic.py", line <frame>, in fitted
++  File "<project>/src/xai_epf/models/floor/cubic.py", line <frame>, in _fitted
 +    np.polyval(coefficients, _residual_load(test)),
 +    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 +  File "<project>/tests/smoke/stand_ins/fit_breaks.py", line <frame>, in _polyval

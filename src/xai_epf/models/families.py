@@ -5,9 +5,9 @@ from collections.abc import Collection
 from xai_epf.models.dnn import declaration as dnn
 from xai_epf.models.elastic_net import declaration as elastic_net
 from xai_epf.models.family import Family, Searcher
-from xai_epf.models.floor import declaration as floor
+from xai_epf.models.floor import cubic as floor
 from xai_epf.models.lightgbm import declaration as lightgbm
-from xai_epf.models.naive import declaration as naive
+from xai_epf.models.naive import copies as naive
 
 FAMILIES: dict[str, Family] = {
     family.name: family
